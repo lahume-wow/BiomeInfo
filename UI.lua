@@ -8,7 +8,8 @@ local BACKDROP = {
   tile = true, tileSize = 16, edgeSize = 16,
   insets = { left = 4, right = 4, top = 4, bottom = 4 },
 }
-local MAX_ICONS = 4
+local MAX_ICONS = 6
+local SECTIONS = { "TERRAIN", "ZONE", "WATER", "MOUNT" }
 local BUTTON = 20
 local MIN_WIDTH = 120
 local MAX_WIDTH, MAX_HEIGHT = 600, 800
@@ -167,14 +168,37 @@ local function Collect(accept)
   return items
 end
 
-function ns.ActiveItems(loc)
-  loc = loc or ns.Location()
-  local items = Collect(function(id) return ns.ActiveFor(id, loc) end)
+local function Sorted(items)
   table.sort(items, function(a, b)
     if (a.equipped ~= nil) ~= (b.equipped ~= nil) then return a.equipped ~= nil end
     return a.name < b.name
   end)
   return items
+end
+
+function ns.ActiveItems(loc)
+  loc = loc or ns.Location()
+  return Sorted(Collect(function(id) return ns.ActiveFor(id, loc) end))
+end
+
+function ns.SectionItems(loc)
+  loc = loc or ns.Location()
+  local seen = {}
+  local function Pick(accept)
+    local items = Collect(function(id) return not seen[id] and accept(id) end)
+    for _, item in ipairs(items) do seen[item.id] = true end
+    return Sorted(items)
+  end
+  local function Located(id, zone)
+    local item = ns.Item(id)
+    return item ~= nil and (item.zones ~= nil) == zone and ns.ActiveFor(id, loc) == true
+  end
+  return {
+    TERRAIN = Pick(function(id) return Located(id, false) end),
+    ZONE = Pick(function(id) return Located(id, true) end),
+    WATER = ns.InWater() and Pick(function(id) return ns.InStateList("WATER", id) end) or {},
+    MOUNT = ns.Mounted() and Pick(function(id) return ns.InStateList("MOUNT", id) end) or {},
+  }
 end
 
 function ns.DefaultItems(active)
@@ -475,7 +499,13 @@ local function Create()
   header = CreateHeader()
 
   list = CreateFrame("Frame", nil, frame)
-  list.biomeLabel, list.rule = SectionTitle(L.BIOME_ITEMS)
+  local titles = { TERRAIN = L.TERRAIN_ITEMS, ZONE = L.CAT_ZONE, WATER = L.CAT_WATER, MOUNT = L.CAT_MOUNT }
+  list.sections = {}
+  for _, key in ipairs(SECTIONS) do
+    local section = { rows = key == "TERRAIN" and rows or {} }
+    section.label, section.rule = SectionTitle(titles[key])
+    list.sections[key] = section
+  end
   list.defaultLabel, list.defaultRule = SectionTitle(L.DEFAULT_ITEMS)
   list.rows = rows
   list.defaultRows = defaultRows
@@ -514,16 +544,21 @@ local function RefreshHeader()
 
   local names = ns.db.showBiomeNames
   local line = names and math.max(iconSize, size + 2) or iconSize
-  local keys = #loc.list > 0 and loc.list or { false }
+  local keys = {}
+  for _, key in ipairs(loc.list) do keys[#keys + 1] = key end
+  if #keys == 0 then keys[1] = false end
+  if ns.InWater() then keys[#keys + 1] = "WATER" end
+  if ns.Mounted() then keys[#keys + 1] = "MOUNT" end
   local count = 0
   for i = 1, MAX_ICONS do
     local key, icon = keys[i], header.icons[i]
     if key ~= nil then
       count = i
+      local badge = key and (ns.STATES[key] or ns.BIOMES[key])
       icon:SetSize(iconSize, iconSize)
       icon:ClearAllPoints()
-      icon.tex:SetTexture(key and ns.BIOMES[key].icon or ns.UNKNOWN_ICON)
-      icon.label = key and ns.BIOMES[key].name or L.UNKNOWN_BIOME
+      icon.tex:SetTexture(badge and badge.icon or ns.UNKNOWN_ICON)
+      icon.label = badge and badge.name or L.UNKNOWN_BIOME
       if names then
         local top = y - (i - 1) * (line + 4)
         local middle = top - line / 2
@@ -616,11 +651,17 @@ local function PlaceTitle(label, rule, y, shown)
 end
 
 local function RefreshList(width)
-  local active = ns.ActiveItems()
-  local any = #active > 0
-  local y = PlaceTitle(list.biomeLabel, list.rule, -2, any)
-  y = Fill(rows, active, width, y)
-  local defaults = ns.db.showDefaultItems and ns.DefaultItems(active) or {}
+  local items = ns.SectionItems()
+  local y, any, all = -2, false, {}
+  for _, key in ipairs(SECTIONS) do
+    local section, found = list.sections[key], items[key]
+    local shown = #found > 0
+    y = PlaceTitle(section.label, section.rule, (shown and any) and y - 6 or y, shown)
+    y = Fill(section.rows, found, width, y)
+    any = any or shown
+    for _, item in ipairs(found) do all[#all + 1] = item end
+  end
+  local defaults = ns.db.showDefaultItems and ns.DefaultItems(all) or {}
   local shown = #defaults > 0
   y = PlaceTitle(list.defaultLabel, list.defaultRule, shown and y - 6 or y, shown)
   y = Fill(defaultRows, defaults, width, y)
@@ -660,6 +701,7 @@ ns.OnLogin(function()
 end)
 
 ns.OnPlaceChange(function() ns.RefreshUI() end)
+ns.OnStateChange(function() ns.RefreshUI() end)
 
 local function RefreshIfListShown()
   if frame and frame:IsShown() and ns.db.showItems then ns.RefreshUI() end

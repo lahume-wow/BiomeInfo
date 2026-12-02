@@ -28,6 +28,10 @@ ns.BIOMES = {
 }
 
 ns.UNKNOWN_ICON = Icon("DEFAULT")
+ns.STATES = {
+  WATER = { name = L.CAT_WATER, icon = Media("Water") },
+  MOUNT = { name = L.CAT_MOUNT, icon = Media("Mount") },
+}
 ns.AUTO_EQUIP_ICON = Media("AutoEquip")
 ns.LOGO_ICON = Media("Logo")
 ns.MISSING_ITEM_ICON = "Interface\\Icons\\INV_Misc_QuestionMark"
