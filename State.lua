@@ -1,7 +1,7 @@
 local _, ns = ...
 
-local WATER_DELAY = 1.5
 local TICK = 0.5
+local WATER_OPTIONS = { "ignoreWater", "waterDelay", "autoWater" }
 
 local state = { water = false, mounted = false }
 local listeners = {}
@@ -19,25 +19,33 @@ function ns.Mounted() return state.mounted end
 function ns.OnStateChange(fn) listeners[#listeners + 1] = fn end
 
 function ns.CheckState(elapsed)
+  if not ns.db then return end
   local changed = false
   local mounted = Read(IsMounted)
   if mounted ~= state.mounted then
     state.mounted = mounted
     changed = true
   end
-  local water = Read(IsSwimming)
+  local ignore = ns.db.ignoreWater
+  local water = not ignore and Read(IsSwimming)
   if water ~= seenWater then
     seenWater, stableFor = water, 0
   else
     stableFor = stableFor + (elapsed or 0)
   end
-  if water ~= state.water and stableFor >= WATER_DELAY then
+  local delay = tonumber(ns.db.waterDelay) or ns.DEFAULTS.waterDelay
+  if water ~= state.water and (ignore or stableFor >= delay) then
     state.water = water
     changed = true
   end
   if changed then
     for _, fn in ipairs(listeners) do fn(state) end
   end
+end
+
+function ns.ResetWaterOptions()
+  for _, key in ipairs(WATER_OPTIONS) do ns.db[key] = ns.DEFAULTS[key] end
+  ns.CheckState(0)
 end
 
 ns.OnLogin(function()

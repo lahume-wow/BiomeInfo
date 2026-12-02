@@ -92,17 +92,88 @@ local function Square(parent, size)
   return b
 end
 
+local function Check(parent, x, y, text)
+  local cb = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
+  cb:SetSize(24, 24)
+  cb:SetPoint("TOPLEFT", x, y)
+  cb.label = cb:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+  cb.label:SetPoint("LEFT", cb, "RIGHT", 2, 1)
+  cb.label:SetText(text or "")
+  return cb
+end
+
+local function Seconds(value)
+  return L.SECONDS:format(("%.1f"):format(value))
+end
+
+local function BuildWater(parent, y, x)
+  local left = x + LEFT
+  local water = {}
+  water.ignore = Check(parent, left - 2, y - 26, L.IGNORE_WATER)
+  water.ignore:SetScript("OnClick", function(self)
+    ns.db.ignoreWater = self:GetChecked() and true or false
+    ns.CheckState(0)
+    ns.RefreshUI()
+    ns.RefreshOptions()
+  end)
+
+  water.label = parent:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+  water.label:SetPoint("TOPLEFT", left + 4, y - 58)
+  water.label:SetText(L.WATER_DELAY)
+  local slider = CreateFrame("Slider", nil, parent, BackdropTemplateMixin and "BackdropTemplate" or nil)
+  slider:SetOrientation("HORIZONTAL")
+  slider:SetSize(110, 16)
+  slider:SetPoint("TOPLEFT", left + 200, y - 56)
+  if slider.SetBackdrop then
+    slider:SetBackdrop({
+      bgFile = "Interface\\Buttons\\UI-SliderBar-Background",
+      edgeFile = "Interface\\Buttons\\UI-SliderBar-Border",
+      tile = true, tileSize = 8, edgeSize = 8,
+      insets = { left = 3, right = 3, top = 6, bottom = 6 },
+    })
+  end
+  slider:SetThumbTexture("Interface\\Buttons\\UI-SliderBar-Button-Horizontal")
+  slider:SetMinMaxValues(0, 5)
+  slider:SetValueStep(0.5)
+  if slider.SetObeyStepDuringDrag then slider:SetObeyStepDuringDrag(true) end
+  slider.valueText = slider:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+  slider.valueText:SetPoint("LEFT", slider, "RIGHT", 6, 0)
+  slider:SetScript("OnValueChanged", function(self, value)
+    value = math.floor(value / 0.5 + 0.5) * 0.5
+    self.valueText:SetText(Seconds(value))
+    ns.db.waterDelay = value
+  end)
+  water.delay = slider
+
+  water.reset = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+  water.reset:SetSize(170, 22)
+  water.reset:SetPoint("TOPLEFT", left, y - 84)
+  water.reset:SetText(L.RESET_WATER)
+  water.reset:SetScript("OnClick", function()
+    ns.ResetWaterOptions()
+    ns.RefreshUI()
+    ns.RefreshOptions()
+  end)
+
+  Root().water = water
+  return function(shown)
+    for _, widget in pairs({ water.ignore, water.label, water.delay, water.reset }) do widget:SetShown(shown) end
+    if shown then
+      water.ignore:SetChecked(ns.db.ignoreWater and true or false)
+      slider:SetValue(ns.db.waterDelay)
+      slider.valueText:SetText(Seconds(ns.db.waterDelay))
+    end
+  end
+end
+
 local function BuildSelector(parent, y, x)
   local left = x + LEFT
   local buttons = {}
   local label = parent:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
   label:SetPoint("TOPLEFT", left + 2, y - CELL - 8)
+  local RefreshWater = BuildWater(parent, y, x)
 
-  local auto = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
-  auto:SetSize(24, 24)
-  auto:SetPoint("TOPLEFT", left - 2, y)
-  auto.label = auto:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-  auto.label:SetPoint("LEFT", auto, "RIGHT", 2, 1)
+  local auto = Check(parent, left - 2, y)
   auto:SetScript("OnClick", function(self)
     local setting = AUTO[category]
     if not setting then return end
@@ -121,12 +192,13 @@ local function BuildSelector(parent, y, x)
     end
     label:SetShown(terrain)
     label:SetText(L.LIST_OF:format(SetName(selected)))
+    RefreshWater(category == "WATER")
     local setting = AUTO[category]
     auto:SetShown(setting ~= nil)
     if setting then
       auto.label:SetText(setting.label)
       auto:SetChecked(ns.db[setting.key] and true or false)
-      return 30
+      return category == "WATER" and 114 or 30
     end
     return CELL + 30
   end

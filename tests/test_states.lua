@@ -32,6 +32,71 @@ tests["états: monture détectée par l'événement, eau après 1,5 s stable"] =
   T.eq(ns.InWater(), false)
 end
 
+tests["eau: ignorée complètement si l'option est cochée"] = function()
+  local env, ns = T.load("enUS", { autoWater = true, waterList = { 9996 } })
+  env.WoW.Give(9999, 13)
+  env.WoW.Give(9996)
+  env.WoW.swimming = true
+  env.WoW.Tick(2)
+  T.eq(ns.InWater(), true)
+  T.eq(env.WoW.equipped[13], 9996)
+  ns.db.ignoreWater = true
+  ns.CheckState(0)
+  T.eq(ns.InWater(), false, "plus dans l'eau dès que l'option est cochée")
+  T.eq(env.WoW.equipped[13], 9999)
+  env.WoW.Tick(5)
+  T.eq(ns.InWater(), false, "la nage n'est plus regardée")
+  T.ok(not ns.GetBanner().icons[2]:IsShown(), "pas d'icône Eau")
+end
+
+tests["eau: délai de détection réglable"] = function()
+  local env, ns = T.load("enUS", { waterDelay = 0 })
+  env.WoW.swimming = true
+  env.WoW.Tick(0.5)
+  T.eq(ns.InWater(), true, "délai nul : dès le premier contrôle")
+  env.WoW.swimming = false
+  env.WoW.Tick(0.5)
+  ns.db.waterDelay = 3
+  env.WoW.swimming = true
+  env.WoW.Tick(3)
+  T.eq(ns.InWater(), false)
+  env.WoW.Tick(0.5)
+  T.eq(ns.InWater(), true, "3 s après le premier contrôle dans l'eau")
+end
+
+tests["options: réglages de l'eau et valeurs par défaut"] = function()
+  local env, ns = T.load("enUS", { autoEquip = false })
+  ns.ToggleOptions()
+  ns.SelectOptionsTab(2)
+  local f = ns.GetOptionsFrame()
+  local water = f.water
+  T.ok(not water.ignore:IsShown(), "seulement dans la catégorie Eau")
+  local height = f:GetHeight()
+  env.WoW.Click(f.categories[3])
+  T.ok(water.ignore:IsShown() and water.delay:IsShown() and water.reset:IsShown())
+  T.eq(water.ignore.label:GetText(), "Ignore water")
+  T.eq(water.label:GetText(), "Water detection delay")
+  T.eq(water.delay.valueText:GetText(), "1.5 s")
+  T.eq(water.reset:GetText(), "Restore defaults")
+  T.ok(f:GetHeight() > height, "la place est prise sous la case d'automatisation")
+  env.WoW.Click(water.ignore)
+  T.eq(ns.db.ignoreWater, true)
+  water.delay:SetValue(3.2)
+  T.eq(ns.db.waterDelay, 3, "arrondi au pas de 0,5 s")
+  T.eq(water.delay.valueText:GetText(), "3.0 s")
+  env.WoW.Click(f.categoryAuto)
+  T.eq(ns.db.autoWater, true)
+  env.WoW.Click(water.reset)
+  T.eq(ns.db.ignoreWater, false)
+  T.eq(ns.db.waterDelay, 1.5)
+  T.eq(ns.db.autoWater, false)
+  T.eq(water.ignore:GetChecked(), false, "les cases suivent")
+  T.eq(f.categoryAuto:GetChecked(), false)
+  T.eq(water.delay.valueText:GetText(), "1.5 s")
+  env.WoW.Click(f.categories[4])
+  T.ok(not water.ignore:IsShown())
+end
+
 tests["monture: le bijou de monture prend la place, l'ancien revient en descendant"] = function()
   local env, ns = T.load("enUS", { sets = { FOREST = { 19120 } }, mountList = { 9996 } })
   env.WoW.Give(19120, 13)
