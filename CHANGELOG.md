@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v1.0.0 - 2026-12-02
+
 First release.
 
 - Biome window: the zone, subzone and biomes you are in, and the biome items in your bags and on you that work
@@ -17,3 +19,4 @@ First release.
 - `/biome where` to check a place and its biomes, `/biome equip` to equip the lists by hand.
 - English, French, German, Spanish, Italian, Brazilian Portuguese, Russian, Korean, Simplified and Traditional
   Chinese.
+
