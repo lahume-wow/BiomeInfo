@@ -439,9 +439,6 @@ function ns.SetCandidates(key, includeMissing)
     for id in pairs(key == "WATER" and ns.WATER_ITEMS or ns.MOUNT_ITEMS) do
       if includeMissing or ownedIDs[id] then Add(id) end
     end
-    for _, found in ipairs(scan) do
-      if ns.ItemSlots(found.id) then Add(found.id) end
-    end
   else
     for id in pairs(ns.ITEMS) do
       local item = ns.Item(id)

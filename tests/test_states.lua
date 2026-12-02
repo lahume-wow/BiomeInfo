@@ -1,6 +1,12 @@
 local T = ...
 local tests = {}
 
+local function Cell(grid, id)
+  for _, cell in ipairs(grid.cells) do
+    if cell:IsShown() and cell.id == id then return cell end
+  end
+end
+
 local function Mount(env, value)
   env.WoW.mounted = value
   env.WoW.Fire("PLAYER_MOUNT_DISPLAY_CHANGED")
@@ -148,14 +154,20 @@ tests["options: objets connus d'eau et de monture en tête de grille"] = functio
   env.WoW.Click(f.categories[3])
   T.eq(f.grid.cells[1].id, 7052, "objets d'eau connus d'abord")
   T.eq(f.grid.cells[1].icon:IsDesaturated(), true, "pas possédé : grisé")
-  local last
+  local shown = {}
   for _, cell in ipairs(f.grid.cells) do
-    if cell:IsShown() then last = cell.id end
+    if cell:IsShown() then shown[cell.id] = true end
   end
-  T.ok(last == 9999 or last == 11122, "puis tes autres objets équipables")
+  T.ok(not shown[9999] and not shown[11122], "rien d'autre que les objets d'eau")
   env.WoW.Click(f.categories[4])
   T.eq(f.grid.cells[1].id, 11122, "objet de monture possédé en premier")
   T.eq(f.grid.cells[1].icon:IsDesaturated(), false)
+  for _, cell in ipairs(f.grid.cells) do
+    if cell:IsShown() then T.ok(ns.MOUNT_ITEMS[cell.id], tostring(cell.id) .. " : pas un objet de monture") end
+  end
+  ns.db.mountList = { 9999 }
+  ns.RefreshOptions()
+  T.ok(Cell(f.grid, 9999), "une entrée déjà dans la liste reste visible pour pouvoir la retirer")
 end
 
 tests["fenêtre: icônes Eau et Monture, sections dans l'ordre"] = function()

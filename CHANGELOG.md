@@ -5,7 +5,7 @@
 - New item lists next to the terrains: Zone (items that work in one zone, such as Staff of Westfall), Water
   (put on while swimming) and Mount (put on while mounted). Each has its own auto-equip checkbox; Water and Zone
   are off by default. When you leave the water or your mount, what you wore before comes back.
-- The Water and Mount lists suggest the known items first: swim speed and underwater breathing items, and
+- The Water and Mount lists only offer the items that matter: swim speed and underwater breathing items, and
   mount speed items such as Carrot on a Stick. The Desert Rose (desert only) and Wintersaber Hide Lined Gloves
   (Winterspring only) are put on only there. Their tooltips say whether they are active.
 - The Desert Rose moves from the Desert list to the Mount list, since it only works when mounted.
