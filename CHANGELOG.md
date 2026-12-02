@@ -2,13 +2,18 @@
 
 ## Unreleased
 
-- Biome window: the biomes of the current zone or subzone, with the biome items that work here listed below.
-  The window can be resized; icon size, font, font size, scale and background transparency are adjustable.
-  Biomes are shown as a row of icons, or one per line with their names.
-- Auto-equip toggle next to the options button, and a minimap button that opens the options.
+First release.
+
+- Biome window: the zone, subzone and biomes you are in, and the biome items in your bags and on you that work
+  there. Biomes as a row of icons or one per line with their names, items as names or a row of icons.
+- Automatic equipment: one list per biome, put on when the biome changes, after combat if needed. A button in
+  the corner of the window turns it on or off.
 - Default gear: an equipment set per specialization takes back the slots of biome items that no longer work
-  here. Pick which set trinket and ring stay next to a biome item.
-- Trinkets and rings in the window: left click for slot 1, right click for slot 2, or a slot menu.
+  here. Choose which trinket and ring of the set stay next to a biome item.
+- Trinkets and rings: a slot menu on click, or left click for slot 1 and right click for slot 2.
 - Item tooltips: "Active here" or "Inactive here" on biome items.
-- Equipment lists per biome, picked from item icons, swapped automatically when the biome changes.
-- `/biome where` to check a place and its biomes.
+- Minimap button that opens the options.
+- Icon size, font, font size, scale and background transparency settings.
+- `/biome where` to check a place and its biomes, `/biome equip` to equip the lists by hand.
+- English, French, German, Spanish, Italian, Brazilian Portuguese, Russian, Korean, Simplified and Traditional
+  Chinese.
