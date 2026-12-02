@@ -167,11 +167,27 @@ function ns.SetKeptItem(spec, kind, id)
   settings.keep[kind] = id
 end
 
+local LISTS = { ZONE = "zoneList", WATER = "waterList", MOUNT = "mountList" }
+
+function ns.ListFor(key)
+  local field = LISTS[key]
+  if field then return ns.db[field] end
+  return ns.db.sets[key]
+end
+
+local function InList(list, id)
+  for _, entry in ipairs(list or {}) do
+    if entry == id then return true end
+  end
+  return false
+end
+
 local function Listed(id)
   for _, list in pairs(ns.db.sets) do
-    for _, entry in ipairs(list) do
-      if entry == id then return true end
-    end
+    if InList(list, id) then return true end
+  end
+  for _, field in pairs(LISTS) do
+    if InList(ns.db[field], id) then return true end
   end
   return false
 end
@@ -180,13 +196,28 @@ local function Managed(id)
   return ns.Item(id) ~= nil or Listed(id)
 end
 
+local function StateItem(id)
+  return InList(ns.db.mountList, id) or InList(ns.db.waterList, id)
+end
+
+local function Wanted(id, loc)
+  if ns.ActiveFor(id, loc) == true then return true end
+  if ns.Mounted() and InList(ns.db.mountList, id) then return true end
+  if ns.InWater() and InList(ns.db.waterList, id) then return true end
+  return false
+end
+
+function ns.InStateList(key, id)
+  return InList(ns.ListFor(key), id)
+end
+
 local function Matches(entry, found)
   if type(entry) == "number" then return found.id == entry end
   found.name = found.name or ns.ItemDisplay(found.id)
   return found.name:lower() == tostring(entry):lower()
 end
 
-function ns.EquipPlan(loc)
+function ns.EquipPlan(loc, manual)
   loc = loc or ns.Location()
   local owned = ns.ScanItems()
   local target, used, worn = {}, {}, {}
@@ -201,7 +232,7 @@ function ns.EquipPlan(loc)
 
   local function Leaving(slot)
     local id = worn[slot]
-    return id ~= nil and Managed(id) and ns.ActiveFor(id, loc) ~= true
+    return id ~= nil and Managed(id) and not Wanted(id, loc)
   end
 
   local function Score(slot)
@@ -319,10 +350,31 @@ function ns.EquipPlan(loc)
     if restored[16] and gear[17] and target[17] == nil and worn[17] == nil then Take(gear[17], 17) end
   end
 
+  local function Back()
+    for slot, id in pairs(ns.Character().before or {}) do
+      local current = worn[slot]
+      local stale = Managed(id) and not Wanted(id, loc)
+      if target[slot] == nil and current and StateItem(current) and Leaving(slot) and not stale
+        and Take(id, slot) then
+        target[slot].back = true
+      end
+    end
+  end
+
+  if ns.Mounted() and (manual or ns.db.autoMount) then Assign(ns.db.mountList) end
+  if ns.InWater() and (manual or ns.db.autoWater) then Assign(ns.db.waterList) end
+  if manual or ns.db.autoZone then
+    local here = {}
+    for _, entry in ipairs(ns.db.zoneList) do
+      if ns.ActiveFor(entry, loc) == true then here[#here + 1] = entry end
+    end
+    Assign(here)
+  end
   for _, key in ipairs(loc.list) do Assign(ns.db.sets[key]) end
   KeepInPlace(11, 12)
   KeepInPlace(13, 14)
   KeepInPlace(16, 17)
+  Back()
   if gear then Restore() end
   return target
 end
@@ -333,13 +385,13 @@ local function SameEntry(a, b)
 end
 
 function ns.SetIndex(key, entry)
-  for i, existing in ipairs(ns.db.sets[key] or {}) do
+  for i, existing in ipairs(ns.ListFor(key) or {}) do
     if SameEntry(existing, entry) then return i end
   end
 end
 
 function ns.ToggleSetEntry(key, entry)
-  local set = ns.db.sets[key]
+  local set = ns.ListFor(key)
   local index = ns.SetIndex(key, entry)
   if index then
     table.remove(set, index)
@@ -373,10 +425,18 @@ function ns.SetCandidates(key, includeMissing)
     candidates[#candidates + 1] = c
   end
 
-  for id in pairs(ns.ITEMS) do
-    if ns.Item(id).biomes[key] and (includeMissing or ownedIDs[id]) then Add(id) end
+  if key == "WATER" or key == "MOUNT" then
+    for _, found in ipairs(scan) do
+      if ns.ItemSlots(found.id) then Add(found.id) end
+    end
+  else
+    for id in pairs(ns.ITEMS) do
+      local item = ns.Item(id)
+      local fits = key == "ZONE" and item.zones ~= nil or key ~= "ZONE" and item.biomes[key]
+      if fits and (includeMissing or ownedIDs[id]) then Add(id) end
+    end
   end
-  for _, entry in ipairs(ns.db.sets[key] or {}) do Add(entry) end
+  for _, entry in ipairs(ns.ListFor(key) or {}) do Add(entry) end
 
   table.sort(candidates, function(a, b)
     if a.owned ~= b.owned then return a.owned end
@@ -386,17 +446,34 @@ function ns.SetCandidates(key, includeMissing)
   return candidates
 end
 
-local pending = false
+local pending
+
+local function Remember(target)
+  local char = ns.Character()
+  char.before = char.before or {}
+  for slot = 1, 19 do
+    local found = target[slot]
+    if found then
+      local current = ns.WornItem(slot)
+      if found.back or not StateItem(found.id) then
+        char.before[slot] = nil
+      elseif current and current ~= found.id and not StateItem(current) and char.before[slot] == nil then
+        char.before[slot] = current
+      end
+    end
+  end
+end
 
 function ns.EquipSets(manual)
   if not manual and not ns.db.autoEquip then return end
   if InCombatLockdown and InCombatLockdown() then
     if manual then ns.Print(L.EQUIP_AFTER_COMBAT) end
-    pending = true
+    if pending ~= "manual" then pending = manual and "manual" or "auto" end
     return
   end
-  pending = false
-  local target = ns.EquipPlan()
+  pending = nil
+  local target = ns.EquipPlan(nil, manual)
+  Remember(target)
   local done = {}
   for pass = 1, 2 do
     for slot = 1, 19 do
@@ -421,8 +498,10 @@ ns.OnPlaceChange(function(loc, previous)
 end)
 
 ns.On("PLAYER_REGEN_ENABLED", function()
-  if pending then ns.EquipSets(true) end
+  if pending then ns.EquipSets(pending == "manual") end
 end)
+
+ns.OnStateChange(function() ns.EquipSets(false) end)
 
 local function Refresh()
   ns.RefreshUI()
