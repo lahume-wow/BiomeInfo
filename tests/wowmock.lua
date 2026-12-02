@@ -84,11 +84,116 @@ function WoW.SetPlace(zone, subzone, instance, instanceID)
   WoW.Fire("ZONE_CHANGED_NEW_AREA")
 end
 
+WoW.items = {
+  [19120] = { name = "Rune of the Guard Captain", quality = 3, icon = 101, equipLoc = "INVTYPE_TRINKET" },
+  [11302] = { name = "Uther's Strength", quality = 3, icon = 102, equipLoc = "INVTYPE_TRINKET" },
+  [12930] = { name = "Briarwood Reed", quality = 3, icon = 103, equipLoc = "INVTYPE_TRINKET" },
+  [287043] = { name = "Predaceous Band", quality = 4, icon = 104, equipLoc = "INVTYPE_FINGER" },
+  [270226] = { name = "Golden Banana", quality = 3, icon = 105, equipLoc = "INVTYPE_TRINKET" },
+  [2042] = { name = "Staff of Westfall", quality = 2, icon = 106, equipLoc = "INVTYPE_2HWEAPON" },
+  [6948] = { name = "Hearthstone", quality = 1, icon = 107 },
+  [9999] = { name = "Plain Trinket", quality = 2, icon = 108, equipLoc = "INVTYPE_TRINKET" },
+  [9998] = { name = "Plain Ring", quality = 2, icon = 109, equipLoc = "INVTYPE_FINGER" },
+  [9997] = { name = "Plain Shield", quality = 2, icon = 110, equipLoc = "INVTYPE_SHIELD" },
+}
+WoW.bags = { [0] = {}, [1] = {}, [2] = {}, [3] = {}, [4] = {} }
+WoW.equipped = {}
+WoW.inCombat = false
+WoW.equipCalls = {}
+NUM_BAG_SLOTS = 4
+
+local QUALITY_HEX = { [1] = "ffffffff", [2] = "ff1eff00", [3] = "ff0070dd", [4] = "ffa335ee" }
+local DEFAULT_SLOT = {
+  INVTYPE_TRINKET = 13, INVTYPE_FINGER = 11, INVTYPE_NECK = 2, INVTYPE_CLOAK = 15,
+  INVTYPE_2HWEAPON = 16, INVTYPE_WEAPON = 16, INVTYPE_SHIELD = 17,
+}
+
+function InCombatLockdown() return WoW.inCombat end
+function IsShiftKeyDown() return WoW.shift == true end
+function GetInventoryItemID(unit, slot) if unit == "player" then return WoW.equipped[slot] end end
+C_Container = {
+  GetContainerNumSlots = function(bag) return WoW.bags[bag] and 16 or 0 end,
+  GetContainerItemID = function(bag, slot) return WoW.bags[bag] and WoW.bags[bag][slot] end,
+}
+C_Item = {
+  GetItemInfo = function(id)
+    local it = WoW.items[id]
+    if not it then return nil end
+    return it.name, "|Hitem:" .. id .. "|h[" .. it.name .. "]|h", it.quality, 50, 45, "Armor", "Misc", 1,
+      it.equipLoc or "", it.icon
+  end,
+  GetItemInfoInstant = function(id)
+    local it = WoW.items[id]
+    if not it then return nil end
+    return id, "Armor", "Misc", it.equipLoc or "", it.icon
+  end,
+  GetItemQualityColor = function(q) return 1, 1, 1, QUALITY_HEX[q] or "ffffffff" end,
+  RequestLoadItemDataByID = function() end,
+  EquipItemByName = function(item, slot)
+    WoW.equipCalls[#WoW.equipCalls + 1] = { item = item, slot = slot }
+    WoW.Equip(item, slot)
+  end,
+}
+
+function WoW.Give(id, where)
+  if type(where) == "number" then
+    WoW.equipped[where] = id
+    return
+  end
+  for bag = 0, 4 do
+    for slot = 1, 16 do
+      if not WoW.bags[bag][slot] then
+        WoW.bags[bag][slot] = id
+        return
+      end
+    end
+  end
+end
+
+function WoW.Equip(id, slot)
+  local it = WoW.items[id]
+  slot = slot or (it and DEFAULT_SLOT[it.equipLoc])
+  if not slot then return end
+  for bag = 0, 4 do
+    for s = 1, 16 do
+      if WoW.bags[bag][s] == id then
+        WoW.bags[bag][s] = WoW.equipped[slot]
+        WoW.equipped[slot] = id
+        if it.equipLoc == "INVTYPE_2HWEAPON" and WoW.equipped[17] then
+          WoW.Give(WoW.equipped[17])
+          WoW.equipped[17] = nil
+        end
+        WoW.Fire("PLAYER_EQUIPMENT_CHANGED", slot)
+        WoW.Fire("BAG_UPDATE_DELAYED")
+        return
+      end
+    end
+  end
+end
+
+function WoW.Texts(frame)
+  local out = {}
+  for _, w in ipairs(WoW.frames) do
+    local p, inside = w, false
+    while p do
+      if p == frame then inside = true break end
+      p = p._parent
+    end
+    if inside and w._kind == "FontString" and w._text and w:IsVisible() then out[#out + 1] = w._text end
+  end
+  return (table.concat(out, "\n"):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""))
+end
+
 SlashCmdList = {}
 UISpecialFrames = {}
 
 local Widget = {}
-local meta = { __index = function(_, key) return Widget[key] or function() end end }
+local meta = {
+  __index = function(_, key)
+    if Widget[key] then return Widget[key] end
+    if type(key) == "string" and key:match("^%u") then return function() end end
+  end,
+}
 
 local function New(kind, name, parent)
   local w = setmetatable({ _kind = kind, _name = name, _parent = parent, _scripts = {},
@@ -158,6 +263,15 @@ end
 
 UIParent = New("Frame", "UIParent")
 GameTooltip = New("GameTooltip", "GameTooltip")
+GameTooltip._lines = {}
+function GameTooltip:SetOwner() self._lines = {} end
+function GameTooltip:ClearLines() self._lines = {} end
+function GameTooltip:SetText(text) self._lines = { text } end
+function GameTooltip:AddLine(text) self._lines[#self._lines + 1] = text end
+function WoW.TooltipText(tip)
+  local text = table.concat((tip or GameTooltip)._lines, "\n")
+  return (text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""))
+end
 
 function WoW.Fire(event, ...)
   for _, f in ipairs(WoW.frames) do

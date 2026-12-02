@@ -3,6 +3,12 @@ local L = ns.L
 
 ns.SLASH_ALIASES = { "/biome" }
 
+ns.DEFAULTS.showBiome = true
+ns.DEFAULTS.showItems = true
+ns.DEFAULTS.locked = false
+ns.DEFAULTS.bannerPos = { "TOPRIGHT", "TOPRIGHT", -230, -12 }
+ns.DEFAULTS.itemsPos = { "TOPRIGHT", "TOPRIGHT", -230, -58 }
+
 ns.Migrate(function(db)
   db.greetOnLogin = nil
   db.names = nil
@@ -23,6 +29,10 @@ ns.RegisterCommand("where", function()
 end, L.HELP_WHERE)
 
 ns.DefineOptions(function(o)
+  local refresh = { onChange = function() ns.RefreshUI() end }
   o:Header(L.SECTION_GENERAL)
   o:Checkbox("chatMessages", L.CHAT_MESSAGES, L.CHAT_MESSAGES_TIP)
+  o:Checkbox("showBiome", L.SHOW_BIOME, nil, refresh)
+  o:Checkbox("showItems", L.SHOW_ITEMS, nil, refresh)
+  o:Checkbox("locked", L.LOCK_WINDOWS)
 end)

@@ -11,4 +11,6 @@ Core.lua
 Options.lua
 Data.lua
 Biome.lua
+Equip.lua
+UI.lua
 Main.lua

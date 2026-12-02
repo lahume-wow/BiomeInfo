@@ -165,6 +165,13 @@ Add("enUS", {
   WHERE_SUBZONE = "Subzone: %s",
   WHERE_INSTANCE = "Instance: %s (%s)",
   WHERE_BIOMES = "Biomes of %s: %s",
+  ACTIVE_ITEMS = "Active here",
+  NONE = "None",
+  BANNER_HINT = "Click: show or hide the active items.",
+  SHOW_BIOME = "Show the biome window",
+  SHOW_ITEMS = "Show the active items window",
+  LOCK_WINDOWS = "Lock the windows",
+  NOT_IN_COMBAT = "Not possible in combat.",
 })
 Add("frFR", {
   BIOME_FOREST = "Forêt et prairie",
@@ -183,6 +190,13 @@ Add("frFR", {
   WHERE_SUBZONE = "Sous-zone : %s",
   WHERE_INSTANCE = "Instance : %s (%s)",
   WHERE_BIOMES = "Biomes de %s : %s",
+  ACTIVE_ITEMS = "Actifs ici",
+  NONE = "Aucun",
+  BANNER_HINT = "Clic : affiche ou masque les objets actifs.",
+  SHOW_BIOME = "Afficher la fenêtre du biome",
+  SHOW_ITEMS = "Afficher la fenêtre des objets actifs",
+  LOCK_WINDOWS = "Verrouiller les fenêtres",
+  NOT_IN_COMBAT = "Impossible en combat.",
 })
 Add("deDE", {
   BIOME_FOREST = "Wald und Grasland",
@@ -201,6 +215,13 @@ Add("deDE", {
   WHERE_SUBZONE = "Unterzone: %s",
   WHERE_INSTANCE = "Instanz: %s (%s)",
   WHERE_BIOMES = "Biome von %s: %s",
+  ACTIVE_ITEMS = "Hier aktiv",
+  NONE = "Keine",
+  BANNER_HINT = "Klick: aktive Gegenstände ein- oder ausblenden.",
+  SHOW_BIOME = "Biomfenster anzeigen",
+  SHOW_ITEMS = "Fenster der aktiven Gegenstände anzeigen",
+  LOCK_WINDOWS = "Fenster sperren",
+  NOT_IN_COMBAT = "Im Kampf nicht möglich.",
 })
 Add("esES", {
   BIOME_FOREST = "Bosque y pradera",
@@ -219,6 +240,13 @@ Add("esES", {
   WHERE_SUBZONE = "Subzona: %s",
   WHERE_INSTANCE = "Instancia: %s (%s)",
   WHERE_BIOMES = "Biomas de %s: %s",
+  ACTIVE_ITEMS = "Activos aquí",
+  NONE = "Ninguno",
+  BANNER_HINT = "Clic: muestra u oculta los objetos activos.",
+  SHOW_BIOME = "Mostrar la ventana del bioma",
+  SHOW_ITEMS = "Mostrar la ventana de objetos activos",
+  LOCK_WINDOWS = "Bloquear las ventanas",
+  NOT_IN_COMBAT = "No es posible en combate.",
 })
 Add("itIT", {
   BIOME_FOREST = "Foresta e prateria",
@@ -237,6 +265,13 @@ Add("itIT", {
   WHERE_SUBZONE = "Sottozona: %s",
   WHERE_INSTANCE = "Istanza: %s (%s)",
   WHERE_BIOMES = "Biomi di %s: %s",
+  ACTIVE_ITEMS = "Attivi qui",
+  NONE = "Nessuno",
+  BANNER_HINT = "Clic: mostra o nasconde gli oggetti attivi.",
+  SHOW_BIOME = "Mostra la finestra del bioma",
+  SHOW_ITEMS = "Mostra la finestra degli oggetti attivi",
+  LOCK_WINDOWS = "Blocca le finestre",
+  NOT_IN_COMBAT = "Non possibile in combattimento.",
 })
 Add("ptBR", {
   BIOME_FOREST = "Floresta e campo",
@@ -255,6 +290,13 @@ Add("ptBR", {
   WHERE_SUBZONE = "Subzona: %s",
   WHERE_INSTANCE = "Instância: %s (%s)",
   WHERE_BIOMES = "Biomas de %s: %s",
+  ACTIVE_ITEMS = "Ativos aqui",
+  NONE = "Nenhum",
+  BANNER_HINT = "Clique: mostra ou oculta os itens ativos.",
+  SHOW_BIOME = "Mostrar a janela do bioma",
+  SHOW_ITEMS = "Mostrar a janela de itens ativos",
+  LOCK_WINDOWS = "Travar as janelas",
+  NOT_IN_COMBAT = "Não é possível em combate.",
 })
 Add("ruRU", {
   BIOME_FOREST = "Леса и луга",
@@ -273,6 +315,13 @@ Add("ruRU", {
   WHERE_SUBZONE = "Подзона: %s",
   WHERE_INSTANCE = "Подземелье: %s (%s)",
   WHERE_BIOMES = "Биомы (%s): %s",
+  ACTIVE_ITEMS = "Активны здесь",
+  NONE = "Нет",
+  BANNER_HINT = "Щелчок: показать или скрыть активные предметы.",
+  SHOW_BIOME = "Показывать окно биома",
+  SHOW_ITEMS = "Показывать окно активных предметов",
+  LOCK_WINDOWS = "Закрепить окна",
+  NOT_IN_COMBAT = "Невозможно в бою.",
 })
 Add("koKR", {
   BIOME_FOREST = "숲과 초원",
@@ -291,6 +340,13 @@ Add("koKR", {
   WHERE_SUBZONE = "하위 지역: %s",
   WHERE_INSTANCE = "인스턴스: %s (%s)",
   WHERE_BIOMES = "%s의 생물 군계: %s",
+  ACTIVE_ITEMS = "여기서 활성",
+  NONE = "없음",
+  BANNER_HINT = "클릭: 활성 아이템 표시/숨기기",
+  SHOW_BIOME = "생물 군계 창 표시",
+  SHOW_ITEMS = "활성 아이템 창 표시",
+  LOCK_WINDOWS = "창 잠금",
+  NOT_IN_COMBAT = "전투 중에는 할 수 없습니다.",
 })
 Add("zhCN", {
   BIOME_FOREST = "森林与草原",
@@ -309,6 +365,13 @@ Add("zhCN", {
   WHERE_SUBZONE = "子区域：%s",
   WHERE_INSTANCE = "副本：%s（%s）",
   WHERE_BIOMES = "%s的生态区：%s",
+  ACTIVE_ITEMS = "此处生效",
+  NONE = "无",
+  BANNER_HINT = "点击：显示或隐藏生效的物品。",
+  SHOW_BIOME = "显示生态区窗口",
+  SHOW_ITEMS = "显示生效物品窗口",
+  LOCK_WINDOWS = "锁定窗口",
+  NOT_IN_COMBAT = "战斗中无法进行。",
 })
 Add("zhTW", {
   BIOME_FOREST = "森林與草原",
@@ -327,6 +390,13 @@ Add("zhTW", {
   WHERE_SUBZONE = "子區域：%s",
   WHERE_INSTANCE = "副本：%s（%s）",
   WHERE_BIOMES = "%s的生態區：%s",
+  ACTIVE_ITEMS = "此處生效",
+  NONE = "無",
+  BANNER_HINT = "點擊：顯示或隱藏生效的物品。",
+  SHOW_BIOME = "顯示生態區視窗",
+  SHOW_ITEMS = "顯示生效物品視窗",
+  LOCK_WINDOWS = "鎖定視窗",
+  NOT_IN_COMBAT = "戰鬥中無法進行。",
 })
 
 LOCALES.enGB = LOCALES.enUS
