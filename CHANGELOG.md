@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The window shows the cooldown of items with a Use effect on their icons.
+- Option to note the places with no known biome (off by default). `/biome unknown` shows them in a window to copy
+  and paste in a comment; `/biome unknown clear` empties the list.
+
 ## v1.1.0 - 2026-12-02
 
 - New Zone, Water and Mount lists next to the terrain lists:

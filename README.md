@@ -17,6 +17,7 @@ changes.
 - `/biome` or `/biomeinfo`: open the options (or click the minimap button)
 - `/biome where`: show the current zone, subzone and biomes
 - `/biome equip`: equip the lists of the current biomes
+- `/biome unknown`: show the places with no known biome, to copy (when the option is on)
 - `/biome help`: list the commands
 
 ## Install

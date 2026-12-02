@@ -65,7 +65,12 @@ tests["options: ouverture, case liée au réglage"] = function()
   T.eq(cb:GetChecked(), before)
   env.WoW.Click(cb)
   T.eq(ns.db[cb.key], not before)
-  T.ok(f:GetHeight() > 30 + 24 * #f.checks, "la hauteur doit suivre le contenu")
+  for _, check in ipairs(f.checks) do
+    if check:IsVisible() then
+      local y = select(5, check:GetPoint(1))
+      T.ok(f:GetHeight() >= -y + 24, "la hauteur doit suivre le contenu")
+    end
+  end
 end
 
 tests["options: curseur lié au réglage, clé des cases"] = function()
