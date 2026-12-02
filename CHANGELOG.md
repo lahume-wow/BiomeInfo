@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Six more biome items: Unearthed Barrier (Marsh and Swamp), Mark of Tyranny, The Lion Horn of Stormwind,
+  Darkmoon Card: Heroism, Defender's Grip Stabilizer and Toy Soldier (Stronghold or City).
 - New item lists next to the terrains: Zone (items that work in one zone, such as Staff of Westfall), Water
   (put on while swimming) and Mount (put on while mounted). Each has its own auto-equip checkbox; Water and Zone
   are off by default. When you leave the water or your mount, what you wore before comes back.

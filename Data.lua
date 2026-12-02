@@ -168,6 +168,7 @@ ns.ITEMS = {
   [272060] = { "Relentless Raider's Seal", FOREST },
 
   [12930]  = { "Briarwood Reed", MARSH },
+  [286982] = { "Unearthed Barrier", MARSH },
 
   [277950] = { "Wastewanderer Rations", WASTELAND },
   [11302]  = { "Uther's Strength", WASTELAND, HAUNTED },
@@ -186,6 +187,11 @@ ns.ITEMS = {
   [18469]  = { "Royal Seal of Eldre'Thalas", UNDERGROUND },
 
   [279863] = { "Black Horn Necklace", CITY },
+  [13966]  = { "Mark of Tyranny", CITY },
+  [14557]  = { "The Lion Horn of Stormwind", CITY },
+  [19287]  = { "Darkmoon Card: Heroism", CITY },
+  [272440] = { "Defender's Grip Stabilizer", CITY },
+  [274386] = { "Toy Soldier", CITY },
 
   [249470] = { "Molten Heart of the Mountain", VOLCANIC },
 

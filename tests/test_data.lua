@@ -72,7 +72,9 @@ tests["données: objets"] = function()
       T.ok(#entry >= 2, entry[1] .. " : aucun biome")
     end
   end
-  T.eq(count, 44)
+  T.eq(count, 50)
+  T.eq(ns.ITEMS[286982][2], "MARSH", "Unearthed Barrier : marais")
+  T.eq(ns.ITEMS[13966][2], "CITY", "Mark of Tyranny : ville")
   T.eq(ns.ITEMS[274648], nil, "la Rose du désert ne sert qu'en monture")
 end
 
