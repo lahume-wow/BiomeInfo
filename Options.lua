@@ -6,10 +6,73 @@ local ROW_H = 22
 
 local frame
 local builder
+local builderOptions = {}
 local refreshers = {}
+local layout
+
+local function Objects(f)
+  local set = {}
+  for _, child in ipairs({ f:GetChildren() }) do set[child] = true end
+  for _, region in ipairs({ f:GetRegions() }) do set[region] = true end
+  return set
+end
+
+local function Move(obj, dy, parent)
+  local points = {}
+  for i = 1, obj:GetNumPoints() or 0 do points[i] = { obj:GetPoint(i) } end
+  for _, p in ipairs(points) do
+    if p[2] == nil or p[2] == parent then obj:SetPoint(p[1], parent, p[3], p[4] or 0, (p[5] or 0) + dy) end
+  end
+end
+
+local function Saved(blocks)
+  local total = 0
+  for _, block in ipairs(blocks) do total = total + block.declared - block.height end
+  return total
+end
+
+local function Relayout()
+  if not layout then return end
+  local f = layout.f
+  for _, segment in ipairs(layout.segments) do
+    local shift = Saved(segment.above)
+    if shift ~= segment.shift then
+      for obj in pairs(segment.objects) do Move(obj, shift - segment.shift, f) end
+      segment.shift = shift
+    end
+  end
+  local bottom = layout.top
+  for _, column in ipairs(layout.columns) do
+    bottom = math.min(bottom, column.bottom + Saved(column.blocks))
+  end
+  local height = -bottom + 16
+  if math.abs((f:GetHeight() or 0) - height) < 0.5 then return end
+  local left, top = f:GetLeft(), f:GetTop()
+  f:SetHeight(height)
+  if left and top then
+    f:ClearAllPoints()
+    f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
+  end
+end
 
 local function RefreshAll()
   for _, refresh in ipairs(refreshers) do refresh() end
+  Relayout()
+end
+
+local function CloseSegment(panel)
+  local now = Objects(panel.f)
+  local objects = {}
+  for obj in pairs(now) do
+    if not panel.seen[obj] then objects[obj] = true end
+  end
+  panel.seen = now
+  panel.segment.objects = objects
+  layout.segments[#layout.segments + 1] = panel.segment
+end
+
+local function OpenSegment(panel, above)
+  panel.segment = { above = above, shift = 0 }
 end
 
 local function Trim(text)
@@ -22,10 +85,21 @@ Panel.__index = Panel
 
 function Panel:Space(px) self.y = self.y - (px or 8) end
 
+function Panel:Column()
+  self.bottom = math.min(self.bottom, self.y)
+  CloseSegment(self)
+  self.column.bottom = self.y
+  self.column = { blocks = {} }
+  layout.columns[#layout.columns + 1] = self.column
+  OpenSegment(self, {})
+  self.x = self.x + self.w
+  self.y = self.top
+end
+
 function Panel:Header(text)
   self:Space(6)
   local fs = self.f:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-  fs:SetPoint("TOPLEFT", 16, self.y)
+  fs:SetPoint("TOPLEFT", self.x + 16, self.y)
   fs:SetText(text)
   self.y = self.y - 18
   return fs
@@ -33,23 +107,218 @@ end
 
 function Panel:Hint(text)
   local fs = self.f:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
-  fs:SetPoint("TOPLEFT", 20, self.y)
-  fs:SetWidth(WIDTH - 40)
+  fs:SetPoint("TOPLEFT", self.x + 20, self.y)
+  fs:SetWidth(self.w - 40)
   fs:SetJustifyH("LEFT")
   fs:SetText(text)
-  self.y = self.y - 16
+  self.y = self.y - math.max(16, (fs:GetStringHeight() or 0) + 4)
   return fs
+end
+
+function Panel:Slider(key, label, minValue, maxValue, step, opts)
+  opts = opts or {}
+  local fs = self.f:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+  fs:SetPoint("TOPLEFT", self.x + 20, self.y - 4)
+  fs:SetText(label)
+  local slider = CreateFrame("Slider", nil, self.f, BackdropTemplateMixin and "BackdropTemplate" or nil)
+  slider:SetOrientation("HORIZONTAL")
+  slider:SetSize(120, 16)
+  slider:SetPoint("TOPLEFT", self.x + self.w - 175, self.y - 3)
+  if slider.SetBackdrop then
+    slider:SetBackdrop({
+      bgFile = "Interface\\Buttons\\UI-SliderBar-Background",
+      edgeFile = "Interface\\Buttons\\UI-SliderBar-Border",
+      tile = true, tileSize = 8, edgeSize = 8,
+      insets = { left = 3, right = 3, top = 6, bottom = 6 },
+    })
+  end
+  slider:SetThumbTexture("Interface\\Buttons\\UI-SliderBar-Button-Horizontal")
+  slider:SetMinMaxValues(minValue, maxValue)
+  slider:SetValueStep(step)
+  if slider.SetObeyStepDuringDrag then slider:SetObeyStepDuringDrag(true) end
+  slider.valueText = slider:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+  slider.valueText:SetPoint("LEFT", slider, "RIGHT", 8, 0)
+
+  local format = opts.format or tostring
+  slider:SetScript("OnValueChanged", function(s, value)
+    value = math.floor(value / step + 0.5) * step
+    s.valueText:SetText(format(value))
+    if ns.db[key] ~= value then
+      ns.db[key] = value
+      if opts.onChange then opts.onChange(value) end
+    end
+  end)
+  refreshers[#refreshers + 1] = function()
+    slider:SetValue(ns.db[key])
+    slider.valueText:SetText(format(ns.db[key]))
+  end
+  slider.label = fs
+  self.f.sliders[key] = slider
+  self.y = self.y - 26
+  return slider
+end
+
+function Panel:Choice(key, label, choices, opts)
+  opts = opts or {}
+  local fs = self.f:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+  fs:SetPoint("TOPLEFT", self.x + 20, self.y - 4)
+  fs:SetText(label)
+  local prev = CreateFrame("Button", nil, self.f, "UIPanelButtonTemplate")
+  prev:SetSize(22, 20)
+  prev:SetPoint("TOPLEFT", self.x + self.w - 175, self.y - 1)
+  prev:SetText("<")
+  local value = self.f:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+  value:SetPoint("LEFT", prev, "RIGHT", 4, 0)
+  value:SetWidth(84)
+  value:SetJustifyH("CENTER")
+  local nextButton = CreateFrame("Button", nil, self.f, "UIPanelButtonTemplate")
+  nextButton:SetSize(22, 20)
+  nextButton:SetPoint("LEFT", value, "RIGHT", 4, 0)
+  nextButton:SetText(">")
+
+  local function Index()
+    for i, choice in ipairs(choices) do
+      if choice.value == ns.db[key] then return i end
+    end
+    return 1
+  end
+  local function Refresh() value:SetText(choices[Index()].text) end
+  local function Step(delta)
+    local i = (Index() - 1 + delta) % #choices + 1
+    ns.db[key] = choices[i].value
+    if opts.onChange then opts.onChange(ns.db[key]) end
+    Refresh()
+  end
+  prev:SetScript("OnClick", function() Step(-1) end)
+  nextButton:SetScript("OnClick", function() Step(1) end)
+
+  refreshers[#refreshers + 1] = Refresh
+  local widget = { label = fs, prev = prev, next = nextButton, value = value, Refresh = Refresh }
+  self.f.choices[key] = widget
+  self.y = self.y - 26
+  return widget
+end
+
+function Panel:Dropdown(key, label, choices, opts)
+  opts = opts or {}
+  local visible = opts.rows or 10
+  local rowHeight = 18
+  local fs = self.f:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+  fs:SetPoint("TOPLEFT", self.x + 20, self.y - 4)
+  fs:SetText(label)
+  local button = CreateFrame("Button", nil, self.f, "UIPanelButtonTemplate")
+  button:SetSize(150, 22)
+  button:SetPoint("TOPLEFT", self.x + self.w - 175, self.y - 1)
+
+  local menu = CreateFrame("Frame", nil, self.f, BackdropTemplateMixin and "BackdropTemplate" or nil)
+  menu:SetPoint("TOPLEFT", button, "BOTTOMLEFT", 0, -2)
+  menu:SetFrameStrata("FULLSCREEN_DIALOG")
+  if menu.SetBackdrop then
+    menu:SetBackdrop({
+      bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
+      edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+      tile = true, tileSize = 16, edgeSize = 16,
+      insets = { left = 4, right = 4, top = 4, bottom = 4 },
+    })
+    menu:SetBackdropColor(0, 0, 0, 0.95)
+  end
+  menu:EnableMouse(true)
+  menu:EnableMouseWheel(true)
+  menu:Hide()
+  menu.rows = {}
+
+  local get = opts.get or function() return ns.db[key] end
+  local set = opts.set or function(v) ns.db[key] = v end
+  local list, offset = {}, 0
+  local function Choices()
+    if type(choices) == "function" then return choices() end
+    return choices
+  end
+  local function Current()
+    for i, choice in ipairs(list) do
+      if choice.value == get() then return i end
+    end
+  end
+  local function Refresh()
+    list = Choices()
+    local index = Current()
+    local choice = list[index or 1]
+    button:SetText(choice and choice.text or "")
+  end
+  local function Fill()
+    offset = math.max(0, math.min(offset, #list - visible))
+    for i = 1, visible do
+      local row = menu.rows[i]
+      local choice = list[offset + i]
+      row.value = choice and choice.value
+      if choice then
+        row.text:SetText(choice.text)
+        if opts.preview then opts.preview(row.text, choice) end
+        row.check:SetShown(choice.value == get())
+        row:Show()
+      else
+        row:Hide()
+      end
+    end
+    menu:SetSize(170, math.min(#list, visible) * rowHeight + 10)
+  end
+
+  for i = 1, visible do
+    local row = CreateFrame("Button", nil, menu)
+    row:SetSize(160, rowHeight)
+    row:SetPoint("TOPLEFT", 5, -5 - (i - 1) * rowHeight)
+    row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+    row.check = row:CreateTexture(nil, "ARTWORK")
+    row.check:SetSize(14, 14)
+    row.check:SetPoint("LEFT", 0, 0)
+    row.check:SetTexture("Interface\\Buttons\\UI-CheckBox-Check")
+    row.text = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    row.text:SetPoint("LEFT", 16, 0)
+    row.text:SetPoint("RIGHT", -2, 0)
+    row.text:SetJustifyH("LEFT")
+    row:SetScript("OnClick", function(self)
+      if self.value == nil then return end
+      set(self.value)
+      menu:Hide()
+      Refresh()
+      if opts.onChange then opts.onChange(get()) end
+    end)
+    menu.rows[i] = row
+  end
+
+  local function Open()
+    if menu:IsShown() then
+      menu:Hide()
+      return
+    end
+    list = Choices()
+    offset = (Current() or 1) - 1
+    Fill()
+    menu:Show()
+  end
+  button:SetScript("OnClick", Open)
+  menu:SetScript("OnMouseWheel", function(_, delta)
+    offset = offset - delta
+    Fill()
+  end)
+
+  refreshers[#refreshers + 1] = Refresh
+  local widget = { label = fs, button = button, menu = menu, rows = menu.rows, Refresh = Refresh, Open = Open }
+  self.f.dropdowns[key] = widget
+  self.y = self.y - 26
+  return widget
 end
 
 function Panel:Checkbox(key, label, tooltip, opts)
   opts = opts or {}
   local cb = CreateFrame("CheckButton", nil, self.f, "UICheckButtonTemplate")
   cb:SetSize(24, 24)
-  cb:SetPoint("TOPLEFT", 16 + (opts.indent or 0), self.y)
+  cb:SetPoint("TOPLEFT", self.x + 16 + (opts.indent or 0), self.y)
   local fs = cb:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
   fs:SetPoint("LEFT", cb, "RIGHT", 2, 1)
   fs:SetText(label)
   cb.label = fs
+  cb.key = key
 
   local get = opts.get or function() return ns.db[key] end
   local set = opts.set or function(v) ns.db[key] = v end
@@ -86,8 +355,8 @@ function Panel:List(key, hint, opts)
 
   if hint then self:Hint(hint) end
   local input = CreateFrame("EditBox", nil, self.f, "InputBoxTemplate")
-  input:SetSize(WIDTH - 140, 20)
-  input:SetPoint("TOPLEFT", 24, self.y - 2)
+  input:SetSize(self.w - 140, 20)
+  input:SetPoint("TOPLEFT", self.x + 24, self.y - 2)
   input:SetAutoFocus(false)
   local add = CreateFrame("Button", nil, self.f, "UIPanelButtonTemplate")
   add:SetSize(86, 22)
@@ -96,15 +365,15 @@ function Panel:List(key, hint, opts)
   self.y = self.y - 30
 
   local box = CreateFrame("Frame", nil, self.f)
-  box:SetSize(WIDTH - 40, rows * ROW_H + 8)
-  box:SetPoint("TOPLEFT", 20, self.y)
+  box:SetSize(self.w - 40, rows * ROW_H + 8)
+  box:SetPoint("TOPLEFT", self.x + 20, self.y)
   local bg = box:CreateTexture(nil, "BACKGROUND")
   bg:SetAllPoints()
   bg:SetColorTexture(0, 0, 0, 0.35)
   self.y = self.y - (rows * ROW_H + 8)
 
   local counter = self.f:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
-  counter:SetPoint("TOPLEFT", 22, self.y - 4)
+  counter:SetPoint("TOPLEFT", self.x + 22, self.y - 4)
   self.y = self.y - 20
 
   local lines = {}
@@ -137,7 +406,7 @@ function Panel:List(key, hint, opts)
 
   for i = 1, rows do
     local line = CreateFrame("Button", nil, box)
-    line:SetSize(WIDTH - 48, ROW_H)
+    line:SetSize(self.w - 48, ROW_H)
     line:SetPoint("TOPLEFT", 4, -4 - (i - 1) * ROW_H)
     line.icon = line:CreateTexture(nil, "ARTWORK")
     line.icon:SetSize(18, 18)
@@ -192,10 +461,23 @@ function Panel:List(key, hint, opts)
 end
 
 function Panel:Custom(height, build)
-  local refresh = build(self.f, self.y)
-  if refresh then refreshers[#refreshers + 1] = refresh end
+  local refresh = build(self.f, self.y, self.x)
   self.y = self.y - height
-  return refresh
+  if not refresh then return nil end
+  local block = { declared = height, height = height }
+  local function Run()
+    local current = refresh()
+    if type(current) == "number" then block.height = current end
+    return current
+  end
+  refreshers[#refreshers + 1] = Run
+  CloseSegment(self)
+  self.column.blocks[#self.column.blocks + 1] = block
+  local above = {}
+  for _, b in ipairs(self.segment.above) do above[#above + 1] = b end
+  above[#above + 1] = block
+  OpenSegment(self, above)
+  return Run
 end
 
 local function CreateOptionsFrame()
@@ -215,7 +497,7 @@ local function CreateOptionsFrame()
     close:SetPoint("TOPRIGHT", -4, -4)
   end
   frame = f
-  f.checks, f.lists = {}, {}
+  f.checks, f.lists, f.sliders, f.choices, f.dropdowns = {}, {}, {}, {}, {}
 
   f:SetPoint("CENTER")
   f:SetFrameStrata("DIALOG")
@@ -236,13 +518,24 @@ local function CreateOptionsFrame()
   title:SetText(ns.title .. "  |cff888888" .. ns.VERSION .. "|r")
   f.title = title
 
-  local panel = setmetatable({ f = f, y = -30 }, Panel)
+  local panel = setmetatable({ f = f, x = 0, w = builderOptions.columnWidth or WIDTH, top = -30 }, Panel)
+  panel.y, panel.bottom = panel.top, panel.top
+  panel.column = { blocks = {} }
+  layout = { f = f, top = panel.top, segments = {}, columns = { panel.column } }
+  panel.seen = Objects(f)
+  OpenSegment(panel, {})
   if builder then builder(panel) end
-  f:SetSize(WIDTH, -panel.y + 16)
+  CloseSegment(panel)
+  panel.column.bottom = panel.y
+  panel.bottom = math.min(panel.bottom, panel.y)
+  f:SetSize(panel.x + panel.w, -panel.bottom + 16)
   f:SetScript("OnShow", RefreshAll)
 end
 
-function ns.DefineOptions(fn) builder = fn end
+function ns.DefineOptions(fn, opts)
+  builder = fn
+  builderOptions = opts or {}
+end
 
 function ns.ToggleOptions()
   if not frame then CreateOptionsFrame() end

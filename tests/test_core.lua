@@ -22,8 +22,14 @@ end
 tests["core: réglages par défaut et réglages existants conservés"] = function()
   local _, ns = T.load()
   T.eq(ns.db.chatMessages, true)
-  local _, ns2 = T.load("enUS", { chatMessages = false })
-  T.eq(ns2.db.chatMessages, false, "un réglage du joueur ne doit pas être écrasé")
+  local keys = {}
+  for k, v in pairs(ns.DEFAULTS) do
+    if v == true and k ~= "chatMessages" then keys[#keys + 1] = k end
+  end
+  table.sort(keys)
+  local key = keys[1] or "chatMessages"
+  local _, ns2 = T.load("enUS", { [key] = false })
+  T.eq(ns2.db[key], false, "un réglage du joueur ne doit pas être écrasé")
 end
 
 tests["core: Log masqué si l'option est décochée, Print toujours affiché"] = function()
@@ -55,10 +61,153 @@ tests["options: ouverture, case liée au réglage"] = function()
   T.ok(f and f:IsShown(), "la fenêtre doit être ouverte")
   T.contains(f.title:GetText(), "dev")
   local cb = f.checks[1]
-  T.eq(cb:GetChecked(), true)
+  local before = ns.db[cb.key] and true or false
+  T.eq(cb:GetChecked(), before)
   env.WoW.Click(cb)
-  T.eq(ns.db.chatMessages, false)
+  T.eq(ns.db[cb.key], not before)
   T.ok(f:GetHeight() > 30 + 24 * #f.checks, "la hauteur doit suivre le contenu")
+end
+
+tests["options: curseur lié au réglage, clé des cases"] = function()
+  local _, ns = T.load()
+  local changed
+  ns.DefineOptions(function(o)
+    o:Checkbox("chatMessages", "x")
+    o:Slider("size", "Size", 10, 20, 2, { onChange = function(v) changed = v end })
+    o:Hint("hint")
+  end)
+  ns.db.size = 12
+  ns.ToggleOptions()
+  local f = ns.GetOptionsFrame()
+  T.eq(f.checks[1].key, "chatMessages")
+  local slider = f.sliders.size
+  T.eq(slider:GetValue(), 12)
+  slider:SetValue(15)
+  T.eq(ns.db.size, 16, "arrondi au pas")
+  T.eq(changed, 16)
+  T.eq(slider.valueText:GetText(), "16")
+end
+
+tests["options: sélecteur à flèches et format du curseur"] = function()
+  local env, ns = T.load()
+  local changed
+  ns.DefineOptions(function(o)
+    o:Choice("mode", "Mode", { { value = "a", text = "A" }, { value = "b", text = "B" } },
+      { onChange = function(v) changed = v end })
+    o:Slider("size", "Size", 50, 200, 5, { format = function(v) return v .. "%" end })
+  end)
+  ns.db.mode, ns.db.size = "a", 100
+  ns.ToggleOptions()
+  local f = ns.GetOptionsFrame()
+  local choice = f.choices.mode
+  T.eq(choice.value:GetText(), "A")
+  env.WoW.Click(choice.next)
+  T.eq(ns.db.mode, "b")
+  T.eq(changed, "b")
+  T.eq(choice.value:GetText(), "B")
+  env.WoW.Click(choice.next)
+  T.eq(ns.db.mode, "a", "retour au début")
+  env.WoW.Click(choice.prev)
+  T.eq(ns.db.mode, "b", "en arrière, va à la fin")
+  T.eq(f.sliders.size.valueText:GetText(), "100%")
+end
+
+tests["options: liste déroulante"] = function()
+  local env, ns = T.load()
+  local changed, previewed = nil, 0
+  local choices = {}
+  for i = 1, 12 do choices[i] = { value = "v" .. i, text = "Choice " .. i } end
+  ns.DefineOptions(function(o)
+    o:Dropdown("pick", "Pick", function() return choices end, {
+      rows = 5,
+      onChange = function(v) changed = v end,
+      preview = function() previewed = previewed + 1 end,
+    })
+  end)
+  ns.db.pick = "v8"
+  ns.ToggleOptions()
+  local dropdown = ns.GetOptionsFrame().dropdowns.pick
+  T.eq(dropdown.button:GetText(), "Choice 8")
+  env.WoW.Click(dropdown.button)
+  T.ok(dropdown.menu:IsShown())
+  T.eq(dropdown.rows[1].text:GetText(), "Choice 8", "la liste s'ouvre sur le choix actuel")
+  T.ok(dropdown.rows[1].check:IsShown())
+  T.ok(previewed > 0, "aperçu de chaque ligne")
+  dropdown.menu:GetScript("OnMouseWheel")(dropdown.menu, -5)
+  T.eq(dropdown.rows[1].text:GetText(), "Choice 8", "pas plus loin que la fin")
+  dropdown.menu:GetScript("OnMouseWheel")(dropdown.menu, 2)
+  T.eq(dropdown.rows[1].text:GetText(), "Choice 6")
+  env.WoW.Click(dropdown.rows[2])
+  T.eq(ns.db.pick, "v7")
+  T.eq(changed, "v7")
+  T.ok(not dropdown.menu:IsShown())
+  T.eq(dropdown.button:GetText(), "Choice 7")
+end
+
+tests["options: liste déroulante liée par get et set"] = function()
+  local env, ns = T.load()
+  local stored = { pick = "b" }
+  ns.DefineOptions(function(o)
+    o:Dropdown("other", "Other", { { value = "a", text = "A" }, { value = "b", text = "B" } }, {
+      get = function() return stored.pick end,
+      set = function(v) stored.pick = v end,
+    })
+  end)
+  ns.ToggleOptions()
+  local dropdown = ns.GetOptionsFrame().dropdowns.other
+  T.eq(dropdown.button:GetText(), "B")
+  env.WoW.Click(dropdown.button)
+  T.ok(dropdown.rows[2].check:IsShown())
+  env.WoW.Click(dropdown.rows[1])
+  T.eq(stored.pick, "a")
+  T.eq(ns.db.other, nil, "rien dans les réglages communs")
+  T.eq(dropdown.button:GetText(), "A")
+end
+
+tests["options: élément libre de hauteur variable"] = function()
+  local _, ns = T.load()
+  local height = 100
+  ns.DefineOptions(function(o)
+    o:Checkbox("a", "A")
+    o:Custom(100, function() return function() return height end end)
+    o:Checkbox("b", "B")
+    o:Column()
+    o:Checkbox("c", "C")
+  end)
+  ns.ToggleOptions()
+  local f = ns.GetOptionsFrame()
+  local a, b, c = f.checks[1], f.checks[2], f.checks[3]
+  local function Y(w) return select(5, w:GetPoint(1)) end
+  local ya, yb, yc, full = Y(a), Y(b), Y(c), f:GetHeight()
+  height = 40
+  ns.RefreshOptions()
+  T.eq(Y(b), yb + 60, "les éléments suivants remontent")
+  T.eq(Y(a), ya, "ceux d'avant restent")
+  T.eq(Y(c), yc, "l'autre colonne ne bouge pas")
+  T.eq(f:GetHeight(), full - 60, "la fenêtre suit")
+  height = 120
+  ns.RefreshOptions()
+  T.eq(Y(b), yb - 20)
+  T.eq(f:GetHeight(), full + 20)
+end
+
+tests["options: colonnes"] = function()
+  local _, ns = T.load()
+  local customX
+  ns.DefineOptions(function(o)
+    o:Checkbox("a", "A")
+    o:Checkbox("b", "B")
+    o:Column()
+    o:Checkbox("c", "C")
+    o:Custom(10, function(_, _, x) customX = x end)
+  end, { columnWidth = 200 })
+  ns.ToggleOptions()
+  local f = ns.GetOptionsFrame()
+  T.eq(f:GetWidth(), 400, "deux colonnes de 200")
+  T.eq(f.checks[3]._point[2], 216, "la case suit la colonne")
+  T.eq(f.checks[3]._point[3], f.checks[1]._point[3], "en haut de la colonne")
+  T.eq(customX, 200)
+  T.eq(f:GetHeight(), 30 + 48 + 16, "hauteur de la plus longue colonne")
 end
 
 tests["options: élément libre et liste choisie par get"] = function()
