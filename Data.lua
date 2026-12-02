@@ -173,7 +173,6 @@ ns.ITEMS = {
   [11302]  = { "Uther's Strength", WASTELAND, HAUNTED },
   [20512]  = { "Sanctified Orb", WASTELAND, HAUNTED },
 
-  [274648] = { "The Desert Rose", DESERT },
   [277844] = { "Mirage Mirror", DESERT },
   [286556] = { "Winds of Tanaris", DESERT },
 
@@ -199,4 +198,29 @@ ns.ITEMS = {
   [281598] = { "Rusthowl's Worn Collar", zones = { 616 } },
   [18706]  = { "Arena Master", zones = { "Battle Ring", "The Maul" } },
   [19024]  = { "Arena Grand Master", zones = { "Battle Ring", "The Maul" } },
+}
+
+ns.WATER_ITEMS = {
+  [273084] = { "Cloak of Hermitic Bliss" },
+  [7052]   = { "Azure Silk Belt" },
+  [260308] = { "Hyjal Postal Clasp" },
+  [18411]  = { "Spry Boots" },
+  [220835] = { "First Sergeant's Mail Sabatons" },
+  [223077] = { "Sergeant Major's Mail Sabatons" },
+  [19979]  = { "Hook of the Master Angler" },
+
+  [10506]  = { "Deepdive Helmet" },
+  [9452]   = { "Hydrocane" },
+  [21526]  = { "Band of Icy Depths" },
+  [284699] = { "Still Water Band" },
+  [286646] = { "Gill's Gills" },
+  [286998] = { "Deep Flora Bindings" },
+}
+
+ns.MOUNT_ITEMS = {
+  [11122]  = { "Carrot on a Stick" },
+  [282631] = { "Xorothian Footwraps" },
+  [287010] = { "Outrider's Gloves" },
+  [274648] = { "The Desert Rose", DESERT },
+  [284266] = { "Wintersaber Hide Lined Gloves", zones = { 618 } },
 }

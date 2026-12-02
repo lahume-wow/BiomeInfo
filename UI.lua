@@ -196,8 +196,12 @@ function ns.SectionItems(loc)
   return {
     TERRAIN = Pick(function(id) return Located(id, false) end),
     ZONE = Pick(function(id) return Located(id, true) end),
-    WATER = ns.InWater() and Pick(function(id) return ns.InStateList("WATER", id) end) or {},
-    MOUNT = ns.Mounted() and Pick(function(id) return ns.InStateList("MOUNT", id) end) or {},
+    WATER = ns.InWater() and Pick(function(id)
+      return ns.InStateList("WATER", id) and ns.StateFits(id, loc)
+    end) or {},
+    MOUNT = ns.Mounted() and Pick(function(id)
+      return ns.InStateList("MOUNT", id) and ns.StateFits(id, loc)
+    end) or {},
   }
 end
 

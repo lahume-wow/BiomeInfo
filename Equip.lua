@@ -39,7 +39,7 @@ function ns.ItemDisplay(id)
   if not name then
     if type(id) == "number" then
       Call(C_Item and C_Item.RequestLoadItemDataByID, id)
-      local item = ns.Item(id)
+      local item = ns.Item(id) or ns.StateItem(id)
       name = item and item.name or ("#" .. id)
     else
       name = tostring(id)
@@ -196,15 +196,24 @@ local function Managed(id)
   return ns.Item(id) ~= nil or Listed(id)
 end
 
-local function StateItem(id)
+local function InStateLists(id)
   return InList(ns.db.mountList, id) or InList(ns.db.waterList, id)
 end
 
 local function Wanted(id, loc)
   if ns.ActiveFor(id, loc) == true then return true end
+  if not ns.StateFits(id, loc) then return false end
   if ns.Mounted() and InList(ns.db.mountList, id) then return true end
   if ns.InWater() and InList(ns.db.waterList, id) then return true end
   return false
+end
+
+local function Fitting(list, loc)
+  local here = {}
+  for _, entry in ipairs(list) do
+    if ns.StateFits(entry, loc) then here[#here + 1] = entry end
+  end
+  return here
 end
 
 function ns.InStateList(key, id)
@@ -354,15 +363,15 @@ function ns.EquipPlan(loc, manual)
     for slot, id in pairs(ns.Character().before or {}) do
       local current = worn[slot]
       local stale = Managed(id) and not Wanted(id, loc)
-      if target[slot] == nil and current and StateItem(current) and Leaving(slot) and not stale
+      if target[slot] == nil and current and InStateLists(current) and Leaving(slot) and not stale
         and Take(id, slot) then
         target[slot].back = true
       end
     end
   end
 
-  if ns.Mounted() and (manual or ns.db.autoMount) then Assign(ns.db.mountList) end
-  if ns.InWater() and (manual or ns.db.autoWater) then Assign(ns.db.waterList) end
+  if ns.Mounted() and (manual or ns.db.autoMount) then Assign(Fitting(ns.db.mountList, loc)) end
+  if ns.InWater() and (manual or ns.db.autoWater) then Assign(Fitting(ns.db.waterList, loc)) end
   if manual or ns.db.autoZone then
     local here = {}
     for _, entry in ipairs(ns.db.zoneList) do
@@ -425,7 +434,11 @@ function ns.SetCandidates(key, includeMissing)
     candidates[#candidates + 1] = c
   end
 
-  if key == "WATER" or key == "MOUNT" then
+  local state = key == "WATER" or key == "MOUNT"
+  if state then
+    for id in pairs(key == "WATER" and ns.WATER_ITEMS or ns.MOUNT_ITEMS) do
+      if includeMissing or ownedIDs[id] then Add(id) end
+    end
     for _, found in ipairs(scan) do
       if ns.ItemSlots(found.id) then Add(found.id) end
     end
@@ -438,7 +451,12 @@ function ns.SetCandidates(key, includeMissing)
   end
   for _, entry in ipairs(ns.ListFor(key) or {}) do Add(entry) end
 
+  for _, c in ipairs(candidates) do
+    local item = ns.StateItem(c.id)
+    c.known = not state or (item ~= nil and item.kind == key)
+  end
   table.sort(candidates, function(a, b)
+    if a.known ~= b.known then return a.known end
     if a.owned ~= b.owned then return a.owned end
     if a.name ~= b.name then return a.name < b.name end
     return tostring(a.id) < tostring(b.id)
@@ -455,9 +473,9 @@ local function Remember(target)
     local found = target[slot]
     if found then
       local current = ns.WornItem(slot)
-      if found.back or not StateItem(found.id) then
+      if found.back or not InStateLists(found.id) then
         char.before[slot] = nil
-      elseif current and current ~= found.id and not StateItem(current) and char.before[slot] == nil then
+      elseif current and current ~= found.id and not InStateLists(current) and char.before[slot] == nil then
         char.before[slot] = current
       end
     end

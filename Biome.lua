@@ -147,23 +147,36 @@ function ns.BiomeNames(list, separator)
   return table.concat(names, separator or ", ")
 end
 
-local items
+local items, stateItems
+
+local function Build(id, entry)
+  local set, list = Biomes(entry)
+  return { id = id, name = entry[1], biomes = set, list = list, zones = entry.zones }
+end
 
 function ns.Item(itemID)
   if not items then
     items = {}
-    for id, entry in pairs(ns.ITEMS) do
-      local set, list = Biomes(entry)
-      items[id] = { id = id, name = entry[1], biomes = set, list = list, zones = entry.zones }
-    end
+    for id, entry in pairs(ns.ITEMS) do items[id] = Build(id, entry) end
   end
   return items[itemID]
 end
 
-function ns.ActiveFor(itemID, loc)
-  local item = ns.Item(itemID)
-  if not item then return nil end
-  loc = loc or ns.Location()
+function ns.StateItem(itemID)
+  if not stateItems then
+    stateItems = {}
+    for kind, tbl in pairs({ WATER = ns.WATER_ITEMS, MOUNT = ns.MOUNT_ITEMS }) do
+      for id, entry in pairs(tbl) do
+        local item = Build(id, entry)
+        item.kind = kind
+        stateItems[id] = item
+      end
+    end
+  end
+  return stateItems[itemID]
+end
+
+local function Matches(item, loc)
   if item.zones then
     local here = loc.here
     for _, ref in ipairs(item.zones) do
@@ -178,4 +191,21 @@ function ns.ActiveFor(itemID, loc)
     if loc.biomes[key] then return true, ns.BIOMES[key].name end
   end
   return false
+end
+
+function ns.StateFits(itemID, loc)
+  local item = ns.StateItem(itemID)
+  if not item or (not item.zones and #item.list == 0) then return true end
+  return (Matches(item, loc or ns.Location()))
+end
+
+function ns.ActiveFor(itemID, loc)
+  loc = loc or ns.Location()
+  local item = ns.Item(itemID)
+  if item then return Matches(item, loc) end
+  item = ns.StateItem(itemID)
+  if not item then return nil end
+  local on = item.kind == "MOUNT" and ns.Mounted() or item.kind == "WATER" and ns.InWater()
+  if not on or not ns.StateFits(itemID, loc) then return false end
+  return true, ns.STATES[item.kind].name
 end
