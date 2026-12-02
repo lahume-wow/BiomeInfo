@@ -1,0 +1,181 @@
+local _, ns = ...
+
+local function Text(v)
+  if issecretvalue and issecretvalue(v) then return nil end
+  if type(v) == "string" and v ~= "" then return v end
+end
+ns.Text = Text
+
+local function Key(name)
+  return name and name:lower()
+end
+
+local function AreaName(id)
+  local get = type(id) == "number" and C_Map and C_Map.GetAreaInfo
+  if not get then return nil end
+  local ok, name = pcall(get, id)
+  if ok then return Text(name) end
+end
+
+local function Biomes(entry)
+  local set, list = {}, {}
+  for i = 2, #entry do set[entry[i]] = true end
+  for _, key in ipairs(ns.BIOME_ORDER) do
+    if set[key] then list[#list + 1] = key end
+  end
+  return set, list
+end
+
+local zones, subzones, refNames
+
+local function NamesOf(ref, english)
+  local names = {}
+  local localized = AreaName(ref)
+  if localized then names[#names + 1] = localized end
+  if english and english ~= localized then names[#names + 1] = english end
+  return names
+end
+
+local function Index()
+  if zones then return end
+  zones, subzones, refNames = {}, {}, {}
+  for id, entry in pairs(ns.ZONES) do
+    local set, list = Biomes(entry)
+    refNames[id] = NamesOf(id, entry[1])
+    local place = { id = id, name = refNames[id][1], biomes = set, list = list }
+    for _, name in ipairs(refNames[id]) do zones[Key(name)] = place end
+  end
+  for id, entry in pairs(ns.SUBZONES) do
+    local set, list = Biomes(entry)
+    refNames[id] = NamesOf(id, entry[1])
+    local place = { id = id, name = refNames[id][1], biomes = set, list = list, parent = entry.zone }
+    for _, name in ipairs(refNames[id]) do
+      local key = Key(name)
+      subzones[key] = subzones[key] or {}
+      table.insert(subzones[key], place)
+    end
+  end
+end
+
+local function RefNames(ref)
+  Index()
+  if not refNames[ref] then
+    refNames[ref] = type(ref) == "string" and { ref } or NamesOf(ref)
+  end
+  return refNames[ref]
+end
+
+local function InParent(place, here)
+  if not place.parent then return true end
+  for _, name in ipairs(RefNames(place.parent)) do
+    local key = Key(name)
+    if key == here.zone or key == here.instance then return true end
+  end
+  return false
+end
+
+local function Compute()
+  Index()
+  local zone = Text(GetRealZoneText and GetRealZoneText())
+  local subzone = Text(GetSubZoneText and GetSubZoneText())
+  local instance, instanceID
+  if IsInInstance and IsInInstance() and GetInstanceInfo then
+    local ok, name, _, _, _, _, _, _, id = pcall(GetInstanceInfo)
+    if ok then
+      instance = Text(name)
+      if not (issecretvalue and issecretvalue(id)) then instanceID = id end
+    end
+  end
+
+  local here = { zone = Key(zone), subzone = Key(subzone), instance = Key(instance) }
+  local place
+  for _, candidate in ipairs(here.subzone and subzones[here.subzone] or {}) do
+    if InParent(candidate, here) then
+      place = candidate
+      break
+    end
+  end
+  place = place
+    or (here.subzone and zones[here.subzone])
+    or (here.zone and zones[here.zone])
+    or (here.instance and zones[here.instance])
+
+  return {
+    zone = zone,
+    subzone = subzone,
+    instance = instance,
+    instanceID = instanceID,
+    here = here,
+    place = place,
+    name = place and place.name or subzone or zone or instance,
+    biomes = place and place.biomes or {},
+    list = place and place.list or {},
+  }
+end
+
+local current
+local listeners = {}
+
+function ns.OnPlaceChange(fn)
+  listeners[#listeners + 1] = fn
+end
+
+function ns.RefreshLocation()
+  local previous = current
+  current = Compute()
+  local changed = not previous
+    or previous.place ~= current.place
+    or previous.zone ~= current.zone
+    or previous.subzone ~= current.subzone
+  if changed then
+    for _, fn in ipairs(listeners) do fn(current, previous) end
+  end
+  return current
+end
+
+function ns.Location()
+  return current or ns.RefreshLocation()
+end
+
+for _, event in ipairs({ "PLAYER_ENTERING_WORLD", "ZONE_CHANGED", "ZONE_CHANGED_INDOORS", "ZONE_CHANGED_NEW_AREA" }) do
+  ns.On(event, function() ns.RefreshLocation() end)
+end
+
+function ns.BiomeNames(list, separator)
+  local names = {}
+  for _, key in ipairs(list) do names[#names + 1] = ns.BIOMES[key].name end
+  return table.concat(names, separator or ", ")
+end
+
+local items
+
+function ns.Item(itemID)
+  if not items then
+    items = {}
+    for id, entry in pairs(ns.ITEMS) do
+      local set, list = Biomes(entry)
+      items[id] = { id = id, name = entry[1], biomes = set, list = list, zones = entry.zones }
+    end
+  end
+  return items[itemID]
+end
+
+function ns.ActiveFor(itemID, loc)
+  local item = ns.Item(itemID)
+  if not item then return nil end
+  loc = loc or ns.Location()
+  if item.zones then
+    local here = loc.here
+    for _, ref in ipairs(item.zones) do
+      for _, name in ipairs(RefNames(ref)) do
+        local key = Key(name)
+        if key == here.zone or key == here.subzone or key == here.instance then return true, name end
+      end
+    end
+    return false
+  end
+  for _, key in ipairs(item.list) do
+    if loc.biomes[key] then return true, ns.BIOMES[key].name end
+  end
+  return false
+end

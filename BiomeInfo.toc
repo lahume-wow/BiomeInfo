@@ -9,4 +9,6 @@
 Locales.lua
 Core.lua
 Options.lua
+Data.lua
+Biome.lua
 Main.lua

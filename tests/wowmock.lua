@@ -50,6 +50,40 @@ function hooksecurefunc(a, b, c)
   end
 end
 
+WoW.secrets = {}
+function issecretvalue(v) return v ~= nil and WoW.secrets[v] == true end
+
+WoW.place = { zone = "Elwynn Forest", subzone = "Goldshire" }
+WoW.areaNames = {
+  frFR = {
+    [12] = "Forêt d'Elwynn",
+    [618] = "Berceau-de-l'Hiver",
+    [2255] = "Long-guet",
+    [1581] = "Les Mortemines",
+  },
+}
+C_Map = {
+  GetAreaInfo = function(id)
+    local names = WoW.areaNames[GetLocale()]
+    return names and names[id]
+  end,
+}
+function GetRealZoneText() return WoW.place.zone or "" end
+function GetZoneText() return WoW.place.zone or "" end
+function GetSubZoneText() return WoW.place.subzone or "" end
+function IsInInstance()
+  local inside = WoW.place.instance ~= nil
+  return inside, inside and "party" or "none"
+end
+function GetInstanceInfo()
+  local p = WoW.place
+  return p.instance or p.zone, p.instance and "party" or "none", 0, "", 5, 0, false, p.instanceID or 0
+end
+function WoW.SetPlace(zone, subzone, instance, instanceID)
+  WoW.place = { zone = zone, subzone = subzone, instance = instance, instanceID = instanceID }
+  WoW.Fire("ZONE_CHANGED_NEW_AREA")
+end
+
 SlashCmdList = {}
 UISpecialFrames = {}
 
