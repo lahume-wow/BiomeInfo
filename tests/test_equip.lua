@@ -365,6 +365,8 @@ tests["options: catégories Terrains, Zone, Eau, Monture"] = function()
   local names = {}
   for i, b in ipairs(f.categories) do names[i] = b.text:GetText() end
   T.eq(table.concat(names, " "), "Terrains Zone Water Mount")
+  T.eq(f.priority:GetText(), "Priority: Mount > Water > Zone > Terrains", "fil d'Ariane de la priorité")
+  T.ok(select(5, f.priority:GetPoint(1)) > f.categories[1]._point[3], "au-dessus des catégories")
   T.ok(f.categories[1].line:IsShown(), "Terrains d'abord")
   T.ok(f.setButtons[1]:IsShown())
   T.ok(not f.categoryAuto:IsShown(), "pas de case propre aux terrains")

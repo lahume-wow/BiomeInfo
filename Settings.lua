@@ -9,6 +9,7 @@ local GRID_ROWS = 4
 local LEFT = 18
 
 local CATEGORIES = { "TERRAIN", "ZONE", "WATER", "MOUNT" }
+local PRIORITY = { "MOUNT", "WATER", "ZONE", "TERRAIN" }
 local CATEGORY_NAMES = { TERRAIN = L.CAT_TERRAIN, ZONE = L.CAT_ZONE, WATER = L.CAT_WATER, MOUNT = L.CAT_MOUNT }
 local AUTO = {
   ZONE = { key = "autoZone", label = L.AUTO_ZONE },
@@ -54,9 +55,14 @@ end
 
 local function BuildCategories(parent, y, x)
   local buttons, left = {}, x + LEFT - 4
+  local names = {}
+  for i, key in ipairs(PRIORITY) do names[i] = CATEGORY_NAMES[key] end
+  local priority = parent:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+  priority:SetPoint("TOPLEFT", x + LEFT, y)
+  priority:SetText(L.PRIORITY .. " " .. table.concat(names, " > "))
   for _, key in ipairs(CATEGORIES) do
     local b = TextTab(parent, CATEGORY_NAMES[key])
-    b:SetPoint("TOPLEFT", left, y)
+    b:SetPoint("TOPLEFT", left, y - 16)
     left = left + b:GetWidth() + 4
     b.key = key
     b:SetScript("OnClick", function()
@@ -67,6 +73,7 @@ local function BuildCategories(parent, y, x)
     buttons[#buttons + 1] = b
   end
   Root().categories = buttons
+  Root().priority = priority
   return function()
     for _, b in ipairs(buttons) do
       local current = b.key == category
@@ -414,7 +421,7 @@ ns.DefineOptions(function(o)
   o:Checkbox("autoEquip", L.AUTO_EQUIP, L.AUTO_EQUIP_TIP, { onChange = ns.SetAutoEquip })
   o:Checkbox("gridShowMissing", L.SHOW_MISSING)
   o:Space(6)
-  o:Custom(30, BuildCategories)
+  o:Custom(46, BuildCategories)
   o:Custom(CELL + 30, BuildSelector)
   o:Custom(GRID_ROWS * (CELL + GAP) + 28, function(parent, y, x)
     grid = BuildGrid(parent, y, x)
