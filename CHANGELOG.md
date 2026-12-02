@@ -9,10 +9,15 @@
   mount speed items such as Carrot on a Stick. The Desert Rose (desert only) and Wintersaber Hide Lined Gloves
   (Winterspring only) are put on only there. Their tooltips say whether they are active.
 - The Desert Rose moves from the Desert list to the Mount list, since it only works when mounted.
+- Water options: ignore water completely, set the detection delay (0 to 5 s, 1.5 s by default), and a button
+  to restore the defaults.
 - The window shows a Water or Mount icon next to the biomes, and one section per list: Terrain, Zone, Water,
   Mount.
-- Options in two tabs, Window and Equipment.
+- Options in two tabs, Window and Equipment. A line above the lists shows their priority: Mount > Water > Zone >
+  Terrains.
 - When no biome item works where you are, the window only shows the zone and its biomes.
+- The biomes of a dungeon, raid or battleground now only apply inside it. Outdoor places with the same name,
+  such as the Ruins of Lordaeron above Undercity, take the biomes of their zone.
 
 ## v1.0.0 - 2026-12-02
 
