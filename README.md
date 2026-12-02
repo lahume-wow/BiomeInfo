@@ -8,7 +8,8 @@ changes.
   in your bags and on you that work here. Click the banner to fold the list, click an item to equip it. A button
   in its corner turns automatic equipment on or off.
 - Item tooltips: "Active here" or "Inactive here" on biome items.
-- One equipment list per biome, swapped in when you enter a place of that biome.
+- One equipment list per biome, swapped in when you enter a place of that biome, plus lists for zone items,
+  for swimming and for riding.
 - Default gear: an equipment set per specialization fills the slots of biome items that no longer work here.
 
 ## Commands

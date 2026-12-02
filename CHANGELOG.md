@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- New item lists next to the terrains: Zone (items that work in one zone, such as Staff of Westfall), Water
+  (put on while swimming) and Mount (put on while mounted). Each has its own auto-equip checkbox; Water and Zone
+  are off by default. When you leave the water or your mount, what you wore before comes back.
+- The window shows a Water or Mount icon next to the biomes, and one section per list: Terrain, Zone, Water,
+  Mount.
+- Options in two tabs, Window and Equipment.
 - When no biome item works where you are, the window only shows the zone and its biomes.
 
 ## v1.0.0 - 2026-12-02
