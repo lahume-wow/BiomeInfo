@@ -5,13 +5,15 @@ the biome you are in, lists the biome items in your bags that work here, and can
 changes.
 
 - One small window: the biomes of the current zone or subzone with their icons, and below them the biome items
-  in your bags and on you that work here. Click the banner to fold the list, click an item to equip it.
+  in your bags and on you that work here. Click the banner to fold the list, click an item to equip it. A button
+  in its corner turns automatic equipment on or off.
 - Item tooltips: "Active here" or "Inactive here" on biome items.
-- One equipment list per biome, plus an "Outside biomes" list for the slots they leave free.
+- One equipment list per biome, swapped in when you enter a place of that biome.
+- Default gear: an equipment set per specialization fills the slots of biome items that no longer work here.
 
 ## Commands
 
-- `/biome` or `/biomeinfo`: open the options
+- `/biome` or `/biomeinfo`: open the options (or click the minimap button)
 - `/biome where`: show the current zone, subzone and biomes
 - `/biome equip`: equip the lists of the current biomes
 - `/biome help`: list the commands
