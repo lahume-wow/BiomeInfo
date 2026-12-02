@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- When no biome item works where you are, the window only shows the zone and its biomes.
+
 ## v1.0.0 - 2026-12-02
 
 First release.

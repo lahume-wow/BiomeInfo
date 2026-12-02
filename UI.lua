@@ -563,11 +563,10 @@ local function ListLayout(width, count)
   return math.max(1, math.floor((width - 16 + 4) / step)), step, false, cell
 end
 
-local function Fill(pool, items, width, top, empty)
+local function Fill(pool, items, width, top)
   local _, small, rowHeight, cell = Sizes()
   local perLine, step, names, lineHeight = ListLayout(width, #items)
   local count = #items
-  if count == 0 and empty then count = 1 end
   for i = 1, count do
     local item = items[i]
     local row = Row(pool, i)
@@ -589,16 +588,9 @@ local function Fill(pool, items, width, top, empty)
     row.icon:SetSize(cell - 4, cell - 4)
     ApplyFont(row.text, small)
     row.item = item
-    if item then
-      row.icon:SetTexture(item.icon)
-      row.icon:Show()
-      row.border:SetShown(item.equipped ~= nil)
-      row.text:SetText(item.label)
-    else
-      row.icon:Hide()
-      row.border:Hide()
-      row.text:SetText("|cff808080" .. L.NONE .. "|r")
-    end
+    row.icon:SetTexture(item.icon)
+    row.border:SetShown(item.equipped ~= nil)
+    row.text:SetText(item.label)
     row:Show()
   end
   for i = count + 1, #pool do
@@ -625,12 +617,14 @@ end
 
 local function RefreshList(width)
   local active = ns.ActiveItems()
-  local y = PlaceTitle(list.biomeLabel, list.rule, -2, true)
-  y = Fill(rows, active, width, y, true)
+  local any = #active > 0
+  local y = PlaceTitle(list.biomeLabel, list.rule, -2, any)
+  y = Fill(rows, active, width, y)
   local defaults = ns.db.showDefaultItems and ns.DefaultItems(active) or {}
   local shown = #defaults > 0
   y = PlaceTitle(list.defaultLabel, list.defaultRule, shown and y - 6 or y, shown)
-  y = Fill(defaultRows, defaults, width, y, false)
+  y = Fill(defaultRows, defaults, width, y)
+  if not any then return 0 end
   return -y + 6
 end
 

@@ -512,11 +512,23 @@ tests["liste: suit le changement de lieu"] = function()
   T.ok(not env.WoW.Texts(ns.GetItemsFrame()):find("Rune of the Guard Captain", 1, true))
 end
 
-tests["liste: vide"] = function()
+tests["liste: aucun objet actif, pas de section Biome"] = function()
   local env, ns = Load()
   local f = ns.GetItemsFrame()
-  T.eq(f.rows[1].item, nil)
-  T.contains(env.WoW.Texts(f), "No active items here")
+  local frame, banner = ns.GetFrame(), ns.GetBanner()
+  T.ok(not f.biomeLabel:IsShown(), "pas de titre Biome")
+  T.ok(not f.rule:IsShown())
+  T.ok(not f.rows[1] or not f.rows[1]:IsShown(), "aucune ligne")
+  T.eq(env.WoW.Texts(f), "")
+  T.eq(frame:GetHeight(), banner:GetHeight(), "la fenêtre se réduit au bandeau")
+  env.WoW.Give(19120)
+  env.WoW.Fire("BAG_UPDATE_DELAYED")
+  T.ok(f.biomeLabel:IsShown(), "un objet actif : la section revient")
+  T.ok(frame:GetHeight() > banner:GetHeight())
+  env.WoW.SetPlace("Durotar", "Razor Hill")
+  T.ok(not f.biomeLabel:IsShown(), "plus actif ici : la section disparaît")
+  T.ok(not f.rows[1]:IsShown())
+  T.eq(frame:GetHeight(), banner:GetHeight())
 end
 
 local CHAR = "Testchar-Testrealm"
@@ -532,8 +544,6 @@ tests["liste: section Par défaut avec l'ensemble de la spécialisation"] = func
   local env, ns = Load("enUS", { characters = { [CHAR] = { specs = { { set = "Daily" } } } } })
   local f = ns.GetItemsFrame()
   T.ok(not f.defaultLabel:IsShown(), "sans ensemble : pas de section")
-  T.ok(f.biomeLabel:IsShown(), "titre des objets du biome")
-  T.eq(f.biomeLabel:GetText(), "Biome")
   AddSets(env)
   env.WoW.Give(9999, 13)
   env.WoW.Give(9996)
@@ -544,6 +554,8 @@ tests["liste: section Par défaut avec l'ensemble de la spécialisation"] = func
   env.WoW.Fire("BAG_UPDATE_DELAYED")
   T.ok(f.defaultLabel:IsShown())
   T.eq(f.defaultLabel:GetText(), "Default")
+  T.ok(f.biomeLabel:IsShown(), "titre des objets du biome")
+  T.eq(f.biomeLabel:GetText(), "Biome")
   local function Shown()
     local ids = {}
     for _, row in ipairs(f.defaultRows) do
