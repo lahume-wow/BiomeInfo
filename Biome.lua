@@ -199,6 +199,17 @@ function ns.StateFits(itemID, loc)
   return (Matches(item, loc or ns.Location()))
 end
 
+local function Condition(item)
+  local label = ns.STATES[item.kind].name
+  if item.zones then
+    local names = {}
+    for _, ref in ipairs(item.zones) do names[#names + 1] = RefNames(ref)[1] end
+    return label .. ", " .. table.concat(names, ", ")
+  end
+  if #item.list > 0 then return label .. ", " .. ns.BiomeNames(item.list) end
+  return label
+end
+
 function ns.ActiveFor(itemID, loc)
   loc = loc or ns.Location()
   local item = ns.Item(itemID)
@@ -206,6 +217,5 @@ function ns.ActiveFor(itemID, loc)
   item = ns.StateItem(itemID)
   if not item then return nil end
   local on = item.kind == "MOUNT" and ns.Mounted() or item.kind == "WATER" and ns.InWater()
-  if not on or not ns.StateFits(itemID, loc) then return false end
-  return true, ns.STATES[item.kind].name
+  return (on and ns.StateFits(itemID, loc)) and true or false, Condition(item)
 end

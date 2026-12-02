@@ -47,6 +47,24 @@ ns.Migrate(function(db)
   if type(db.sets) == "table" then db.sets.DEFAULT = nil end
 end)
 
+ns.Migrate(function(db)
+  if type(db.sets) ~= "table" then return end
+  for field, known in pairs({ mountList = ns.MOUNT_ITEMS, waterList = ns.WATER_ITEMS }) do
+    for _, list in pairs(db.sets) do
+      for i = #list, 1, -1 do
+        local id = list[i]
+        if known[id] then
+          table.remove(list, i)
+          db[field] = db[field] or {}
+          local listed = false
+          for _, entry in ipairs(db[field]) do listed = listed or entry == id end
+          if not listed then table.insert(db[field], id) end
+        end
+      end
+    end
+  end
+end)
+
 function ns.DefaultCommand() ns.ToggleOptions() end
 
 ns.RegisterCommand("where", function()

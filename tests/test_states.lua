@@ -201,12 +201,30 @@ end
 
 tests["infobulle: objet de monture actif en monture"] = function()
   local env = T.load()
-  T.eq(env.WoW.ItemTooltip(11122), "Inactive here")
+  T.eq(env.WoW.ItemTooltip(11122), "Inactive here (Mount)")
+  T.eq(env.WoW.ItemTooltip(274648), "Inactive here (Mount, Desert)", "la condition est dite")
   Mount(env, true)
   T.eq(env.WoW.ItemTooltip(11122), "Active here (Mount)")
-  T.eq(env.WoW.ItemTooltip(274648), "Inactive here", "Rose du désert hors du désert")
+  T.eq(env.WoW.ItemTooltip(274648), "Inactive here (Mount, Desert)", "en monture hors du désert")
   env.WoW.SetPlace("Durotar", "Razor Hill")
-  T.eq(env.WoW.ItemTooltip(274648), "Active here (Mount)")
+  T.eq(env.WoW.ItemTooltip(274648), "Active here (Mount, Desert)")
+  T.eq(env.WoW.ItemTooltip(284266), "Inactive here (Mount, Winterspring)", "condition de zone")
+  T.eq(env.WoW.ItemTooltip(19120), "Inactive here", "objet de terrain : inchangé")
+end
+
+tests["migration: objet de monture rangé dans une liste de terrain"] = function()
+  local _, ns = T.load("enUS", { sets = { DESERT = { 274648, 277844 }, FOREST = { 7052 } }, mountList = { 11122 } })
+  T.eq(#ns.db.sets.DESERT, 1, "la Rose du désert quitte la liste Désert")
+  T.eq(ns.db.sets.DESERT[1], 277844, "les vrais objets de terrain restent")
+  T.eq(table.concat(ns.db.mountList, " "), "11122 274648", "elle rejoint la liste Monture")
+  T.eq(#ns.db.sets.FOREST, 0)
+  T.eq(ns.db.waterList[1], 7052, "un objet d'eau rejoint la liste Eau")
+end
+
+tests["migration: rien à déplacer pour une nouvelle installation"] = function()
+  local _, ns = T.load()
+  T.eq(#ns.db.mountList, 0)
+  T.eq(#ns.db.waterList, 0)
 end
 
 tests["options: objets connus d'eau et de monture en tête de grille"] = function()

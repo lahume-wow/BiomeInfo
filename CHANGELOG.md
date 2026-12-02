@@ -10,7 +10,9 @@
 - The Water and Mount lists only offer the items that matter: swim speed and underwater breathing items, and
   mount speed items such as Carrot on a Stick. The Desert Rose (desert only) and Wintersaber Hide Lined Gloves
   (Winterspring only) are put on only there. Their tooltips say whether they are active.
-- The Desert Rose moves from the Desert list to the Mount list, since it only works when mounted.
+- The Desert Rose moves from the Desert list to the Mount list, since it only works when mounted in deserts. If
+  you had put it in your Desert list, it moves to your Mount list on its own.
+- Tooltips of water and mount items say when they work, for example "Inactive here (Mount, Desert)".
 - Water options: ignore water completely, set the detection delay (0 to 5 s, 1.5 s by default), and a button
   to restore the defaults.
 - The window shows a Water or Mount icon next to the biomes, and one section per list: Terrain, Zone, Water,

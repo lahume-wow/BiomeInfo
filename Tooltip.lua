@@ -5,6 +5,7 @@ function ns.TooltipLine(itemID)
   local active, why = ns.ActiveFor(itemID)
   if active == nil then return nil end
   if active then return "|cff40c040" .. L.ACTIVE_HERE:format(why) .. "|r" end
+  if why then return "|cff808080" .. L.INACTIVE_FOR:format(why) .. "|r" end
   return "|cff808080" .. L.INACTIVE_HERE .. "|r"
 end
 
