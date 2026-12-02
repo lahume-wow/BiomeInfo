@@ -13,4 +13,5 @@ Data.lua
 Biome.lua
 Equip.lua
 UI.lua
+Tooltip.lua
 Main.lua

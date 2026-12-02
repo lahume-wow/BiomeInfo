@@ -268,6 +268,22 @@ function GameTooltip:SetOwner() self._lines = {} end
 function GameTooltip:ClearLines() self._lines = {} end
 function GameTooltip:SetText(text) self._lines = { text } end
 function GameTooltip:AddLine(text) self._lines[#self._lines + 1] = text end
+Enum = { TooltipDataType = { Item = 0 } }
+TooltipDataProcessor = { postCalls = {} }
+function TooltipDataProcessor.AddTooltipPostCall(kind, fn)
+  table.insert(TooltipDataProcessor.postCalls, { kind = kind, fn = fn })
+end
+function WoW.ItemTooltip(id)
+  local it = WoW.items[id]
+  GameTooltip._lines = { it and it.name or ("item " .. tostring(id)) }
+  for _, call in ipairs(TooltipDataProcessor.postCalls) do
+    if call.kind == Enum.TooltipDataType.Item then call.fn(GameTooltip, { id = id }) end
+  end
+  local extra = {}
+  for i = 2, #GameTooltip._lines do extra[#extra + 1] = GameTooltip._lines[i] end
+  return (table.concat(extra, "\n"):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""))
+end
+
 function WoW.TooltipText(tip)
   local text = table.concat((tip or GameTooltip)._lines, "\n")
   return (text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""))

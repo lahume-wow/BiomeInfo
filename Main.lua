@@ -6,6 +6,7 @@ ns.SLASH_ALIASES = { "/biome" }
 ns.DEFAULTS.showBiome = true
 ns.DEFAULTS.showItems = true
 ns.DEFAULTS.locked = false
+ns.DEFAULTS.tooltip = true
 ns.DEFAULTS.bannerPos = { "TOPRIGHT", "TOPRIGHT", -230, -12 }
 ns.DEFAULTS.itemsPos = { "TOPRIGHT", "TOPRIGHT", -230, -58 }
 
@@ -35,4 +36,5 @@ ns.DefineOptions(function(o)
   o:Checkbox("showBiome", L.SHOW_BIOME, nil, refresh)
   o:Checkbox("showItems", L.SHOW_ITEMS, nil, refresh)
   o:Checkbox("locked", L.LOCK_WINDOWS)
+  o:Checkbox("tooltip", L.TOOLTIP_OPTION)
 end)

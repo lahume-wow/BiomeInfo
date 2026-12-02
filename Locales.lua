@@ -172,6 +172,9 @@ Add("enUS", {
   SHOW_ITEMS = "Show the active items window",
   LOCK_WINDOWS = "Lock the windows",
   NOT_IN_COMBAT = "Not possible in combat.",
+  ACTIVE_HERE = "Active here (%s)",
+  INACTIVE_HERE = "Inactive here",
+  TOOLTIP_OPTION = "Biome line in item tooltips",
 })
 Add("frFR", {
   BIOME_FOREST = "Forêt et prairie",
@@ -197,6 +200,9 @@ Add("frFR", {
   SHOW_ITEMS = "Afficher la fenêtre des objets actifs",
   LOCK_WINDOWS = "Verrouiller les fenêtres",
   NOT_IN_COMBAT = "Impossible en combat.",
+  ACTIVE_HERE = "Actif ici (%s)",
+  INACTIVE_HERE = "Inactif ici",
+  TOOLTIP_OPTION = "Ligne de biome dans l'infobulle des objets",
 })
 Add("deDE", {
   BIOME_FOREST = "Wald und Grasland",
@@ -222,6 +228,9 @@ Add("deDE", {
   SHOW_ITEMS = "Fenster der aktiven Gegenstände anzeigen",
   LOCK_WINDOWS = "Fenster sperren",
   NOT_IN_COMBAT = "Im Kampf nicht möglich.",
+  ACTIVE_HERE = "Hier aktiv (%s)",
+  INACTIVE_HERE = "Hier inaktiv",
+  TOOLTIP_OPTION = "Biomzeile in Gegenstandstooltips",
 })
 Add("esES", {
   BIOME_FOREST = "Bosque y pradera",
@@ -247,6 +256,9 @@ Add("esES", {
   SHOW_ITEMS = "Mostrar la ventana de objetos activos",
   LOCK_WINDOWS = "Bloquear las ventanas",
   NOT_IN_COMBAT = "No es posible en combate.",
+  ACTIVE_HERE = "Activo aquí (%s)",
+  INACTIVE_HERE = "Inactivo aquí",
+  TOOLTIP_OPTION = "Línea de bioma en la descripción de los objetos",
 })
 Add("itIT", {
   BIOME_FOREST = "Foresta e prateria",
@@ -272,6 +284,9 @@ Add("itIT", {
   SHOW_ITEMS = "Mostra la finestra degli oggetti attivi",
   LOCK_WINDOWS = "Blocca le finestre",
   NOT_IN_COMBAT = "Non possibile in combattimento.",
+  ACTIVE_HERE = "Attivo qui (%s)",
+  INACTIVE_HERE = "Inattivo qui",
+  TOOLTIP_OPTION = "Riga del bioma nei tooltip degli oggetti",
 })
 Add("ptBR", {
   BIOME_FOREST = "Floresta e campo",
@@ -297,6 +312,9 @@ Add("ptBR", {
   SHOW_ITEMS = "Mostrar a janela de itens ativos",
   LOCK_WINDOWS = "Travar as janelas",
   NOT_IN_COMBAT = "Não é possível em combate.",
+  ACTIVE_HERE = "Ativo aqui (%s)",
+  INACTIVE_HERE = "Inativo aqui",
+  TOOLTIP_OPTION = "Linha de bioma na dica dos itens",
 })
 Add("ruRU", {
   BIOME_FOREST = "Леса и луга",
@@ -322,6 +340,9 @@ Add("ruRU", {
   SHOW_ITEMS = "Показывать окно активных предметов",
   LOCK_WINDOWS = "Закрепить окна",
   NOT_IN_COMBAT = "Невозможно в бою.",
+  ACTIVE_HERE = "Активен здесь (%s)",
+  INACTIVE_HERE = "Неактивен здесь",
+  TOOLTIP_OPTION = "Строка биома в подсказках предметов",
 })
 Add("koKR", {
   BIOME_FOREST = "숲과 초원",
@@ -347,6 +368,9 @@ Add("koKR", {
   SHOW_ITEMS = "활성 아이템 창 표시",
   LOCK_WINDOWS = "창 잠금",
   NOT_IN_COMBAT = "전투 중에는 할 수 없습니다.",
+  ACTIVE_HERE = "여기서 활성 (%s)",
+  INACTIVE_HERE = "여기서 비활성",
+  TOOLTIP_OPTION = "아이템 툴팁에 생물 군계 표시",
 })
 Add("zhCN", {
   BIOME_FOREST = "森林与草原",
@@ -372,6 +396,9 @@ Add("zhCN", {
   SHOW_ITEMS = "显示生效物品窗口",
   LOCK_WINDOWS = "锁定窗口",
   NOT_IN_COMBAT = "战斗中无法进行。",
+  ACTIVE_HERE = "此处生效（%s）",
+  INACTIVE_HERE = "此处未生效",
+  TOOLTIP_OPTION = "在物品提示中显示生态区",
 })
 Add("zhTW", {
   BIOME_FOREST = "森林與草原",
@@ -397,6 +424,9 @@ Add("zhTW", {
   SHOW_ITEMS = "顯示生效物品視窗",
   LOCK_WINDOWS = "鎖定視窗",
   NOT_IN_COMBAT = "戰鬥中無法進行。",
+  ACTIVE_HERE = "此處生效（%s）",
+  INACTIVE_HERE = "此處未生效",
+  TOOLTIP_OPTION = "在物品提示中顯示生態區",
 })
 
 LOCALES.enGB = LOCALES.enUS
