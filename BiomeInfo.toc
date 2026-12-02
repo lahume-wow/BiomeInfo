@@ -26,6 +26,7 @@ State.lua
 Equip.lua
 UI.lua
 Minimap.lua
+Report.lua
 Tooltip.lua
 Settings.lua
 Main.lua

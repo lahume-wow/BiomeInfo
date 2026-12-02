@@ -415,6 +415,10 @@ ns.DefineOptions(function(o)
   o:Slider("fontSize", L.FONT_SIZE, 8, 20, 1, refresh)
   o:Slider("scale", L.SCALE, 50, 200, 5, { onChange = refresh.onChange, format = percent })
   o:Slider("bgTransparency", L.BG_TRANSPARENCY, 0, 100, 5, { onChange = refresh.onChange, format = percent })
+  o:Header(L.SECTION_REPORT)
+  o:Checkbox("reportUnknown", L.REPORT_UNKNOWN, L.REPORT_UNKNOWN_TIP, {
+    onChange = function(on) if on then ns.NoteUnknownPlace() end end,
+  })
 
   o:Tab(L.SECTION_EQUIPMENT)
   o:Header(L.SECTION_LISTS)
