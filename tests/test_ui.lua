@@ -54,14 +54,35 @@ tests["bandeau: clic sur la liste, rouage sur les options"] = function()
   T.ok(ns.GetOptionsFrame():IsShown())
 end
 
-tests["bandeau: masqué par l'option"] = function()
+tests["fenêtre: masquée par l'option"] = function()
   local env, ns = T.load()
   ns.ToggleOptions()
   env.WoW.Click(ns.GetOptionsFrame().checks[2])
   T.eq(ns.db.showBiome, false)
-  T.ok(not ns.GetBanner():IsShown())
+  T.ok(not ns.GetFrame():IsShown())
   local _, ns2 = T.load("enUS", { showBiome = false })
-  T.ok(not ns2.GetBanner():IsShown())
+  T.ok(not ns2.GetFrame():IsShown())
+end
+
+tests["fenêtre: une seule, la liste se replie sous le bandeau"] = function()
+  local env, ns = T.load()
+  env.WoW.Give(19120)
+  env.WoW.Give(287043)
+  env.WoW.Fire("BAG_UPDATE_DELAYED")
+  local f = ns.GetFrame()
+  T.eq(ns.GetBanner():GetParent(), f)
+  T.eq(ns.GetItemsFrame():GetParent(), f)
+  local _, open = f:GetSize()
+  T.ok(open > 40 + 2 * 20, "bandeau + deux lignes")
+  env.WoW.Click(ns.GetBanner())
+  local _, closed = f:GetSize()
+  T.eq(closed, 40, "repliée : le bandeau seul")
+  T.ok(f:IsShown())
+end
+
+tests["fenêtre: ancienne position de la liste retirée"] = function()
+  local _, ns = T.load("enUS", { itemsPos = { "TOPRIGHT", "TOPRIGHT", -230, -58 } })
+  T.eq(ns.db.itemsPos, nil)
 end
 
 tests["liste: objets actifs des sacs et équipés"] = function()
@@ -96,7 +117,7 @@ tests["liste: vide"] = function()
   local env, ns = T.load()
   local f = ns.GetItemsFrame()
   T.eq(f.rows[1].item, nil)
-  T.contains(env.WoW.Texts(f), "None")
+  T.contains(env.WoW.Texts(f), "No active items here")
 end
 
 tests["liste: clic équipe, sauf en combat"] = function()

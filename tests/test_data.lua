@@ -19,6 +19,19 @@ tests["données: les dix biomes ont un nom traduit et une icône"] = function()
   T.eq(ns.BIOMES.CITY.name, "Place forte ou ville")
 end
 
+tests["données: chaque icône existe dans Media"] = function()
+  local _, ns = T.load()
+  local icons = { ns.UNKNOWN_ICON }
+  for _, key in ipairs(ns.BIOME_ORDER) do icons[#icons + 1] = ns.BIOMES[key].icon end
+  for _, icon in ipairs(icons) do
+    local file = icon:match("\\Media\\(.+)$")
+    T.ok(file, icon .. " : pas dans Media")
+    local f = io.open("Media/" .. file .. ".tga", "rb")
+    T.ok(f, "Media/" .. file .. ".tga introuvable")
+    f:close()
+  end
+end
+
 tests["données: zones"] = function()
   local _, ns = T.load()
   local seen = {}

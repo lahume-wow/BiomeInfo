@@ -9,13 +9,13 @@ ns.DEFAULTS.locked = false
 ns.DEFAULTS.tooltip = true
 ns.DEFAULTS.autoEquip = false
 ns.DEFAULTS.bannerPos = { "TOPRIGHT", "TOPRIGHT", -230, -12 }
-ns.DEFAULTS.itemsPos = { "TOPRIGHT", "TOPRIGHT", -230, -58 }
 ns.DEFAULTS.sets = { DEFAULT = {} }
 for _, key in ipairs(ns.BIOME_ORDER) do ns.DEFAULTS.sets[key] = {} end
 
 ns.Migrate(function(db)
   db.greetOnLogin = nil
   db.names = nil
+  db.itemsPos = nil
 end)
 
 function ns.DefaultCommand() ns.ToggleOptions() end
@@ -36,7 +36,7 @@ ns.RegisterCommand("equip", function() ns.EquipSets(true) end, L.HELP_EQUIP)
 
 local SET_KEYS = { "DEFAULT" }
 for _, key in ipairs(ns.BIOME_ORDER) do SET_KEYS[#SET_KEYS + 1] = key end
-local SET_ICONS = { DEFAULT = "Interface\\Icons\\INV_Misc_Map_01" }
+local SET_ICONS = { DEFAULT = ns.UNKNOWN_ICON }
 
 local function SetName(key)
   return key == "DEFAULT" and L.OUTSIDE_BIOMES or ns.BIOMES[key].name
@@ -68,7 +68,6 @@ local function SelectorButton(parent, key, x, y, select)
   b.icon:SetPoint("TOPLEFT", 2, -2)
   b.icon:SetPoint("BOTTOMRIGHT", -2, 2)
   b.icon:SetTexture(SET_ICONS[key] or ns.BIOMES[key].icon)
-  b.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
   b.key = key
   b:SetScript("OnClick", function() select(key) end)
   b:SetScript("OnEnter", function(self)

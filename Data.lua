@@ -1,25 +1,29 @@
-local _, ns = ...
+local ADDON_NAME, ns = ...
 local L = ns.L
 
 local FOREST, MARSH, WASTELAND, DESERT, SNOWY = "FOREST", "MARSH", "WASTELAND", "DESERT", "SNOWY"
 local MOUNTAIN, HAUNTED, UNDERGROUND, CITY, VOLCANIC = "MOUNTAIN", "HAUNTED", "UNDERGROUND", "CITY", "VOLCANIC"
 
+local function Icon(key)
+  return "Interface\\AddOns\\" .. ADDON_NAME .. "\\Media\\Biome_" .. key
+end
+
 ns.BIOME_ORDER = { FOREST, MARSH, WASTELAND, DESERT, SNOWY, MOUNTAIN, HAUNTED, UNDERGROUND, CITY, VOLCANIC }
 
 ns.BIOMES = {
-  FOREST      = { name = L.BIOME_FOREST,      icon = "Interface\\Icons\\Spell_Nature_ProtectionformNature" },
-  MARSH       = { name = L.BIOME_MARSH,       icon = "Interface\\Icons\\Ability_Hunter_Pet_Crocolisk" },
-  WASTELAND   = { name = L.BIOME_WASTELAND,   icon = "Interface\\Icons\\Ability_Hunter_Pet_Vulture" },
-  DESERT      = { name = L.BIOME_DESERT,      icon = "Interface\\Icons\\Ability_Hunter_Pet_Scorpid" },
-  SNOWY       = { name = L.BIOME_SNOWY,       icon = "Interface\\Icons\\Spell_Frost_FrostNova" },
-  MOUNTAIN    = { name = L.BIOME_MOUNTAIN,    icon = "Interface\\Icons\\Ability_Mount_MountainRam" },
-  HAUNTED     = { name = L.BIOME_HAUNTED,     icon = "Interface\\Icons\\Spell_Shadow_RaiseDead" },
-  UNDERGROUND = { name = L.BIOME_UNDERGROUND, icon = "Interface\\Icons\\Trade_Mining" },
-  CITY        = { name = L.BIOME_CITY,        icon = "Interface\\Icons\\INV_Crown_01" },
-  VOLCANIC    = { name = L.BIOME_VOLCANIC,    icon = "Interface\\Icons\\Spell_Fire_Volcano" },
+  FOREST      = { name = L.BIOME_FOREST,      icon = Icon(FOREST) },
+  MARSH       = { name = L.BIOME_MARSH,       icon = Icon(MARSH) },
+  WASTELAND   = { name = L.BIOME_WASTELAND,   icon = Icon(WASTELAND) },
+  DESERT      = { name = L.BIOME_DESERT,      icon = Icon(DESERT) },
+  SNOWY       = { name = L.BIOME_SNOWY,       icon = Icon(SNOWY) },
+  MOUNTAIN    = { name = L.BIOME_MOUNTAIN,    icon = Icon(MOUNTAIN) },
+  HAUNTED     = { name = L.BIOME_HAUNTED,     icon = Icon(HAUNTED) },
+  UNDERGROUND = { name = L.BIOME_UNDERGROUND, icon = Icon(UNDERGROUND) },
+  CITY        = { name = L.BIOME_CITY,        icon = Icon(CITY) },
+  VOLCANIC    = { name = L.BIOME_VOLCANIC,    icon = Icon(VOLCANIC) },
 }
 
-ns.UNKNOWN_ICON = "Interface\\Icons\\INV_Misc_QuestionMark"
+ns.UNKNOWN_ICON = Icon("DEFAULT")
 
 ns.ZONES = {
   [36]    = { "Alterac Mountains", SNOWY, MOUNTAIN },
