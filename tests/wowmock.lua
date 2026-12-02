@@ -154,6 +154,13 @@ function WoW.Equip(id, slot)
   local it = WoW.items[id]
   slot = slot or (it and DEFAULT_SLOT[it.equipLoc])
   if not slot then return end
+  for from = 1, 19 do
+    if WoW.equipped[from] == id and from ~= slot then
+      WoW.equipped[from], WoW.equipped[slot] = WoW.equipped[slot], id
+      WoW.Fire("PLAYER_EQUIPMENT_CHANGED", slot)
+      return
+    end
+  end
   for bag = 0, 4 do
     for s = 1, 16 do
       if WoW.bags[bag][s] == id then

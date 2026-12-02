@@ -2,8 +2,18 @@
 ## Title: BiomeInfo
 ## Notes: Current biome, active biome items and automatic gear swap.
 ## Notes-frFR: Biome actuel, objets de biome actifs et changement d'équipement automatique.
+## Notes-deDE: Aktuelles Biom, aktive Biom-Gegenstände und automatischer Ausrüstungswechsel.
+## Notes-esES: Bioma actual, objetos de bioma activos y cambio de equipo automático.
+## Notes-esMX: Bioma actual, objetos de bioma activos y cambio de equipo automático.
+## Notes-itIT: Bioma attuale, oggetti di bioma attivi e cambio automatico dell'equipaggiamento.
+## Notes-ptBR: Bioma atual, itens de bioma ativos e troca automática de equipamento.
+## Notes-ruRU: Текущий биом, активные предметы биома и автоматическая смена экипировки.
+## Notes-koKR: 현재 생물 군계, 활성 생물 군계 아이템, 자동 장비 교체.
+## Notes-zhCN: 当前生态区、生效的生态区物品与自动换装。
+## Notes-zhTW: 目前生態區、生效的生態區物品與自動換裝。
 ## Author: Lahume-wow
 ## Version: @project-version@
+## IconTexture: Interface\Icons\Ability_Hunter_Pathfinding
 ## SavedVariables: BiomeInfoDB
 
 Locales.lua

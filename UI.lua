@@ -113,6 +113,10 @@ local function CreateBanner()
   f.gear:SetScript("OnClick", function() ns.ToggleOptions() end)
 
   f:SetScript("OnClick", function()
+    if IsShiftKeyDown and IsShiftKeyDown() then
+      ns.EquipSets(true)
+      return
+    end
     ns.db.showItems = not ns.db.showItems
     ns.RefreshUI()
     ns.RefreshOptions()

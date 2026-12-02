@@ -80,6 +80,7 @@ function Panel:List(key, hint, opts)
   local parse = opts.parse or function(text) text = Trim(text); return text ~= "" and text or nil end
   local labelOf = opts.label or function(value) return tostring(value) end
   local same = opts.same or function(a, b) return tostring(a):lower() == tostring(b):lower() end
+  local function Items() return opts.get and opts.get() or ns.db[key] end
   local offset = 0
   local widget = {}
 
@@ -108,7 +109,7 @@ function Panel:List(key, hint, opts)
 
   local lines = {}
   local function Refresh()
-    local list = ns.db[key]
+    local list = Items()
     local maxOffset = math.max(0, #list - rows)
     if offset > maxOffset then offset = maxOffset end
     for i, line in ipairs(lines) do
@@ -151,7 +152,7 @@ function Panel:List(key, hint, opts)
     line.remove:SetText("X")
     line.remove:SetScript("OnClick", function()
       if line.index then
-        table.remove(ns.db[key], line.index)
+        table.remove(Items(), line.index)
         Refresh()
       end
     end)
@@ -161,14 +162,15 @@ function Panel:List(key, hint, opts)
   local function Add(text)
     local value = parse(text)
     if value == nil then return end
-    for _, existing in ipairs(ns.db[key]) do
+    local list = Items()
+    for _, existing in ipairs(list) do
       if same(existing, value) then
         ns.Log(L.ALREADY_LISTED)
         return
       end
     end
-    table.insert(ns.db[key], value)
-    offset = math.max(0, #ns.db[key] - rows)
+    table.insert(list, value)
+    offset = math.max(0, #list - rows)
     input:SetText("")
     Refresh()
   end
@@ -184,8 +186,16 @@ function Panel:List(key, hint, opts)
   refreshers[#refreshers + 1] = Refresh
   widget.input, widget.addButton, widget.box, widget.lines, widget.counter = input, add, box, lines, counter
   widget.Refresh = Refresh
+  widget.ResetScroll = function() offset = 0 end
   self.f.lists[key] = widget
   return widget
+end
+
+function Panel:Custom(height, build)
+  local refresh = build(self.f, self.y)
+  if refresh then refreshers[#refreshers + 1] = refresh end
+  self.y = self.y - height
+  return refresh
 end
 
 local function CreateOptionsFrame()
