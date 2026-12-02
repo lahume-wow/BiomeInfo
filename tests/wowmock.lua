@@ -30,14 +30,27 @@ end
 C_AddOns = {
   GetAddOnMetadata = function(_, field) return WoW.metadata[field] end,
 }
+WoW.tickers = {}
 C_Timer = {
   After = function(_, fn) WoW.timers[#WoW.timers + 1] = fn end,
+  NewTicker = function(interval, fn)
+    WoW.tickers[#WoW.tickers + 1] = { interval = interval, fn = fn }
+  end,
 }
 function WoW.RunTimers()
   local pending = WoW.timers
   WoW.timers = {}
   for _, fn in ipairs(pending) do fn() end
 end
+function WoW.Tick(seconds)
+  for _, ticker in ipairs(WoW.tickers) do
+    for _ = 1, math.floor((seconds or ticker.interval) / ticker.interval + 0.5) do ticker.fn() end
+  end
+end
+
+WoW.swimming, WoW.mounted = false, false
+function IsSwimming() return WoW.swimming end
+function IsMounted() return WoW.mounted end
 
 function hooksecurefunc(a, b, c)
   local tbl, name, hook = a, b, c
