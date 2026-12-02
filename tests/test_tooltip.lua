@@ -32,12 +32,15 @@ tests["infobulle: client français"] = function()
   T.eq(env.WoW.ItemTooltip(19120), "Actif ici (Forêt et prairie)")
 end
 
-tests["infobulle: désactivée par l'option"] = function()
-  local env, ns = T.load()
+tests["infobulle: toujours affichée, plus d'option"] = function()
+  local env, ns = T.load("enUS", { tooltip = false })
+  T.eq(ns.db.tooltip, nil, "ancien réglage effacé")
+  T.eq(env.WoW.ItemTooltip(19120), "Active here (Forest and Grassland)")
   ns.ToggleOptions()
-  env.WoW.Click(ns.GetOptionsFrame().checks[5])
-  T.eq(ns.db.tooltip, false)
-  T.eq(env.WoW.ItemTooltip(19120), "")
+  for _, cb in ipairs(ns.GetOptionsFrame().checks) do
+    T.ok(cb.key ~= "tooltip", "plus de case pour la ligne d'infobulle")
+  end
+  T.ok(not env.WoW.Texts(ns.GetOptionsFrame()):find("General", 1, true), "plus de section Général")
 end
 
 tests["infobulle: identifiant secret, pas de ligne"] = function()
