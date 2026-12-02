@@ -1,0 +1,12 @@
+package-as: BiomeInfo
+
+manual-changelog:
+  filename: RELEASE_NOTES.md
+  markup-type: markdown
+
+ignore:
+  - tests
+  - release.sh
+  - deploy.sh
+  - README.md
+  - CHANGELOG.md

@@ -1,0 +1,155 @@
+local locale, metadata = ...
+
+WoW = {
+  printed = {},
+  frames = {},
+  timers = {},
+  metadata = metadata or {},
+}
+
+function print(...)
+  local parts = {}
+  for i = 1, select("#", ...) do parts[i] = tostring((select(i, ...))) end
+  WoW.printed[#WoW.printed + 1] = table.concat(parts, " ")
+end
+
+function WoW.Chat()
+  local text = table.concat(WoW.printed, "\n")
+  return (text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""))
+end
+function WoW.ClearChat() WoW.printed = {} end
+
+function GetLocale() return locale or "enUS" end
+function UnitName(unit) if unit == "player" then return "Testchar" end end
+function GetTime() return 0 end
+function CopyTable(t)
+  local copy = {}
+  for k, v in pairs(t) do copy[k] = type(v) == "table" and CopyTable(v) or v end
+  return copy
+end
+C_AddOns = {
+  GetAddOnMetadata = function(_, field) return WoW.metadata[field] end,
+}
+C_Timer = {
+  After = function(_, fn) WoW.timers[#WoW.timers + 1] = fn end,
+}
+function WoW.RunTimers()
+  local pending = WoW.timers
+  WoW.timers = {}
+  for _, fn in ipairs(pending) do fn() end
+end
+
+function hooksecurefunc(a, b, c)
+  local tbl, name, hook = a, b, c
+  if type(a) == "string" then tbl, name, hook = _G, a, b end
+  local original = tbl[name]
+  tbl[name] = function(...)
+    local r = { original(...) }
+    hook(...)
+    return unpack(r)
+  end
+end
+
+SlashCmdList = {}
+UISpecialFrames = {}
+
+local Widget = {}
+local meta = { __index = function(_, key) return Widget[key] or function() end end }
+
+local function New(kind, name, parent)
+  local w = setmetatable({ _kind = kind, _name = name, _parent = parent, _scripts = {},
+                           _events = {}, _shown = true, _w = 0, _h = 0 }, meta)
+  WoW.frames[#WoW.frames + 1] = w
+  return w
+end
+
+function Widget:GetName() return self._name end
+function Widget:GetParent() return self._parent end
+function Widget:GetObjectType() return self._kind end
+function Widget:Show()
+  local was = self._shown
+  self._shown = true
+  if not was and self._scripts.OnShow then self._scripts.OnShow(self) end
+end
+function Widget:Hide()
+  local was = self._shown
+  self._shown = false
+  if was and self._scripts.OnHide then self._scripts.OnHide(self) end
+end
+function Widget:SetShown(v) if v then self:Show() else self:Hide() end end
+function Widget:IsShown() return self._shown end
+function Widget:IsVisible()
+  if not self._shown then return false end
+  if self._parent and self._parent.IsVisible then return self._parent:IsVisible() end
+  return true
+end
+function Widget:SetScript(name, fn) self._scripts[name] = fn end
+function Widget:GetScript(name) return self._scripts[name] end
+function Widget:HookScript(name, fn)
+  local old = self._scripts[name]
+  self._scripts[name] = function(...) if old then old(...) end fn(...) end
+end
+function Widget:RegisterEvent(event) self._events[event] = true end
+function Widget:UnregisterEvent(event) self._events[event] = nil end
+function Widget:IsEventRegistered(event) return self._events[event] == true end
+function Widget:SetText(text) self._text = text end
+function Widget:GetText() return self._text end
+function Widget:GetStringWidth() return #(self._text or "") * 6 end
+function Widget:SetChecked(v) self._checked = v and true or false end
+function Widget:GetChecked() return self._checked end
+function Widget:SetTexture(t) self._texture = t end
+function Widget:GetTexture() return self._texture end
+function Widget:SetSize(w, h) self._w, self._h = w, h end
+function Widget:SetWidth(w) self._w = w end
+function Widget:SetHeight(h) self._h = h end
+function Widget:GetWidth() return self._w end
+function Widget:GetHeight() return self._h end
+function Widget:GetSize() return self._w, self._h end
+function Widget:SetPoint(...) self._point = { ... } end
+function Widget:SetFocus() self._focus = true end
+function Widget:ClearFocus() self._focus = false end
+function Widget:HasFocus() return self._focus == true end
+function Widget:GetFrameLevel() return 1 end
+function Widget:CreateFontString(name) return New("FontString", name, self) end
+function Widget:CreateTexture(name) return New("Texture", name, self) end
+function Widget:StartMoving() end
+function Widget:StopMovingOrSizing() end
+
+function CreateFrame(kind, name, parent, template)
+  local w = New(kind, name, parent)
+  w._template = template
+  if name then _G[name] = w end
+  return w
+end
+
+UIParent = New("Frame", "UIParent")
+GameTooltip = New("GameTooltip", "GameTooltip")
+
+function WoW.Fire(event, ...)
+  for _, f in ipairs(WoW.frames) do
+    if f._events[event] and f._scripts.OnEvent then f._scripts.OnEvent(f, event, ...) end
+  end
+end
+
+function WoW.Slash(line)
+  local cmd, rest = line:match("^(/%S+)%s*(.-)$")
+  for key, fn in pairs(SlashCmdList) do
+    for i = 1, 9 do
+      local s = _G["SLASH_" .. key .. i]
+      if s and s:lower() == cmd:lower() then return fn(rest) end
+    end
+  end
+  error("commande inconnue dans le test : " .. tostring(cmd))
+end
+
+function WoW.Click(w, mouseButton)
+  if w._kind == "CheckButton" then w._checked = not w._checked end
+  assert(w._scripts.OnClick, "ce widget n'a pas de script OnClick")
+  w._scripts.OnClick(w, mouseButton or "LeftButton")
+end
+
+function WoW.Type(editBox, text)
+  editBox._text = text
+  assert(editBox._scripts.OnEnterPressed, "cette zone n'a pas de script OnEnterPressed")
+  editBox._scripts.OnEnterPressed(editBox)
+end

@@ -1,0 +1,12 @@
+## Interface: 16001
+## Title: BiomeInfo
+## Notes: Current biome, active biome items and automatic gear swap.
+## Notes-frFR: Biome actuel, objets de biome actifs et changement d'équipement automatique.
+## Author: Lahume-wow
+## Version: @project-version@
+## SavedVariables: BiomeInfoDB
+
+Locales.lua
+Core.lua
+Options.lua
+Main.lua
