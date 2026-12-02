@@ -61,4 +61,30 @@ tests["options: ouverture, case liée au réglage"] = function()
   T.ok(f:GetHeight() > 30 + 24 * #f.checks, "la hauteur doit suivre le contenu")
 end
 
+tests["options: élément libre et liste choisie par get"] = function()
+  local env, ns = T.load()
+  local lists, current, refreshed = { a = {}, b = {} }, "a", 0
+  ns.DefineOptions(function(o)
+    o:Custom(30, function(parent, y)
+      parent.customY = y
+      return function() refreshed = refreshed + 1 end
+    end)
+    o:List("pick", nil, { get = function() return lists[current] end })
+  end)
+  ns.ToggleOptions()
+  local f = ns.GetOptionsFrame()
+  T.ok(refreshed > 0, "l'élément libre est rafraîchi à l'ouverture")
+  T.eq(f.customY, -30)
+  local list = f.lists.pick
+  env.WoW.Type(list.input, "x")
+  current = "b"
+  list.ResetScroll()
+  list.Refresh()
+  T.ok(not list.lines[1]:IsShown(), "la liste b est vide")
+  env.WoW.Type(list.input, "y")
+  T.eq(lists.a[1], "x")
+  T.eq(lists.b[1], "y")
+  T.eq(#lists.a, 1)
+end
+
 return tests
