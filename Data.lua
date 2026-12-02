@@ -4,8 +4,12 @@ local L = ns.L
 local FOREST, MARSH, WASTELAND, DESERT, SNOWY = "FOREST", "MARSH", "WASTELAND", "DESERT", "SNOWY"
 local MOUNTAIN, HAUNTED, UNDERGROUND, CITY, VOLCANIC = "MOUNTAIN", "HAUNTED", "UNDERGROUND", "CITY", "VOLCANIC"
 
+local function Media(file)
+  return "Interface\\AddOns\\" .. ADDON_NAME .. "\\Media\\" .. file
+end
+
 local function Icon(key)
-  return "Interface\\AddOns\\" .. ADDON_NAME .. "\\Media\\Biome_" .. key
+  return Media("Biome_" .. key)
 end
 
 ns.BIOME_ORDER = { FOREST, MARSH, WASTELAND, DESERT, SNOWY, MOUNTAIN, HAUNTED, UNDERGROUND, CITY, VOLCANIC }
@@ -24,6 +28,9 @@ ns.BIOMES = {
 }
 
 ns.UNKNOWN_ICON = Icon("DEFAULT")
+ns.AUTO_EQUIP_ICON = Media("AutoEquip")
+ns.LOGO_ICON = Media("Logo")
+ns.MISSING_ITEM_ICON = "Interface\\Icons\\INV_Misc_QuestionMark"
 
 ns.ZONES = {
   [36]    = { "Alterac Mountains", SNOWY, MOUNTAIN },

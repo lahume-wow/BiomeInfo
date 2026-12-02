@@ -21,7 +21,7 @@ end
 
 tests["données: chaque icône existe dans Media"] = function()
   local _, ns = T.load()
-  local icons = { ns.UNKNOWN_ICON }
+  local icons = { ns.UNKNOWN_ICON, ns.AUTO_EQUIP_ICON, ns.LOGO_ICON }
   for _, key in ipairs(ns.BIOME_ORDER) do icons[#icons + 1] = ns.BIOMES[key].icon end
   for _, icon in ipairs(icons) do
     local file = icon:match("\\Media\\(.+)$")
