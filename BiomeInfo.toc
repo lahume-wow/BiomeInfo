@@ -24,4 +24,5 @@ Biome.lua
 Equip.lua
 UI.lua
 Tooltip.lua
+Settings.lua
 Main.lua
