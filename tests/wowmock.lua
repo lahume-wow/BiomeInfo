@@ -90,12 +90,48 @@ WoW.items = {
   [12930] = { name = "Briarwood Reed", quality = 3, icon = 103, equipLoc = "INVTYPE_TRINKET" },
   [287043] = { name = "Predaceous Band", quality = 4, icon = 104, equipLoc = "INVTYPE_FINGER" },
   [270226] = { name = "Golden Banana", quality = 3, icon = 105, equipLoc = "INVTYPE_TRINKET" },
+  [279891] = { name = "Guidance of Ursoc", quality = 4, icon = 111, equipLoc = "INVTYPE_CLOAK" },
   [2042] = { name = "Staff of Westfall", quality = 2, icon = 106, equipLoc = "INVTYPE_2HWEAPON" },
   [6948] = { name = "Hearthstone", quality = 1, icon = 107 },
   [9999] = { name = "Plain Trinket", quality = 2, icon = 108, equipLoc = "INVTYPE_TRINKET" },
   [9998] = { name = "Plain Ring", quality = 2, icon = 109, equipLoc = "INVTYPE_FINGER" },
   [9997] = { name = "Plain Shield", quality = 2, icon = 110, equipLoc = "INVTYPE_SHIELD" },
+  [9996] = { name = "Plain Charm", quality = 2, icon = 112, equipLoc = "INVTYPE_TRINKET" },
+  [9995] = { name = "Plain Band", quality = 2, icon = 113, equipLoc = "INVTYPE_FINGER" },
+  [9994] = { name = "Plain Sword", quality = 2, icon = 114, equipLoc = "INVTYPE_WEAPON" },
 }
+
+WoW.equipmentSets = {}
+local function EquipmentSet(id)
+  for _, set in ipairs(WoW.equipmentSets) do
+    if set.id == id then return set end
+  end
+end
+C_EquipmentSet = {
+  GetEquipmentSetIDs = function()
+    local ids = {}
+    for _, set in ipairs(WoW.equipmentSets) do ids[#ids + 1] = set.id end
+    return ids
+  end,
+  GetEquipmentSetInfo = function(id)
+    local set = EquipmentSet(id)
+    if set then return set.name, set.icon or 0, set.id end
+  end,
+  GetItemIDs = function(id)
+    local set = EquipmentSet(id)
+    if not set then return nil end
+    local items = {}
+    for slot, item in pairs(set.items) do items[slot] = item end
+    return items
+  end,
+  GetIgnoredSlots = function(id)
+    local set = EquipmentSet(id)
+    return set and set.ignored or {}
+  end,
+}
+WoW.spec = 1
+C_SpecializationInfo = { GetActiveSpecGroup = function() return WoW.spec end }
+function GetRealmName() return "Testrealm" end
 WoW.bags = { [0] = {}, [1] = {}, [2] = {}, [3] = {}, [4] = {} }
 WoW.equipped = {}
 WoW.inCombat = false
@@ -243,6 +279,26 @@ function Widget:GetText() return self._text end
 function Widget:GetStringWidth() return #(self._text or "") * 6 end
 function Widget:SetChecked(v) self._checked = v and true or false end
 function Widget:GetChecked() return self._checked end
+function Widget:SetValue(v)
+  self._value = v
+  if self._scripts.OnValueChanged then self._scripts.OnValueChanged(self, v) end
+end
+function Widget:GetValue() return self._value end
+function Widget:SetDesaturated(v) self._desaturated = v and true or false end
+function Widget:IsDesaturated() return self._desaturated == true end
+function Widget:SetFont(file, size, flags)
+  if WoW.missingFonts and WoW.missingFonts[file] then return false end
+  self._font = { file, size, flags }
+  return true
+end
+function Widget:GetFont()
+  if self._font then return self._font[1], self._font[2], self._font[3] end
+end
+function Widget:SetScale(s) self._scale = s end
+function Widget:GetScale() return self._scale or 1 end
+function Widget:SetBackdropColor(r, g, b, a) self._backdropColor = { r, g, b, a } end
+function Widget:SetAlpha(a) self._alpha = a end
+function Widget:GetAlpha() return self._alpha or 1 end
 function Widget:SetTexture(t) self._texture = t end
 function Widget:GetTexture() return self._texture end
 function Widget:SetSize(w, h) self._w, self._h = w, h end
@@ -251,7 +307,55 @@ function Widget:SetHeight(h) self._h = h end
 function Widget:GetWidth() return self._w end
 function Widget:GetHeight() return self._h end
 function Widget:GetSize() return self._w, self._h end
-function Widget:SetPoint(...) self._point = { ... } end
+function Widget:SetPoint(...)
+  self._point = { ... }
+  self._points = self._points or {}
+  self._points[(...)] = self._point
+end
+function Widget:ClearAllPoints() self._points = {} end
+function Widget:GetNumPoints()
+  local n = 0
+  for _ in pairs(self._points or {}) do n = n + 1 end
+  return n
+end
+function Widget:GetPoint(i)
+  local list = {}
+  for _, p in pairs(self._points or {}) do list[#list + 1] = p end
+  table.sort(list, function(a, b) return a[1] < b[1] end)
+  local p = list[i or 1]
+  if not p then return nil end
+  if type(p[2]) ~= "table" then return p[1], self._parent, p[1], p[2] or 0, p[3] or 0 end
+  return p[1], p[2], p[3] or p[1], p[4] or 0, p[5] or 0
+end
+local function Kids(self, regions)
+  local out = {}
+  for _, w in ipairs(WoW.frames) do
+    local isRegion = w._kind == "FontString" or w._kind == "Texture"
+    if w._parent == self and isRegion == regions then out[#out + 1] = w end
+  end
+  return unpack(out)
+end
+function Widget:GetChildren() return Kids(self, false) end
+function Widget:GetRegions() return Kids(self, true) end
+
+local function AnchorOffset(point, w, h)
+  local x = point:find("LEFT") and 0 or (point:find("RIGHT") and w or w / 2)
+  local y = point:find("BOTTOM") and 0 or (point:find("TOP") and h or h / 2)
+  return x, y
+end
+local function Bottom(self)
+  local p = self._point
+  if not (p and p[2] == UIParent and type(p[3]) == "string") then return nil end
+  local rx, ry = AnchorOffset(p[3], UIParent._w, UIParent._h)
+  local ax, ay = AnchorOffset(p[1], self._w, self._h)
+  return rx + (p[4] or 0) - ax, ry + (p[5] or 0) - ay
+end
+function Widget:GetLeft() return (Bottom(self)) end
+function Widget:GetBottom() return select(2, Bottom(self)) end
+function Widget:GetTop()
+  local _, bottom = Bottom(self)
+  return bottom and bottom + self._h
+end
 function Widget:SetFocus() self._focus = true end
 function Widget:ClearFocus() self._focus = false end
 function Widget:HasFocus() return self._focus == true end
@@ -259,6 +363,7 @@ function Widget:GetFrameLevel() return 1 end
 function Widget:CreateFontString(name) return New("FontString", name, self) end
 function Widget:CreateTexture(name) return New("Texture", name, self) end
 function Widget:StartMoving() end
+function Widget:StartSizing(point) self._sizing = point end
 function Widget:StopMovingOrSizing() end
 
 function CreateFrame(kind, name, parent, template)
@@ -269,9 +374,19 @@ function CreateFrame(kind, name, parent, template)
 end
 
 UIParent = New("Frame", "UIParent")
+UIParent._w, UIParent._h = 1920, 1080
+Minimap = New("Frame", "Minimap", UIParent)
+Minimap._w, Minimap._h = 140, 140
+function Minimap:GetCenter() return 1800, 900 end
+function Minimap:GetEffectiveScale() return 1 end
+WoW.cursor = { 0, 0 }
+function GetCursorPosition() return WoW.cursor[1], WoW.cursor[2] end
 GameTooltip = New("GameTooltip", "GameTooltip")
 GameTooltip._lines = {}
-function GameTooltip:SetOwner() self._lines = {} end
+function GameTooltip:SetOwner(owner, anchor)
+  self._lines = {}
+  self._owner, self._anchor = owner, anchor
+end
 function GameTooltip:ClearLines() self._lines = {} end
 function GameTooltip:SetText(text) self._lines = { text } end
 function GameTooltip:AddLine(text) self._lines[#self._lines + 1] = text end
