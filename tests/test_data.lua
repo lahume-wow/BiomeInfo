@@ -72,7 +72,28 @@ tests["données: objets"] = function()
       T.ok(#entry >= 2, entry[1] .. " : aucun biome")
     end
   end
-  T.eq(count, 45)
+  T.eq(count, 44)
+  T.eq(ns.ITEMS[274648], nil, "la Rose du désert ne sert qu'en monture")
+end
+
+tests["données: objets d'eau et de monture"] = function()
+  local _, ns = T.load()
+  local seen = {}
+  for kind, tbl in pairs({ WATER = ns.WATER_ITEMS, MOUNT = ns.MOUNT_ITEMS }) do
+    for id, entry in pairs(tbl) do
+      T.ok(type(id) == "number", tostring(id) .. " : ID numérique attendu")
+      T.ok(type(entry[1]) == "string", tostring(id) .. " : nom manquant")
+      T.ok(not seen[id] and not ns.ITEMS[id], entry[1] .. " : déjà listé ailleurs")
+      seen[id] = true
+      CheckEntry(ns, entry[1], entry)
+      for _, ref in ipairs(entry.zones or {}) do
+        T.ok(ns.ZONES[ref] or ns.SUBZONES[ref], entry[1] .. " : zone inconnue " .. tostring(ref))
+      end
+      T.eq(ns.StateItem(id).kind, kind)
+    end
+  end
+  T.ok(ns.WATER_ITEMS[7052] and ns.MOUNT_ITEMS[11122])
+  T.eq(ns.StateItem(274648).list[1], "DESERT")
 end
 
 return tests

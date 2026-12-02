@@ -114,6 +114,50 @@ tests["zone: décochée par défaut ; cochée, le bâton s'équipe dans sa zone"
   T.eq(env.WoW.equipped[16], 2042)
 end
 
+tests["monture: un objet lié à un lieu ne s'équipe que là"] = function()
+  local env = T.load("enUS", { mountList = { 274648, 11122 } })
+  env.WoW.Give(9999, 13)
+  env.WoW.Give(9996, 14)
+  env.WoW.Give(274648)
+  env.WoW.Give(11122)
+  Mount(env, true)
+  local function Worn(id) return env.WoW.equipped[13] == id or env.WoW.equipped[14] == id end
+  T.ok(Worn(11122), "la carotte partout")
+  T.ok(not Worn(274648), "la Rose du désert hors du désert : non")
+  env.WoW.SetPlace("Durotar", "Razor Hill")
+  T.ok(Worn(274648) and Worn(11122), "dans le désert : les deux")
+end
+
+tests["infobulle: objet de monture actif en monture"] = function()
+  local env = T.load()
+  T.eq(env.WoW.ItemTooltip(11122), "Inactive here")
+  Mount(env, true)
+  T.eq(env.WoW.ItemTooltip(11122), "Active here (Mount)")
+  T.eq(env.WoW.ItemTooltip(274648), "Inactive here", "Rose du désert hors du désert")
+  env.WoW.SetPlace("Durotar", "Razor Hill")
+  T.eq(env.WoW.ItemTooltip(274648), "Active here (Mount)")
+end
+
+tests["options: objets connus d'eau et de monture en tête de grille"] = function()
+  local env, ns = T.load("enUS", { autoEquip = false })
+  env.WoW.Give(9999)
+  env.WoW.Give(11122)
+  ns.ToggleOptions()
+  ns.SelectOptionsTab(2)
+  local f = ns.GetOptionsFrame()
+  env.WoW.Click(f.categories[3])
+  T.eq(f.grid.cells[1].id, 7052, "objets d'eau connus d'abord")
+  T.eq(f.grid.cells[1].icon:IsDesaturated(), true, "pas possédé : grisé")
+  local last
+  for _, cell in ipairs(f.grid.cells) do
+    if cell:IsShown() then last = cell.id end
+  end
+  T.ok(last == 9999 or last == 11122, "puis tes autres objets équipables")
+  env.WoW.Click(f.categories[4])
+  T.eq(f.grid.cells[1].id, 11122, "objet de monture possédé en premier")
+  T.eq(f.grid.cells[1].icon:IsDesaturated(), false)
+end
+
 tests["fenêtre: icônes Eau et Monture, sections dans l'ordre"] = function()
   local env, ns = T.load("enUS", { itemNames = true, waterList = { 9996 }, mountList = { 9999 } })
   env.WoW.Give(19120)
