@@ -298,11 +298,12 @@ tests["options: la grille et les ensembles prennent la hauteur de leur contenu"]
   local env, ns = Load({ gridShowMissing = false })
   env.WoW.Give(19120)
   ns.ToggleOptions()
+  ns.SelectOptionsTab(2)
   local f = ns.GetOptionsFrame()
   local grid, spec2 = f.grid, f.dropdowns.defaultSet2.button
   local function Y(w) return select(5, w:GetPoint(1)) end
   T.eq(grid.box:GetHeight(), 32 + 3 + 5, "une seule ligne d'objets")
-  local y = Y(spec2)
+  local height = f:GetHeight()
   local missing
   for _, cb in ipairs(f.checks) do
     if cb.key == "gridShowMissing" then missing = cb end
@@ -311,15 +312,15 @@ tests["options: la grille et les ensembles prennent la hauteur de leur contenu"]
   local lines = math.min(4, math.ceil(#ns.SetCandidates("FOREST", true) / 10))
   T.ok(lines > 1)
   T.eq(grid.box:GetHeight(), lines * 35 + 5)
-  T.eq(Y(spec2), y - (lines - 1) * 35, "la suite descend avec la grille")
+  T.eq(f:GetHeight(), height + (lines - 1) * 35, "la fenêtre grandit avec la grille")
   env.WoW.Click(missing)
-  T.eq(Y(spec2), y)
+  T.eq(f:GetHeight(), height)
   env.WoW.Click(f.setButtons[10])
-  T.ok(Y(spec2) > y, "aucun objet : la grille disparaît")
+  T.ok(f:GetHeight() < height, "aucun objet : la grille disparaît")
   T.ok(not grid.box:IsShown())
   T.contains(grid.counter:GetText(), "You have none of this biome's items.")
   env.WoW.Click(f.setButtons[1])
-  T.eq(Y(spec2), y)
+  T.eq(f:GetHeight(), height)
 
   AddSets(env)
   ns.RefreshOptions()
@@ -333,13 +334,64 @@ tests["options: la grille et les ensembles prennent la hauteur de leur contenu"]
   T.eq(Y(spec2), before)
 end
 
-tests["options: deux colonnes, l'équipement à droite"] = function()
-  local _, ns = Load()
+tests["options: onglets Fenêtre et Équipement, deux colonnes chacun"] = function()
+  local env, ns = Load()
   ns.ToggleOptions()
   local f = ns.GetOptionsFrame()
   T.eq(f:GetWidth(), 760)
-  T.eq(f.setButtons[1]._point[2], 380 + 18)
-  T.ok(f.grid.box._point[2] > 380)
+  T.eq(#f.tabs, 2)
+  T.eq(f.tabs[1].button.text:GetText(), "Window")
+  T.eq(f.tabs[2].button.text:GetText(), "Equipment")
+  local equipment = f.tabs[2].page
+  T.eq(f.setButtons[1]:GetParent(), equipment)
+  T.eq(f.setButtons[1]._point[2], 18, "listes à gauche")
+  T.ok(f.keep[1].squares[1]._point[2] > 380, "équipement par défaut à droite")
+  T.ok(not f.setButtons[1]:IsVisible(), "onglet Fenêtre affiché d'abord")
+  env.WoW.Click(f.tabs[2].button)
+  T.ok(f.setButtons[1]:IsVisible())
+  local style
+  for _, slider in pairs(f.sliders) do style = slider end
+  T.ok(style._point[2] > 380, "réglages d'apparence à droite de l'onglet Fenêtre")
+end
+
+tests["options: catégories Terrains, Zone, Eau, Monture"] = function()
+  local env, ns = Load({ autoEquip = false })
+  env.WoW.Give(19120)
+  env.WoW.Give(9999)
+  env.WoW.Give(2042)
+  ns.ToggleOptions()
+  ns.SelectOptionsTab(2)
+  local f = ns.GetOptionsFrame()
+  local names = {}
+  for i, b in ipairs(f.categories) do names[i] = b.text:GetText() end
+  T.eq(table.concat(names, " "), "Terrains Zone Water Mount")
+  T.ok(f.categories[1].line:IsShown(), "Terrains d'abord")
+  T.ok(f.setButtons[1]:IsShown())
+  T.ok(not f.categoryAuto:IsShown(), "pas de case propre aux terrains")
+
+  env.WoW.Click(f.categories[2])
+  T.ok(not f.setButtons[1]:IsShown(), "pas d'icônes de terrain pour la zone")
+  T.ok(f.categoryAuto:IsShown())
+  T.eq(f.categoryAuto.label:GetText(), "Equip zone items automatically")
+  T.eq(f.categoryAuto:GetChecked(), false, "zone : décochée par défaut")
+  T.ok(Cell(f.grid, 2042), "objets de zone de la table")
+  T.ok(not Cell(f.grid, 19120))
+  env.WoW.Click(Cell(f.grid, 2042))
+  T.eq(ns.db.zoneList[1], 2042)
+
+  env.WoW.Click(f.categories[3])
+  T.eq(f.categoryAuto.label:GetText(), "Equip automatically in water")
+  T.eq(f.categoryAuto:GetChecked(), false, "eau : décochée par défaut")
+  T.ok(Cell(f.grid, 9999) and Cell(f.grid, 19120), "tous les objets équipables possédés")
+  env.WoW.Click(Cell(f.grid, 9999))
+  T.eq(ns.db.waterList[1], 9999)
+  env.WoW.Click(f.categoryAuto)
+  T.eq(ns.db.autoWater, true)
+
+  env.WoW.Click(f.categories[4])
+  T.eq(f.categoryAuto.label:GetText(), "Equip automatically when mounted")
+  T.eq(f.categoryAuto:GetChecked(), true, "monture : cochée par défaut")
+  T.eq(#ns.db.mountList, 0)
 end
 
 tests["options: grille des objets d'un biome"] = function()
