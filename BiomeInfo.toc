@@ -23,6 +23,7 @@ Data.lua
 Biome.lua
 Equip.lua
 UI.lua
+Minimap.lua
 Tooltip.lua
 Settings.lua
 Main.lua
