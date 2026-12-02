@@ -29,6 +29,10 @@ function ns.ScanItems()
   return found
 end
 
+function ns.WornItem(slot)
+  return Plain(Call(GetInventoryItemID, "player", slot))
+end
+
 function ns.ItemDisplay(id)
   local name, _, quality, _, _, _, _, _, _, icon = Call((C_Item and C_Item.GetItemInfo) or GetItemInfo, id)
   name, quality, icon = Plain(name), Plain(quality), Plain(icon)
@@ -45,7 +49,7 @@ function ns.ItemDisplay(id)
     icon = Plain(Call((C_Item and C_Item.GetItemIconByID) or GetItemIcon, id))
   end
   local hex = quality and select(4, Call((C_Item and C_Item.GetItemQualityColor) or GetItemQualityColor, quality))
-  return name, icon or ns.UNKNOWN_ICON, hex and ("|c" .. hex .. name .. "|r") or name
+  return name, icon or ns.MISSING_ITEM_ICON, hex and ("|c" .. hex .. name .. "|r") or name
 end
 
 function ns.EquipItem(id, slot)
@@ -68,9 +72,112 @@ local SLOTS = {
   INVTYPE_THROWN = { 18 }, INVTYPE_RELIC = { 18 }, INVTYPE_TABARD = { 19 },
 }
 
+local GROUPS = { { 11, 12, "RING" }, { 13, 14, "TRINKET" } }
+local PAIRED = { INVTYPE_FINGER = true, INVTYPE_TRINKET = true }
+
 local function EquipLoc(id)
   local _, _, _, loc = Call((C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant, id)
   return Plain(loc)
+end
+
+function ns.ItemSlots(id)
+  local equipLoc = EquipLoc(id)
+  return equipLoc and SLOTS[equipLoc]
+end
+
+function ns.PairedSlots(id)
+  local equipLoc = EquipLoc(id)
+  if equipLoc and PAIRED[equipLoc] then return SLOTS[equipLoc] end
+end
+
+function ns.Character()
+  local name = Plain(Call(UnitName, "player"))
+  local realm = Plain(Call(GetRealmName))
+  local key = tostring(name or "?") .. "-" .. tostring(realm or "")
+  local char = ns.db.characters[key] or {}
+  ns.db.characters[key] = char
+  char.specs = char.specs or {}
+  for i = 1, 2 do char.specs[i] = char.specs[i] or {} end
+  return char
+end
+
+function ns.ActiveSpec()
+  local S = C_SpecializationInfo
+  local spec = tonumber(Plain(Call(S and S.GetActiveSpecGroup)) or Plain(Call(GetActiveTalentGroup)))
+  if spec == 2 then return 2 end
+  return 1
+end
+
+function ns.EquipmentSets()
+  local E = C_EquipmentSet
+  local sets = {}
+  local ids = Call(E and E.GetEquipmentSetIDs)
+  if type(ids) ~= "table" then return sets end
+  for _, id in pairs(ids) do
+    id = Plain(id)
+    local name, icon = Call(E.GetEquipmentSetInfo, id)
+    name = Plain(name)
+    if type(name) == "string" and name ~= "" then
+      sets[#sets + 1] = { id = id, name = name, icon = Plain(icon) }
+    end
+  end
+  table.sort(sets, function(a, b) return a.name:lower() < b.name:lower() end)
+  return sets
+end
+
+function ns.DefaultGear(spec)
+  local name = ns.Character().specs[spec or ns.ActiveSpec()].set
+  if not name then return nil end
+  local setID
+  for _, set in ipairs(ns.EquipmentSets()) do
+    if set.name == name then setID = set.id end
+  end
+  if not setID then return nil end
+  local items = Call(C_EquipmentSet.GetItemIDs, setID)
+  if type(items) ~= "table" then return nil end
+  local ignored = Call(C_EquipmentSet.GetIgnoredSlots, setID)
+  local gear = {}
+  for slot, id in pairs(items) do
+    slot, id = Plain(slot), Plain(id)
+    local skip = type(ignored) == "table" and Plain(ignored[slot])
+    if type(slot) == "number" and type(id) == "number" and id > 1 and not skip then gear[slot] = id end
+  end
+  return gear
+end
+
+local function GroupSlots(kind)
+  if kind == "RING" then return 11, 12 end
+  return 13, 14
+end
+
+function ns.KeptItem(spec, kind)
+  spec = spec or ns.ActiveSpec()
+  local gear = ns.DefaultGear(spec)
+  if not gear then return nil end
+  local a, b = GroupSlots(kind)
+  local keep = ns.Character().specs[spec].keep
+  local id = keep and keep[kind]
+  if id and (gear[a] == id or gear[b] == id) then return id end
+  return gear[a] or gear[b]
+end
+
+function ns.SetKeptItem(spec, kind, id)
+  local settings = ns.Character().specs[spec]
+  settings.keep = settings.keep or {}
+  settings.keep[kind] = id
+end
+
+local function Listed(id)
+  for _, list in pairs(ns.db.sets) do
+    for _, entry in ipairs(list) do
+      if entry == id then return true end
+    end
+  end
+  return false
+end
+
+local function Managed(id)
+  return ns.Item(id) ~= nil or Listed(id)
 end
 
 local function Matches(entry, found)
@@ -82,7 +189,29 @@ end
 function ns.EquipPlan(loc)
   loc = loc or ns.Location()
   local owned = ns.ScanItems()
-  local target, used = {}, {}
+  local target, used, worn = {}, {}, {}
+  for _, found in ipairs(owned) do
+    if found.equipped then worn[found.equipped] = found.id end
+  end
+  local gear = ns.DefaultGear()
+  local kept = {}
+  if gear then
+    kept.RING, kept.TRINKET = ns.KeptItem(nil, "RING"), ns.KeptItem(nil, "TRINKET")
+  end
+
+  local function Leaving(slot)
+    local id = worn[slot]
+    return id ~= nil and Managed(id) and ns.ActiveFor(id, loc) ~= true
+  end
+
+  local function Score(slot)
+    local id = worn[slot]
+    if not id then return 1 end
+    if Leaving(slot) then return 0 end
+    if Managed(id) then return 3 end
+    if id == kept.RING or id == kept.TRINKET then return 2 end
+    return 1
+  end
 
   local function Find(entry)
     local best
@@ -107,14 +236,12 @@ function ns.EquipPlan(loc)
         end
         if not slot then
           for _, s in ipairs(slots) do
-            if target[s] == nil then
-              slot = s
-              break
-            end
+            if target[s] == nil and (not slot or Score(s) < Score(slot)) then slot = s end
           end
         end
         local twoHand = equipLoc == "INVTYPE_2HWEAPON"
         if slot and not (twoHand and target[17] ~= nil) then
+          found.slots = slots
           target[slot] = found
           used[found] = true
           if twoHand then target[17] = false end
@@ -123,9 +250,140 @@ function ns.EquipPlan(loc)
     end
   end
 
+  local function Fits(found, a, b)
+    local fitsA, fitsB = false, false
+    for _, s in ipairs(found.slots) do
+      if s == a then fitsA = true end
+      if s == b then fitsB = true end
+    end
+    return fitsA and fitsB
+  end
+
+  local function KeepInPlace(a, b)
+    local x, y = target[a], target[b]
+    if not (x and y) or not (Fits(x, a, b) and Fits(y, a, b)) then return end
+    if x.equipped == b or y.equipped == a then
+      target[a], target[b] = y, x
+    end
+  end
+
+  local function Take(id, slot)
+    local found = Find(id)
+    if not found then return false end
+    found.slots = ns.ItemSlots(found.id) or { slot }
+    target[slot] = found
+    used[found] = true
+    return true
+  end
+
+  local function Free(slot)
+    return target[slot] == nil and (worn[slot] == nil or Leaving(slot))
+  end
+
+  local function Restore()
+    for _, group in ipairs(GROUPS) do
+      local a, b, kind = group[1], group[2], group[3]
+      local involved = target[a] or target[b] or Leaving(a) or Leaving(b)
+      local free = {}
+      if involved and Free(a) then free[#free + 1] = a end
+      if involved and Free(b) then free[#free + 1] = b end
+      local candidates = { gear[a], gear[b] }
+      if target[a] or target[b] then
+        local k = kept[kind]
+        candidates = { k, gear[a] ~= k and gear[a] or gear[b] }
+      end
+      local wanted = {}
+      for i = 1, 2 do
+        local id = candidates[i]
+        local stays = false
+        for _, s in ipairs({ a, b }) do
+          if worn[s] == id and not Free(s) and (target[s] == nil or target[s].id == id) then stays = true end
+        end
+        if id and not stays and id ~= wanted[1] then wanted[#wanted + 1] = id end
+      end
+      for _, id in ipairs(wanted) do
+        local slot
+        for _, s in ipairs(free) do
+          if target[s] == nil and (not slot or gear[s] == id) then slot = s end
+        end
+        if slot then Take(id, slot) end
+      end
+    end
+
+    local restored = {}
+    for slot, id in pairs(gear) do
+      if (slot < 11 or slot > 14) and target[slot] == nil and Leaving(slot) then
+        restored[slot] = Take(id, slot)
+      end
+    end
+    if restored[16] and gear[17] and target[17] == nil and worn[17] == nil then Take(gear[17], 17) end
+  end
+
   for _, key in ipairs(loc.list) do Assign(ns.db.sets[key]) end
-  Assign(ns.db.sets.DEFAULT)
+  KeepInPlace(11, 12)
+  KeepInPlace(13, 14)
+  KeepInPlace(16, 17)
+  if gear then Restore() end
   return target
+end
+
+local function SameEntry(a, b)
+  if type(a) == "string" and type(b) == "string" then return a:lower() == b:lower() end
+  return a == b
+end
+
+function ns.SetIndex(key, entry)
+  for i, existing in ipairs(ns.db.sets[key] or {}) do
+    if SameEntry(existing, entry) then return i end
+  end
+end
+
+function ns.ToggleSetEntry(key, entry)
+  local set = ns.db.sets[key]
+  local index = ns.SetIndex(key, entry)
+  if index then
+    table.remove(set, index)
+  else
+    set[#set + 1] = entry
+  end
+end
+
+function ns.SetCandidates(key, includeMissing)
+  local scan = ns.ScanItems()
+  local ownedIDs, ownedNames = {}, {}
+  for _, found in ipairs(scan) do
+    if not ownedIDs[found.id] then
+      ownedIDs[found.id] = true
+      ownedNames[ns.ItemDisplay(found.id):lower()] = true
+    end
+  end
+
+  local candidates, seen = {}, {}
+  local function Add(entry)
+    local seenKey = type(entry) == "string" and entry:lower() or entry
+    if seen[seenKey] then return end
+    seen[seenKey] = true
+    local c = { id = entry }
+    c.name, c.icon = ns.ItemDisplay(entry)
+    if type(entry) == "number" then
+      c.owned = ownedIDs[entry] == true
+    else
+      c.owned = ownedNames[entry:lower()] == true
+    end
+    candidates[#candidates + 1] = c
+  end
+
+  for id in pairs(ns.ITEMS) do
+    if ns.Item(id).biomes[key] and (includeMissing or ownedIDs[id]) then Add(id) end
+  end
+  for _, entry in ipairs(ns.db.sets[key] or {}) do Add(entry) end
+
+  table.sort(candidates, function(a, b)
+    if a.owned ~= b.owned then return a.owned end
+    if a.name ~= b.name then return a.name < b.name end
+    return tostring(a.id) < tostring(b.id)
+  end)
+  return candidates
 end
 
 local pending = false
@@ -165,3 +423,21 @@ end)
 ns.On("PLAYER_REGEN_ENABLED", function()
   if pending then ns.EquipSets(true) end
 end)
+
+local function Refresh()
+  ns.RefreshUI()
+  ns.RefreshOptions()
+end
+
+local function SpecChanged(unit)
+  if unit and unit ~= "player" then return end
+  if not C_Timer then return end
+  C_Timer.After(1, function()
+    ns.EquipSets(false)
+    Refresh()
+  end)
+end
+
+ns.On("ACTIVE_TALENT_GROUP_CHANGED", function() SpecChanged() end)
+ns.On("PLAYER_SPECIALIZATION_CHANGED", SpecChanged)
+ns.On("EQUIPMENT_SETS_CHANGED", Refresh)
