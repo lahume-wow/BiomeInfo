@@ -1,48 +1,152 @@
 local T = ...
 local tests = {}
 
-tests["bandeau: lieu et biomes"] = function()
-  local env, ns = T.load()
+local BASE = { itemNames = true, iconSize = 24, fontSize = 12, clickMode = "BUTTONS", itemTooltip = true }
+
+local function Load(lang, saved)
+  local settings = {}
+  for key, value in pairs(BASE) do settings[key] = value end
+  for key, value in pairs(saved or {}) do settings[key] = value end
+  return T.load(lang or "enUS", settings)
+end
+
+local function Check(ns, key)
+  for _, cb in ipairs(ns.GetOptionsFrame().checks) do
+    if cb.key == key then return cb end
+  end
+end
+
+tests["réglages par défaut"] = function()
+  local _, ns = T.load()
+  local db = ns.db
+  T.eq(db.showBiome, true)
+  T.eq(db.showZone, true)
+  T.eq(db.showSubzone, true)
+  T.eq(db.showBiomeNames, false)
+  T.eq(db.showItems, true)
+  T.eq(db.showDefaultItems, true)
+  T.eq(db.itemNames, false)
+  T.eq(db.locked, false)
+  T.eq(db.minimapButton, true)
+  T.eq(db.itemTooltip, false)
+  T.eq(db.clickMode, "MENU")
+  T.eq(db.iconSize, 30)
+  T.eq(db.font, "DEFAULT")
+  T.eq(db.fontSize, 16)
+  T.eq(db.scale, 100)
+  T.eq(db.bgTransparency, 5)
+  T.eq(db.autoEquip, true)
+  T.eq(db.gridShowMissing, true)
+end
+
+tests["bandeau: zone, sous-zone et icônes des biomes"] = function()
+  local env, ns = Load()
   env.WoW.SetPlace("Duskwood", "Darkshire")
   local b = ns.GetBanner()
   T.eq(b.title:GetText(), "Duskwood")
-  T.eq(b.biomes:GetText(), "Forest and Grassland · Haunted")
-  T.eq(b.icons[1]:GetTexture(), ns.BIOMES.FOREST.icon)
-  T.eq(b.icons[2]:GetTexture(), ns.BIOMES.HAUNTED.icon)
+  T.eq(b.subzone:GetText(), "Darkshire")
+  T.eq(b.icons[1].tex:GetTexture(), ns.BIOMES.FOREST.icon)
+  T.eq(b.icons[2].tex:GetTexture(), ns.BIOMES.HAUNTED.icon)
   T.ok(not b.icons[3]:IsShown())
+  T.eq(b.icons[2]._point[3], b.icons[1]._point[3], "les icônes sont sur une ligne")
+  T.ok(b.icons[2]._point[2] > b.icons[1]._point[2])
+  b.icons[2]:GetScript("OnEnter")(b.icons[2])
+  T.eq(env.WoW.TooltipText(), "Haunted", "le nom du biome au survol")
+  T.eq(env.GameTooltip._anchor, "ANCHOR_TOP")
+  env.WoW.SetPlace("Stranglethorn Vale", "Booty Bay")
+  T.eq(b.title:GetText(), "Stranglethorn Vale")
+  T.eq(b.subzone:GetText(), "Booty Bay")
+  env.WoW.SetPlace("The Deadmines", nil, "The Deadmines", 36)
+  T.eq(b.title:GetText(), "The Deadmines")
+  T.eq(b.subzone:GetText(), "")
+end
+
+tests["bandeau: nom de la zone et de la sous-zone selon les options"] = function()
+  local env, ns = Load()
+  env.WoW.SetPlace("Stranglethorn Vale", "Booty Bay")
+  local b = ns.GetBanner()
+  local full = b:GetHeight()
+  ns.ToggleOptions()
+  env.WoW.Click(Check(ns, "showSubzone"))
+  T.eq(ns.db.showSubzone, false)
+  T.ok(b.title:IsShown())
+  T.ok(not b.subzone:IsShown(), "sous-zone masquée")
+  local withoutSubzone = b:GetHeight()
+  T.ok(withoutSubzone < full, "le bandeau rétrécit")
+  env.WoW.Click(Check(ns, "showZone"))
+  T.ok(not b.title:IsShown(), "zone masquée")
+  T.ok(b:GetHeight() < withoutSubzone)
+  T.ok(b.icons[1]:IsShown(), "les icônes de biome restent")
+  T.eq(b.icons[1]._point[3], -7, "les icônes remontent en haut")
+  env.WoW.Click(Check(ns, "showSubzone"))
+  T.ok(b.subzone:IsShown(), "sous-zone seule")
+  T.ok(not b.title:IsShown())
 end
 
 tests["bandeau: lieu inconnu"] = function()
-  local env, ns = T.load()
+  local env, ns = Load()
   env.WoW.SetPlace("Nowhere", "")
   local b = ns.GetBanner()
   T.eq(b.title:GetText(), "Nowhere")
-  T.eq(b.biomes:GetText(), "Unknown biome")
-  T.eq(b.icons[1]:GetTexture(), ns.UNKNOWN_ICON)
+  T.eq(b.subzone:GetText(), "")
+  T.ok(not b.subzone:IsShown(), "pas de sous-zone : ligne masquée")
+  T.eq(b.icons[1].tex:GetTexture(), ns.UNKNOWN_ICON)
+  T.eq(b.icons[1].label, "Unknown biome")
   T.ok(not b.icons[2]:IsShown())
 end
 
 tests["bandeau: client français"] = function()
-  local env, ns = T.load("frFR")
+  local env, ns = Load("frFR")
   env.WoW.SetPlace("Berceau-de-l'Hiver", "Long-guet")
   local b = ns.GetBanner()
-  T.eq(b.title:GetText(), "Long-guet")
-  T.eq(b.biomes:GetText(), "Place forte ou ville")
+  T.eq(b.title:GetText(), "Berceau-de-l'Hiver")
+  T.eq(b.subzone:GetText(), "Long-guet")
+  T.eq(b.icons[1].label, "Place forte ou ville")
 end
 
-tests["bandeau: infobulle"] = function()
-  local env, ns = T.load()
-  env.WoW.SetPlace("Stranglethorn Vale", "Booty Bay")
-  local b = ns.GetBanner()
-  b:GetScript("OnEnter")(b)
-  local text = env.WoW.TooltipText()
-  T.contains(text, "Booty Bay")
-  T.contains(text, "Stranglethorn Vale")
-  T.contains(text, "Stronghold or City")
+tests["fenêtre: le haut reste en place quand la hauteur change"] = function()
+  local env, ns = Load()
+  local f = ns.GetFrame()
+  T.eq(ns.db.bannerPos[1], "TOPLEFT")
+  local top = f:GetTop()
+  T.eq(top, 1080 - 12, "position par défaut : en haut de l'écran")
+  env.WoW.Give(19120)
+  env.WoW.Give(287043)
+  env.WoW.Fire("BAG_UPDATE_DELAYED")
+  T.eq(f:GetTop(), top, "la liste s'allonge vers le bas")
+  env.WoW.Click(ns.GetBanner())
+  T.eq(f:GetTop(), top, "repliée : le haut ne bouge pas")
+end
+
+tests["fenêtre: ancienne position ancrée en bas convertie par le haut"] = function()
+  local env, ns = Load("enUS", { bannerPos = { "BOTTOMLEFT", "BOTTOMLEFT", 100, 100 } })
+  local f = ns.GetFrame()
+  T.eq(ns.db.bannerPos[1], "TOPLEFT")
+  T.eq(f:GetLeft(), 100)
+  local top = f:GetTop()
+  env.WoW.Give(19120)
+  env.WoW.Give(287043)
+  env.WoW.Fire("BAG_UPDATE_DELAYED")
+  T.eq(f:GetTop(), top)
+end
+
+tests["fenêtre: largeur fixe quel que soit le lieu"] = function()
+  local env, ns = Load()
+  local f = ns.GetFrame()
+  env.WoW.SetPlace("Elwynn Forest", "Goldshire")
+  local w1 = f:GetWidth()
+  env.WoW.SetPlace("Stranglethorn Vale", "The Salty Sailor Tavern of Booty Bay and Beyond")
+  T.eq(f:GetWidth(), w1)
+  T.eq(w1, 220, "largeur par défaut")
+end
+
+tests["bandeau: pas d'infobulle"] = function()
+  local _, ns = Load()
+  T.eq(ns.GetBanner():GetScript("OnEnter"), nil)
 end
 
 tests["bandeau: clic sur la liste, rouage sur les options"] = function()
-  local env, ns = T.load()
+  local env, ns = Load()
   local items = ns.GetItemsFrame()
   T.ok(items:IsShown())
   env.WoW.Click(ns.GetBanner())
@@ -54,39 +158,318 @@ tests["bandeau: clic sur la liste, rouage sur les options"] = function()
   T.ok(ns.GetOptionsFrame():IsShown())
 end
 
-tests["fenêtre: masquée par l'option"] = function()
-  local env, ns = T.load()
+tests["bandeau: bouton d'équipement automatique à côté du rouage"] = function()
+  local env, ns = Load("enUS", { autoEquip = false, sets = { FOREST = { 19120 } } })
+  env.WoW.Give(19120)
+  local b = ns.GetBanner()
+  T.eq(b.gear:GetWidth(), 20)
+  T.eq(b.auto:GetWidth(), 20)
+  T.eq(b.auto._point[2], b.gear, "à gauche du rouage")
+  T.eq(b.auto.tex:GetTexture(), ns.AUTO_EQUIP_ICON)
+  T.eq(ns.db.autoEquip, false)
+  T.ok(b.auto.tex:IsDesaturated(), "désactivé : grisé")
+  T.ok(b.auto:GetAlpha() < 1)
+  b.auto:GetScript("OnEnter")(b.auto)
+  T.eq(env.WoW.TooltipText(), "Equip automatically\nOff")
+  T.eq(env.GameTooltip._anchor, "ANCHOR_TOP")
   ns.ToggleOptions()
-  env.WoW.Click(ns.GetOptionsFrame().checks[2])
+  env.WoW.Click(b.auto)
+  T.eq(ns.db.autoEquip, true)
+  T.eq(Check(ns, "autoEquip"):GetChecked(), true, "la case des options suit")
+  T.ok(not b.auto.tex:IsDesaturated())
+  T.eq(b.auto:GetAlpha(), 1)
+  T.eq(env.WoW.equipped[13], 19120, "l'activation équipe la liste du biome")
+  T.eq(env.WoW.TooltipText(), "Equip automatically\nOn")
+  env.WoW.Click(Check(ns, "autoEquip"))
+  T.eq(ns.db.autoEquip, false)
+  T.ok(b.auto.tex:IsDesaturated(), "la case des options met le bouton à jour")
+end
+
+tests["bandeau: noms des biomes, une ligne par biome"] = function()
+  local env, ns = Load()
+  env.WoW.SetPlace("Duskwood", "Darkshire")
+  local b = ns.GetBanner()
+  local height = b:GetHeight()
+  T.ok(not b.icons[1].text:IsShown(), "par défaut : icônes seules")
+  ns.ToggleOptions()
+  env.WoW.Click(Check(ns, "showBiomeNames"))
+  T.eq(ns.db.showBiomeNames, true)
+  T.ok(b.icons[1].text:IsShown() and b.icons[2].text:IsShown())
+  T.eq(b.icons[1].text:GetText(), "Forest and Grassland")
+  T.eq(b.icons[2].text:GetText(), "Haunted")
+  T.eq(b.icons[1]._point[4], b.icons[2]._point[4], "icônes alignées à gauche")
+  T.ok(b.icons[2]._point[5] < b.icons[1]._point[5], "une ligne par biome")
+  T.ok(b:GetHeight() > height, "le bandeau grandit")
+  env.GameTooltip._lines = { "avant" }
+  b.icons[2]:GetScript("OnEnter")(b.icons[2])
+  T.eq(env.GameTooltip._lines[1], "avant", "pas d'infobulle avec les noms")
+  T.contains(env.WoW.Texts(ns.GetFrame()), "Haunted")
+  env.WoW.Click(Check(ns, "showBiomeNames"))
+  T.ok(not b.icons[1].text:IsShown())
+  T.eq(b.icons[2]._point[3], b.icons[1]._point[3], "de nouveau sur une ligne")
+  T.eq(b:GetHeight(), height)
+end
+
+tests["minicarte: bouton qui ouvre les options"] = function()
+  local env, ns = Load()
+  local button = ns.GetMinimapButton()
+  T.ok(button and button:IsShown())
+  T.eq(button:GetParent(), env.Minimap)
+  T.eq(button:GetName(), "BiomeInfoMinimapButton", "nom reconnu par les collecteurs de boutons")
+  T.eq(env.BiomeInfoMinimapButton, button)
+  T.eq(button.icon:GetTexture(), ns.LOGO_ICON)
+  env.WoW.Click(button)
+  T.ok(ns.GetOptionsFrame():IsShown())
+  button:GetScript("OnEnter")(button)
+  T.eq(env.WoW.TooltipText(), "BiomeInfo")
+  env.WoW.cursor = { 1900, 900 }
+  button:GetScript("OnDragStart")(button)
+  button:GetScript("OnUpdate")(button)
+  button:GetScript("OnDragStop")(button)
+  T.eq(ns.db.minimapAngle, 0, "glissé à droite de la minicarte")
+  T.eq(button._point[4], 80)
+  T.eq(button:GetScript("OnUpdate"), nil)
+  env.WoW.Click(Check(ns, "minimapButton"))
+  T.eq(ns.db.minimapButton, false)
+  T.ok(not button:IsShown(), "masqué par l'option")
+end
+
+tests["minicarte: pas de bouton si l'option est décochée"] = function()
+  local _, ns = Load("enUS", { minimapButton = false })
+  T.eq(ns.GetMinimapButton(), nil)
+  ns.db.minimapButton = true
+  ns.RefreshMinimap()
+  T.ok(ns.GetMinimapButton():IsShown())
+end
+
+tests["bandeau: Maj + clic ne fait rien de plus qu'un clic"] = function()
+  local env, ns = Load("enUS", { sets = { FOREST = { 19120 } } })
+  env.WoW.Give(19120)
+  env.WoW.shift = true
+  env.WoW.Click(ns.GetBanner())
+  T.eq(#env.WoW.equipCalls, 0)
+  T.eq(ns.db.showItems, false)
+end
+
+tests["options: plus de case pour les messages ni de lignes d'aide"] = function()
+  local env, ns = Load("enUS", { chatMessages = false })
+  T.eq(ns.db.chatMessages, true, "ancien réglage remis par défaut")
+  ns.ToggleOptions()
+  T.eq(Check(ns, "chatMessages"), nil)
+  local text = env.WoW.Texts(ns.GetOptionsFrame())
+  T.ok(not text:find("Shift", 1, true))
+  T.ok(not text:find("corner", 1, true))
+end
+
+tests["fenêtre: police, taille, échelle et transparence"] = function()
+  local env, ns = Load()
+  ns.ToggleOptions()
+  local f, b = ns.GetOptionsFrame(), ns.GetBanner()
+  T.eq(b.title:GetFont(), "Fonts\\FRIZQT__.TTF", "police du jeu par défaut")
+  T.eq(select(2, b.title:GetFont()), 12)
+  T.eq(select(2, b.subzone:GetFont()), 10)
+  local font = f.dropdowns.font
+  T.eq(font.button:GetText(), "Game font")
+  T.ok(not font.menu:IsShown())
+  env.WoW.Click(font.button)
+  T.ok(font.menu:IsShown(), "la liste s'ouvre")
+  local arial
+  for _, row in ipairs(font.rows) do
+    if row:IsShown() and row.text:GetText() == "Arial Narrow" then arial = row end
+  end
+  T.ok(arial, "Arial Narrow dans la liste")
+  T.eq(arial.text:GetFont(), "Fonts\\ARIALN.TTF", "chaque nom dans sa police")
+  env.WoW.Click(arial)
+  T.ok(not font.menu:IsShown(), "la liste se ferme")
+  T.eq(ns.db.font, "Fonts\\ARIALN.TTF")
+  T.eq(font.button:GetText(), "Arial Narrow")
+  T.eq(b.title:GetFont(), "Fonts\\ARIALN.TTF")
+  f.sliders.fontSize:SetValue(16)
+  T.eq(select(2, b.title:GetFont()), 16)
+  T.eq(select(2, b.subzone:GetFont()), 14)
+  local frame = ns.GetFrame()
+  local top = frame:GetTop()
+  f.sliders.scale:SetValue(150)
+  T.eq(frame:GetScale(), 1.5)
+  T.eq(f.sliders.scale.valueText:GetText(), "150%")
+  T.eq(frame:GetTop() * 1.5, top, "le haut reste au même endroit à l'écran")
+  f.sliders.bgTransparency:SetValue(40)
+  T.eq(frame._backdropColor[4], 0.6)
+end
+
+local function FontNames(ns)
+  local names = {}
+  for _, choice in ipairs(ns.FontChoices()) do names[choice.text] = choice.value end
+  return names
+end
+
+tests["polices: toutes celles que le jeu charge, et celles de LibSharedMedia"] = function()
+  local env, ns = Load()
+  local names = FontNames(ns)
+  T.ok(names["Game font"] and names["Friz Quadrata"] and names["Morpheus"] and names["2002"])
+  env.WoW.missingFonts = { ["Fonts\\NIM_____.ttf"] = true }
+  T.eq(FontNames(ns)["Nimrod MT"], nil, "une police absente du client n'est pas proposée")
+  env.LibStub = function(name)
+    if name ~= "LibSharedMedia-3.0" then return nil end
+    return {
+      List = function() return { "Expressway", "Friz Quadrata TT" } end,
+      Fetch = function(_, _, key)
+        return ({ Expressway = "Interface\\AddOns\\SharedMedia\\Expressway.ttf",
+                  ["Friz Quadrata TT"] = "Fonts\\FRIZQT__.TTF" })[key]
+      end,
+    }
+  end
+  names = FontNames(ns)
+  T.eq(names["Expressway"], "Interface\\AddOns\\SharedMedia\\Expressway.ttf")
+  T.eq(names["Friz Quadrata TT"], nil, "pas de doublon avec une police du jeu")
+end
+
+tests["polices: anciennes valeurs converties"] = function()
+  local _, ns = Load("enUS", { font = "MORPHEUS" })
+  T.eq(ns.db.font, "Fonts\\MORPHEUS.TTF")
+  T.eq(ns.FontFile(), "Fonts\\MORPHEUS.TTF")
+end
+
+tests["liste: noms des objets ou icônes à la suite"] = function()
+  local env, ns = Load()
+  for _, id in ipairs({ 19120, 287043, 270226 }) do env.WoW.Give(id) end
+  env.WoW.Fire("BAG_UPDATE_DELAYED")
+  local list, frame = ns.GetItemsFrame(), ns.GetFrame()
+  local _, withNames = frame:GetSize()
+  local function At(row) return row._points.TOPLEFT end
+  T.ok(list.rows[1].text:IsShown())
+  T.ok(At(list.rows[2])[3] < At(list.rows[1])[3], "un objet par ligne")
+  ns.ToggleOptions()
+  env.WoW.Click(Check(ns, "itemNames"))
+  T.eq(ns.db.itemNames, false)
+  T.ok(not list.rows[1].text:IsShown(), "pas de nom")
+  T.eq(At(list.rows[2])[3], At(list.rows[1])[3], "les icônes se suivent sur une ligne")
+  T.ok(At(list.rows[3])[2] > At(list.rows[2])[2])
+  local _, withIcons = frame:GetSize()
+  T.ok(withIcons < withNames, "la liste prend moins de place")
+  env.WoW.Click(list.rows[1])
+  T.eq(env.WoW.equipped[13], 270226, "un clic sur l'icône équipe l'objet")
+end
+
+tests["liste: même marge à gauche avec ou sans les noms"] = function()
+  local env, ns = Load()
+  env.WoW.Give(19120)
+  env.WoW.Fire("BAG_UPDATE_DELAYED")
+  local row = ns.GetItemsFrame().rows[1]
+  local function Left() return row._points.TOPLEFT[2] + row.border._points.LEFT[2] end
+  local withNames = Left()
+  ns.db.itemNames = false
+  ns.RefreshUI()
+  T.eq(Left(), withNames, "l'icône ne bouge pas")
+  T.eq(withNames, 8)
+end
+
+tests["liste: les icônes passent à la ligne selon la largeur"] = function()
+  local env, ns = Load("enUS", { itemNames = false, frameWidth = 120, fontSize = 20 })
+  for _, id in ipairs({ 19120, 287043, 270226, 279891 }) do env.WoW.Give(id) end
+  env.WoW.Fire("BAG_UPDATE_DELAYED")
+  local list = ns.GetItemsFrame()
+  local function At(row) return row._points.TOPLEFT end
+  T.eq(At(list.rows[3])[3], At(list.rows[1])[3], "trois icônes tiennent sur une ligne")
+  T.ok(At(list.rows[4])[3] < At(list.rows[1])[3], "la quatrième passe à la ligne")
+  T.eq(At(list.rows[4])[2], At(list.rows[1])[2])
+end
+
+tests["fenêtre: masquée par l'option"] = function()
+  local env, ns = Load()
+  ns.ToggleOptions()
+  env.WoW.Click(Check(ns, "showBiome"))
   T.eq(ns.db.showBiome, false)
   T.ok(not ns.GetFrame():IsShown())
-  local _, ns2 = T.load("enUS", { showBiome = false })
+  local _, ns2 = Load("enUS", { showBiome = false })
   T.ok(not ns2.GetFrame():IsShown())
 end
 
 tests["fenêtre: une seule, la liste se replie sous le bandeau"] = function()
-  local env, ns = T.load()
+  local env, ns = Load()
   env.WoW.Give(19120)
   env.WoW.Give(287043)
   env.WoW.Fire("BAG_UPDATE_DELAYED")
   local f = ns.GetFrame()
   T.eq(ns.GetBanner():GetParent(), f)
   T.eq(ns.GetItemsFrame():GetParent(), f)
+  local banner = ns.GetBanner():GetHeight()
   local _, open = f:GetSize()
-  T.ok(open > 40 + 2 * 20, "bandeau + deux lignes")
+  T.ok(open > banner + 2 * 20, "bandeau + deux lignes")
   env.WoW.Click(ns.GetBanner())
   local _, closed = f:GetSize()
-  T.eq(closed, 40, "repliée : le bandeau seul")
+  T.eq(closed, banner, "repliée : le bandeau seul")
   T.ok(f:IsShown())
 end
 
+tests["fenêtre: seule la largeur se règle, la hauteur suit le contenu"] = function()
+  local env, ns = Load()
+  env.WoW.Give(19120)
+  env.WoW.Give(287043)
+  env.WoW.Give(270226)
+  env.WoW.Fire("BAG_UPDATE_DELAYED")
+  local f, list = ns.GetFrame(), ns.GetItemsFrame()
+  local grip = f.grip
+  T.ok(grip:IsShown())
+  local _, content = f:GetSize()
+  grip:GetScript("OnMouseDown")(grip, "LeftButton")
+  T.eq(f._sizing, "RIGHT", "la poignée tire le bord droit")
+  f:SetSize(260, 40)
+  grip:GetScript("OnMouseUp")(grip, "LeftButton")
+  T.eq(ns.db.frameWidth, 260)
+  T.eq(ns.db.frameHeight, nil, "aucune hauteur enregistrée")
+  local w, h = f:GetSize()
+  T.eq(w, 260)
+  T.eq(h, content, "la hauteur reste celle du contenu")
+  T.ok(list.rows[3]:IsShown(), "tous les objets restent visibles")
+  T.eq(list:GetScript("OnMouseWheel"), nil, "plus de défilement")
+  grip:GetScript("OnMouseUp")(grip, "RightButton")
+  T.eq(ns.db.frameWidth, 220, "largeur par défaut")
+  T.eq(f:GetWidth(), 220)
+end
+
+tests["fenêtre: ancienne hauteur enregistrée effacée"] = function()
+  local _, ns = Load("enUS", { frameHeight = 300 })
+  T.eq(ns.db.frameHeight, nil)
+  T.ok(ns.GetFrame():GetHeight() < 300)
+end
+
+tests["fenêtre: verrouillée, pas de poignée"] = function()
+  local env, ns = Load()
+  ns.ToggleOptions()
+  env.WoW.Click(Check(ns, "locked"))
+  T.ok(not ns.GetFrame().grip:IsShown())
+end
+
+tests["fenêtre: taille des icônes réglable, biomes et objets"] = function()
+  local env, ns = Load()
+  env.WoW.Give(19120)
+  env.WoW.Fire("BAG_UPDATE_DELAYED")
+  local row = ns.GetItemsFrame().rows[1]
+  T.eq(row.icon:GetWidth(), 24, "taille par défaut")
+  ns.ToggleOptions()
+  T.eq(ns.GetOptionsFrame().sliders.iconSize.label:GetText(), "Icon size")
+  ns.GetOptionsFrame().sliders.iconSize:SetValue(40)
+  T.eq(ns.db.iconSize, 40)
+  local b = ns.GetBanner()
+  T.eq(b.icons[1]:GetWidth(), 40)
+  T.ok(b:GetHeight() > 40 + 7, "la ligne du biome suit la taille de l'icône")
+  T.eq(row.icon:GetWidth(), 40, "l'icône de l'objet suit aussi")
+  T.eq(row:GetHeight(), 44, "la ligne de l'objet aussi")
+  ns.db.itemNames = false
+  ns.RefreshUI()
+  T.eq(row:GetWidth(), 44, "en mode icônes aussi")
+  ns.GetOptionsFrame().sliders.iconSize:SetValue(17)
+  T.eq(ns.db.iconSize, 18, "arrondi au pas de 2")
+end
+
 tests["fenêtre: ancienne position de la liste retirée"] = function()
-  local _, ns = T.load("enUS", { itemsPos = { "TOPRIGHT", "TOPRIGHT", -230, -58 } })
+  local _, ns = Load("enUS", { itemsPos = { "TOPRIGHT", "TOPRIGHT", -230, -58 } })
   T.eq(ns.db.itemsPos, nil)
 end
 
 tests["liste: objets actifs des sacs et équipés"] = function()
-  local env, ns = T.load()
+  local env, ns = Load()
   env.WoW.Give(19120)
   env.WoW.Give(12930)
   env.WoW.Give(11302)
@@ -104,8 +487,24 @@ tests["liste: objets actifs des sacs et équipés"] = function()
   T.ok(not text:find("Briarwood Reed", 1, true))
 end
 
+tests["liste: infobulle des objets selon l'option"] = function()
+  local env, ns = Load()
+  env.WoW.Give(19120)
+  env.WoW.Fire("BAG_UPDATE_DELAYED")
+  local row = ns.GetItemsFrame().rows[1]
+  env.GameTooltip._lines = { "avant" }
+  row:GetScript("OnEnter")(row)
+  T.eq(#env.GameTooltip._lines, 0, "infobulle affichée")
+  ns.ToggleOptions()
+  env.WoW.Click(Check(ns, "itemTooltip"))
+  T.eq(ns.db.itemTooltip, false)
+  env.GameTooltip._lines = { "avant" }
+  row:GetScript("OnEnter")(row)
+  T.eq(env.GameTooltip._lines[1], "avant", "pas d'infobulle")
+end
+
 tests["liste: suit le changement de lieu"] = function()
-  local env, ns = T.load()
+  local env, ns = Load()
   env.WoW.Give(19120)
   env.WoW.Give(11302)
   env.WoW.SetPlace("Durotar", "Razor Hill")
@@ -114,14 +513,167 @@ tests["liste: suit le changement de lieu"] = function()
 end
 
 tests["liste: vide"] = function()
-  local env, ns = T.load()
+  local env, ns = Load()
   local f = ns.GetItemsFrame()
   T.eq(f.rows[1].item, nil)
   T.contains(env.WoW.Texts(f), "No active items here")
 end
 
+local CHAR = "Testchar-Testrealm"
+
+local function AddSets(env)
+  env.WoW.equipmentSets = {
+    { id = 4, name = "Daily", items = { [13] = 9999, [14] = 9996, [11] = 9998, [12] = 9995, [15] = 279891 } },
+    { id = 7, name = "Tank", items = { [13] = 9996, [14] = 9999 } },
+  }
+end
+
+tests["liste: section Par défaut avec l'ensemble de la spécialisation"] = function()
+  local env, ns = Load("enUS", { characters = { [CHAR] = { specs = { { set = "Daily" } } } } })
+  local f = ns.GetItemsFrame()
+  T.ok(not f.defaultLabel:IsShown(), "sans ensemble : pas de section")
+  T.ok(f.biomeLabel:IsShown(), "titre des objets du biome")
+  T.eq(f.biomeLabel:GetText(), "Biome")
+  AddSets(env)
+  env.WoW.Give(9999, 13)
+  env.WoW.Give(9996)
+  env.WoW.Give(9998, 11)
+  env.WoW.Give(9995)
+  env.WoW.Give(19120)
+  local height = ns.GetFrame():GetHeight()
+  env.WoW.Fire("BAG_UPDATE_DELAYED")
+  T.ok(f.defaultLabel:IsShown())
+  T.eq(f.defaultLabel:GetText(), "Default")
+  local function Shown()
+    local ids = {}
+    for _, row in ipairs(f.defaultRows) do
+      if row:IsShown() then ids[#ids + 1] = row.item.id end
+    end
+    return table.concat(ids, " ")
+  end
+  T.eq(Shown(), "9999 9996", "pas de bague de biome ici : pas de bagues de l'ensemble")
+  T.ok(f.defaultRows[1].border:IsShown(), "porté : liseré doré")
+  T.ok(not f.defaultRows[2].border:IsShown())
+  T.eq(f.rows[1].item.id, 19120, "les objets actifs d'abord")
+  T.ok(ns.GetFrame():GetHeight() > height, "la fenêtre grandit")
+  T.ok(f.defaultRows[1]._points.TOPLEFT[3] < f.rows[1]._points.TOPLEFT[3], "sous les objets actifs")
+  T.ok(f.rows[1]._points.TOPLEFT[3] < f.biomeLabel._points.TOPLEFT[3], "les objets du biome sous leur titre")
+  T.ok(f.defaultLabel._points.TOPLEFT[3] < f.rows[1]._points.TOPLEFT[3])
+  env.WoW.Give(287043)
+  env.WoW.Fire("BAG_UPDATE_DELAYED")
+  T.eq(Shown(), "9999 9996 9998 9995", "une bague de biome : les bagues de l'ensemble aussi")
+  env.WoW.SetPlace("Durotar", "Razor Hill")
+  T.ok(not f.defaultLabel:IsShown(), "aucun objet de biome actif : rien à départager")
+  T.eq(Shown(), "")
+  env.WoW.SetPlace("Elwynn Forest", "Goldshire")
+  T.ok(f.defaultLabel:IsShown())
+  local full = ns.GetFrame():GetHeight()
+  ns.ToggleOptions()
+  env.WoW.Click(Check(ns, "showDefaultItems"))
+  T.eq(ns.db.showDefaultItems, false)
+  T.ok(not f.defaultLabel:IsShown(), "section masquée par l'option")
+  T.eq(Shown(), "")
+  T.ok(ns.GetFrame():GetHeight() < full)
+  T.ok(f.rows[1]:IsShown(), "les objets du biome restent")
+end
+
+tests["liste: clic gauche emplacement 1, clic droit emplacement 2"] = function()
+  local env, ns = Load()
+  env.WoW.Give(19120)
+  env.WoW.Fire("BAG_UPDATE_DELAYED")
+  local row = ns.GetItemsFrame().rows[1]
+  env.WoW.Click(row, "RightButton")
+  T.eq(env.WoW.equipped[14], 19120)
+  env.WoW.Click(row, "LeftButton")
+  T.eq(env.WoW.equipped[13], 19120, "passe dans l'emplacement 1")
+  local calls = #env.WoW.equipCalls
+  env.WoW.Click(row, "LeftButton")
+  T.eq(#env.WoW.equipCalls, calls, "déjà à cet emplacement")
+end
+
+tests["liste: menu des emplacements"] = function()
+  local env, ns = Load("enUS", { clickMode = "MENU" })
+  env.WoW.Give(9999, 13)
+  env.WoW.Give(19120)
+  env.WoW.Fire("BAG_UPDATE_DELAYED")
+  local row = ns.GetItemsFrame().rows[1]
+  env.WoW.Click(row, "RightButton")
+  T.eq(ns.GetSlotMenu(), nil, "clic droit : rien")
+  env.WoW.Click(row, "LeftButton")
+  local menu = ns.GetSlotMenu()
+  T.ok(menu:IsShown())
+  T.eq(#env.WoW.equipCalls, 0, "le clic n'équipe pas encore")
+  local first, second = menu.buttons[1], menu.buttons[2]
+  T.eq(first.text:GetText(), "Slot 1")
+  T.eq(second.text:GetText(), "Slot 2")
+  T.eq(first.icon:GetTexture(), 108, "l'objet porté à l'emplacement 1")
+  T.contains(second.icon:GetTexture(), "Slot-Trinket", "emplacement 2 vide")
+  env.WoW.Click(second)
+  T.ok(not menu:IsShown())
+  T.eq(env.WoW.equipped[14], 19120)
+  T.eq(env.WoW.equipped[13], 9999)
+  env.WoW.Click(row, "LeftButton")
+  T.ok(menu:IsShown())
+  env.WoW.Click(row, "LeftButton")
+  T.ok(not menu:IsShown(), "recliquer l'objet ferme le menu")
+end
+
+tests["liste: une cape s'équipe d'un clic gauche"] = function()
+  local env, ns = Load()
+  env.WoW.Give(279891)
+  env.WoW.Fire("BAG_UPDATE_DELAYED")
+  local row
+  for _, r in ipairs(ns.GetItemsFrame().rows) do
+    if r.item and r.item.id == 279891 then row = r end
+  end
+  T.ok(row, "la cape est active ici")
+  env.WoW.Click(row, "RightButton")
+  T.eq(env.WoW.equipped[15], nil)
+  env.WoW.Click(row, "LeftButton")
+  T.eq(env.WoW.equipped[15], 279891)
+end
+
+tests["options: équipement par défaut par spécialisation"] = function()
+  local env, ns = Load()
+  ns.ToggleOptions()
+  local f = ns.GetOptionsFrame()
+  T.eq(f.keep[1].label:GetText(), "This character has no equipment set.")
+  AddSets(env)
+  env.WoW.Give(9999, 13)
+  ns.RefreshOptions()
+  T.eq(f.keep[1].label:GetText(), "")
+  local dropdown = f.dropdowns.defaultSet1
+  T.eq(dropdown.label:GetText(), "Specialization 1")
+  T.eq(dropdown.button:GetText(), "None")
+  env.WoW.Click(dropdown.button)
+  T.eq(dropdown.rows[1].text:GetText(), "None")
+  T.eq(dropdown.rows[2].text:GetText(), "Daily")
+  T.eq(dropdown.rows[3].text:GetText(), "Tank")
+  env.WoW.Click(dropdown.rows[2])
+  T.eq(ns.db.characters[CHAR].specs[1].set, "Daily")
+  T.eq(dropdown.button:GetText(), "Daily")
+  local keep = f.keep[1]
+  T.eq(keep.label:GetText(), "Keep next to a biome item:")
+  local ids = {}
+  for _, b in ipairs(keep.squares) do ids[#ids + 1] = b:IsShown() and b.id or "-" end
+  T.eq(table.concat(ids, " "), "9999 9996 9998 9995")
+  T.ok(keep.squares[1].border:IsShown(), "par défaut : le bijou de l'emplacement 1")
+  T.ok(not keep.squares[2].border:IsShown())
+  env.WoW.Click(keep.squares[2])
+  T.eq(ns.db.characters[CHAR].specs[1].keep.TRINKET, 9996)
+  T.ok(keep.squares[2].border:IsShown())
+  T.ok(not keep.squares[1].border:IsShown())
+  T.ok(keep.squares[3].border:IsShown(), "les bagues gardent leur choix")
+  T.ok(not f.keep[2].squares[1]:IsShown(), "spécialisation 2 sans ensemble")
+  env.WoW.Click(dropdown.button)
+  env.WoW.Click(dropdown.rows[1])
+  T.eq(ns.db.characters[CHAR].specs[1].set, nil)
+  T.ok(not keep.squares[1]:IsShown())
+  T.eq(f.dropdowns.clickMode.button:GetText(), "Left = 1, right = 2")
+end
+
 tests["liste: clic équipe, sauf en combat"] = function()
-  local env, ns = T.load()
+  local env, ns = Load()
   env.WoW.Give(19120)
   env.WoW.Fire("BAG_UPDATE_DELAYED")
   local f = ns.GetItemsFrame()

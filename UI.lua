@@ -8,19 +8,133 @@ local BACKDROP = {
   tile = true, tileSize = 16, edgeSize = 16,
   insets = { left = 4, right = 4, top = 4, bottom = 4 },
 }
-local ICON = 24
-local ROW = 20
-local HEADER = 40
 local MAX_ICONS = 4
-local MIN_WIDTH = 160
+local BUTTON = 20
+local MIN_WIDTH = 120
+local MAX_WIDTH, MAX_HEIGHT = 600, 800
 
-local frame, header, list
-local rows = {}
+local FONTS = {
+  { "Friz Quadrata", "Fonts\\FRIZQT__.TTF" },
+  { "Friz Quadrata CYR", "Fonts\\FRIZQT___CYR.TTF" },
+  { "Arial Narrow", "Fonts\\ARIALN.TTF" },
+  { "Morpheus", "Fonts\\MORPHEUS.TTF" },
+  { "Morpheus CYR", "Fonts\\MORPHEUS_CYR.TTF" },
+  { "Skurri", "Fonts\\SKURRI.TTF" },
+  { "Skurri CYR", "Fonts\\SKURRI_CYR.TTF" },
+  { "Nimrod MT", "Fonts\\NIM_____.ttf" },
+  { "2002", "Fonts\\2002.TTF" },
+  { "2002 Bold", "Fonts\\2002B.TTF" },
+  { "K Damage", "Fonts\\K_Damage.TTF" },
+  { "K Pagetext", "Fonts\\K_Pagetext.TTF" },
+  { "AR Hei", "Fonts\\ARHei.TTF" },
+  { "AR Kai C", "Fonts\\ARKai_C.TTF" },
+  { "AR Kai T", "Fonts\\ARKai_T.TTF" },
+  { "bKai", "Fonts\\bKAI00M.TTF" },
+  { "bLei", "Fonts\\blei00d.TTF" },
+}
+ns.OLD_FONT_KEYS = {
+  FRIZ = "Fonts\\FRIZQT__.TTF",
+  ARIAL = "Fonts\\ARIALN.TTF",
+  MORPHEUS = "Fonts\\MORPHEUS.TTF",
+  SKURRI = "Fonts\\SKURRI.TTF",
+}
+
+local EMPTY_SLOT = {
+  [11] = "Interface\\PaperDoll\\UI-PaperDoll-Slot-Finger",
+  [12] = "Interface\\PaperDoll\\UI-PaperDoll-Slot-Finger",
+  [13] = "Interface\\PaperDoll\\UI-PaperDoll-Slot-Trinket",
+  [14] = "Interface\\PaperDoll\\UI-PaperDoll-Slot-Trinket",
+}
+
+local frame, header, list, grip, slotMenu
+local rows, defaultRows = {}, {}
+local sizing = false
+
+local probe
+
+local function Loads(file)
+  probe = probe or UIParent:CreateFontString(nil, "ARTWORK")
+  local ok, result = pcall(probe.SetFont, probe, file, 12, "")
+  return ok and result ~= false
+end
+
+function ns.FontChoices()
+  local choices, seen = { { value = "DEFAULT", text = L.FONT_DEFAULT } }, {}
+  for _, font in ipairs(FONTS) do
+    if Loads(font[2]) then
+      choices[#choices + 1] = { value = font[2], text = font[1] }
+      seen[font[2]:lower()] = true
+    end
+  end
+  local media = LibStub and LibStub("LibSharedMedia-3.0", true)
+  if media then
+    for _, name in ipairs(media:List("font") or {}) do
+      local file = media:Fetch("font", name, true)
+      if type(file) == "string" and not seen[file:lower()] then
+        seen[file:lower()] = true
+        choices[#choices + 1] = { value = file, text = name }
+      end
+    end
+  end
+  return choices
+end
+
+local function DefaultFont()
+  local object = GameFontNormal
+  local file = object and object.GetFont and object:GetFont()
+  return file or STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF"
+end
+
+function ns.FontFile(value)
+  value = value or ns.db.font
+  if type(value) == "string" and value ~= "DEFAULT" then return value end
+  return DefaultFont()
+end
+
+local function ApplyFont(fontString, size)
+  local ok, result = pcall(fontString.SetFont, fontString, ns.FontFile(), size, "")
+  if not ok or result == false then pcall(fontString.SetFont, fontString, DefaultFont(), size, "") end
+end
+
+local function Sizes()
+  local size = ns.db.fontSize
+  local small = math.max(8, size - 2)
+  local cell = ns.db.iconSize + 4
+  return size, small, math.max(cell, small + 10), cell
+end
 
 local function Place()
   local pos = ns.db.bannerPos
   frame:ClearAllPoints()
   frame:SetPoint(pos[1], UIParent, pos[2], pos[3], pos[4])
+  if pos[1] ~= "TOPLEFT" or pos[2] ~= "BOTTOMLEFT" then
+    local left, top = frame:GetLeft(), frame:GetTop()
+    if left and top then
+      ns.db.bannerPos = { "TOPLEFT", "BOTTOMLEFT", left, top }
+      frame:ClearAllPoints()
+      frame:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
+    end
+  end
+end
+
+local function SavePosition()
+  local left, top = frame:GetLeft(), frame:GetTop()
+  if left and top then
+    ns.db.bannerPos = { "TOPLEFT", "BOTTOMLEFT", left, top }
+    Place()
+  end
+end
+
+local function ApplyScale()
+  local new = ns.db.scale / 100
+  local old = frame:GetScale() or 1
+  if math.abs(new - old) < 0.001 then return end
+  local left, top = frame:GetLeft(), frame:GetTop()
+  frame:SetScale(new)
+  if left and top then
+    ns.db.bannerPos = { "TOPLEFT", "BOTTOMLEFT", left * old / new, top * old / new }
+    Place()
+  end
 end
 
 local function StartMove()
@@ -29,18 +143,13 @@ end
 
 local function StopMove()
   frame:StopMovingOrSizing()
-  local left, top = frame:GetLeft(), frame:GetTop()
-  if left and top then
-    ns.db.bannerPos = { "TOPLEFT", "BOTTOMLEFT", left, top }
-    Place()
-  end
+  SavePosition()
 end
 
-function ns.ActiveItems(loc)
-  loc = loc or ns.Location()
+local function Collect(accept)
   local items, byID = {}, {}
   for _, found in ipairs(ns.ScanItems()) do
-    if ns.ActiveFor(found.id, loc) then
+    if accept(found.id) then
       local item = byID[found.id]
       if not item then
         item = { id = found.id }
@@ -55,6 +164,12 @@ function ns.ActiveItems(loc)
       end
     end
   end
+  return items
+end
+
+function ns.ActiveItems(loc)
+  loc = loc or ns.Location()
+  local items = Collect(function(id) return ns.ActiveFor(id, loc) end)
   table.sort(items, function(a, b)
     if (a.equipped ~= nil) ~= (b.equipped ~= nil) then return a.equipped ~= nil end
     return a.name < b.name
@@ -62,23 +177,35 @@ function ns.ActiveItems(loc)
   return items
 end
 
-local function HeaderTooltip(self)
-  local loc = ns.Location()
-  GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
-  GameTooltip:SetText(loc.name or L.UNKNOWN_BIOME, 1, 0.82, 0)
-  if loc.zone and loc.zone ~= loc.name then GameTooltip:AddLine(loc.zone, 1, 1, 1) end
-  if loc.subzone and loc.subzone ~= loc.name then GameTooltip:AddLine(loc.subzone, 0.8, 0.8, 0.8) end
-  for _, key in ipairs(loc.list) do
-    local biome = ns.BIOMES[key]
-    GameTooltip:AddLine("|T" .. biome.icon .. ":14:14|t " .. biome.name, 1, 1, 1)
+function ns.DefaultItems(active)
+  local gear = ns.DefaultGear()
+  if not gear then return nil end
+  local skip, groups, order = {}, {}, {}
+  for _, item in ipairs(active or {}) do
+    skip[item.id] = true
+    local slots = ns.PairedSlots(item.id)
+    if slots then groups[slots[1]] = true end
   end
-  GameTooltip:AddLine(L.BANNER_HINT, 0.6, 0.6, 0.6, true)
-  GameTooltip:Show()
+  for i, slot in ipairs({ 13, 14, 11, 12 }) do
+    local id = gear[slot]
+    local group = slot > 12 and 13 or 11
+    if id and groups[group] and not skip[id] and not order[id] then order[id] = i end
+  end
+  local items = Collect(function(id) return order[id] ~= nil end)
+  table.sort(items, function(a, b) return order[a.id] < order[b.id] end)
+  return items
+end
+
+function ns.PlaceLines(loc)
+  local zone = loc.zone or loc.instance or loc.name
+  local subzone = loc.subzone
+  if subzone == zone then subzone = nil end
+  return zone or subzone or L.UNKNOWN_BIOME, zone and subzone or ""
 end
 
 local function ItemTooltip(row)
   local item = row.item
-  if not item then return end
+  if not (item and ns.db.itemTooltip) then return end
   GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
   if item.equipped then
     GameTooltip:SetInventoryItem("player", item.equipped)
@@ -90,85 +217,255 @@ local function ItemTooltip(row)
   GameTooltip:Show()
 end
 
+local function ToggleList()
+  ns.db.showItems = not ns.db.showItems
+  ns.RefreshUI()
+  ns.RefreshOptions()
+end
+
+local function IconTooltip(icon)
+  if not icon.label or ns.db.showBiomeNames then return end
+  GameTooltip:SetOwner(icon, "ANCHOR_TOP")
+  GameTooltip:SetText(icon.label, 1, 1, 1)
+  GameTooltip:Show()
+end
+
+local function AutoTooltip(button)
+  GameTooltip:SetOwner(button, "ANCHOR_TOP")
+  GameTooltip:SetText(L.AUTO_EQUIP, 1, 1, 1)
+  if ns.db.autoEquip then
+    GameTooltip:AddLine(L.ON, 0.1, 1, 0.1)
+  else
+    GameTooltip:AddLine(L.OFF, 0.6, 0.6, 0.6)
+  end
+  GameTooltip:Show()
+end
+
+function ns.SetAutoEquip(on)
+  ns.db.autoEquip = on and true or false
+  ns.RefreshUI()
+  ns.RefreshOptions()
+  if ns.db.autoEquip then ns.EquipSets(false) end
+end
+
+local function RightMargin(top)
+  if top > -(5 + BUTTON) then return 5 + 2 * BUTTON + 7 end
+  return 8
+end
+
 local function CreateHeader()
   local h = CreateFrame("Button", nil, frame)
   h:SetPoint("TOPLEFT")
   h:SetPoint("TOPRIGHT")
-  h:SetHeight(HEADER)
   h:RegisterForClicks("LeftButtonUp")
   h:RegisterForDrag("LeftButton")
   h:SetScript("OnDragStart", StartMove)
   h:SetScript("OnDragStop", StopMove)
 
+  h.title = h:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+  h.subzone = h:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+  h.subzone:SetTextColor(0.82, 0.82, 0.82)
+  for _, fs in ipairs({ h.title, h.subzone }) do
+    fs:SetJustifyH("LEFT")
+    fs:SetWordWrap(false)
+  end
   h.icons = {}
   for i = 1, MAX_ICONS do
-    local tex = h:CreateTexture(nil, "ARTWORK")
-    tex:SetSize(ICON, ICON)
-    tex:SetPoint("LEFT", 8 + (i - 1) * (ICON + 2), 0)
-    h.icons[i] = tex
+    local icon = CreateFrame("Button", nil, h)
+    icon.tex = icon:CreateTexture(nil, "ARTWORK")
+    icon.tex:SetAllPoints()
+    icon:RegisterForClicks("LeftButtonUp")
+    icon:RegisterForDrag("LeftButton")
+    icon:SetScript("OnDragStart", StartMove)
+    icon:SetScript("OnDragStop", StopMove)
+    icon:SetScript("OnClick", ToggleList)
+    icon:SetScript("OnEnter", IconTooltip)
+    icon:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    icon.text = icon:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    icon.text:SetJustifyH("LEFT")
+    icon.text:SetWordWrap(false)
+    h.icons[i] = icon
   end
-  h.title = h:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-  h.title:SetJustifyH("LEFT")
-  h.biomes = h:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-  h.biomes:SetJustifyH("LEFT")
 
   h.gear = CreateFrame("Button", nil, h)
-  h.gear:SetSize(14, 14)
+  h.gear:SetSize(BUTTON, BUTTON)
   h.gear:SetPoint("TOPRIGHT", -5, -5)
   h.gear:SetNormalTexture("Interface\\Icons\\INV_Misc_Gear_01")
   h.gear:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
   h.gear:SetScript("OnClick", function() ns.ToggleOptions() end)
 
-  h:SetScript("OnClick", function()
-    if IsShiftKeyDown and IsShiftKeyDown() then
-      ns.EquipSets(true)
-      return
-    end
-    ns.db.showItems = not ns.db.showItems
-    ns.RefreshUI()
-    ns.RefreshOptions()
+  h.auto = CreateFrame("Button", nil, h)
+  h.auto:SetSize(BUTTON, BUTTON)
+  h.auto:SetPoint("TOPRIGHT", h.gear, "TOPLEFT", -3, 0)
+  h.auto.tex = h.auto:CreateTexture(nil, "ARTWORK")
+  h.auto.tex:SetAllPoints()
+  h.auto.tex:SetTexture(ns.AUTO_EQUIP_ICON)
+  h.auto:SetHighlightTexture(ns.AUTO_EQUIP_ICON, "ADD")
+  h.auto:SetScript("OnClick", function(self)
+    ns.SetAutoEquip(not ns.db.autoEquip)
+    AutoTooltip(self)
   end)
-  h:SetScript("OnEnter", HeaderTooltip)
-  h:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  h.auto:SetScript("OnEnter", AutoTooltip)
+  h.auto:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
+  h:SetScript("OnClick", ToggleList)
   return h
 end
 
-local function Row(i)
-  if rows[i] then return rows[i] end
+local function EquipTo(item, slot)
+  if item.equipped ~= slot then ns.EquipItem(item.id, slot) end
+end
+
+local function MenuButton(i)
+  local b = CreateFrame("Button", nil, slotMenu)
+  b:SetSize(124, 22)
+  b:SetPoint("TOPLEFT", 6, -6 - (i - 1) * 24)
+  b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+  b.icon = b:CreateTexture(nil, "ARTWORK")
+  b.icon:SetSize(20, 20)
+  b.icon:SetPoint("LEFT", 1, 0)
+  b.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+  b.text = b:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+  b.text:SetPoint("LEFT", b.icon, "RIGHT", 6, 0)
+  b.text:SetText(L.SLOT_N:format(i))
+  b:SetScript("OnClick", function(self)
+    local item = slotMenu.item
+    slotMenu:Hide()
+    if item then EquipTo(item, self.slot) end
+  end)
+  return b
+end
+
+local function CreateSlotMenu()
+  slotMenu = CreateFrame("Frame", nil, frame, BACKDROP_TEMPLATE)
+  if slotMenu.SetBackdrop then
+    slotMenu:SetBackdrop(BACKDROP)
+    slotMenu:SetBackdropColor(0, 0, 0, 0.95)
+    slotMenu:SetBackdropBorderColor(0.75, 0.62, 0.35, 1)
+  end
+  slotMenu:SetFrameStrata("DIALOG")
+  slotMenu:SetSize(136, 60)
+  slotMenu:EnableMouse(true)
+  slotMenu:Hide()
+  slotMenu.buttons = { MenuButton(1), MenuButton(2) }
+  slotMenu:SetScript("OnUpdate", function(self, elapsed)
+    if self:IsMouseOver() or (self.owner and self.owner:IsMouseOver()) then
+      self.away = 0
+      return
+    end
+    self.away = (self.away or 0) + elapsed
+    if self.away > 0.5 then self:Hide() end
+  end)
+end
+
+local function ShowSlotMenu(row, slots)
+  if not slotMenu then CreateSlotMenu() end
+  if slotMenu:IsShown() and slotMenu.owner == row then
+    slotMenu:Hide()
+    return
+  end
+  slotMenu.owner, slotMenu.item, slotMenu.away = row, row.item, 0
+  for i, b in ipairs(slotMenu.buttons) do
+    local slot = slots[i]
+    local worn = ns.WornItem(slot)
+    b.slot = slot
+    b.icon:SetTexture(worn and select(2, ns.ItemDisplay(worn)) or EMPTY_SLOT[slot])
+  end
+  slotMenu:ClearAllPoints()
+  slotMenu:SetPoint("TOPLEFT", row, "BOTTOMLEFT", 0, -2)
+  slotMenu:Show()
+end
+
+local function ClickRow(row, button)
+  local item = row.item
+  if not item then return end
+  local slots = ns.PairedSlots(item.id)
+  if not slots then
+    if button == "LeftButton" and not item.equipped then ns.EquipItem(item.id) end
+  elseif ns.db.clickMode == "MENU" then
+    if button == "LeftButton" then ShowSlotMenu(row, slots) end
+  else
+    EquipTo(item, button == "RightButton" and slots[2] or slots[1])
+  end
+end
+
+local function Row(pool, i)
+  if pool[i] then return pool[i] end
   local row = CreateFrame("Button", nil, list)
-  row:SetHeight(ROW)
-  row:SetPoint("TOPLEFT", 6, -4 - (i - 1) * ROW)
-  row:SetPoint("RIGHT", -6, 0)
   row.border = row:CreateTexture(nil, "BACKGROUND")
-  row.border:SetSize(ROW, ROW)
   row.border:SetPoint("LEFT", 2, 0)
   row.border:SetColorTexture(1, 0.82, 0, 1)
   row.icon = row:CreateTexture(nil, "ARTWORK")
-  row.icon:SetSize(ROW - 4, ROW - 4)
   row.icon:SetPoint("CENTER", row.border, "CENTER")
   row.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
   row.text = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
   row.text:SetPoint("LEFT", row.border, "RIGHT", 6, 0)
+  row.text:SetPoint("RIGHT", -2, 0)
   row.text:SetJustifyH("LEFT")
-  row:SetScript("OnClick", function(self)
-    if self.item and not self.item.equipped then ns.EquipItem(self.item.id) end
-  end)
+  row.text:SetWordWrap(false)
+  row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+  row:SetScript("OnClick", ClickRow)
   row:SetScript("OnEnter", ItemTooltip)
   row:SetScript("OnLeave", function() GameTooltip:Hide() end)
-  rows[i] = row
+  pool[i] = row
   return row
+end
+
+local function CreateGrip()
+  local g = CreateFrame("Button", nil, frame)
+  g:SetSize(14, 14)
+  g:SetPoint("BOTTOMRIGHT", -3, 3)
+  g:SetFrameLevel(frame:GetFrameLevel() + 5)
+  g:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
+  g:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Down")
+  g:SetHighlightTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Highlight")
+  g:SetScript("OnMouseDown", function(_, button)
+    if button == "LeftButton" and not ns.db.locked then
+      sizing = true
+      frame:StartSizing("RIGHT")
+    end
+  end)
+  g:SetScript("OnMouseUp", function(_, button)
+    if sizing then
+      sizing = false
+      frame:StopMovingOrSizing()
+      ns.db.frameWidth = math.floor(frame:GetWidth() + 0.5)
+      SavePosition()
+      ns.RefreshUI()
+    elseif button == "RightButton" then
+      ns.db.frameWidth = ns.DEFAULTS.frameWidth
+      ns.RefreshUI()
+    end
+  end)
+  return g
+end
+
+local function SectionTitle(text)
+  local label = list:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+  label:SetText(text)
+  local rule = list:CreateTexture(nil, "ARTWORK")
+  rule:SetHeight(1)
+  rule:SetColorTexture(0.75, 0.62, 0.35, 0.5)
+  return label, rule
 end
 
 local function Create()
   frame = CreateFrame("Frame", nil, UIParent, BACKDROP_TEMPLATE)
   if frame.SetBackdrop then
     frame:SetBackdrop(BACKDROP)
-    frame:SetBackdropColor(0.05, 0.05, 0.05, 0.85)
     frame:SetBackdropBorderColor(0.75, 0.62, 0.35, 1)
   end
-  frame:SetSize(MIN_WIDTH, HEADER)
+  frame:SetSize(ns.db.frameWidth or ns.DEFAULTS.frameWidth, 40)
+  frame:SetScale(ns.db.scale / 100)
   frame:SetFrameStrata("MEDIUM")
   frame:SetMovable(true)
+  frame:SetResizable(true)
+  if frame.SetResizeBounds then
+    pcall(frame.SetResizeBounds, frame, MIN_WIDTH, 1, MAX_WIDTH, MAX_HEIGHT)
+  elseif frame.SetMinResize then
+    pcall(frame.SetMinResize, frame, MIN_WIDTH, 1)
+    pcall(frame.SetMaxResize, frame, MAX_WIDTH, MAX_HEIGHT)
+  end
   frame:SetClampedToScreen(true)
   frame:EnableMouse(true)
   frame:RegisterForDrag("LeftButton")
@@ -178,42 +475,119 @@ local function Create()
   header = CreateHeader()
 
   list = CreateFrame("Frame", nil, frame)
-  list:SetPoint("TOPLEFT", 0, -HEADER)
-  list:SetPoint("BOTTOMRIGHT")
-  list.rule = list:CreateTexture(nil, "ARTWORK")
-  list.rule:SetPoint("TOPLEFT", 8, 0)
-  list.rule:SetPoint("TOPRIGHT", -8, 0)
-  list.rule:SetHeight(1)
-  list.rule:SetColorTexture(0.75, 0.62, 0.35, 0.5)
+  list.biomeLabel, list.rule = SectionTitle(L.BIOME_ITEMS)
+  list.defaultLabel, list.defaultRule = SectionTitle(L.DEFAULT_ITEMS)
   list.rows = rows
+  list.defaultRows = defaultRows
+
+  grip = CreateGrip()
+  frame.grip = grip
 
   Place()
 end
 
 local function RefreshHeader()
   local loc = ns.Location()
-  local shown = 0
-  for i, tex in ipairs(header.icons) do
-    local key = loc.list[i]
-    local icon = key and ns.BIOMES[key].icon or (i == 1 and #loc.list == 0 and ns.UNKNOWN_ICON)
-    tex:SetTexture(icon or nil)
-    tex:SetShown(icon and true or false)
-    if icon then shown = shown + 1 end
+  local iconSize = ns.db.iconSize
+  local size, small = Sizes()
+  ApplyFont(header.title, size)
+  ApplyFont(header.subzone, small)
+
+  local zone, subzone = ns.PlaceLines(loc)
+  local y = -7
+  header.title:SetText(zone)
+  header.title:SetShown(ns.db.showZone)
+  if ns.db.showZone then
+    header.title:SetPoint("TOPLEFT", 8, y)
+    header.title:SetPoint("TOPRIGHT", -RightMargin(y), y)
+    y = y - (size + 3)
   end
-  local left = 8 + shown * (ICON + 2) + 4
-  header.title:SetText(loc.name or L.UNKNOWN_BIOME)
-  header.title:SetPoint("TOPLEFT", left, -7)
-  header.biomes:SetText(#loc.list > 0 and ns.BiomeNames(loc.list, " · ") or L.UNKNOWN_BIOME)
-  header.biomes:SetPoint("TOPLEFT", header.title, "BOTTOMLEFT", 0, -3)
-  return left + math.max(header.title:GetStringWidth(), header.biomes:GetStringWidth()) + 24
+  header.subzone:SetText(subzone)
+  local showSubzone = ns.db.showSubzone and subzone ~= ""
+  header.subzone:SetShown(showSubzone)
+  if showSubzone then
+    header.subzone:SetPoint("TOPLEFT", 8, y)
+    header.subzone:SetPoint("TOPRIGHT", -RightMargin(y), y)
+    y = y - (small + 3)
+  end
+  if ns.db.showZone or showSubzone then y = y - 3 end
+
+  local names = ns.db.showBiomeNames
+  local line = names and math.max(iconSize, size + 2) or iconSize
+  local keys = #loc.list > 0 and loc.list or { false }
+  local count = 0
+  for i = 1, MAX_ICONS do
+    local key, icon = keys[i], header.icons[i]
+    if key ~= nil then
+      count = i
+      icon:SetSize(iconSize, iconSize)
+      icon:ClearAllPoints()
+      icon.tex:SetTexture(key and ns.BIOMES[key].icon or ns.UNKNOWN_ICON)
+      icon.label = key and ns.BIOMES[key].name or L.UNKNOWN_BIOME
+      if names then
+        local top = y - (i - 1) * (line + 4)
+        local middle = top - line / 2
+        icon:SetPoint("LEFT", header, "TOPLEFT", 8, middle)
+        ApplyFont(icon.text, size)
+        icon.text:SetText(icon.label)
+        icon.text:ClearAllPoints()
+        icon.text:SetPoint("LEFT", icon, "RIGHT", 6, 0)
+        icon.text:SetPoint("RIGHT", header, "TOPRIGHT", -RightMargin(top), middle)
+      else
+        icon:SetPoint("TOPLEFT", 8 + (i - 1) * (iconSize + 4), y)
+      end
+      icon.text:SetShown(names)
+      icon:Show()
+    else
+      icon.label = nil
+      icon:Hide()
+    end
+  end
+  y = y - (names and count * (line + 4) - 4 or iconSize) - 3
+
+  local on = ns.db.autoEquip
+  header.auto.tex:SetDesaturated(not on)
+  header.auto:SetAlpha(on and 1 or 0.45)
+
+  local height = math.max(-y + 3, BUTTON + 10)
+  header:SetHeight(height)
+  return height
 end
 
-local function RefreshList()
-  local items = ns.ActiveItems()
-  local count = math.max(#items, 1)
-  local width = 0
+local function ListLayout(width, count)
+  local _, _, rowHeight, cell = Sizes()
+  if ns.db.itemNames or count == 0 then
+    return 1, rowHeight, true, rowHeight
+  end
+  local step = cell + 4
+  return math.max(1, math.floor((width - 16 + 4) / step)), step, false, cell
+end
+
+local function Fill(pool, items, width, top, empty)
+  local _, small, rowHeight, cell = Sizes()
+  local perLine, step, names, lineHeight = ListLayout(width, #items)
+  local count = #items
+  if count == 0 and empty then count = 1 end
   for i = 1, count do
-    local row, item = Row(i), items[i]
+    local item = items[i]
+    local row = Row(pool, i)
+    row:ClearAllPoints()
+    if names then
+      row:SetHeight(rowHeight)
+      row:SetPoint("TOPLEFT", 6, top - (i - 1) * rowHeight)
+      row:SetPoint("RIGHT", -6, 0)
+      row.border:SetPoint("LEFT", 2, 0)
+      row.text:Show()
+    else
+      local column, line = (i - 1) % perLine, math.floor((i - 1) / perLine)
+      row:SetSize(cell, cell)
+      row:SetPoint("TOPLEFT", 8 + column * step, top - line * step)
+      row.border:SetPoint("LEFT", 0, 0)
+      row.text:Hide()
+    end
+    row.border:SetSize(cell, cell)
+    row.icon:SetSize(cell - 4, cell - 4)
+    ApplyFont(row.text, small)
     row.item = item
     if item then
       row.icon:SetTexture(item.icon)
@@ -226,32 +600,65 @@ local function RefreshList()
       row.text:SetText("|cff808080" .. L.NONE .. "|r")
     end
     row:Show()
-    width = math.max(width, ROW + 8 + row.text:GetStringWidth())
   end
-  for i = count + 1, #rows do
-    rows[i].item = nil
-    rows[i]:Hide()
+  for i = count + 1, #pool do
+    pool[i].item = nil
+    pool[i]:Hide()
   end
-  return width + 24, count * ROW + 10
+  if count == 0 then return top end
+  return top - ((math.ceil(count / perLine) - 1) * step + lineHeight)
+end
+
+local function PlaceTitle(label, rule, y, shown)
+  label:SetShown(shown)
+  rule:SetShown(shown)
+  if not shown then return y end
+  local _, small = Sizes()
+  ApplyFont(label, small)
+  label:ClearAllPoints()
+  label:SetPoint("TOPLEFT", 8, y)
+  rule:ClearAllPoints()
+  rule:SetPoint("LEFT", label, "RIGHT", 6, 0)
+  rule:SetPoint("RIGHT", list, "TOPRIGHT", -8, y - small / 2)
+  return y - small - 4
+end
+
+local function RefreshList(width)
+  local active = ns.ActiveItems()
+  local y = PlaceTitle(list.biomeLabel, list.rule, -2, true)
+  y = Fill(rows, active, width, y, true)
+  local defaults = ns.db.showDefaultItems and ns.DefaultItems(active) or {}
+  local shown = #defaults > 0
+  y = PlaceTitle(list.defaultLabel, list.defaultRule, shown and y - 6 or y, shown)
+  y = Fill(defaultRows, defaults, width, y, false)
+  return -y + 6
 end
 
 function ns.RefreshUI()
-  if not frame then return end
-  local width = RefreshHeader()
-  local height = HEADER
+  if not frame or sizing then return end
+  ApplyScale()
+  if frame.SetBackdropColor then
+    frame:SetBackdropColor(0.05, 0.05, 0.05, 1 - ns.db.bgTransparency / 100)
+  end
+  local width = math.max(MIN_WIDTH, ns.db.frameWidth or ns.DEFAULTS.frameWidth)
+  local headerHeight = RefreshHeader()
+  local height = headerHeight
+  list:ClearAllPoints()
+  list:SetPoint("TOPLEFT", 0, -headerHeight)
+  list:SetPoint("BOTTOMRIGHT")
   if ns.db.showItems then
-    local listWidth, listHeight = RefreshList()
-    width = math.max(width, listWidth)
-    height = height + listHeight
+    height = headerHeight + RefreshList(width)
   end
   list:SetShown(ns.db.showItems)
-  frame:SetSize(math.ceil(math.max(MIN_WIDTH, width)), height)
+  grip:SetShown(not ns.db.locked)
+  frame:SetSize(math.ceil(width), math.ceil(height))
   frame:SetShown(ns.db.showBiome)
 end
 
 function ns.GetFrame() return frame end
 function ns.GetBanner() return header end
 function ns.GetItemsFrame() return list end
+function ns.GetSlotMenu() return slotMenu end
 
 ns.OnLogin(function()
   Create()
