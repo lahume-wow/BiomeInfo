@@ -2,26 +2,29 @@
 
 ## Unreleased
 
+## v1.1.0 - 2026-12-02
+
+- New Zone, Water and Mount lists next to the terrain lists:
+  - Zone: items that only work in some zones, such as Staff of Westfall.
+  - Water: put on while you swim. Swim speed and underwater breathing items, such as Azure Silk Belt or
+    Deepdive Helmet.
+  - Mount: put on while you ride. Mount speed items, such as Carrot on a Stick. The Desert Rose only works in
+    deserts and Wintersaber Hide Lined Gloves only in Winterspring, so they are only put on there.
+  - Each list has its own auto-equip checkbox: Mount is on by default, Water and Zone are off.
+  - When you leave the water or your mount, what you wore before comes back.
+  - When two lists want the same slot: Mount, then Water, then Zone, then Terrain.
+- Water options: ignore water completely, detection delay (0 to 5 s, 1.5 s by default), and a button to restore
+  the defaults.
+- The window shows a Water or Mount icon next to the biomes, and one section per list: Terrain, Zone, Water,
+  Mount. When nothing works where you are, it only shows the zone and its biomes.
+- Options in two tabs, Window and Equipment.
+- Tooltips of water and mount items say when they work, for example "Inactive here (Mount, Desert)".
 - Six more biome items: Unearthed Barrier (Marsh and Swamp), Mark of Tyranny, The Lion Horn of Stormwind,
   Darkmoon Card: Heroism, Defender's Grip Stabilizer and Toy Soldier (Stronghold or City).
-- New item lists next to the terrains: Zone (items that work in one zone, such as Staff of Westfall), Water
-  (put on while swimming) and Mount (put on while mounted). Each has its own auto-equip checkbox; Water and Zone
-  are off by default. When you leave the water or your mount, what you wore before comes back.
-- The Water and Mount lists only offer the items that matter: swim speed and underwater breathing items, and
-  mount speed items such as Carrot on a Stick. The Desert Rose (desert only) and Wintersaber Hide Lined Gloves
-  (Winterspring only) are put on only there. Their tooltips say whether they are active.
-- The Desert Rose moves from the Desert list to the Mount list, since it only works when mounted in deserts. If
-  you had put it in your Desert list, it moves to your Mount list on its own.
-- Tooltips of water and mount items say when they work, for example "Inactive here (Mount, Desert)".
-- Water options: ignore water completely, set the detection delay (0 to 5 s, 1.5 s by default), and a button
-  to restore the defaults.
-- The window shows a Water or Mount icon next to the biomes, and one section per list: Terrain, Zone, Water,
-  Mount.
-- Options in two tabs, Window and Equipment. A line above the lists shows their priority: Mount > Water > Zone >
-  Terrains.
-- When no biome item works where you are, the window only shows the zone and its biomes.
-- The biomes of a dungeon, raid or battleground now only apply inside it. Outdoor places with the same name,
-  such as the Ruins of Lordaeron above Undercity, take the biomes of their zone.
+- The Desert Rose moves from the Desert list to the Mount list. If it was in your Desert list, it moves on its
+  own.
+- Fix: dungeon, raid and battleground biomes now only apply inside them. Outdoor places with the same name, such
+  as the Ruins of Lordaeron above Undercity, use the biomes of their zone.
 
 ## v1.0.0 - 2026-12-02
 
