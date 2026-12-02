@@ -47,6 +47,19 @@ tests["lieu: instance"] = function()
   T.eq(Biomes(ns), "DESERT,CITY")
 end
 
+tests["lieu: sous-zone du nom d'une instance, dehors"] = function()
+  local env, ns = T.load()
+  env.WoW.SetPlace("Tirisfal Glades", "Ruins of Lordaeron")
+  T.eq(Biomes(ns), "FOREST,WASTELAND,HAUNTED", "les Ruines dehors : les biomes de Tirisfal")
+  T.eq(ns.Location().name, "Tirisfal Glades")
+  env.WoW.SetPlace("Undercity", "The Trade Quarter")
+  T.eq(Biomes(ns), "WASTELAND,HAUNTED,UNDERGROUND,CITY", "Fossoyeuse ne change pas")
+  env.WoW.SetPlace("Ruins of Lordaeron", nil, "Ruins of Lordaeron", 2000)
+  T.eq(Biomes(ns), "WASTELAND,HAUNTED,CITY", "dans le donjon : ses biomes")
+  env.WoW.SetPlace("Tirisfal Glades", "Scarlet Monastery")
+  T.eq(Biomes(ns), "FOREST,WASTELAND,HAUNTED", "les abords du Monastère aussi")
+end
+
 tests["lieu: inconnu"] = function()
   local env, ns = T.load()
   env.WoW.SetPlace("Nowhere", "")

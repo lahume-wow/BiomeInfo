@@ -96,7 +96,7 @@ local function Compute()
     end
   end
   place = place
-    or (here.subzone and zones[here.subzone])
+    or (instance and here.subzone and zones[here.subzone])
     or (here.zone and zones[here.zone])
     or (here.instance and zones[here.instance])
 
