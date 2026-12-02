@@ -13,7 +13,7 @@
 ## Notes-zhTW: 目前生態區、生效的生態區物品與自動換裝。
 ## Author: Lahume-wow
 ## Version: @project-version@
-## IconTexture: Interface\Icons\Ability_Hunter_Pathfinding
+## IconTexture: Interface\Icons\Ability_TownWatch
 ## SavedVariables: BiomeInfoDB
 
 Locales.lua
