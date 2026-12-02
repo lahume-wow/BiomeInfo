@@ -210,12 +210,53 @@ tests["options: colonnes"] = function()
   T.eq(f:GetHeight(), 30 + 48 + 16, "hauteur de la plus longue colonne")
 end
 
+tests["options: onglets"] = function()
+  local env, ns = T.load()
+  ns.DefineOptions(function(o)
+    o:Tab("First")
+    o:Checkbox("a", "A")
+    o:Column()
+    o:Checkbox("b", "B")
+    o:Tab("Second")
+    o:Checkbox("c", "C")
+    o:Checkbox("d", "D")
+    o:Checkbox("e", "E")
+  end, { columnWidth = 200 })
+  ns.ToggleOptions()
+  local f = ns.GetOptionsFrame()
+  T.eq(#f.tabs, 2)
+  T.eq(f.tabs[1].button.text:GetText(), "First")
+  T.eq(f.tabs[2].button.text:GetText(), "Second")
+  local a, c = f.checks[1], f.checks[3]
+  T.eq(a:GetParent(), f.tabs[1].page)
+  T.eq(c:GetParent(), f.tabs[2].page)
+  T.ok(a:IsVisible() and not c:IsVisible(), "seule la première page est affichée")
+  T.eq(f:GetWidth(), 400, "largeur de la page la plus large")
+  T.eq(select(5, a:GetPoint(1)), -30 - 28, "sous la rangée d'onglets")
+  local first = f:GetHeight()
+  env.WoW.Click(f.tabs[2].button)
+  T.ok(c:IsVisible() and not a:IsVisible())
+  T.eq(f:GetHeight(), first + 48, "hauteur de la page affichée")
+  ns.SelectOptionsTab(1)
+  T.ok(a:IsVisible())
+  T.eq(f:GetHeight(), first)
+end
+
+tests["options: sans onglet, pas de rangée d'onglets"] = function()
+  local _, ns = T.load()
+  ns.DefineOptions(function(o) o:Checkbox("a", "A") end)
+  ns.ToggleOptions()
+  local f = ns.GetOptionsFrame()
+  T.eq(f.tabs, nil)
+  T.eq(select(5, f.checks[1]:GetPoint(1)), -30)
+end
+
 tests["options: élément libre et liste choisie par get"] = function()
   local env, ns = T.load()
-  local lists, current, refreshed = { a = {}, b = {} }, "a", 0
+  local lists, current, refreshed, page, customY = { a = {}, b = {} }, "a", 0, nil, nil
   ns.DefineOptions(function(o)
     o:Custom(30, function(parent, y)
-      parent.customY = y
+      page, customY = parent, y
       return function() refreshed = refreshed + 1 end
     end)
     o:List("pick", nil, { get = function() return lists[current] end })
@@ -223,7 +264,8 @@ tests["options: élément libre et liste choisie par get"] = function()
   ns.ToggleOptions()
   local f = ns.GetOptionsFrame()
   T.ok(refreshed > 0, "l'élément libre est rafraîchi à l'ouverture")
-  T.eq(f.customY, -30)
+  T.eq(customY, -30)
+  T.eq(page:GetParent(), f, "créé dans la page de la fenêtre")
   local list = f.lists.pick
   env.WoW.Type(list.input, "x")
   current = "b"

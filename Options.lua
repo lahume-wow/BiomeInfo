@@ -3,6 +3,8 @@ local L = ns.L
 
 local WIDTH = 440
 local ROW_H = 22
+local TOP = -30
+local TAB_H = 28
 
 local frame
 local builder
@@ -31,19 +33,28 @@ local function Saved(blocks)
   return total
 end
 
-local function Relayout()
-  if not layout then return end
-  local f = layout.f
-  for _, segment in ipairs(layout.segments) do
+local function LayOutPage(page)
+  for _, segment in ipairs(page.segments) do
     local shift = Saved(segment.above)
     if shift ~= segment.shift then
-      for obj in pairs(segment.objects) do Move(obj, shift - segment.shift, f) end
+      for obj in pairs(segment.objects) do Move(obj, shift - segment.shift, page.frame) end
       segment.shift = shift
     end
   end
-  local bottom = layout.top
-  for _, column in ipairs(layout.columns) do
+  local bottom = page.top
+  for _, column in ipairs(page.columns) do
     bottom = math.min(bottom, column.bottom + Saved(column.blocks))
+  end
+  return bottom
+end
+
+local function Relayout()
+  if not layout then return end
+  local f = layout.f
+  local bottom = TOP
+  for i, page in ipairs(layout.pages) do
+    local pageBottom = LayOutPage(page)
+    if i == layout.current then bottom = pageBottom end
   end
   local height = -bottom + 16
   if math.abs((f:GetHeight() or 0) - height) < 0.5 then return end
@@ -61,18 +72,83 @@ local function RefreshAll()
 end
 
 local function CloseSegment(panel)
-  local now = Objects(panel.f)
+  local now = Objects(panel.p)
   local objects = {}
   for obj in pairs(now) do
     if not panel.seen[obj] then objects[obj] = true end
   end
   panel.seen = now
   panel.segment.objects = objects
-  layout.segments[#layout.segments + 1] = panel.segment
+  local segments = panel.page.segments
+  segments[#segments + 1] = panel.segment
 end
 
 local function OpenSegment(panel, above)
   panel.segment = { above = above, shift = 0 }
+end
+
+local function NewPage(panel)
+  local frame = CreateFrame("Frame", nil, panel.f)
+  frame:SetPoint("TOPLEFT")
+  frame:SetPoint("BOTTOMRIGHT")
+  panel.column = { blocks = {} }
+  panel.page = { frame = frame, top = panel.top, segments = {}, columns = { panel.column } }
+  layout.pages[#layout.pages + 1] = panel.page
+  panel.p = frame
+  panel.x, panel.y = 0, panel.top
+  panel.seen = Objects(frame)
+  OpenSegment(panel, {})
+end
+
+local function ClosePage(panel)
+  CloseSegment(panel)
+  panel.column.bottom = panel.y
+  panel.page.width = panel.x + panel.w
+end
+
+local function SelectTab(index)
+  layout.current = index
+  for i, page in ipairs(layout.pages) do
+    local selected = i == index
+    page.frame:SetShown(selected)
+    if page.tab then
+      page.tab.line:SetShown(selected)
+      if selected then
+        page.tab.text:SetTextColor(1, 1, 1)
+      else
+        page.tab.text:SetTextColor(1, 0.82, 0)
+      end
+    end
+  end
+  Relayout()
+end
+
+local function CreateTabs(f)
+  f.tabs = {}
+  local x = 14
+  for i, page in ipairs(layout.pages) do
+    local b = CreateFrame("Button", nil, f)
+    b.text = b:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    b.text:SetPoint("CENTER", 0, 1)
+    b.text:SetText(page.label or "")
+    b:SetSize((b.text:GetStringWidth() or 60) + 24, 22)
+    b:SetPoint("TOPLEFT", x, TOP + 2)
+    b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+    b.line = b:CreateTexture(nil, "ARTWORK")
+    b.line:SetPoint("BOTTOMLEFT", 6, 0)
+    b.line:SetPoint("BOTTOMRIGHT", -6, 0)
+    b.line:SetHeight(2)
+    b.line:SetColorTexture(1, 0.82, 0, 1)
+    b:SetScript("OnClick", function() SelectTab(i) end)
+    x = x + b:GetWidth() + 4
+    page.tab = b
+    f.tabs[i] = { button = b, page = page.frame }
+  end
+  local rule = f:CreateTexture(nil, "ARTWORK")
+  rule:SetPoint("TOPLEFT", 12, TOP - 21)
+  rule:SetPoint("TOPRIGHT", -12, TOP - 21)
+  rule:SetHeight(1)
+  rule:SetColorTexture(0.75, 0.62, 0.35, 0.5)
 end
 
 local function Trim(text)
@@ -86,19 +162,32 @@ Panel.__index = Panel
 function Panel:Space(px) self.y = self.y - (px or 8) end
 
 function Panel:Column()
-  self.bottom = math.min(self.bottom, self.y)
   CloseSegment(self)
   self.column.bottom = self.y
   self.column = { blocks = {} }
-  layout.columns[#layout.columns + 1] = self.column
+  local columns = self.page.columns
+  columns[#columns + 1] = self.column
   OpenSegment(self, {})
   self.x = self.x + self.w
   self.y = self.top
 end
 
+function Panel:Tab(label)
+  if self.tabbed then
+    ClosePage(self)
+    NewPage(self)
+  else
+    self.tabbed = true
+    self.top = self.top - TAB_H
+    self.page.top = self.top
+    self.y = self.top
+  end
+  self.page.label = label
+end
+
 function Panel:Header(text)
   self:Space(6)
-  local fs = self.f:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+  local fs = self.p:CreateFontString(nil, "ARTWORK", "GameFontNormal")
   fs:SetPoint("TOPLEFT", self.x + 16, self.y)
   fs:SetText(text)
   self.y = self.y - 18
@@ -106,7 +195,7 @@ function Panel:Header(text)
 end
 
 function Panel:Hint(text)
-  local fs = self.f:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+  local fs = self.p:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
   fs:SetPoint("TOPLEFT", self.x + 20, self.y)
   fs:SetWidth(self.w - 40)
   fs:SetJustifyH("LEFT")
@@ -117,10 +206,10 @@ end
 
 function Panel:Slider(key, label, minValue, maxValue, step, opts)
   opts = opts or {}
-  local fs = self.f:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+  local fs = self.p:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
   fs:SetPoint("TOPLEFT", self.x + 20, self.y - 4)
   fs:SetText(label)
-  local slider = CreateFrame("Slider", nil, self.f, BackdropTemplateMixin and "BackdropTemplate" or nil)
+  local slider = CreateFrame("Slider", nil, self.p, BackdropTemplateMixin and "BackdropTemplate" or nil)
   slider:SetOrientation("HORIZONTAL")
   slider:SetSize(120, 16)
   slider:SetPoint("TOPLEFT", self.x + self.w - 175, self.y - 3)
@@ -160,18 +249,18 @@ end
 
 function Panel:Choice(key, label, choices, opts)
   opts = opts or {}
-  local fs = self.f:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+  local fs = self.p:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
   fs:SetPoint("TOPLEFT", self.x + 20, self.y - 4)
   fs:SetText(label)
-  local prev = CreateFrame("Button", nil, self.f, "UIPanelButtonTemplate")
+  local prev = CreateFrame("Button", nil, self.p, "UIPanelButtonTemplate")
   prev:SetSize(22, 20)
   prev:SetPoint("TOPLEFT", self.x + self.w - 175, self.y - 1)
   prev:SetText("<")
-  local value = self.f:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+  local value = self.p:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
   value:SetPoint("LEFT", prev, "RIGHT", 4, 0)
   value:SetWidth(84)
   value:SetJustifyH("CENTER")
-  local nextButton = CreateFrame("Button", nil, self.f, "UIPanelButtonTemplate")
+  local nextButton = CreateFrame("Button", nil, self.p, "UIPanelButtonTemplate")
   nextButton:SetSize(22, 20)
   nextButton:SetPoint("LEFT", value, "RIGHT", 4, 0)
   nextButton:SetText(">")
@@ -203,14 +292,14 @@ function Panel:Dropdown(key, label, choices, opts)
   opts = opts or {}
   local visible = opts.rows or 10
   local rowHeight = 18
-  local fs = self.f:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+  local fs = self.p:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
   fs:SetPoint("TOPLEFT", self.x + 20, self.y - 4)
   fs:SetText(label)
-  local button = CreateFrame("Button", nil, self.f, "UIPanelButtonTemplate")
+  local button = CreateFrame("Button", nil, self.p, "UIPanelButtonTemplate")
   button:SetSize(150, 22)
   button:SetPoint("TOPLEFT", self.x + self.w - 175, self.y - 1)
 
-  local menu = CreateFrame("Frame", nil, self.f, BackdropTemplateMixin and "BackdropTemplate" or nil)
+  local menu = CreateFrame("Frame", nil, self.p, BackdropTemplateMixin and "BackdropTemplate" or nil)
   menu:SetPoint("TOPLEFT", button, "BOTTOMLEFT", 0, -2)
   menu:SetFrameStrata("FULLSCREEN_DIALOG")
   if menu.SetBackdrop then
@@ -311,7 +400,7 @@ end
 
 function Panel:Checkbox(key, label, tooltip, opts)
   opts = opts or {}
-  local cb = CreateFrame("CheckButton", nil, self.f, "UICheckButtonTemplate")
+  local cb = CreateFrame("CheckButton", nil, self.p, "UICheckButtonTemplate")
   cb:SetSize(24, 24)
   cb:SetPoint("TOPLEFT", self.x + 16 + (opts.indent or 0), self.y)
   local fs = cb:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
@@ -354,17 +443,17 @@ function Panel:List(key, hint, opts)
   local widget = {}
 
   if hint then self:Hint(hint) end
-  local input = CreateFrame("EditBox", nil, self.f, "InputBoxTemplate")
+  local input = CreateFrame("EditBox", nil, self.p, "InputBoxTemplate")
   input:SetSize(self.w - 140, 20)
   input:SetPoint("TOPLEFT", self.x + 24, self.y - 2)
   input:SetAutoFocus(false)
-  local add = CreateFrame("Button", nil, self.f, "UIPanelButtonTemplate")
+  local add = CreateFrame("Button", nil, self.p, "UIPanelButtonTemplate")
   add:SetSize(86, 22)
   add:SetPoint("LEFT", input, "RIGHT", 8, 0)
   add:SetText(L.ADD)
   self.y = self.y - 30
 
-  local box = CreateFrame("Frame", nil, self.f)
+  local box = CreateFrame("Frame", nil, self.p)
   box:SetSize(self.w - 40, rows * ROW_H + 8)
   box:SetPoint("TOPLEFT", self.x + 20, self.y)
   local bg = box:CreateTexture(nil, "BACKGROUND")
@@ -372,7 +461,7 @@ function Panel:List(key, hint, opts)
   bg:SetColorTexture(0, 0, 0, 0.35)
   self.y = self.y - (rows * ROW_H + 8)
 
-  local counter = self.f:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+  local counter = self.p:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
   counter:SetPoint("TOPLEFT", self.x + 22, self.y - 4)
   self.y = self.y - 20
 
@@ -461,7 +550,7 @@ function Panel:List(key, hint, opts)
 end
 
 function Panel:Custom(height, build)
-  local refresh = build(self.f, self.y, self.x)
+  local refresh = build(self.p, self.y, self.x)
   self.y = self.y - height
   if not refresh then return nil end
   local block = { declared = height, height = height }
@@ -518,18 +607,22 @@ local function CreateOptionsFrame()
   title:SetText(ns.title .. "  |cff888888" .. ns.VERSION .. "|r")
   f.title = title
 
-  local panel = setmetatable({ f = f, x = 0, w = builderOptions.columnWidth or WIDTH, top = -30 }, Panel)
-  panel.y, panel.bottom = panel.top, panel.top
-  panel.column = { blocks = {} }
-  layout = { f = f, top = panel.top, segments = {}, columns = { panel.column } }
-  panel.seen = Objects(f)
-  OpenSegment(panel, {})
+  local panel = setmetatable({ f = f, w = builderOptions.columnWidth or WIDTH, top = TOP }, Panel)
+  layout = { f = f, pages = {}, current = 1 }
+  NewPage(panel)
   if builder then builder(panel) end
-  CloseSegment(panel)
-  panel.column.bottom = panel.y
-  panel.bottom = math.min(panel.bottom, panel.y)
-  f:SetSize(panel.x + panel.w, -panel.bottom + 16)
+  ClosePage(panel)
+  local width = 0
+  for _, page in ipairs(layout.pages) do width = math.max(width, page.width) end
+  f:SetSize(width, -LayOutPage(layout.pages[1]) + 16)
+  if panel.tabbed then CreateTabs(f) end
+  SelectTab(1)
   f:SetScript("OnShow", RefreshAll)
+end
+
+function ns.SelectOptionsTab(index)
+  if not frame then CreateOptionsFrame() end
+  if layout.pages[index] then SelectTab(index) end
 end
 
 function ns.DefineOptions(fn, opts)
