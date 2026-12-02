@@ -8,8 +8,26 @@ local PER_ROW = 10
 local GRID_ROWS = 4
 local LEFT = 18
 
+local CATEGORIES = { "TERRAIN", "ZONE", "WATER", "MOUNT" }
+local CATEGORY_NAMES = { TERRAIN = L.CAT_TERRAIN, ZONE = L.CAT_ZONE, WATER = L.CAT_WATER, MOUNT = L.CAT_MOUNT }
+local AUTO = {
+  ZONE = { key = "autoZone", label = L.AUTO_ZONE },
+  WATER = { key = "autoWater", label = L.AUTO_WATER },
+  MOUNT = { key = "autoMount", label = L.AUTO_MOUNT },
+}
+
+local category = "TERRAIN"
 local selected = ns.BIOME_ORDER[1]
 local grid
+
+local function Root()
+  return ns.GetOptionsFrame()
+end
+
+local function CurrentKey()
+  if category == "TERRAIN" then return selected end
+  return category
+end
 
 local function SetName(key)
   return ns.BIOMES[key].name
@@ -17,6 +35,49 @@ end
 
 local function SetIcon(key)
   return ns.BIOMES[key].icon
+end
+
+local function TextTab(parent, text)
+  local b = CreateFrame("Button", nil, parent)
+  b.text = b:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+  b.text:SetPoint("CENTER", 0, 1)
+  b.text:SetText(text)
+  b:SetSize((b.text:GetStringWidth() or 60) + 20, 22)
+  b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+  b.line = b:CreateTexture(nil, "ARTWORK")
+  b.line:SetPoint("BOTTOMLEFT", 5, 0)
+  b.line:SetPoint("BOTTOMRIGHT", -5, 0)
+  b.line:SetHeight(2)
+  b.line:SetColorTexture(1, 0.82, 0, 1)
+  return b
+end
+
+local function BuildCategories(parent, y, x)
+  local buttons, left = {}, x + LEFT - 4
+  for _, key in ipairs(CATEGORIES) do
+    local b = TextTab(parent, CATEGORY_NAMES[key])
+    b:SetPoint("TOPLEFT", left, y)
+    left = left + b:GetWidth() + 4
+    b.key = key
+    b:SetScript("OnClick", function()
+      category = key
+      if grid then grid.offset = 0 end
+      ns.RefreshOptions()
+    end)
+    buttons[#buttons + 1] = b
+  end
+  Root().categories = buttons
+  return function()
+    for _, b in ipairs(buttons) do
+      local current = b.key == category
+      b.line:SetShown(current)
+      if current then
+        b.text:SetTextColor(1, 1, 1)
+      else
+        b.text:SetTextColor(1, 0.82, 0)
+      end
+    end
+  end
 end
 
 local function Square(parent, size)
@@ -37,9 +98,37 @@ local function BuildSelector(parent, y, x)
   local label = parent:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
   label:SetPoint("TOPLEFT", left + 2, y - CELL - 8)
 
+  local auto = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
+  auto:SetSize(24, 24)
+  auto:SetPoint("TOPLEFT", left - 2, y)
+  auto.label = auto:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+  auto.label:SetPoint("LEFT", auto, "RIGHT", 2, 1)
+  auto:SetScript("OnClick", function(self)
+    local setting = AUTO[category]
+    if not setting then return end
+    ns.db[setting.key] = self:GetChecked() and true or false
+    if ns.db[setting.key] then ns.EquipSets(false) end
+    ns.RefreshUI()
+    ns.RefreshOptions()
+  end)
+  Root().categoryAuto = auto
+
   local function Refresh()
-    for _, b in ipairs(buttons) do b.border:SetShown(b.key == selected) end
+    local terrain = category == "TERRAIN"
+    for _, b in ipairs(buttons) do
+      b:SetShown(terrain)
+      b.border:SetShown(b.key == selected)
+    end
+    label:SetShown(terrain)
     label:SetText(L.LIST_OF:format(SetName(selected)))
+    local setting = AUTO[category]
+    auto:SetShown(setting ~= nil)
+    if setting then
+      auto.label:SetText(setting.label)
+      auto:SetChecked(ns.db[setting.key] and true or false)
+      return 30
+    end
+    return CELL + 30
   end
 
   for i, key in ipairs(ns.BIOME_ORDER) do
@@ -60,8 +149,8 @@ local function BuildSelector(parent, y, x)
     b:SetScript("OnLeave", function() GameTooltip:Hide() end)
     buttons[i] = b
   end
-  parent.setButtons = buttons
-  parent.setLabel = label
+  Root().setButtons = buttons
+  Root().setLabel = label
   return Refresh
 end
 
@@ -97,8 +186,9 @@ local function BuildGrid(parent, y, x)
     cell.rank:SetPoint("BOTTOMRIGHT", -2, 2)
     cell:SetScript("OnClick", function(self)
       if self.id == nil then return end
-      ns.ToggleSetEntry(selected, self.id)
+      ns.ToggleSetEntry(CurrentKey(), self.id)
       ns.RefreshOptions()
+      ns.RefreshUI()
     end)
     cell:SetScript("OnEnter", CellTooltip)
     cell:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -106,14 +196,15 @@ local function BuildGrid(parent, y, x)
   end
 
   function g.Refresh()
-    local candidates = ns.SetCandidates(selected, ns.db.gridShowMissing)
+    local key = CurrentKey()
+    local candidates = ns.SetCandidates(key, ns.db.gridShowMissing)
     local lines = math.ceil(#candidates / PER_ROW)
     g.offset = math.max(0, math.min(g.offset, lines - GRID_ROWS))
     for i, cell in ipairs(g.cells) do
       local c = candidates[g.offset * PER_ROW + i]
       cell.id = c and c.id
       if c then
-        local rank = ns.SetIndex(selected, c.id)
+        local rank = ns.SetIndex(key, c.id)
         cell.icon:SetTexture(c.icon)
         cell.icon:SetDesaturated(not c.owned)
         cell.icon:SetAlpha(rank and 1 or 0.55)
@@ -126,7 +217,8 @@ local function BuildGrid(parent, y, x)
     end
     local text = ""
     if #candidates == 0 then
-      text = ns.db.gridShowMissing and L.GRID_EMPTY or L.GRID_NONE_OWNED
+      local none = category == "TERRAIN" and not ns.db.gridShowMissing
+      text = none and L.GRID_NONE_OWNED or L.GRID_EMPTY
     elseif lines > GRID_ROWS then
       text = L.SCROLL_HINT
     end
@@ -144,7 +236,7 @@ local function BuildGrid(parent, y, x)
     g.offset = math.max(0, g.offset - delta)
     g.Refresh()
   end)
-  parent.grid = g
+  Root().grid = g
   return g
 end
 
@@ -178,8 +270,9 @@ local function BuildKeep(spec)
       b:SetScript("OnLeave", function() GameTooltip:Hide() end)
       squares[i] = b
     end
-    parent.keep = parent.keep or {}
-    parent.keep[spec] = { label = label, squares = squares }
+    local root = Root()
+    root.keep = root.keep or {}
+    root.keep[spec] = { label = label, squares = squares }
 
     return function()
       local gear = ns.DefaultGear(spec)
@@ -216,7 +309,8 @@ end
 ns.DefineOptions(function(o)
   local refresh = { onChange = function() ns.RefreshUI() end }
   local percent = function(v) return v .. "%" end
-  o:Header(L.SECTION_WINDOW)
+  o:Tab(L.SECTION_WINDOW)
+  o:Header(L.SECTION_DISPLAY)
   o:Checkbox("showBiome", L.SHOW_BIOME, nil, refresh)
   o:Checkbox("showZone", L.SHOW_ZONE, nil, refresh)
   o:Checkbox("showSubzone", L.SHOW_SUBZONE, nil, refresh)
@@ -227,6 +321,9 @@ ns.DefineOptions(function(o)
   o:Checkbox("locked", L.LOCK_WINDOWS, nil, refresh)
   o:Checkbox("minimapButton", L.MINIMAP_BUTTON, nil, { onChange = function() ns.RefreshMinimap() end })
   o:Checkbox("itemTooltip", L.ITEM_TOOLTIP_OPTION)
+
+  o:Column()
+  o:Header(L.SECTION_STYLE)
   o:Dropdown("clickMode", L.CLICK_MODE, {
     { value = "BUTTONS", text = L.CLICK_BUTTONS },
     { value = "MENU", text = L.CLICK_MENU },
@@ -240,17 +337,19 @@ ns.DefineOptions(function(o)
   o:Slider("scale", L.SCALE, 50, 200, 5, { onChange = refresh.onChange, format = percent })
   o:Slider("bgTransparency", L.BG_TRANSPARENCY, 0, 100, 5, { onChange = refresh.onChange, format = percent })
 
-  o:Column()
-  o:Header(L.SECTION_EQUIPMENT)
+  o:Tab(L.SECTION_EQUIPMENT)
+  o:Header(L.SECTION_LISTS)
   o:Checkbox("autoEquip", L.AUTO_EQUIP, L.AUTO_EQUIP_TIP, { onChange = ns.SetAutoEquip })
   o:Checkbox("gridShowMissing", L.SHOW_MISSING)
-  o:Space(4)
+  o:Space(6)
+  o:Custom(30, BuildCategories)
   o:Custom(CELL + 30, BuildSelector)
   o:Custom(GRID_ROWS * (CELL + GAP) + 28, function(parent, y, x)
     grid = BuildGrid(parent, y, x)
     return grid.Refresh
   end)
 
+  o:Column()
   o:Header(L.SECTION_DEFAULT)
   o:Hint(L.DEFAULT_HINT)
   for spec = 1, 2 do
