@@ -159,12 +159,23 @@ local DEFAULT_SLOT = {
   INVTYPE_2HWEAPON = 16, INVTYPE_WEAPON = 16, INVTYPE_SHIELD = 17,
 }
 
+WoW.cooldowns = {}
+local function Cooldown(id)
+  local cd = id and WoW.cooldowns[id]
+  if cd then return cd[1], cd[2], 1 end
+  return 0, 0, 1
+end
+function GetInventoryItemCooldown(unit, slot)
+  if unit == "player" then return Cooldown(WoW.equipped[slot]) end
+end
+
 function InCombatLockdown() return WoW.inCombat end
 function IsShiftKeyDown() return WoW.shift == true end
 function GetInventoryItemID(unit, slot) if unit == "player" then return WoW.equipped[slot] end end
 C_Container = {
   GetContainerNumSlots = function(bag) return WoW.bags[bag] and 16 or 0 end,
   GetContainerItemID = function(bag, slot) return WoW.bags[bag] and WoW.bags[bag][slot] end,
+  GetContainerItemCooldown = function(bag, slot) return Cooldown(WoW.bags[bag] and WoW.bags[bag][slot]) end,
 }
 C_Item = {
   GetItemInfo = function(id)
@@ -299,6 +310,7 @@ function Widget:SetValue(v)
   if self._scripts.OnValueChanged then self._scripts.OnValueChanged(self, v) end
 end
 function Widget:GetValue() return self._value end
+function Widget:SetCooldown(start, duration) self._cooldown = { start, duration } end
 function Widget:SetDesaturated(v) self._desaturated = v and true or false end
 function Widget:IsDesaturated() return self._desaturated == true end
 function Widget:SetFont(file, size, flags)

@@ -417,6 +417,17 @@ local function ClickRow(row, button)
   end
 end
 
+local function UpdateCooldown(row)
+  local start, duration
+  if row.item then start, duration = ns.ItemCooldown(row.item) end
+  if start then
+    row.cooldown:SetCooldown(start, duration)
+    row.cooldown:Show()
+  else
+    row.cooldown:Hide()
+  end
+end
+
 local function Row(pool, i)
   if pool[i] then return pool[i] end
   local row = CreateFrame("Button", nil, list)
@@ -431,6 +442,9 @@ local function Row(pool, i)
   row.text:SetPoint("RIGHT", -2, 0)
   row.text:SetJustifyH("LEFT")
   row.text:SetWordWrap(false)
+  row.cooldown = CreateFrame("Cooldown", nil, row, "CooldownFrameTemplate")
+  row.cooldown:SetAllPoints(row.icon)
+  row.cooldown:Hide()
   row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
   row:SetScript("OnClick", ClickRow)
   row:SetScript("OnEnter", ItemTooltip)
@@ -630,6 +644,7 @@ local function Fill(pool, items, width, top)
     row.icon:SetTexture(item.icon)
     row.border:SetShown(item.equipped ~= nil)
     row.text:SetText(item.label)
+    UpdateCooldown(row)
     row:Show()
   end
   for i = count + 1, #pool do
@@ -712,6 +727,17 @@ local function RefreshIfListShown()
 end
 ns.On("BAG_UPDATE_DELAYED", RefreshIfListShown)
 ns.On("PLAYER_EQUIPMENT_CHANGED", RefreshIfListShown)
+
+ns.On("BAG_UPDATE_COOLDOWN", function()
+  if not list then return end
+  local pools = { defaultRows }
+  for _, section in pairs(list.sections) do pools[#pools + 1] = section.rows end
+  for _, pool in ipairs(pools) do
+    for _, row in ipairs(pool) do
+      if row:IsShown() then UpdateCooldown(row) end
+    end
+  end
+end)
 
 local waiting = false
 ns.On("GET_ITEM_INFO_RECEIVED", function()

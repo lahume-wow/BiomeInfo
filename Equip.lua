@@ -33,6 +33,22 @@ function ns.WornItem(slot)
   return Plain(Call(GetInventoryItemID, "player", slot))
 end
 
+function ns.ItemCooldown(item)
+  local start, duration, enable
+  if item.equipped then
+    start, duration, enable = Call(GetInventoryItemCooldown, "player", item.equipped)
+  elseif item.bag then
+    start, duration, enable = Call(C_Container and C_Container.GetContainerItemCooldown, item.bag, item.slot)
+  end
+  if start == nil then
+    start, duration, enable = Call((C_Item and C_Item.GetItemCooldown) or GetItemCooldown, item.id)
+  end
+  start, duration, enable = Plain(start), Plain(duration), Plain(enable)
+  if type(start) ~= "number" or type(duration) ~= "number" or start <= 0 or duration <= 1.5 then return nil end
+  if enable == 0 or enable == false then return nil end
+  return start, duration
+end
+
 function ns.ItemDisplay(id)
   local name, _, quality, _, _, _, _, _, _, icon = Call((C_Item and C_Item.GetItemInfo) or GetItemInfo, id)
   name, quality, icon = Plain(name), Plain(quality), Plain(icon)
