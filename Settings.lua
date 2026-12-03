@@ -14,6 +14,7 @@ local CATEGORY_NAMES = {
   TERRAIN = L.CAT_TERRAIN, ENEMY = L.CAT_ENEMY, ZONE = L.CAT_ZONE, WATER = L.CAT_WATER, MOUNT = L.CAT_MOUNT,
 }
 local AUTO = {
+  TERRAIN = { key = "autoTerrain", label = L.AUTO_TERRAIN },
   ENEMY = { key = "autoEnemy", label = L.AUTO_ENEMY },
   ZONE = { key = "autoZone", label = L.AUTO_ZONE },
   WATER = { key = "autoWater", label = L.AUTO_WATER },
@@ -65,9 +66,13 @@ local function BuildCategories(parent, y, x)
   local priority = parent:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
   priority:SetPoint("TOPLEFT", x + LEFT, y)
   priority:SetText(L.PRIORITY .. " " .. table.concat(names, " > "))
+  local paused = parent:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
+  paused:SetPoint("TOPLEFT", x + LEFT, y - 14)
+  paused:SetTextColor(1, 0.5, 0.25)
+  paused:SetText(L.AUTO_PAUSED)
   for _, key in ipairs(CATEGORIES) do
     local b = TextTab(parent, CATEGORY_NAMES[key])
-    b:SetPoint("TOPLEFT", left, y - 16)
+    b.left = left
     left = left + b:GetWidth() + 4
     b.key = key
     b:SetScript("OnClick", function()
@@ -79,9 +84,15 @@ local function BuildCategories(parent, y, x)
   end
   Root().categories = buttons
   Root().priority = priority
+  Root().paused = paused
   return function()
+    local off = not ns.db.autoEquip
+    paused:SetShown(off)
+    local top = y - 16 - (off and 14 or 0)
     for _, b in ipairs(buttons) do
       local current = b.key == category
+      b:ClearAllPoints()
+      b:SetPoint("TOPLEFT", b.left, top)
       b.line:SetShown(current)
       if current then
         b.text:SetTextColor(1, 1, 1)
@@ -89,6 +100,7 @@ local function BuildCategories(parent, y, x)
         b.text:SetTextColor(1, 0.82, 0)
       end
     end
+    return y - top + 30
   end
 end
 
@@ -205,7 +217,7 @@ local function BuildSelector(parent, y, x)
     end
     return row
   end
-  local buttons = Row(ns.BIOME_ORDER, y, function(key) selected = key end)
+  local buttons = Row(ns.BIOME_ORDER, y - 30, function(key) selected = key end)
   local enemyButtons = Row(ns.CREATURE_ORDER, y - 30, function(key) enemy = key end)
 
   local auto = Check(parent, left - 2, y)
@@ -229,7 +241,7 @@ local function BuildSelector(parent, y, x)
       b:SetShown(isEnemy)
       b.border:SetShown(b.key == enemy)
     end
-    local top = isEnemy and y - 30 or y
+    local top = (isTerrain or isEnemy) and y - 30 or y
     label:SetShown(isTerrain or isEnemy)
     label:ClearAllPoints()
     label:SetPoint("TOPLEFT", left + 2, top - CELL - 8)
@@ -451,11 +463,11 @@ ns.DefineOptions(function(o)
 
   o:Tab(L.SECTION_EQUIPMENT)
   o:Header(L.SECTION_LISTS)
-  o:Checkbox("autoEquip", L.AUTO_EQUIP, L.AUTO_EQUIP_TIP, { onChange = ns.SetAutoEquip })
+  o:Hint(L.LISTS_HINT)
   o:Checkbox("gridShowMissing", L.SHOW_MISSING)
   o:Space(6)
   o:Custom(46, BuildCategories)
-  o:Custom(CELL + 30, BuildSelector)
+  o:Custom(CELL + 60, BuildSelector)
   o:Custom(GRID_ROWS * (CELL + GAP) + 28, function(parent, y, x)
     grid = BuildGrid(parent, y, x)
     return grid.Refresh

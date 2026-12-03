@@ -119,6 +119,8 @@ WoW.items = {
   [1465] = { name = "Tigerbane", quality = 3, icon = 119, equipLoc = "INVTYPE_WEAPON" },
   [286568] = { name = "Blisterpaw Bones", quality = 3, icon = 120, equipLoc = "INVTYPE_TRINKET" },
   [13044] = { name = "Demonslayer", quality = 3, icon = 121, equipLoc = "INVTYPE_2HWEAPON" },
+  [7052] = { name = "Azure Silk Belt", quality = 2, icon = 122, equipLoc = "INVTYPE_WAIST" },
+  [9993] = { name = "Plain Belt", quality = 2, icon = 123, equipLoc = "INVTYPE_WAIST" },
 }
 
 WoW.equipmentSets = {}

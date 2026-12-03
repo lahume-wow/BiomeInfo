@@ -25,6 +25,7 @@ ns.DEFAULTS.fontSize = 16
 ns.DEFAULTS.scale = 100
 ns.DEFAULTS.bgTransparency = 5
 ns.DEFAULTS.autoEquip = true
+ns.DEFAULTS.autoTerrain = true
 ns.DEFAULTS.gridShowMissing = true
 ns.DEFAULTS.autoMount = true
 ns.DEFAULTS.autoWater = false

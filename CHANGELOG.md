@@ -7,6 +7,13 @@
   those 3 types.
 - The Window tab of the options is sorted into groups: General, Place, Monsters and Reports on the left, Items and
   Appearance on the right.
+- The window always shows the items you have that work here, picked in a list or not. The Water and Mount sections
+  showed only the items of their list. The lists in the options are the items to equip automatically, and a small
+  "auto" badge marks them in the window.
+- Terrains has its own auto-equip checkbox, on by default, like the other lists. The button in the window pauses or
+  resumes all automatic equipment, and the options say when it is paused.
+- A water or mount item put on from the window comes off when you leave the water or your mount, and what you wore
+  before comes back.
 
 ## v1.2.2 - 2026-12-03
 

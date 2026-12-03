@@ -235,8 +235,27 @@ local function Fitting(list, loc)
   return here
 end
 
-function ns.InStateList(key, id)
-  return InList(ns.ListFor(key), id)
+function ns.InList(key, id)
+  local name
+  for _, entry in ipairs(ns.ListFor(key) or {}) do
+    if entry == id then return true end
+    if type(entry) == "string" then
+      name = name or ns.ItemDisplay(id):lower()
+      if name == entry:lower() then return true end
+    end
+  end
+  return false
+end
+
+local function OverrideOf(entry)
+  if type(entry) == "table" then return entry.id, entry.kind end
+  return entry, "MONSTER"
+end
+
+local function Holds(id, kind, loc)
+  if kind == "WATER" then return ns.InWater() and ns.StateFits(id, loc) end
+  if kind == "MOUNT" then return ns.Mounted() and ns.StateFits(id, loc) end
+  return #ns.StrongHere(id, loc) > 0
 end
 
 local function Matches(entry, found)
@@ -259,9 +278,10 @@ function ns.EquipPlan(loc, manual)
   end
 
   local released = {}
-  for slot, id in pairs(ns.Character().override or {}) do
+  for slot, entry in pairs(ns.Character().override or {}) do
+    local id, kind = OverrideOf(entry)
     if worn[slot] == id then
-      if #ns.StrongHere(id, loc) > 0 then
+      if Holds(id, kind, loc) then
         for _, found in ipairs(owned) do
           if found.equipped == slot then
             found.slots = ns.ItemSlots(id) or { slot }
@@ -421,7 +441,9 @@ function ns.EquipPlan(loc, manual)
   if manual or ns.db.autoEnemy then
     for _, key in ipairs(loc.monsters or {}) do Assign(ns.db.sets[key]) end
   end
-  for _, key in ipairs(loc.list) do Assign(ns.db.sets[key]) end
+  if manual or ns.db.autoTerrain then
+    for _, key in ipairs(loc.list) do Assign(ns.db.sets[key]) end
+  end
   KeepInPlace(11, 12)
   KeepInPlace(13, 14)
   KeepInPlace(16, 17)
@@ -535,7 +557,7 @@ local function Remember(target)
   end
 end
 
-function ns.EquipMonsterItem(item, slot)
+function ns.EquipUntilLeaving(item, slot, kind)
   slot = slot or (ns.ItemSlots(item.id) or {})[1]
   if not slot or item.equipped == slot then return end
   local current = ns.WornItem(slot)
@@ -544,7 +566,22 @@ function ns.EquipMonsterItem(item, slot)
   char.before = char.before or {}
   char.override = char.override or {}
   if current and current ~= item.id and char.before[slot] == nil then char.before[slot] = current end
-  char.override[slot] = item.id
+  char.override[slot] = { id = item.id, kind = kind or "MONSTER" }
+end
+
+function ns.AutoListed(section, id, loc)
+  if not ns.db.autoEquip then return false end
+  loc = loc or ns.Location()
+  local function Any(keys)
+    for _, key in ipairs(keys) do
+      if ns.InList(key, id) then return true end
+    end
+    return false
+  end
+  if section == "TERRAIN" then return ns.db.autoTerrain and Any(loc.list) or false end
+  if section == "MONSTER" then return ns.db.autoEnemy and Any(ns.StrongHere(id, loc)) or false end
+  local setting = ({ ZONE = "autoZone", WATER = "autoWater", MOUNT = "autoMount" })[section]
+  return setting ~= nil and ns.db[setting] and ns.InList(section, id) or false
 end
 
 function ns.EquipSets(manual)

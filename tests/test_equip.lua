@@ -369,7 +369,16 @@ tests["options: catégories Terrains, Ennemis, Zone, Eau, Monture"] = function()
   T.ok(select(5, f.priority:GetPoint(1)) > f.categories[1]._point[3], "au-dessus des catégories")
   T.ok(f.categories[1].line:IsShown(), "Terrains d'abord")
   T.ok(f.setButtons[1]:IsShown())
-  T.ok(not f.categoryAuto:IsShown(), "pas de case propre aux terrains")
+  T.ok(f.categoryAuto:IsShown(), "Terrains a sa propre case")
+  T.eq(f.categoryAuto.label:GetText(), "Equip terrain items automatically")
+  T.eq(f.categoryAuto:GetChecked(), true, "terrains : cochée par défaut")
+  local function Top(w) return w._point[5] or w._point[3] end
+  T.ok(Top(f.setButtons[1]) < Top(f.categoryAuto), "les biomes sous la case")
+  T.ok(f.paused:IsShown(), "interrupteur général en pause : c'est signalé")
+  T.eq(f.paused:GetText(), "Automatic equipment is paused (button in the window)")
+  T.ok(Top(f.categories[1]) < Top(f.paused), "les catégories sous l'avertissement")
+  for _, cb in ipairs(f.checks) do T.ok(cb.key ~= "autoEquip", "plus de case générale dans les options") end
+  T.contains(env.WoW.Texts(f.tabs[2].page), "Click the items to equip automatically.")
 
   env.WoW.Click(f.categories[3])
   T.ok(not f.setButtons[1]:IsShown(), "pas d'icônes de terrain pour la zone")

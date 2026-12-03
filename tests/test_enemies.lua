@@ -26,7 +26,8 @@ tests["options: onglet Ennemis, une liste par type"] = function()
   T.ok(f.categoryAuto:IsShown())
   T.eq(f.categoryAuto.label:GetText(), "Equip items against enemies automatically")
   T.eq(f.categoryAuto:GetChecked(), false, "décochée par défaut")
-  T.ok(f.enemyButtons[1]._point[3] < f.categoryAuto._point[3], "les types sous la case")
+  local function Top(w) return w._point[5] or w._point[3] end
+  T.ok(Top(f.enemyButtons[1]) < Top(f.categoryAuto), "les types sous la case")
   T.eq(f.setLabel:GetText(), "List: Beast")
   T.ok(Cell(f.grid, TIGERBANE) and not Cell(f.grid, SEAL))
 

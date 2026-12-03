@@ -219,15 +219,21 @@ function ns.SectionItems(loc)
     local item = ns.Item(id)
     return item ~= nil and (item.zones ~= nil) == zone and ns.ActiveFor(id, loc) == true
   end
-  return {
-    TERRAIN = Pick(function(id) return Located(id, false) end),
+  local function InBiomeList(id)
+    for _, key in ipairs(loc.list) do
+      if ns.InList(key, id) then return true end
+    end
+    return false
+  end
+  local function ForState(kind, id)
+    local item = ns.StateItem(id)
+    return ((item ~= nil and item.kind == kind) or ns.InList(kind, id)) and ns.StateFits(id, loc)
+  end
+  local sections = {
+    TERRAIN = Pick(function(id) return Located(id, false) or InBiomeList(id) end),
     ZONE = Pick(function(id) return Located(id, true) end),
-    WATER = ns.InWater() and Pick(function(id)
-      return ns.InStateList("WATER", id) and ns.StateFits(id, loc)
-    end) or {},
-    MOUNT = ns.Mounted() and Pick(function(id)
-      return ns.InStateList("MOUNT", id) and ns.StateFits(id, loc)
-    end) or {},
+    WATER = ns.InWater() and Pick(function(id) return ForState("WATER", id) end) or {},
+    MOUNT = ns.Mounted() and Pick(function(id) return ForState("MOUNT", id) end) or {},
     MONSTER = ns.db.showMonsterItems and Pick(function(id)
       return Share(id) ~= false
     end, function(a, b)
@@ -236,6 +242,10 @@ function ns.SectionItems(loc)
       return a.name < b.name
     end) or {},
   }
+  for key, items in pairs(sections) do
+    for _, item in ipairs(items) do item.auto = ns.AutoListed(key, item.id, loc) end
+  end
+  return sections
 end
 
 function ns.MonsterFilter() return monsterFilter end
@@ -324,8 +334,9 @@ local function AutoTooltip(button)
   if ns.db.autoEquip then
     GameTooltip:AddLine(L.ON, 0.1, 1, 0.1)
   else
-    GameTooltip:AddLine(L.OFF, 0.6, 0.6, 0.6)
+    GameTooltip:AddLine(L.PAUSED, 1, 0.5, 0.25)
   end
+  GameTooltip:AddLine(L.AUTO_EQUIP_TIP, 0.6, 0.6, 0.6, true)
   GameTooltip:Show()
 end
 
@@ -428,9 +439,9 @@ local function CreateHeader()
   return h
 end
 
-local function EquipTo(item, slot, monster)
-  if monster then
-    ns.EquipMonsterItem(item, slot)
+local function EquipTo(item, slot, kind)
+  if kind then
+    ns.EquipUntilLeaving(item, slot, kind)
   elseif slot == nil or item.equipped ~= slot then
     ns.EquipItem(item.id, slot)
   end
@@ -451,7 +462,7 @@ local function MenuButton(i)
   b:SetScript("OnClick", function(self)
     local item = slotMenu.item
     slotMenu:Hide()
-    if item then EquipTo(item, self.slot, slotMenu.monster) end
+    if item then EquipTo(item, self.slot, slotMenu.kind) end
   end)
   return b
 end
@@ -484,7 +495,7 @@ local function ShowSlotMenu(row, slots)
     slotMenu:Hide()
     return
   end
-  slotMenu.owner, slotMenu.item, slotMenu.away, slotMenu.monster = row, row.item, 0, row.monster
+  slotMenu.owner, slotMenu.item, slotMenu.away, slotMenu.kind = row, row.item, 0, row.kind
   for i, b in ipairs(slotMenu.buttons) do
     local slot = slots[i]
     local worn = ns.WornItem(slot)
@@ -501,11 +512,11 @@ local function ClickRow(row, button)
   if not item then return end
   local slots = ns.PairedSlots(item.id)
   if not slots then
-    if button == "LeftButton" and not item.equipped then EquipTo(item, nil, row.monster) end
+    if button == "LeftButton" and not item.equipped then EquipTo(item, nil, row.kind) end
   elseif ns.db.clickMode == "MENU" then
     if button == "LeftButton" then ShowSlotMenu(row, slots) end
   else
-    EquipTo(item, button == "RightButton" and slots[2] or slots[1], row.monster)
+    EquipTo(item, button == "RightButton" and slots[2] or slots[1], row.kind)
   end
 end
 
@@ -537,6 +548,13 @@ local function Row(pool, i)
   row.cooldown = CreateFrame("Cooldown", nil, row, "CooldownFrameTemplate")
   row.cooldown:SetAllPoints(row.icon)
   row.cooldown:Hide()
+  local overlay = CreateFrame("Frame", nil, row)
+  overlay:SetAllPoints(row.icon)
+  overlay:SetFrameLevel((row.cooldown:GetFrameLevel() or row:GetFrameLevel() or 0) + 1)
+  row.badge = overlay:CreateTexture(nil, "OVERLAY")
+  row.badge:SetTexture(ns.AUTO_EQUIP_ICON)
+  row.badge:SetPoint("TOPLEFT", row.icon, "TOPLEFT", -2, 2)
+  row.badge:Hide()
   row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
   row:SetScript("OnClick", ClickRow)
   row:SetScript("OnEnter", ItemTooltip)
@@ -770,7 +788,9 @@ local function ListLayout(width, count)
   return math.max(1, math.floor((width - 16 + 4) / step)), step, false, cell
 end
 
-local function Fill(pool, items, width, top, monster)
+local HELD = { MONSTER = "MONSTER", WATER = "WATER", MOUNT = "MOUNT" }
+
+local function Fill(pool, items, width, top, kind)
   local _, small, rowHeight, cell = Sizes()
   local perLine, step, names, lineHeight = ListLayout(width, #items)
   local count = #items
@@ -795,9 +815,11 @@ local function Fill(pool, items, width, top, monster)
     row.icon:SetSize(cell - 4, cell - 4)
     ApplyFont(row.text, small)
     row.item = item
-    row.monster = monster
+    row.kind = kind
     row.icon:SetTexture(item.icon)
     row.border:SetShown(item.equipped ~= nil)
+    row.badge:SetSize(math.floor(cell * 0.42), math.floor(cell * 0.42))
+    row.badge:SetShown(item.auto == true)
     row.text:SetText(item.label)
     UpdateCooldown(row)
     row:Show()
@@ -835,7 +857,7 @@ local function RefreshList(width)
       section.label:SetText(filter and L.MONSTER_ITEMS .. " - " .. filter or L.MONSTER_ITEMS)
     end
     y = PlaceTitle(section.label, section.rule, (shown and any) and y - 6 or y, shown)
-    y = Fill(section.rows, found, width, y, key == "MONSTER")
+    y = Fill(section.rows, found, width, y, HELD[key])
     any = any or shown
     if key ~= "MONSTER" then
       for _, item in ipairs(found) do all[#all + 1] = item end
