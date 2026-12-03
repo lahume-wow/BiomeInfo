@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- Monster types: the window shows a second row of icons with the types of monsters you meet where you are. Outdoors,
+  the types that make at least 15% of the hostile monsters; in dungeons, raids and battlegrounds, every type.
+- New Monsters section: the items you have that deal more damage to those types, such as Seal of the Dawn, Mark of
+  the Champion or Beastslayer (145 items). Click a type icon to only show the items against it, click it again to
+  show them all.
+- An item put on from the Monsters section stays on, whatever the lists want, as long as its monster type is
+  around. When you leave, what you wore before comes back.
+- New Enemies tab in the Equipment options: one list per monster type, put on when that type is around. It has
+  its own auto-equip checkbox, off by default; `/biome equip` always uses it. When two lists want the same slot:
+  Mount, then Water, then Zone, then Enemies, then Terrain.
+- Tooltips of these items say "Strong against: Undead", in green when that type is here.
+- `/biome where` also gives the monster types.
+- Two options in the Window tab: show the monster types, show the Monsters section. Both are on by default.
+
 ## v1.1.1 - 2026-12-03
 
 - The window shows the cooldown of items with a Use effect on their icons.
