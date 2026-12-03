@@ -69,6 +69,39 @@ tests["lieu: inconnu"] = function()
   T.eq(loc.name, "Nowhere")
 end
 
+tests["lieu: apostrophes typographiques"] = function()
+  local env, ns = T.load()
+  env.WoW.SetPlace("Un\226\128\153Goro Crater", "")
+  T.eq(Biomes(ns), "FOREST,MARSH", "’ et ' sont le même caractère pour la recherche")
+  env.WoW.SetPlace("  The Hinterlands ", "")
+  T.eq(Biomes(ns), "FOREST,MOUNTAIN", "espaces autour ignorés")
+end
+
+tests["lieu: repli sur la carte quand le nom n'est pas reconnu"] = function()
+  local env, ns = T.load()
+  env.WoW.maps = {
+    [1449] = { name = "Un'Goro Crater", parentMapID = 1414 },
+    [1414] = { name = "Kalimdor", parentMapID = 947 },
+    [3001] = { name = "Northern Crystal Pylon", parentMapID = 1449 },
+  }
+  env.WoW.mapID = 1449
+  env.WoW.SetPlace("The Shaper's Terrace Approach", "")
+  T.eq(Biomes(ns), "FOREST,MARSH", "la carte d'Un'Goro")
+  T.eq(ns.Location().mapID, 1449)
+  env.WoW.mapID = 3001
+  env.WoW.SetPlace("Somewhere Else", "")
+  T.eq(Biomes(ns), "FOREST,MARSH", "une sous-carte remonte à sa carte parente")
+  env.WoW.mapID = 1414
+  env.WoW.SetPlace("Nowhere", "")
+  T.eq(ns.Location().place, nil, "un continent n'est pas un lieu")
+  env.WoW.mapID = 1449
+  env.WoW.SetPlace("Duskwood", "Darkshire")
+  T.eq(Biomes(ns), "FOREST,HAUNTED", "un nom reconnu passe avant la carte")
+  env.WoW.ClearChat()
+  env.WoW.Slash("/biome where")
+  T.contains(env.WoW.Chat(), "Map: Un'Goro Crater (1449)")
+end
+
 tests["lieu: texte secret compté comme absent"] = function()
   local env, ns = T.load()
   env.WoW.secrets["Duskwood"] = true

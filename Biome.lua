@@ -7,7 +7,9 @@ end
 ns.Text = Text
 
 local function Key(name)
-  return name and name:lower()
+  if not name then return nil end
+  local key = name:lower():gsub("\226\128\153", "'"):gsub("\226\128\152", "'"):gsub("^%s+", ""):gsub("%s+$", "")
+  return key
 end
 
 local function AreaName(id)
@@ -74,6 +76,30 @@ local function InParent(place, here)
   return false
 end
 
+local function MapInfo(mapID)
+  if type(mapID) ~= "number" or (issecretvalue and issecretvalue(mapID)) then return nil end
+  local ok, info = pcall(C_Map.GetMapInfo, mapID)
+  if ok and type(info) == "table" then return info end
+end
+
+local function CurrentMap()
+  if not (C_Map and C_Map.GetBestMapForUnit and C_Map.GetMapInfo) then return nil end
+  local ok, mapID = pcall(C_Map.GetBestMapForUnit, "player")
+  local info = ok and MapInfo(mapID)
+  if info then return mapID, Text(info.name) end
+end
+
+local function MapPlace(mapID)
+  for _ = 1, 6 do
+    local info = MapInfo(mapID)
+    if not info then return nil end
+    local name = Text(info.name)
+    local place = name and zones[Key(name)]
+    if place then return place end
+    mapID = info.parentMapID
+  end
+end
+
 function ns.PresenceLevel(share)
   if share >= 25 then return 3 end
   if share >= 10 then return 2 end
@@ -105,6 +131,8 @@ local function Compute()
     or (instance and here.subzone and zones[here.subzone])
     or (here.zone and zones[here.zone])
     or (here.instance and zones[here.instance])
+  local mapID, mapName = CurrentMap()
+  place = place or MapPlace(mapID)
 
   local shares = place and ns.MONSTERS[place.parent or place.id] or {}
   local monsters, monsterSet, rank = {}, {}, {}
@@ -125,6 +153,8 @@ local function Compute()
     subzone = subzone,
     instance = instance,
     instanceID = instanceID,
+    mapID = mapID,
+    mapName = mapName,
     here = here,
     place = place,
     name = place and place.name or subzone or zone or instance,

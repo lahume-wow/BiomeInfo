@@ -24,6 +24,8 @@ ns.DEFAULTS.font = "DEFAULT"
 ns.DEFAULTS.fontSize = 16
 ns.DEFAULTS.scale = 100
 ns.DEFAULTS.bgTransparency = 5
+ns.DEFAULTS.frameStrata = "MEDIUM"
+ns.DEFAULTS.mountNoInstance = true
 ns.DEFAULTS.autoEquip = true
 ns.DEFAULTS.autoTerrain = true
 ns.DEFAULTS.gridShowMissing = true
@@ -81,6 +83,7 @@ ns.RegisterCommand("where", function()
   ns.Print(L.WHERE_ZONE, loc.zone or "-")
   if loc.subzone then ns.Print(L.WHERE_SUBZONE, loc.subzone) end
   if loc.instance then ns.Print(L.WHERE_INSTANCE, loc.instance, loc.instanceID or "?") end
+  if loc.mapID then ns.Print(L.WHERE_MAP, (loc.mapName or "?") .. " (" .. loc.mapID .. ")") end
   if loc.place then
     ns.Print(L.WHERE_BIOMES, loc.place.name, ns.BiomeNames(loc.list))
   else

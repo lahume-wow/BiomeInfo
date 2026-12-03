@@ -95,9 +95,9 @@ tests["fenêtre: rangée des types de monstres"] = function()
   T.eq(select(1, icons[4].dots[2]:GetVertexColor()), 0.35, "peu présent : un point")
 
   undead._scripts.OnEnter(undead)
-  T.eq(env.WoW.TooltipText(), "Undead\nVery common\nClick: only items against this type")
+  T.eq(env.WoW.TooltipText(), "Undead\nVery common (34%)\nClick: only items against this type")
   icons[4]._scripts.OnEnter(icons[4])
-  T.eq(env.WoW.TooltipText(), "Demon\nUncommon\nClick: only items against this type")
+  T.eq(env.WoW.TooltipText(), "Demon\nUncommon (4%)\nClick: only items against this type")
   local height = h:GetHeight()
   env.WoW.SetPlace("Mulgore", "")
   T.eq(Icons(ns), "Humanoid,Beast,Elemental")
@@ -105,6 +105,21 @@ tests["fenêtre: rangée des types de monstres"] = function()
   ns.RefreshUI()
   T.eq(Icons(ns), "", "masqués par l'option")
   T.ok(h:GetHeight() < height, "le bandeau rétrécit")
+end
+
+tests["fenêtre: infobulle d'un type présent seulement par des rares"] = function()
+  local env, ns = T.load()
+  env.WoW.SetPlace("Duskwood", "Darkshire")
+  env.WoW.SetPlace("Elwynn Forest", "Goldshire")
+  local icons = ns.GetBanner().monsterIcons
+  T.eq(icons[5].label, "Dragonkin")
+  icons[5]._scripts.OnEnter(icons[5])
+  T.eq(env.WoW.TooltipText(), "Dragonkin\nOnly rares and bosses\nClick: only items against this type")
+  local frEnv, frNs = T.load("frFR")
+  frEnv.WoW.SetPlace("Duskwood", "Darkshire")
+  local undead = frNs.GetBanner().monsterIcons[2]
+  undead._scripts.OnEnter(undead)
+  T.contains(frEnv.WoW.TooltipText(), "Très présent (34 %)")
 end
 
 tests["fenêtre: rangée des types qui passe à la ligne"] = function()

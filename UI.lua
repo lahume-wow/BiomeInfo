@@ -321,7 +321,12 @@ local function MonsterTooltip(icon)
   if not icon.label then return end
   GameTooltip:SetOwner(icon, "ANCHOR_TOP")
   GameTooltip:SetText(icon.label, 1, 1, 1)
-  if icon.level then GameTooltip:AddLine(PRESENCE[icon.level], 1, 0.82, 0) end
+  local share = icon.key and ns.Location().monsterShares[icon.key]
+  if share == 0 then
+    GameTooltip:AddLine(L.PRESENCE_RARE_ONLY, 1, 0.82, 0)
+  elseif icon.level then
+    GameTooltip:AddLine(L.PRESENCE_SHARE:format(PRESENCE[icon.level], share or 0), 1, 0.82, 0)
+  end
   GameTooltip:AddLine(monsterFilter == icon.key and L.MONSTER_FILTER_OFF or L.MONSTER_FILTER_ON, 0.6, 0.6, 0.6)
   GameTooltip:Show()
 end
@@ -621,7 +626,7 @@ local function Create()
   end
   frame:SetSize(ns.db.frameWidth or ns.DEFAULTS.frameWidth, 40)
   frame:SetScale(ns.db.scale / 100)
-  frame:SetFrameStrata("MEDIUM")
+  frame:SetFrameStrata(ns.db.frameStrata or "MEDIUM")
   frame:SetMovable(true)
   frame:SetResizable(true)
   if frame.SetResizeBounds then
@@ -885,6 +890,7 @@ function ns.RefreshUI()
   if not frame or sizing then return end
   if monsterFilter and not Shown(ns.Location(), monsterFilter) then monsterFilter = nil end
   ApplyScale()
+  frame:SetFrameStrata(ns.db.frameStrata or "MEDIUM")
   if frame.SetBackdropColor then
     frame:SetBackdropColor(0.05, 0.05, 0.05, 1 - ns.db.bgTransparency / 100)
   end

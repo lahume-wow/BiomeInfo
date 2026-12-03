@@ -640,6 +640,22 @@ tests["liste: Par défaut, seulement ce qui est remplaçable, même sans ensembl
   T.ok(not f.defaultRows[1].border:IsShown())
 end
 
+tests["fenêtre: couche d'affichage réglable"] = function()
+  local env, ns = Load()
+  local frame = ns.GetFrame()
+  T.eq(ns.db.frameStrata, "MEDIUM")
+  T.eq(frame:GetFrameStrata(), "MEDIUM")
+  ns.ToggleOptions()
+  local dd = ns.GetOptionsFrame().dropdowns.frameStrata
+  T.ok(dd, "liste déroulante dans Apparence")
+  ns.db.frameStrata = "BACKGROUND"
+  ns.RefreshUI()
+  T.eq(frame:GetFrameStrata(), "BACKGROUND")
+  ns.db.frameStrata = "DIALOG"
+  ns.RefreshUI()
+  T.eq(frame:GetFrameStrata(), "DIALOG")
+end
+
 tests["liste: clic gauche emplacement 1, clic droit emplacement 2"] = function()
   local env, ns = Load()
   env.WoW.Give(19120)

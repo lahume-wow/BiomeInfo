@@ -235,6 +235,16 @@ local function Fitting(list, loc)
   return here
 end
 
+local function InDungeon()
+  if not IsInInstance then return false end
+  local ok, inside, kind = pcall(IsInInstance)
+  return ok and inside and (kind == "party" or kind == "raid") or false
+end
+
+function ns.MountAuto()
+  return ns.db.autoMount and not (ns.db.mountNoInstance and InDungeon()) or false
+end
+
 function ns.InList(key, id)
   local name
   for _, entry in ipairs(ns.ListFor(key) or {}) do
@@ -429,7 +439,7 @@ function ns.EquipPlan(loc, manual)
     end
   end
 
-  if ns.Mounted() and (manual or ns.db.autoMount) then Assign(Fitting(ns.db.mountList, loc)) end
+  if ns.Mounted() and (manual or ns.MountAuto()) then Assign(Fitting(ns.db.mountList, loc)) end
   if ns.InWater() and (manual or ns.db.autoWater) then Assign(Fitting(ns.db.waterList, loc)) end
   if manual or ns.db.autoZone then
     local here = {}
@@ -632,7 +642,8 @@ function ns.AutoListed(section, id, loc)
   end
   if section == "TERRAIN" then return ns.db.autoTerrain and Any(loc.list) or false end
   if section == "MONSTER" then return ns.db.autoEnemy and Any(ns.StrongHere(id, loc)) or false end
-  local setting = ({ ZONE = "autoZone", WATER = "autoWater", MOUNT = "autoMount" })[section]
+  if section == "MOUNT" then return ns.MountAuto() and ns.InList(section, id) or false end
+  local setting = ({ ZONE = "autoZone", WATER = "autoWater" })[section]
   return setting ~= nil and ns.db[setting] and ns.InList(section, id) or false
 end
 

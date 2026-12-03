@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Better place detection: when the zone name isn't recognised, the addon now falls back on the map you're on (for
+  example in front of The Shaper's Terrace, in Un'Goro Crater). Curly apostrophes in localized names no longer get
+  in the way. `/biome where` also shows the map.
+- New option in the Mount list: "Not in dungeons and raids", on by default. Mount items are no longer swapped in
+  automatically there, so your trinkets stay put when a fight starts. `/biome equip` still works.
+- New option in Appearance: the window layer (background, low, medium, high, on top). Medium by default, as before.
+- The tooltip of a monster sign now gives its share in the zone, for example "Very common (34%)", or "Only rares
+  and bosses".
+
 ## v1.3.3 - 2026-12-03
 
 - The "Default" section now follows what the window offers: for every slot where a biome, zone, water, mount or

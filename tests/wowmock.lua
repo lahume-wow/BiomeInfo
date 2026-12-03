@@ -76,11 +76,14 @@ WoW.areaNames = {
     [1581] = "Les Mortemines",
   },
 }
+WoW.maps = {}
 C_Map = {
   GetAreaInfo = function(id)
     local names = WoW.areaNames[GetLocale()]
     return names and names[id]
   end,
+  GetBestMapForUnit = function(unit) if unit == "player" then return WoW.mapID end end,
+  GetMapInfo = function(id) return WoW.maps[id] end,
 }
 function GetRealZoneText() return WoW.place.zone or "" end
 function GetZoneText() return WoW.place.zone or "" end
@@ -336,6 +339,8 @@ function Widget:SetScale(s) self._scale = s end
 function Widget:GetScale() return self._scale or 1 end
 function Widget:SetBackdropColor(r, g, b, a) self._backdropColor = { r, g, b, a } end
 function Widget:SetAlpha(a) self._alpha = a end
+function Widget:SetFrameStrata(s) self._strata = s end
+function Widget:GetFrameStrata() return self._strata or "MEDIUM" end
 function Widget:SetVertexColor(r, g, b, a) self._vertex = { r, g, b, a or 1 } end
 function Widget:GetVertexColor() return unpack(self._vertex or { 1, 1, 1, 1 }) end
 function Widget:GetAlpha() return self._alpha or 1 end

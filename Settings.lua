@@ -231,6 +231,14 @@ local function BuildSelector(parent, y, x)
   end)
   Root().categoryAuto = auto
 
+  local noInstance = Check(parent, left + 18, y - 26, L.MOUNT_NO_INSTANCE)
+  noInstance:SetScript("OnClick", function(self)
+    ns.db.mountNoInstance = self:GetChecked() and true or false
+    ns.EquipSets(false)
+    ns.RefreshUI()
+  end)
+  Root().mountNoInstance = noInstance
+
   local function Refresh()
     local isTerrain, isEnemy = category == "TERRAIN", category == "ENEMY"
     for _, b in ipairs(buttons) do
@@ -247,6 +255,9 @@ local function BuildSelector(parent, y, x)
     label:SetPoint("TOPLEFT", left + 2, top - CELL - 8)
     label:SetText(L.LIST_OF:format(SetName(isEnemy and enemy or selected)))
     RefreshWater(category == "WATER")
+    local isMount = category == "MOUNT"
+    noInstance:SetShown(isMount)
+    noInstance:SetChecked(ns.db.mountNoInstance and true or false)
     local setting = AUTO[category]
     auto:SetShown(setting ~= nil)
     if setting then
@@ -254,6 +265,7 @@ local function BuildSelector(parent, y, x)
       auto:SetChecked(ns.db[setting.key] and true or false)
     end
     if isTerrain or isEnemy then return y - top + CELL + 30 end
+    if isMount then return 56 end
     return category == "WATER" and 114 or 30
   end
 
@@ -452,6 +464,13 @@ ns.DefineOptions(function(o)
     { value = "MENU", text = L.CLICK_MENU },
   })
   o:Header(L.SECTION_STYLE)
+  o:Dropdown("frameStrata", L.WINDOW_LAYER, {
+    { value = "BACKGROUND", text = L.LAYER_BACKGROUND },
+    { value = "LOW", text = L.LAYER_LOW },
+    { value = "MEDIUM", text = L.LAYER_MEDIUM },
+    { value = "HIGH", text = L.LAYER_HIGH },
+    { value = "DIALOG", text = L.LAYER_TOP },
+  }, refresh)
   o:Slider("iconSize", L.ICON_SIZE, 16, 48, 2, refresh)
   o:Dropdown("font", L.FONT, ns.FontChoices, {
     onChange = refresh.onChange,
