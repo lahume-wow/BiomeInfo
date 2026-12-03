@@ -1,0 +1,272 @@
+local T = ...
+local tests = {}
+
+local SEAL, MARK, TIGERBANE = 13209, 23206, 1465
+
+local function Types(ns)
+  return table.concat(ns.Location().monsters, ",")
+end
+
+local function Shown(pool)
+  local ids = {}
+  for _, row in ipairs(pool) do
+    if row:IsShown() then ids[#ids + 1] = row.item.id end
+  end
+  return table.concat(ids, " ")
+end
+
+local function Icons(ns)
+  local labels = {}
+  for _, icon in ipairs(ns.GetBanner().monsterIcons) do
+    if icon:IsShown() then labels[#labels + 1] = icon.label end
+  end
+  return table.concat(labels, ",")
+end
+
+local function Mount(env, value)
+  env.WoW.mounted = value
+  env.WoW.Fire("PLAYER_MOUNT_DISPLAY_CHANGED")
+end
+
+tests["monstres: types de la zone, de la sous-zone et de l'instance"] = function()
+  local env, ns = T.load()
+  env.WoW.SetPlace("Duskwood", "Darkshire")
+  T.eq(Types(ns), "BEAST,UNDEAD,HUMANOID")
+  T.ok(ns.Location().monsterSet.UNDEAD)
+  env.WoW.SetPlace("Winterspring", "Everlook")
+  T.eq(Types(ns), "BEAST,HUMANOID", "la sous-zone prend les types de sa zone")
+  env.WoW.SetPlace("The Deadmines", nil, "The Deadmines", 36)
+  T.eq(Types(ns), "BEAST,HUMANOID,MECHANICAL", "instance : tous les types")
+  env.WoW.SetPlace("Nowhere", "")
+  T.eq(Types(ns), "")
+end
+
+tests["monstres: objets forts ici"] = function()
+  local env, ns = T.load()
+  env.WoW.SetPlace("Duskwood", "Darkshire")
+  T.eq(table.concat(ns.StrongHere(MARK), ","), "UNDEAD")
+  env.WoW.SetPlace("Westfall", "Sentinel Hill")
+  T.eq(#ns.StrongHere(MARK), 0)
+  T.eq(#ns.StrongHere(19120), 0, "objet hors table")
+end
+
+tests["fenêtre: rangée des types de monstres"] = function()
+  local env, ns = T.load()
+  env.WoW.SetPlace("Duskwood", "Darkshire")
+  local h = ns.GetBanner()
+  T.eq(Icons(ns), "Beast,Undead,Humanoid")
+  local undead = h.monsterIcons[2]
+  T.eq(undead.tex:GetTexture(), ns.CREATURES.UNDEAD.icon)
+  T.ok(undead._points.TOPLEFT[3] < h.icons[1]._points.TOPLEFT[3], "sous les icônes des biomes")
+  T.eq(undead._points.TOPLEFT[2], h.monsterIcons[1]._points.TOPLEFT[2] + ns.db.iconSize + 4, "en ligne")
+  T.ok(not undead.text:IsShown())
+  undead._scripts.OnEnter(undead)
+  T.eq(env.WoW.TooltipText(), "Undead\nClick: only items against this type")
+  local height = h:GetHeight()
+  env.WoW.SetPlace("Westfall", "Sentinel Hill")
+  T.eq(Icons(ns), "Humanoid")
+  ns.db.showMonsterTypes = false
+  ns.RefreshUI()
+  T.eq(Icons(ns), "", "masqués par l'option")
+  T.ok(h:GetHeight() < height, "le bandeau rétrécit")
+end
+
+tests["fenêtre: rangée des types qui passe à la ligne"] = function()
+  local env, ns = T.load("enUS", { frameWidth = 120 })
+  env.WoW.SetPlace("Blackfathom Deeps", nil, "Blackfathom Deeps", 48)
+  local icons = ns.GetBanner().monsterIcons
+  local count = 0
+  for _, icon in ipairs(icons) do
+    if icon:IsShown() then count = count + 1 end
+  end
+  T.ok(count > 3, "assez de types pour passer à la ligne")
+  T.ok(icons[4]._points.TOPLEFT[3] < icons[1]._points.TOPLEFT[3], "deuxième ligne")
+  T.eq(icons[4]._points.TOPLEFT[2], icons[1]._points.TOPLEFT[2])
+end
+
+tests["fenêtre: types avec leur nom, une ligne chacun"] = function()
+  local env, ns = T.load("enUS", { showBiomeNames = true })
+  env.WoW.SetPlace("Duskwood", "Darkshire")
+  local h = ns.GetBanner()
+  local first, second = h.monsterIcons[1], h.monsterIcons[2]
+  T.ok(second.text:IsShown())
+  T.eq(second.text:GetText(), "Undead")
+  T.ok(second._points.LEFT[5] < first._points.LEFT[5], "une ligne par type")
+  T.ok(first._points.LEFT[5] < h.icons[#ns.Location().list]._points.LEFT[5], "sous les biomes")
+  second._scripts.OnEnter(second)
+  T.contains(env.WoW.TooltipText(), "Click: only items against this type", "l'aide du clic reste")
+end
+
+tests["fenêtre: section Monstres et filtre par type"] = function()
+  local env, ns = T.load()
+  env.WoW.Give(SEAL)
+  env.WoW.Give(MARK)
+  env.WoW.Give(TIGERBANE)
+  env.WoW.SetPlace("Duskwood", "Darkshire")
+  local f, h = ns.GetItemsFrame(), ns.GetBanner()
+  local section = f.sections.MONSTER
+  T.ok(section.label:IsShown())
+  T.eq(section.label:GetText(), "Monsters")
+  T.eq(Shown(section.rows), MARK .. " " .. SEAL .. " " .. TIGERBANE)
+  T.ok(not f.defaultLabel:IsShown(), "pas de section Par défaut pour les seuls objets de monstres")
+
+  env.WoW.Click(h.monsterIcons[2])
+  T.eq(ns.MonsterFilter(), "UNDEAD")
+  T.eq(Shown(section.rows), MARK .. " " .. SEAL)
+  T.eq(section.label:GetText(), "Monsters - Undead")
+  T.ok(h.monsterIcons[2].ring:IsShown(), "icône choisie dorée")
+  T.eq(h.monsterIcons[1]:GetAlpha(), 0.4, "les autres atténuées")
+  T.eq(h.monsterIcons[2]:GetAlpha(), 1)
+
+  env.WoW.Click(h.monsterIcons[2])
+  T.eq(ns.MonsterFilter(), nil, "second clic : plus de filtre")
+  T.eq(Shown(section.rows), MARK .. " " .. SEAL .. " " .. TIGERBANE)
+  T.ok(not h.monsterIcons[2].ring:IsShown())
+  T.eq(h.monsterIcons[1]:GetAlpha(), 1)
+
+  env.WoW.Click(h.monsterIcons[1])
+  T.eq(Shown(section.rows), tostring(TIGERBANE))
+  env.WoW.SetPlace("Elwynn Forest", "Goldshire")
+  T.eq(ns.MonsterFilter(), "BEAST", "le type est encore là : le filtre reste")
+  env.WoW.SetPlace("Westfall", "Sentinel Hill")
+  T.eq(ns.MonsterFilter(), nil, "le type a disparu : le filtre s'efface")
+  T.ok(not section.label:IsShown(), "rien contre les humanoïdes")
+
+  env.WoW.SetPlace("Duskwood", "Darkshire")
+  ns.ToggleOptions()
+  for _, cb in ipairs(ns.GetOptionsFrame().checks) do
+    if cb.key == "showMonsterItems" then env.WoW.Click(cb) end
+  end
+  T.eq(ns.db.showMonsterItems, false)
+  T.ok(not section.label:IsShown(), "section masquée par l'option")
+  T.eq(Shown(section.rows), "")
+end
+
+tests["fenêtre: un clic sur un type affiche la liste"] = function()
+  local env, ns = T.load("enUS", { showItems = false })
+  env.WoW.Give(SEAL)
+  env.WoW.SetPlace("Duskwood", "Darkshire")
+  env.WoW.Click(ns.GetBanner().monsterIcons[2])
+  T.eq(ns.db.showItems, true)
+  T.ok(ns.GetItemsFrame():IsShown())
+end
+
+tests["fenêtre: un objet déjà dans un terrain n'est pas répété"] = function()
+  local env, ns = T.load()
+  env.WoW.Give(287043)
+  env.WoW.Fire("BAG_UPDATE_DELAYED")
+  T.eq(ns.Location().name, "Elwynn Forest")
+  local f = ns.GetItemsFrame()
+  T.eq(Shown(f.sections.TERRAIN.rows), "287043")
+  T.eq(Shown(f.sections.MONSTER.rows), "")
+end
+
+tests["dérogation: tient jusqu'à la sortie, puis l'objet d'avant revient"] = function()
+  local env, ns = T.load("enUS", { clickMode = "BUTTONS", mountList = { 11122 } })
+  env.WoW.Give(9999, 13)
+  env.WoW.Give(SEAL)
+  env.WoW.Give(11122)
+  env.WoW.SetPlace("Duskwood", "Darkshire")
+  env.WoW.Click(ns.GetItemsFrame().sections.MONSTER.rows[1], "LeftButton")
+  T.eq(env.WoW.equipped[13], SEAL)
+  local char = ns.Character()
+  T.eq(char.override[13], SEAL)
+  T.eq(char.before[13], 9999)
+
+  env.WoW.Slash("/biome equip")
+  T.eq(env.WoW.equipped[13], SEAL, "l'équipement manuel la respecte")
+  env.WoW.SetPlace("Duskwood", "Raven Hill")
+  T.eq(env.WoW.equipped[13], SEAL)
+  Mount(env, true)
+  T.eq(env.WoW.equipped[13], SEAL, "la monture ne la remplace pas")
+  T.eq(env.WoW.equipped[14], 11122, "la carotte prend l'autre emplacement")
+  Mount(env, false)
+  T.eq(env.WoW.equipped[13], SEAL)
+
+  env.WoW.SetPlace("Durotar", "Razor Hill")
+  T.eq(env.WoW.equipped[13], 9999, "plus de morts-vivants : l'objet d'avant revient")
+  T.eq(char.override[13], nil)
+  T.eq(char.before[13], nil)
+end
+
+tests["dérogation: passe devant une liste de terrain"] = function()
+  local env, ns = T.load("enUS", { clickMode = "BUTTONS", sets = { FOREST = { 19120, 270226 } } })
+  env.WoW.Give(19120)
+  env.WoW.Give(270226)
+  env.WoW.Give(SEAL)
+  env.WoW.SetPlace("Duskwood", "Darkshire")
+  local worn = { env.WoW.equipped[13], env.WoW.equipped[14] }
+  table.sort(worn)
+  T.eq(table.concat(worn, " "), "19120 270226")
+  local other = env.WoW.equipped[13]
+  env.WoW.Click(ns.GetItemsFrame().sections.MONSTER.rows[1], "RightButton")
+  T.eq(env.WoW.equipped[14], SEAL)
+  env.WoW.Slash("/biome equip")
+  T.eq(env.WoW.equipped[14], SEAL, "la liste Forêt ne la remplace pas")
+  T.eq(env.WoW.equipped[13], other)
+  env.WoW.SetPlace("Westfall", "Sentinel Hill")
+  local back = { env.WoW.equipped[13], env.WoW.equipped[14] }
+  table.sort(back)
+  T.eq(table.concat(back, " "), "19120 270226", "en sortant, la liste reprend l'emplacement")
+end
+
+tests["dérogation: s'efface si on retire l'objet"] = function()
+  local env, ns = T.load("enUS", { clickMode = "BUTTONS" })
+  env.WoW.Give(9999, 13)
+  env.WoW.Give(SEAL)
+  env.WoW.SetPlace("Duskwood", "Darkshire")
+  env.WoW.Click(ns.GetItemsFrame().sections.MONSTER.rows[1], "LeftButton")
+  T.eq(ns.Character().override[13], SEAL)
+  env.WoW.Equip(9999, 13)
+  env.WoW.Slash("/biome equip")
+  T.eq(ns.Character().override[13], nil)
+  T.eq(ns.Character().before[13], nil)
+  T.eq(env.WoW.equipped[13], 9999)
+end
+
+tests["dérogation: menu des emplacements"] = function()
+  local env, ns = T.load("enUS", { clickMode = "MENU" })
+  env.WoW.Give(9999, 13)
+  env.WoW.Give(SEAL)
+  env.WoW.SetPlace("Duskwood", "Darkshire")
+  env.WoW.Click(ns.GetItemsFrame().sections.MONSTER.rows[1], "LeftButton")
+  env.WoW.Click(ns.GetSlotMenu().buttons[2])
+  T.eq(env.WoW.equipped[14], SEAL)
+  T.eq(ns.Character().override[14], SEAL)
+  T.eq(ns.Character().before[14], nil, "emplacement vide avant")
+end
+
+tests["infobulle: fort contre, en vert ici et en gris ailleurs"] = function()
+  local env = T.load()
+  env.WoW.SetPlace("Duskwood", "Darkshire")
+  T.eq(env.WoW.ItemTooltip(MARK), "Strong against: Demon, Undead")
+  T.contains(env.GameTooltip._lines[2], "|cff40c040")
+  env.WoW.SetPlace("Westfall", "Sentinel Hill")
+  env.WoW.ItemTooltip(MARK)
+  T.contains(env.GameTooltip._lines[2], "|cff808080")
+  env.WoW.SetPlace("Durotar", "Razor Hill")
+  T.eq(env.WoW.ItemTooltip(287043), "Inactive here\nStrong against: Beast", "terrain et monstres")
+  local fr = T.load("frFR")
+  T.eq(fr.WoW.ItemTooltip(SEAL), "Fort contre : Mort-vivant")
+end
+
+tests["commande: /biome where donne les types de monstres"] = function()
+  local env = T.load()
+  env.WoW.SetPlace("Duskwood", "Darkshire")
+  env.WoW.ClearChat()
+  env.WoW.Slash("/biome where")
+  T.contains(env.WoW.Chat(), "Monster types: Beast, Undead, Humanoid")
+end
+
+tests["options: types et section Monstres cochés par défaut"] = function()
+  local _, ns = T.load()
+  T.eq(ns.db.showMonsterTypes, true)
+  T.eq(ns.db.showMonsterItems, true)
+  ns.ToggleOptions()
+  local labels = {}
+  for _, cb in ipairs(ns.GetOptionsFrame().checks) do labels[cb.key] = cb.label and cb.label:GetText() end
+  T.eq(labels.showMonsterTypes, "Show monster types")
+  T.eq(labels.showMonsterItems, 'Show the "Monsters" section')
+end
+
+return tests

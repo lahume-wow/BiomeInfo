@@ -9,7 +9,7 @@ local BACKDROP = {
   insets = { left = 4, right = 4, top = 4, bottom = 4 },
 }
 local MAX_ICONS = 6
-local SECTIONS = { "TERRAIN", "ZONE", "WATER", "MOUNT" }
+local SECTIONS = { "TERRAIN", "ZONE", "WATER", "MOUNT", "MONSTER" }
 local BUTTON = 20
 local MIN_WIDTH = 120
 local MAX_WIDTH, MAX_HEIGHT = 600, 800
@@ -48,6 +48,7 @@ local EMPTY_SLOT = {
 }
 
 local frame, header, list, grip, slotMenu
+local monsterFilter
 local rows, defaultRows = {}, {}
 local sizing = false
 
@@ -202,8 +203,18 @@ function ns.SectionItems(loc)
     MOUNT = ns.Mounted() and Pick(function(id)
       return ns.InStateList("MOUNT", id) and ns.StateFits(id, loc)
     end) or {},
+    MONSTER = ns.db.showMonsterItems and Pick(function(id)
+      local here = ns.StrongHere(id, loc)
+      if not monsterFilter then return #here > 0 end
+      for _, key in ipairs(here) do
+        if key == monsterFilter then return true end
+      end
+      return false
+    end) or {},
   }
 end
+
+function ns.MonsterFilter() return monsterFilter end
 
 function ns.DefaultItems(active)
   local gear = ns.DefaultGear()
@@ -256,6 +267,28 @@ local function IconTooltip(icon)
   GameTooltip:SetOwner(icon, "ANCHOR_TOP")
   GameTooltip:SetText(icon.label, 1, 1, 1)
   GameTooltip:Show()
+end
+
+local function MonsterTooltip(icon)
+  if not icon.label then return end
+  GameTooltip:SetOwner(icon, "ANCHOR_TOP")
+  GameTooltip:SetText(icon.label, 1, 1, 1)
+  GameTooltip:AddLine(monsterFilter == icon.key and L.MONSTER_FILTER_OFF or L.MONSTER_FILTER_ON, 0.6, 0.6, 0.6)
+  GameTooltip:Show()
+end
+
+local function ToggleMonsterFilter(icon)
+  if monsterFilter == icon.key then
+    monsterFilter = nil
+  else
+    monsterFilter = icon.key
+    if not ns.db.showItems then
+      ns.db.showItems = true
+      ns.RefreshOptions()
+    end
+  end
+  ns.RefreshUI()
+  if icon:IsMouseOver() then MonsterTooltip(icon) end
 end
 
 local function AutoTooltip(button)
@@ -315,6 +348,29 @@ local function CreateHeader()
     h.icons[i] = icon
   end
 
+  h.monsterIcons = {}
+  for i = 1, #ns.CREATURE_ORDER do
+    local icon = CreateFrame("Button", nil, h)
+    icon.ring = icon:CreateTexture(nil, "BACKGROUND")
+    icon.ring:SetPoint("TOPLEFT", -2, 2)
+    icon.ring:SetPoint("BOTTOMRIGHT", 2, -2)
+    icon.ring:SetColorTexture(1, 0.82, 0, 1)
+    icon.ring:Hide()
+    icon.tex = icon:CreateTexture(nil, "ARTWORK")
+    icon.tex:SetAllPoints()
+    icon:RegisterForClicks("LeftButtonUp")
+    icon:RegisterForDrag("LeftButton")
+    icon:SetScript("OnDragStart", StartMove)
+    icon:SetScript("OnDragStop", StopMove)
+    icon:SetScript("OnClick", ToggleMonsterFilter)
+    icon:SetScript("OnEnter", MonsterTooltip)
+    icon:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    icon.text = icon:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    icon.text:SetJustifyH("LEFT")
+    icon.text:SetWordWrap(false)
+    h.monsterIcons[i] = icon
+  end
+
   h.gear = CreateFrame("Button", nil, h)
   h.gear:SetSize(BUTTON, BUTTON)
   h.gear:SetPoint("TOPRIGHT", -5, -5)
@@ -340,8 +396,12 @@ local function CreateHeader()
   return h
 end
 
-local function EquipTo(item, slot)
-  if item.equipped ~= slot then ns.EquipItem(item.id, slot) end
+local function EquipTo(item, slot, monster)
+  if monster then
+    ns.EquipMonsterItem(item, slot)
+  elseif slot == nil or item.equipped ~= slot then
+    ns.EquipItem(item.id, slot)
+  end
 end
 
 local function MenuButton(i)
@@ -359,7 +419,7 @@ local function MenuButton(i)
   b:SetScript("OnClick", function(self)
     local item = slotMenu.item
     slotMenu:Hide()
-    if item then EquipTo(item, self.slot) end
+    if item then EquipTo(item, self.slot, slotMenu.monster) end
   end)
   return b
 end
@@ -392,7 +452,7 @@ local function ShowSlotMenu(row, slots)
     slotMenu:Hide()
     return
   end
-  slotMenu.owner, slotMenu.item, slotMenu.away = row, row.item, 0
+  slotMenu.owner, slotMenu.item, slotMenu.away, slotMenu.monster = row, row.item, 0, row.monster
   for i, b in ipairs(slotMenu.buttons) do
     local slot = slots[i]
     local worn = ns.WornItem(slot)
@@ -409,11 +469,11 @@ local function ClickRow(row, button)
   if not item then return end
   local slots = ns.PairedSlots(item.id)
   if not slots then
-    if button == "LeftButton" and not item.equipped then ns.EquipItem(item.id) end
+    if button == "LeftButton" and not item.equipped then EquipTo(item, nil, row.monster) end
   elseif ns.db.clickMode == "MENU" then
     if button == "LeftButton" then ShowSlotMenu(row, slots) end
   else
-    EquipTo(item, button == "RightButton" and slots[2] or slots[1])
+    EquipTo(item, button == "RightButton" and slots[2] or slots[1], row.monster)
   end
 end
 
@@ -517,7 +577,9 @@ local function Create()
   header = CreateHeader()
 
   list = CreateFrame("Frame", nil, frame)
-  local titles = { TERRAIN = L.TERRAIN_ITEMS, ZONE = L.CAT_ZONE, WATER = L.CAT_WATER, MOUNT = L.CAT_MOUNT }
+  local titles = {
+    TERRAIN = L.TERRAIN_ITEMS, ZONE = L.CAT_ZONE, WATER = L.CAT_WATER, MOUNT = L.CAT_MOUNT, MONSTER = L.MONSTER_ITEMS,
+  }
   list.sections = {}
   for _, key in ipairs(SECTIONS) do
     local section = { rows = key == "TERRAIN" and rows or {} }
@@ -534,7 +596,7 @@ local function Create()
   Place()
 end
 
-local function RefreshHeader()
+local function RefreshHeader(width)
   local loc = ns.Location()
   local iconSize = ns.db.iconSize
   local size, small = Sizes()
@@ -598,6 +660,46 @@ local function RefreshHeader()
   end
   y = y - (names and count * (line + 4) - 4 or iconSize) - 3
 
+  local monsters = ns.db.showMonsterTypes and loc.monsters or {}
+  local perLine = names and 1 or math.max(1, math.floor((width - 16 + 4) / (iconSize + 4)))
+  local step = names and line + 4 or iconSize + 4
+  for i, icon in ipairs(header.monsterIcons) do
+    local key = monsters[i]
+    if key then
+      local creature = ns.CREATURES[key]
+      icon.key, icon.label = key, creature.name
+      icon:SetSize(iconSize, iconSize)
+      icon:ClearAllPoints()
+      icon.tex:SetTexture(creature.icon)
+      local column, lineIndex = (i - 1) % perLine, math.floor((i - 1) / perLine)
+      local top = y - lineIndex * step
+      if names then
+        local middle = top - line / 2
+        icon:SetPoint("LEFT", header, "TOPLEFT", 8, middle)
+        ApplyFont(icon.text, size)
+        icon.text:SetText(icon.label)
+        icon.text:ClearAllPoints()
+        icon.text:SetPoint("LEFT", icon, "RIGHT", 6, 0)
+        icon.text:SetPoint("RIGHT", header, "TOPRIGHT", -RightMargin(top), middle)
+        icon:SetHitRectInsets(0, -(6 + (icon.text:GetStringWidth() or 0)), 0, 0)
+      else
+        icon:SetPoint("TOPLEFT", 8 + column * step, top)
+        icon:SetHitRectInsets(0, 0, 0, 0)
+      end
+      icon.text:SetShown(names)
+      local selected = monsterFilter == key
+      icon.ring:SetShown(selected)
+      icon:SetAlpha((monsterFilter and not selected) and 0.4 or 1)
+      icon:Show()
+    else
+      icon.key, icon.label = nil, nil
+      icon:Hide()
+    end
+  end
+  if #monsters > 0 then
+    y = y - math.ceil(#monsters / perLine) * step + 4 - 3
+  end
+
   local on = ns.db.autoEquip
   header.auto.tex:SetDesaturated(not on)
   header.auto:SetAlpha(on and 1 or 0.45)
@@ -616,7 +718,7 @@ local function ListLayout(width, count)
   return math.max(1, math.floor((width - 16 + 4) / step)), step, false, cell
 end
 
-local function Fill(pool, items, width, top)
+local function Fill(pool, items, width, top, monster)
   local _, small, rowHeight, cell = Sizes()
   local perLine, step, names, lineHeight = ListLayout(width, #items)
   local count = #items
@@ -641,6 +743,7 @@ local function Fill(pool, items, width, top)
     row.icon:SetSize(cell - 4, cell - 4)
     ApplyFont(row.text, small)
     row.item = item
+    row.monster = monster
     row.icon:SetTexture(item.icon)
     row.border:SetShown(item.equipped ~= nil)
     row.text:SetText(item.label)
@@ -675,10 +778,16 @@ local function RefreshList(width)
   for _, key in ipairs(SECTIONS) do
     local section, found = list.sections[key], items[key]
     local shown = #found > 0
+    if key == "MONSTER" then
+      local filter = monsterFilter and ns.CREATURES[monsterFilter].name
+      section.label:SetText(filter and L.MONSTER_ITEMS .. " - " .. filter or L.MONSTER_ITEMS)
+    end
     y = PlaceTitle(section.label, section.rule, (shown and any) and y - 6 or y, shown)
-    y = Fill(section.rows, found, width, y)
+    y = Fill(section.rows, found, width, y, key == "MONSTER")
     any = any or shown
-    for _, item in ipairs(found) do all[#all + 1] = item end
+    if key ~= "MONSTER" then
+      for _, item in ipairs(found) do all[#all + 1] = item end
+    end
   end
   local defaults = ns.db.showDefaultItems and ns.DefaultItems(all) or {}
   local shown = #defaults > 0
@@ -695,7 +804,7 @@ function ns.RefreshUI()
     frame:SetBackdropColor(0.05, 0.05, 0.05, 1 - ns.db.bgTransparency / 100)
   end
   local width = math.max(MIN_WIDTH, ns.db.frameWidth or ns.DEFAULTS.frameWidth)
-  local headerHeight = RefreshHeader()
+  local headerHeight = RefreshHeader(width)
   local height = headerHeight
   list:ClearAllPoints()
   list:SetPoint("TOPLEFT", 0, -headerHeight)
@@ -719,7 +828,10 @@ ns.OnLogin(function()
   ns.RefreshUI()
 end)
 
-ns.OnPlaceChange(function() ns.RefreshUI() end)
+ns.OnPlaceChange(function(loc)
+  if monsterFilter and not loc.monsterSet[monsterFilter] then monsterFilter = nil end
+  ns.RefreshUI()
+end)
 ns.OnStateChange(function() ns.RefreshUI() end)
 
 local function RefreshIfListShown()
