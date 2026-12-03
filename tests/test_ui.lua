@@ -221,7 +221,7 @@ tests["minicarte: bouton qui ouvre les options"] = function()
   env.WoW.Click(button)
   T.ok(ns.GetOptionsFrame():IsShown())
   button:GetScript("OnEnter")(button)
-  T.eq(env.WoW.TooltipText(), "BiomeInfo")
+  T.eq(env.WoW.TooltipText(), "Biome Ahead")
   env.WoW.cursor = { 1900, 900 }
   button:GetScript("OnDragStart")(button)
   button:GetScript("OnUpdate")(button)

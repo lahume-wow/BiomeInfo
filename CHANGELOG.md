@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- BiomeInfo is now called Biome Ahead, with a new signpost logo, also shown in the addon list. Nothing else
+  changes: same folder, same settings, same `/biome` command.
+
 ## v1.2.0 - 2026-12-03
 
 - Monster types: the window shows a second row of icons with the types of monsters you meet where you are. Outdoors,

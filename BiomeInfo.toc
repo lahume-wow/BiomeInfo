@@ -1,5 +1,5 @@
 ## Interface: 16001
-## Title: BiomeInfo
+## Title: Biome Ahead
 ## Notes: Current biome, active biome items and automatic gear swap.
 ## Notes-frFR: Biome actuel, objets de biome actifs et changement d'équipement automatique.
 ## Notes-deDE: Aktuelles Biom, aktive Biom-Gegenstände und automatischer Ausrüstungswechsel.
@@ -14,7 +14,7 @@
 ## Author: Lahume-wow
 ## Version: @project-version@
 ## X-Curse-Project-ID: 1846968
-## IconTexture: Interface\Icons\Ability_TownWatch
+## IconTexture: Interface\AddOns\BiomeInfo\Media\Logo
 ## SavedVariables: BiomeInfoDB
 
 Locales.lua

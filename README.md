@@ -1,6 +1,8 @@
-# BiomeInfo
+# Biome Ahead
 
-WoW: Forever addon. Many trinkets and other items only work, or work better, in the right biome. BiomeInfo shows
+Formerly BiomeInfo.
+
+WoW: Forever addon. Many trinkets and other items only work, or work better, in the right biome. Biome Ahead shows
 the biome you are in, lists the biome items in your bags that work here, and can swap your gear when the biome
 changes.
 

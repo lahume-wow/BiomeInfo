@@ -33,6 +33,15 @@ tests["données: chaque icône existe dans Media"] = function()
   end
 end
 
+tests["données: icône de la liste des addons"] = function()
+  local env = T.load()
+  local file = env.WoW.metadata.IconTexture:match("^Interface\\AddOns\\BiomeInfo\\(.+)$")
+  T.ok(file, "icône dans le dossier de l'addon")
+  local f = io.open((file:gsub("\\", "/")) .. ".tga", "rb")
+  T.ok(f, file .. ".tga introuvable")
+  if f then f:close() end
+end
+
 tests["données: zones"] = function()
   local _, ns = T.load()
   local seen = {}
