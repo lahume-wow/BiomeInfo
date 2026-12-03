@@ -426,75 +426,104 @@ end
 
 local KEEP_SLOTS = { { "TRINKET", 13 }, { "TRINKET", 14 }, { "RING", 11 }, { "RING", 12 } }
 
+local NEW_SET = "\001new"
+
 local function SetChoices()
   local choices = { { value = "", text = L.NO_SET } }
   for _, set in ipairs(ns.EquipmentSets()) do
     choices[#choices + 1] = { value = set.name, text = set.name }
   end
+  choices[#choices + 1] = { value = NEW_SET, text = L.SAVE_GEAR }
   return choices
 end
 
-local SAVE_H = 28
-local SAVE_X = COLUMN - 175
-
-local function BuildNoDefault(parent, y, x)
-  local box = CreateFrame("Frame", nil, parent)
-  box:SetPoint("TOPLEFT", x + LEFT - 4, y)
-  box:SetSize(COLUMN - LEFT - 8, 40)
-  local bg = box:CreateTexture(nil, "BACKGROUND")
-  bg:SetAllPoints()
-  bg:SetColorTexture(0.55, 0.05, 0.05, 0.4)
-  local text = box:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-  text:SetPoint("TOPLEFT", 8, -6)
-  text:SetWidth(COLUMN - LEFT - 24)
-  text:SetJustifyH("LEFT")
-  text:SetTextColor(1, 0.35, 0.35)
-  box.text = text
-  Root().noDefault = box
-  return function()
-    local one, two = ns.DefaultGear(1) == nil, ns.DefaultGear(2) == nil
-    box:SetShown(one or two)
-    if not (one or two) then return 0 end
-    text:SetText(one and two and L.NO_DEFAULT_GEAR or L.NO_DEFAULT_GEAR_SPEC:format(one and 1 or 2))
-    local height = (text:GetStringHeight() or 14) + 12
-    box:SetHeight(height)
-    return height + 10
+local function SetIcon(name)
+  for _, set in ipairs(ns.EquipmentSets()) do
+    if set.name == name then return set.icon end
   end
 end
 
-local function BuildKeep(spec)
+local function NewSet(spec)
+  local options = Root()
+  local opened = ns.NewEquipmentSet(spec, function()
+    options:Show()
+    ns.RefreshOptions()
+    ns.RefreshUI()
+  end)
+  if opened then
+    GameTooltip:Hide()
+    options:Hide()
+  end
+  ns.RefreshOptions()
+  ns.RefreshUI()
+end
+
+local function Tip(owner, title, text)
+  GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
+  GameTooltip:SetText(title, 1, 1, 1)
+  GameTooltip:AddLine(text, 1, 0.82, 0, true)
+  GameTooltip:Show()
+end
+
+local CARD_H = 46
+local CARD_W = COLUMN - LEFT - 8
+local KEEP = 28
+
+local function BuildCard(spec)
   return function(parent, y, x)
-    local left = x + LEFT + 2
-    local save = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
-    save:SetSize(150, 22)
-    save:SetText(L.SAVE_GEAR)
-    save:SetScript("OnClick", function()
-      local options = Root()
-      local opened = ns.NewEquipmentSet(spec, function()
-        options:Show()
+    local card = CreateFrame("Frame", nil, parent, BackdropTemplateMixin and "BackdropTemplate" or nil)
+    card:SetPoint("TOPLEFT", x + LEFT - 4, y)
+    card:SetSize(CARD_W, CARD_H)
+    if card.SetBackdrop then
+      card:SetBackdrop({
+        bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
+        edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+        tile = true, tileSize = 16, edgeSize = 12,
+        insets = { left = 3, right = 3, top = 3, bottom = 3 },
+      })
+      card:SetBackdropColor(0, 0, 0, 0.35)
+    end
+
+    local icon = Square(card, 34)
+    icon:SetPoint("LEFT", 6, 0)
+    icon.border:SetColorTexture(0.4, 0.4, 0.4, 1)
+    icon.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+    icon:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+    icon.plus = icon:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
+    icon.plus:SetPoint("CENTER", 0, 1)
+    icon.plus:SetText("+")
+
+    local title = card:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    title:SetPoint("TOPLEFT", icon, "TOPRIGHT", 8, -2)
+    title:SetText(L.SPEC_SET:format(spec))
+
+    local pick = CreateFrame("Button", nil, card)
+    pick:SetPoint("BOTTOMLEFT", icon, "BOTTOMRIGHT", 4, 0)
+    pick:SetHeight(16)
+    pick:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+    pick.text = pick:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    pick.text:SetPoint("LEFT", 4, 0)
+    pick.text:SetJustifyH("LEFT")
+    pick.text:SetWordWrap(false)
+
+    local menu = ns.AttachMenu(pick, SetChoices, {
+      get = function() return ns.Character().specs[spec].set or "" end,
+      set = function(v)
+        if v == NEW_SET then return NewSet(spec) end
+        ns.Character().specs[spec].set = v ~= "" and v or nil
+      end,
+      onChange = function()
         ns.RefreshOptions()
         ns.RefreshUI()
-      end)
-      if opened then
-        GameTooltip:Hide()
-        options:Hide()
-      end
-      ns.RefreshOptions()
-      ns.RefreshUI()
-    end)
-    save:SetScript("OnEnter", function(self)
-      GameTooltip:SetOwner(self, "ANCHOR_TOP")
-      GameTooltip:SetText(L.SAVE_GEAR, 1, 1, 1)
-      GameTooltip:AddLine(L.SAVE_GEAR_TIP, 1, 0.82, 0, true)
-      GameTooltip:Show()
-    end)
-    save:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    local label = parent:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    label:SetPoint("TOPLEFT", left, y - 2)
+      end,
+    })
+    pick:SetScript("OnEnter", function(self) Tip(self, L.SPEC_SET:format(spec), L.CHOOSE_SET_TIP) end)
+    pick:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
     local squares = {}
     for i, entry in ipairs(KEEP_SLOTS) do
-      local b = Square(parent, CELL)
-      b:SetPoint("TOPLEFT", left + (i - 1) * (CELL + GAP) + (i > 2 and 12 or 0), y - 18)
+      local b = Square(card, KEEP)
+      b:SetPoint("RIGHT", -8 - (4 - i) * (KEEP + GAP) - (i <= 2 and 8 or 0), 0)
       b.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
       b.kind, b.slot = entry[1], entry[2]
       b:SetScript("OnClick", function(self)
@@ -502,24 +531,57 @@ local function BuildKeep(spec)
         ns.SetKeptItem(spec, self.kind, self.id)
         ns.RefreshOptions()
       end)
-      b:SetScript("OnEnter", CellTooltip)
+      b:SetScript("OnEnter", function(self)
+        CellTooltip(self)
+        GameTooltip:AddLine(L.KEEP_TIP, 0.2, 1, 0.2, true)
+        GameTooltip:Show()
+      end)
       b:SetScript("OnLeave", function() GameTooltip:Hide() end)
       squares[i] = b
     end
+
     local root = Root()
-    root.keep = root.keep or {}
-    root.keep[spec] = { label = label, squares = squares, save = save }
+    root.cards = root.cards or {}
+    root.cards[spec] = { card = card, icon = icon, title = title, pick = pick, squares = squares,
+                         menu = menu.menu, rows = menu.rows }
+
+    icon:SetScript("OnClick", function()
+      if ns.DefaultGear(spec) then menu.Open() else NewSet(spec) end
+    end)
+    icon:SetScript("OnEnter", function(self)
+      local name = ns.DefaultGear(spec) and ns.Character().specs[spec].set
+      if name then Tip(self, name, L.CHOOSE_SET_TIP) else Tip(self, L.SAVE_GEAR, L.SAVE_GEAR_TIP) end
+    end)
+    icon:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
     return function()
+      local name = ns.Character().specs[spec].set
       local gear = ns.DefaultGear(spec)
+      if card.SetBackdropBorderColor then
+        if ns.ActiveSpec() == spec then
+          card:SetBackdropBorderColor(1, 0.82, 0, 0.9)
+        else
+          card:SetBackdropBorderColor(0.5, 0.5, 0.5, 0.8)
+        end
+      end
+      icon.plus:SetShown(not gear)
+      if gear then
+        icon.icon:SetTexture(SetIcon(name) or "Interface\\Icons\\INV_Misc_QuestionMark")
+        pick.text:SetText(name)
+        pick.text:SetTextColor(1, 1, 1)
+      else
+        icon.icon:SetColorTexture(0, 0, 0, 0.6)
+        pick.text:SetText(L.NO_SET_WARN)
+        pick.text:SetTextColor(1, 0.6, 0.2)
+      end
       local shown = false
       for _, b in ipairs(squares) do
         local id = gear and gear[b.slot]
         b.id = id
         if id then
-          local _, icon = ns.ItemDisplay(id)
+          local _, texture = ns.ItemDisplay(id)
           local keep = ns.KeptItem(spec, b.kind) == id
-          b.icon:SetTexture(icon)
+          b.icon:SetTexture(texture)
           b.icon:SetAlpha(keep and 1 or 0.55)
           b.border:SetShown(keep)
           b:Show()
@@ -528,14 +590,9 @@ local function BuildKeep(spec)
           b:Hide()
         end
       end
-      label:SetText(shown and L.KEEP_WITH_BIOME or "")
-      save:ClearAllPoints()
-      if shown then
-        save:SetPoint("TOPLEFT", squares[1], "TOPLEFT", SAVE_X - left + x, -(CELL - 22) / 2)
-        return CELL + 24
-      end
-      save:SetPoint("TOPLEFT", label, "TOPLEFT", SAVE_X - left + x, 0)
-      return SAVE_H
+      local width = shown and CARD_W - 46 - 4 * (KEEP + GAP) - 24 or CARD_W - 54
+      pick:SetWidth(width)
+      pick.text:SetWidth(width - 6)
     end
   end
 end
@@ -607,19 +664,10 @@ ns.DefineOptions(function(o)
   o:Custom(0, BuildFamilies)
 
   o:Column()
-  o:Custom(0, BuildNoDefault)
   o:Header(L.SECTION_DEFAULT)
   o:Hint(L.DEFAULT_HINT)
   for spec = 1, 2 do
-    o:Dropdown("defaultSet" .. spec, L.SPEC_SET:format(spec), SetChoices, {
-      get = function() return ns.Character().specs[spec].set or "" end,
-      set = function(v) ns.Character().specs[spec].set = v ~= "" and v or nil end,
-      onChange = function()
-        ns.RefreshOptions()
-        ns.RefreshUI()
-      end,
-    })
-    o:Custom(CELL + 24, BuildKeep(spec))
+    o:Custom(CARD_H + 6, BuildCard(spec))
   end
 end, { columnWidth = COLUMN })
 

@@ -288,18 +288,11 @@ function Panel:Choice(key, label, choices, opts)
   return widget
 end
 
-function Panel:Dropdown(key, label, choices, opts)
+function ns.AttachMenu(button, choices, opts)
   opts = opts or {}
   local visible = opts.rows or 10
   local rowHeight = 18
-  local fs = self.p:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-  fs:SetPoint("TOPLEFT", self.x + 20, self.y - 4)
-  fs:SetText(label)
-  local button = CreateFrame("Button", nil, self.p, "UIPanelButtonTemplate")
-  button:SetSize(150, 22)
-  button:SetPoint("TOPLEFT", self.x + self.w - 175, self.y - 1)
-
-  local menu = CreateFrame("Frame", nil, self.p, BackdropTemplateMixin and "BackdropTemplate" or nil)
+  local menu = CreateFrame("Frame", nil, button:GetParent(), BackdropTemplateMixin and "BackdropTemplate" or nil)
   menu:SetPoint("TOPLEFT", button, "BOTTOMLEFT", 0, -2)
   menu:SetFrameStrata("FULLSCREEN_DIALOG")
   if menu.SetBackdrop then
@@ -316,8 +309,7 @@ function Panel:Dropdown(key, label, choices, opts)
   menu:Hide()
   menu.rows = {}
 
-  local get = opts.get or function() return ns.db[key] end
-  local set = opts.set or function(v) ns.db[key] = v end
+  local get, set = opts.get, opts.set
   local list, offset = {}, 0
   local function Choices()
     if type(choices) == "function" then return choices() end
@@ -328,11 +320,9 @@ function Panel:Dropdown(key, label, choices, opts)
       if choice.value == get() then return i end
     end
   end
-  local function Refresh()
+  local function Selected()
     list = Choices()
-    local index = Current()
-    local choice = list[index or 1]
-    button:SetText(choice and choice.text or "")
+    return list[Current() or 1]
   end
   local function Fill()
     offset = math.max(0, math.min(offset, #list - visible))
@@ -367,9 +357,8 @@ function Panel:Dropdown(key, label, choices, opts)
     row.text:SetJustifyH("LEFT")
     row:SetScript("OnClick", function(self)
       if self.value == nil then return end
-      set(self.value)
       menu:Hide()
-      Refresh()
+      set(self.value)
       if opts.onChange then opts.onChange(get()) end
     end)
     menu.rows[i] = row
@@ -390,9 +379,36 @@ function Panel:Dropdown(key, label, choices, opts)
     offset = offset - delta
     Fill()
   end)
+  return { menu = menu, rows = menu.rows, Open = Open, Selected = Selected }
+end
+
+function Panel:Dropdown(key, label, choices, opts)
+  opts = opts or {}
+  local fs = self.p:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+  fs:SetPoint("TOPLEFT", self.x + 20, self.y - 4)
+  fs:SetText(label)
+  local button = CreateFrame("Button", nil, self.p, "UIPanelButtonTemplate")
+  button:SetSize(150, 22)
+  button:SetPoint("TOPLEFT", self.x + self.w - 175, self.y - 1)
+  local get = opts.get or function() return ns.db[key] end
+  local menu
+  local function Refresh()
+    local choice = menu.Selected()
+    button:SetText(choice and choice.text or "")
+  end
+  menu = ns.AttachMenu(button, choices, {
+    rows = opts.rows,
+    preview = opts.preview,
+    get = get,
+    set = opts.set or function(v) ns.db[key] = v end,
+    onChange = function(v)
+      Refresh()
+      if opts.onChange then opts.onChange(v) end
+    end,
+  })
 
   refreshers[#refreshers + 1] = Refresh
-  local widget = { label = fs, button = button, menu = menu, rows = menu.rows, Refresh = Refresh, Open = Open }
+  local widget = { label = fs, button = button, menu = menu.menu, rows = menu.rows, Refresh = Refresh, Open = menu.Open }
   self.f.dropdowns[key] = widget
   self.y = self.y - 26
   return widget

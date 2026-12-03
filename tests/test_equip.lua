@@ -326,7 +326,7 @@ tests["options: la grille et les ensembles prennent la hauteur de leur contenu"]
   ns.ToggleOptions()
   ns.SelectOptionsTab(2)
   local f = ns.GetOptionsFrame()
-  local grid, spec2 = f.grid, f.dropdowns.defaultSet2.button
+  local grid, spec2 = f.grid, f.cards[2].card
   local function Y(w) return select(5, w:GetPoint(1)) end
   T.eq(grid.box:GetHeight(), 32 + 3 + 5, "une seule ligne d'objets")
   local height = f:GetHeight()
@@ -351,12 +351,12 @@ tests["options: la grille et les ensembles prennent la hauteur de leur contenu"]
   AddSets(env)
   ns.RefreshOptions()
   local before = Y(spec2)
-  local spec1 = f.dropdowns.defaultSet1
-  env.WoW.Click(spec1.button)
+  local spec1 = f.cards[1]
+  env.WoW.Click(spec1.pick)
   env.WoW.Click(spec1.rows[2])
-  T.ok(f.noDefault:IsShown(), "la spécialisation 2 n'a toujours pas d'ensemble")
-  T.eq(Y(spec2), before - (32 + 24 - 28), "les objets de l'ensemble poussent la spécialisation 2")
-  env.WoW.Click(spec1.button)
+  T.ok(spec1.squares[1]:IsShown())
+  T.eq(Y(spec2), before, "les cartes gardent leur hauteur")
+  env.WoW.Click(spec1.pick)
   env.WoW.Click(spec1.rows[1])
   T.eq(Y(spec2), before)
 end
@@ -372,7 +372,7 @@ tests["options: onglets Fenêtre et Équipement, deux colonnes chacun"] = functi
   local equipment = f.tabs[2].page
   T.eq(f.setButtons[1]:GetParent(), equipment)
   T.eq(f.setButtons[1]._point[2], 18, "listes à gauche")
-  T.ok(select(4, f.keep[1].squares[1]:GetPoint(1)) > 380, "équipement par défaut à droite")
+  T.ok(select(4, f.cards[1].card:GetPoint(1)) > 380, "équipement par défaut à droite")
   T.ok(not f.setButtons[1]:IsVisible(), "onglet Fenêtre affiché d'abord")
   env.WoW.Click(f.tabs[2].button)
   T.ok(f.setButtons[1]:IsVisible())
