@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v1.3.6 - 2026-12-03
+
 - Creature families: some items only work against one kind of creature, like Bolt's Charged Eyeball against
   dinosaurs, Cursed Murloc Eye against murlocs, Heart of Wyrmthalak against orcs, Hedgecutter against plants or
   Tidal Charm against naga. The addon now knows 43 of them, in 22 families (plants, aquatic creatures, trolls,
