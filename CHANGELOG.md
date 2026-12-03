@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v1.3.1 - 2026-12-03
+
 - The "Default" section of the window now works for every slot, not only trinkets and rings. Put on a necklace,
   a cloak or a weapon from the window, or let the addon do it, and the piece you wore before shows up there: one
   click puts it back in its slot. Without a known previous piece, it offers the one of your equipment set. It
