@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v1.2.2 - 2026-12-03
+
 - Monster types: every type of the zone is shown now, not only the main ones, from the most to the least common.
   One to three dots under each icon tell how common it is, and its tooltip says "Very common", "Common" or
   "Uncommon".
