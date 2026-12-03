@@ -6,7 +6,6 @@ ns.SLASH_ALIASES = { "/biome" }
 ns.DEFAULTS.showBiome = true
 ns.DEFAULTS.showItems = true
 ns.DEFAULTS.showDefaultItems = true
-ns.DEFAULTS.defaultAlways = true
 ns.DEFAULTS.showZone = true
 ns.DEFAULTS.showSubzone = true
 ns.DEFAULTS.showBiomeNames = false
@@ -51,6 +50,7 @@ ns.Migrate(function(db)
   db.names = nil
   db.itemsPos = nil
   db.frameHeight = nil
+  db.defaultAlways = nil
   db.tooltip = nil
   if ns.OLD_FONT_KEYS[db.font] then db.font = ns.OLD_FONT_KEYS[db.font] end
   if type(db.sets) == "table" then db.sets.DEFAULT = nil end

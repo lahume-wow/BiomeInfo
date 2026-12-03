@@ -2,9 +2,10 @@
 
 ## Unreleased
 
-- The "Default" section can stay on screen: new option "Always visible", on by default. It always shows the
-  trinkets and rings of your equipment set, and your usual piece for every slot where the window offers an item,
-  even after you put it back. It's hidden only when there is nothing to show.
+- The "Default" section now follows what the window offers: for every slot where a biome, zone, water, mount or
+  monster item can go, it shows your usual piece for that slot (both trinkets, or both rings). So you see at a
+  glance what you wear, and it stays there after you put it back. No necklace offered, no necklace there; no ring
+  offered, no ring. The section shows up as soon as it has one item.
 - Mount items are no longer put on during a flight path. If you take one while mounted, what you wore before
   comes back.
 

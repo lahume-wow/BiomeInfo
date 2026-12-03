@@ -564,8 +564,8 @@ local function AddSets(env)
   }
 end
 
-tests["liste: section Par défaut avec l'ensemble, « Toujours visible » décoché"] = function()
-  local env, ns = Load("enUS", { defaultAlways = false, characters = { [CHAR] = { specs = { { set = "Daily" } } } } })
+tests["liste: section Par défaut avec l'ensemble de la spécialisation"] = function()
+  local env, ns = Load("enUS", { characters = { [CHAR] = { specs = { { set = "Daily" } } } } })
   local f = ns.GetItemsFrame()
   T.ok(not f.defaultLabel:IsShown(), "sans ensemble : pas de section")
   AddSets(env)
@@ -599,8 +599,7 @@ tests["liste: section Par défaut avec l'ensemble, « Toujours visible » décoc
   env.WoW.Fire("BAG_UPDATE_DELAYED")
   T.eq(Shown(), "9999 9996 9998 9995", "une bague de biome : les bagues de l'ensemble aussi")
   env.WoW.SetPlace("Durotar", "Razor Hill")
-  T.ok(not f.defaultLabel:IsShown(), "aucun objet de biome actif : rien à départager")
-  T.eq(Shown(), "")
+  T.eq(Shown(), "9998 9995", "seule la bague contre les bêtes est proposée ici : les bagues, pas les bijoux")
   env.WoW.SetPlace("Elwynn Forest", "Goldshire")
   T.ok(f.defaultLabel:IsShown())
   local full = ns.GetFrame():GetHeight()
@@ -613,15 +612,11 @@ tests["liste: section Par défaut avec l'ensemble, « Toujours visible » décoc
   T.ok(f.rows[1]:IsShown(), "les objets du biome restent")
 end
 
-tests["liste: « Toujours visible », bijoux et bagues de l'ensemble en permanence"] = function()
-  local env, ns = Load("enUS", { characters = { [CHAR] = { specs = { { set = "Daily" } } } } })
-  T.eq(ns.db.defaultAlways, true, "coché par défaut")
-  AddSets(env)
+tests["liste: Par défaut, seulement ce qui est remplaçable, même sans ensemble"] = function()
+  local env, ns = Load("enUS", { clickMode = "BUTTONS", autoEquip = false })
   env.WoW.Give(9999, 13)
-  env.WoW.Give(9996)
   env.WoW.Give(9998, 11)
-  env.WoW.Give(9995)
-  env.WoW.SetPlace("Durotar", "Razor Hill")
+  env.WoW.Fire("BAG_UPDATE_DELAYED")
   local f = ns.GetItemsFrame()
   local function Shown()
     local ids = {}
@@ -630,22 +625,19 @@ tests["liste: « Toujours visible », bijoux et bagues de l'ensemble en permanen
     end
     return table.concat(ids, " ")
   end
-  T.ok(not f.sections.TERRAIN.label:IsShown(), "aucun objet de biome ici")
-  T.ok(f:IsShown() and f.defaultLabel:IsShown(), "la section reste visible")
-  T.eq(Shown(), "9999 9996 9998 9995")
+  T.ok(not f.defaultLabel:IsShown(), "rien de proposé : section cachée")
+  T.eq(Shown(), "")
 
-  ns.ToggleOptions()
-  local cb = Check(ns, "defaultAlways")
-  local function Left(w) return w._point[4] and type(w._point[4]) == "number" and w._point[4] or w._point[2] end
-  T.eq(cb.label:GetText(), "Always visible")
-  T.eq(Left(cb), Left(Check(ns, "showDefaultItems")) + 20, "sous « Afficher la section Par défaut »")
-  env.WoW.Click(cb)
-  T.eq(ns.db.defaultAlways, false)
-  T.ok(not f.defaultLabel:IsShown(), "décoché : rien à départager ici")
+  env.WoW.Give(19120)
+  env.WoW.Fire("BAG_UPDATE_DELAYED")
+  T.ok(f.defaultLabel:IsShown())
+  T.eq(Shown(), "9999", "un bijou de biome : le bijou porté, pas la bague")
+  T.ok(f.defaultRows[1].border:IsShown(), "porté : liseré doré")
 
-  local env2, ns2 = Load()
-  env2.WoW.Fire("BAG_UPDATE_DELAYED")
-  T.ok(not ns2.GetItemsFrame().defaultLabel:IsShown(), "rien à montrer : la section est cachée")
+  env.WoW.Click(f.rows[1], "LeftButton")
+  T.eq(env.WoW.equipped[13], 19120)
+  T.eq(Shown(), "9999", "le bijou d'avant reste là pour revenir")
+  T.ok(not f.defaultRows[1].border:IsShown())
 end
 
 tests["liste: clic gauche emplacement 1, clic droit emplacement 2"] = function()

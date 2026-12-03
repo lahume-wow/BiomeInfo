@@ -43,9 +43,9 @@ tests["par défaut: le collier d'avant revient en un clic"] = function()
   T.eq(Shown(f.defaultRows), tostring(PENDANT), "il reste affiché tant que l'amulette est proposée")
   T.ok(Row(f.defaultRows, PENDANT).border:IsShown())
 
-  ns.db.defaultAlways = false
-  ns.RefreshUI()
-  T.eq(Shown(f.defaultRows), "", "« Toujours visible » décoché : plus rien à remettre")
+  env.WoW.SetPlace("Mulgore", "")
+  T.eq(Shown(f.defaultRows), "", "plus de collier proposé : plus de collier par défaut")
+  T.ok(not f.defaultLabel:IsShown(), "section vide : cachée")
 end
 
 tests["par défaut: un bijou de biome cliqué à la main, sans ensemble"] = function()
