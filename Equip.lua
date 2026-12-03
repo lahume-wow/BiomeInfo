@@ -255,7 +255,27 @@ function ns.EquipPlan(loc, manual)
     kept.RING, kept.TRINKET = ns.KeptItem(nil, "RING"), ns.KeptItem(nil, "TRINKET")
   end
 
+  local released = {}
+  for slot, id in pairs(ns.Character().override or {}) do
+    if worn[slot] == id then
+      if #ns.StrongHere(id, loc) > 0 then
+        for _, found in ipairs(owned) do
+          if found.equipped == slot then
+            found.slots = ns.ItemSlots(id) or { slot }
+            found.override = true
+            target[slot] = found
+            used[found] = true
+            if EquipLoc(id) == "INVTYPE_2HWEAPON" and target[17] == nil then target[17] = false end
+          end
+        end
+      else
+        released[slot] = true
+      end
+    end
+  end
+
   local function Leaving(slot)
+    if released[slot] then return true end
     local id = worn[slot]
     return id ~= nil and Managed(id) and not Wanted(id, loc)
   end
@@ -379,8 +399,8 @@ function ns.EquipPlan(loc, manual)
     for slot, id in pairs(ns.Character().before or {}) do
       local current = worn[slot]
       local stale = Managed(id) and not Wanted(id, loc)
-      if target[slot] == nil and current and InStateLists(current) and Leaving(slot) and not stale
-        and Take(id, slot) then
+      local away = released[slot] or (current and InStateLists(current) and Leaving(slot))
+      if target[slot] == nil and current and away and not stale and Take(id, slot) then
         target[slot].back = true
       end
     end
@@ -482,9 +502,17 @@ local pending
 local function Remember(target)
   local char = ns.Character()
   char.before = char.before or {}
+  char.override = char.override or {}
+  for slot in pairs(char.override) do
+    local found = target[slot]
+    if not (found and found.override) then
+      char.override[slot] = nil
+      if char.before[slot] == ns.WornItem(slot) then char.before[slot] = nil end
+    end
+  end
   for slot = 1, 19 do
     local found = target[slot]
-    if found then
+    if found and not found.override then
       local current = ns.WornItem(slot)
       if found.back or not InStateLists(found.id) then
         char.before[slot] = nil
@@ -493,6 +521,18 @@ local function Remember(target)
       end
     end
   end
+end
+
+function ns.EquipMonsterItem(item, slot)
+  slot = slot or (ns.ItemSlots(item.id) or {})[1]
+  if not slot or item.equipped == slot then return end
+  local current = ns.WornItem(slot)
+  if not ns.EquipItem(item.id, slot) then return end
+  local char = ns.Character()
+  char.before = char.before or {}
+  char.override = char.override or {}
+  if current and current ~= item.id and char.before[slot] == nil then char.before[slot] = current end
+  char.override[slot] = item.id
 end
 
 function ns.EquipSets(manual)
@@ -521,7 +561,7 @@ function ns.EquipSets(manual)
 end
 
 local function Signature(loc)
-  return table.concat(loc.list, ",")
+  return table.concat(loc.list, ",") .. "|" .. table.concat(loc.monsters or {}, ",")
 end
 
 ns.OnPlaceChange(function(loc, previous)
