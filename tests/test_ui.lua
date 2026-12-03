@@ -717,7 +717,8 @@ tests["options: équipement par défaut par spécialisation"] = function()
   ns.ToggleOptions()
   local f = ns.GetOptionsFrame()
   T.eq(f.keep[1].label:GetText(), "")
-  T.eq(f.keep[1].save:GetText(), "Create a set from my current gear")
+  T.eq(f.keep[1].save:GetText(), "New set...")
+  T.eq(select(2, f.keep[1].save:GetPoint(1)), f.keep[1].label, "sans ensemble : sous la liste déroulante")
   AddSets(env)
   env.WoW.Give(9999, 13)
   ns.RefreshOptions()
@@ -734,6 +735,9 @@ tests["options: équipement par défaut par spécialisation"] = function()
   T.eq(dropdown.button:GetText(), "Daily")
   local keep = f.keep[1]
   T.eq(keep.label:GetText(), "Keep next to a biome item:")
+  T.eq(select(2, keep.save:GetPoint(1)), keep.squares[1], "avec un ensemble : sur la ligne des bijoux et bagues")
+  T.eq(select(4, keep.squares[1]:GetPoint(1)) + select(4, keep.save:GetPoint(1)), select(4, dropdown.button:GetPoint(1)),
+    "aligné sur la liste déroulante")
   local ids = {}
   for _, b in ipairs(keep.squares) do ids[#ids + 1] = b:IsShown() and b.id or "-" end
   T.eq(table.concat(ids, " "), "9999 9996 9998 9995")
@@ -815,7 +819,7 @@ tests["options: sans la fenêtre de Blizzard, le bouton crée l'ensemble Biome A
   env.WoW.Click(dropdown.button)
   T.eq(dropdown.rows[2]:IsShown() and dropdown.rows[2].text:GetText() or nil, nil, "aucun ensemble au départ")
   env.WoW.Click(dropdown.button)
-  T.eq(f.keep[1].save:GetText(), "Create a set from my current gear")
+  T.eq(f.keep[1].save:GetText(), "New set...")
   env.WoW.inCombat = true
   env.WoW.ClearChat()
   env.WoW.Click(f.keep[1].save)

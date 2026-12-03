@@ -355,7 +355,7 @@ tests["options: la grille et les ensembles prennent la hauteur de leur contenu"]
   env.WoW.Click(spec1.button)
   env.WoW.Click(spec1.rows[2])
   T.ok(f.noDefault:IsShown(), "la spécialisation 2 n'a toujours pas d'ensemble")
-  T.eq(Y(spec2), before - (32 + 24), "les objets de l'ensemble poussent la spécialisation 2")
+  T.eq(Y(spec2), before - (32 + 24 - 28), "les objets de l'ensemble poussent la spécialisation 2")
   env.WoW.Click(spec1.button)
   env.WoW.Click(spec1.rows[1])
   T.eq(Y(spec2), before)

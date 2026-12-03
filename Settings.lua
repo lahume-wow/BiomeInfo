@@ -435,6 +435,7 @@ local function SetChoices()
 end
 
 local SAVE_H = 28
+local SAVE_X = COLUMN - 175
 
 local function BuildNoDefault(parent, y, x)
   local box = CreateFrame("Frame", nil, parent)
@@ -465,8 +466,7 @@ local function BuildKeep(spec)
   return function(parent, y, x)
     local left = x + LEFT + 2
     local save = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
-    save:SetSize(240, 22)
-    save:SetPoint("TOPLEFT", left - 2, y - 2)
+    save:SetSize(150, 22)
     save:SetText(L.SAVE_GEAR)
     save:SetScript("OnClick", function()
       local options = Root()
@@ -490,11 +490,11 @@ local function BuildKeep(spec)
     end)
     save:SetScript("OnLeave", function() GameTooltip:Hide() end)
     local label = parent:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    label:SetPoint("TOPLEFT", left, y - 2 - SAVE_H)
+    label:SetPoint("TOPLEFT", left, y - 2)
     local squares = {}
     for i, entry in ipairs(KEEP_SLOTS) do
       local b = Square(parent, CELL)
-      b:SetPoint("TOPLEFT", left + (i - 1) * (CELL + GAP) + (i > 2 and 12 or 0), y - 18 - SAVE_H)
+      b:SetPoint("TOPLEFT", left + (i - 1) * (CELL + GAP) + (i > 2 and 12 or 0), y - 18)
       b.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
       b.kind, b.slot = entry[1], entry[2]
       b:SetScript("OnClick", function(self)
@@ -512,8 +512,6 @@ local function BuildKeep(spec)
 
     return function()
       local gear = ns.DefaultGear(spec)
-      local text = gear and L.KEEP_WITH_BIOME or ""
-      label:SetText(text)
       local shown = false
       for _, b in ipairs(squares) do
         local id = gear and gear[b.slot]
@@ -530,8 +528,13 @@ local function BuildKeep(spec)
           b:Hide()
         end
       end
-      if shown then return SAVE_H + CELL + 24 end
-      if text ~= "" then return SAVE_H + 20 end
+      label:SetText(shown and L.KEEP_WITH_BIOME or "")
+      save:ClearAllPoints()
+      if shown then
+        save:SetPoint("TOPLEFT", squares[1], "TOPLEFT", SAVE_X - left + x, -(CELL - 22) / 2)
+        return CELL + 24
+      end
+      save:SetPoint("TOPLEFT", label, "TOPLEFT", SAVE_X - left + x, 0)
       return SAVE_H
     end
   end
@@ -616,7 +619,7 @@ ns.DefineOptions(function(o)
         ns.RefreshUI()
       end,
     })
-    o:Custom(SAVE_H + CELL + 24, BuildKeep(spec))
+    o:Custom(CELL + 24, BuildKeep(spec))
   end
 end, { columnWidth = COLUMN })
 
