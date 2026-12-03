@@ -46,6 +46,8 @@ tests["monstres: tous les types du lieu, du plus présent au moins présent"] = 
   T.eq(ns.Location().monsterSet.DEMON, 2)
   env.WoW.SetPlace("The Deadmines", nil, "The Deadmines", 36)
   T.eq(Types(ns), "HUMANOID,MECHANICAL,BEAST")
+  env.WoW.SetPlace("The Shaper's Terrace", "")
+  T.eq(Types(ns), "BEAST,ELEMENTAL,GIANT")
   env.WoW.SetPlace("Nowhere", "")
   T.eq(Types(ns), "")
 end

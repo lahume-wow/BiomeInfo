@@ -139,7 +139,7 @@ tests["données: types de monstres"] = function()
     T.ok(types > 0, tostring(id) .. " : aucun type")
     T.ok(total >= 97 and total <= 103, tostring(id) .. " : les parts font " .. total .. " %")
   end
-  T.eq(count, 81)
+  T.eq(count, 82)
   T.eq(ns.MONSTERS[1519], nil, "pas de types dans les capitales")
 end
 

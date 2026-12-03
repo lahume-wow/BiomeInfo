@@ -10,7 +10,8 @@
 - Monster data refreshed from Wowhead: outdoor shares now count the monsters you meet, not the number of different
   species, which gives a truer picture (beasts first in Duskwood, demons in Moonglade). Dungeons include their
   WoW: Forever monsters: Blackmaw Hold now has its beasts and elementals, and Alcaz Prison, City of Dalaran,
-  The Drowned City, The Hall of Thanes, Krol'dok Stronghold and Ruins of Lordaeron have their monster types.
+  The Drowned City, The Hall of Thanes, Krol'dok Stronghold, Ruins of Lordaeron and The Shaper's Terrace have
+  their monster types.
 - `/biome where` also lists the monster types around you.
 - With "Only the 3 most common types", the three are picked among the monsters around you.
 
