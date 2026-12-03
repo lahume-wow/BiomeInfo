@@ -206,7 +206,65 @@ function ns.SaveCurrentGear(spec)
   end
   if not id then return nil end
   ns.Character().specs[spec].set = name
+  ns.Log(L.SET_LINKED, name, spec)
   return name
+end
+
+local newSet, afterPopup, hooked
+
+local function ClaimNewSet()
+  if not newSet then return end
+  for _, set in ipairs(ns.EquipmentSets()) do
+    if not newSet.known[set.id] then
+      local spec = newSet.spec
+      newSet = nil
+      ns.Character().specs[spec].set = set.name
+      ns.Log(L.SET_LINKED, set.name, spec)
+      return
+    end
+  end
+end
+
+local function PopupHidden()
+  ClaimNewSet()
+  local waiting, done = newSet, afterPopup
+  afterPopup = nil
+  if waiting and C_Timer then
+    C_Timer.After(5, function()
+      if newSet == waiting then newSet = nil end
+    end)
+  else
+    newSet = nil
+  end
+  if done then done() end
+end
+
+function ns.NewEquipmentSet(spec, onClose)
+  if InCombatLockdown and InCombatLockdown() then
+    ns.Print(L.NOT_IN_COMBAT)
+    return false
+  end
+  local popup, modes = GearManagerPopupFrame, IconSelectorPopupFrameModes
+  if not (type(popup) == "table" and popup.Show and type(modes) == "table" and modes.New) then
+    ns.SaveCurrentGear(spec)
+    return false
+  end
+  if not hooked then
+    popup:HookScript("OnHide", PopupHidden)
+    hooked = true
+  end
+  if popup:IsShown() then popup:Hide() end
+  local known = {}
+  for _, set in ipairs(ns.EquipmentSets()) do known[set.id] = true end
+  newSet, afterPopup = { spec = spec, known = known }, onClose
+  if not (PaperDollFrame and PaperDollFrame:IsVisible()) then Call(ToggleCharacter, "PaperDollFrame") end
+  if PaperDollSidebarTab3 then Call(PaperDollSidebarTab3.Click, PaperDollSidebarTab3) end
+  local pane = PaperDollFrame and PaperDollFrame.EquipmentManagerPane
+  if type(pane) == "table" then pane.selectedSetID = nil end
+  Call(PaperDollFrame_ClearIgnoredSlots)
+  popup.mode = modes.New
+  popup:Show()
+  return true
 end
 
 function ns.SetKeptItem(spec, kind, id)
@@ -757,4 +815,7 @@ end
 
 ns.On("ACTIVE_TALENT_GROUP_CHANGED", function() SpecChanged() end)
 ns.On("PLAYER_SPECIALIZATION_CHANGED", SpecChanged)
-ns.On("EQUIPMENT_SETS_CHANGED", Refresh)
+ns.On("EQUIPMENT_SETS_CHANGED", function()
+  ClaimNewSet()
+  Refresh()
+end)

@@ -448,13 +448,13 @@ local function BuildNoDefault(parent, y, x)
   text:SetWidth(COLUMN - LEFT - 24)
   text:SetJustifyH("LEFT")
   text:SetTextColor(1, 0.35, 0.35)
-  text:SetText(L.NO_DEFAULT_GEAR)
   box.text = text
   Root().noDefault = box
   return function()
-    local missing = ns.DefaultGear(1) == nil
-    box:SetShown(missing)
-    if not missing then return 0 end
+    local one, two = ns.DefaultGear(1) == nil, ns.DefaultGear(2) == nil
+    box:SetShown(one or two)
+    if not (one or two) then return 0 end
+    text:SetText(one and two and L.NO_DEFAULT_GEAR or L.NO_DEFAULT_GEAR_SPEC:format(one and 1 or 2))
     local height = (text:GetStringHeight() or 14) + 12
     box:SetHeight(height)
     return height + 10
@@ -469,14 +469,23 @@ local function BuildKeep(spec)
     save:SetPoint("TOPLEFT", left - 2, y - 2)
     save:SetText(L.SAVE_GEAR)
     save:SetScript("OnClick", function()
-      ns.SaveCurrentGear(spec)
+      local options = Root()
+      local opened = ns.NewEquipmentSet(spec, function()
+        options:Show()
+        ns.RefreshOptions()
+        ns.RefreshUI()
+      end)
+      if opened then
+        GameTooltip:Hide()
+        options:Hide()
+      end
       ns.RefreshOptions()
       ns.RefreshUI()
     end)
     save:SetScript("OnEnter", function(self)
       GameTooltip:SetOwner(self, "ANCHOR_TOP")
       GameTooltip:SetText(L.SAVE_GEAR, 1, 1, 1)
-      GameTooltip:AddLine(L.SAVE_GEAR_TIP:format(ns.SetNameFor(spec)), 1, 0.82, 0, true)
+      GameTooltip:AddLine(L.SAVE_GEAR_TIP, 1, 0.82, 0, true)
       GameTooltip:Show()
     end)
     save:SetScript("OnLeave", function() GameTooltip:Hide() end)

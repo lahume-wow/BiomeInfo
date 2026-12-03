@@ -174,6 +174,7 @@ C_EquipmentSet = {
     local items = {}
     for slot, item in pairs(WoW.equipped) do items[slot] = item end
     WoW.equipmentSets[#WoW.equipmentSets + 1] = { id = id, name = name, icon = icon, items = items }
+    WoW.Fire("EQUIPMENT_SETS_CHANGED")
   end,
   SaveEquipmentSet = function(id, icon)
     local set = EquipmentSet(id)
@@ -181,8 +182,31 @@ C_EquipmentSet = {
     set.items = {}
     for slot, item in pairs(WoW.equipped) do set.items[slot] = item end
     if icon then set.icon = icon end
+    WoW.Fire("EQUIPMENT_SETS_CHANGED")
   end,
 }
+
+function WoW.GearManager()
+  IconSelectorPopupFrameModes = { New = 0, Edit = 1 }
+  CharacterFrame = CreateFrame("Frame", "CharacterFrame")
+  CharacterFrame:Hide()
+  PaperDollFrame = CreateFrame("Frame", "PaperDollFrame", CharacterFrame)
+  PaperDollFrame.EquipmentManagerPane = CreateFrame("Frame", nil, PaperDollFrame)
+  PaperDollFrame.EquipmentManagerPane:Hide()
+  PaperDollFrame.EquipmentManagerPane.selectedSetID = 4
+  PaperDollSidebarTab3 = CreateFrame("Button", "PaperDollSidebarTab3", PaperDollFrame)
+  PaperDollSidebarTab3.Click = function() PaperDollFrame.EquipmentManagerPane:Show() end
+  function ToggleCharacter(tab)
+    if tab == "PaperDollFrame" then CharacterFrame:Show() end
+  end
+  local popup = CreateFrame("Frame", "GearManagerPopupFrame", PaperDollFrame)
+  popup:Hide()
+  function popup.Okay(name)
+    if popup.mode == IconSelectorPopupFrameModes.New then C_EquipmentSet.CreateEquipmentSet(name, 777) end
+    popup:Hide()
+  end
+  return popup
+end
 WoW.spec = 1
 C_SpecializationInfo = { GetActiveSpecGroup = function() return WoW.spec end }
 function GetRealmName() return "Testrealm" end
