@@ -250,25 +250,34 @@ end
 
 function ns.MonsterFilter() return monsterFilter end
 
-function ns.DefaultItems(active)
+function ns.DefaultItems(active, offered)
   local gear = ns.DefaultGear()
   local char = ns.Character()
-  local skip, groups, order, backSlot = {}, {}, {}, {}
+  local always = ns.db.defaultAlways
+  local skip, groups, order, backSlot, slotsOffered = {}, {}, {}, {}, {}
   for _, item in ipairs(active or {}) do
     skip[item.id] = true
     local slots = ns.PairedSlots(item.id)
     if slots then groups[slots[1]] = true end
   end
+  for _, item in ipairs(offered or {}) do
+    skip[item.id] = true
+    for _, slot in ipairs(ns.ItemSlots(item.id) or {}) do slotsOffered[slot] = true end
+  end
   for i, slot in ipairs({ 13, 14, 11, 12 }) do
     local id = gear and gear[slot]
     local group = slot > 12 and 13 or 11
-    if id and groups[group] and not skip[id] and not order[id] then order[id] = i end
+    if id and (always or groups[group]) and not skip[id] and not order[id] then order[id] = i end
   end
   for slot = 1, 19 do
     local worn = ns.WornItem(slot)
-    if worn and ns.IsAddonItem(worn) then
-      local id = (char.previous or {})[slot] or (char.before or {})[slot] or (gear and gear[slot])
-      if id and id ~= worn and not skip[id] and not order[id] then
+    local addonWorn = worn ~= nil and ns.IsAddonItem(worn)
+    if addonWorn or (always and slotsOffered[slot]) then
+      local id = worn
+      if addonWorn or not worn then
+        id = (char.previous or {})[slot] or (char.before or {})[slot] or (gear and gear[slot])
+      end
+      if id and id ~= (addonWorn and worn or nil) and not skip[id] and not order[id] then
         order[id] = 10 + slot
         backSlot[id] = slot
       end
@@ -518,7 +527,7 @@ local function ClickRow(row, button)
   local item = row.item
   if not item then return end
   if item.backSlot then
-    if button == "LeftButton" then ns.EquipBack(item.id, item.backSlot) end
+    if button == "LeftButton" and item.equipped ~= item.backSlot then ns.EquipBack(item.id, item.backSlot) end
     return
   end
   local slots = ns.PairedSlots(item.id)
@@ -859,7 +868,7 @@ end
 
 local function RefreshList(width)
   local items = ns.SectionItems()
-  local y, any, all = -2, false, {}
+  local y, any, all, offered = -2, false, {}, {}
   for _, key in ipairs(SECTIONS) do
     local section, found = list.sections[key], items[key]
     local shown = #found > 0
@@ -870,15 +879,16 @@ local function RefreshList(width)
     y = PlaceTitle(section.label, section.rule, (shown and any) and y - 6 or y, shown)
     y = Fill(section.rows, found, width, y, HELD[key])
     any = any or shown
-    if key ~= "MONSTER" then
-      for _, item in ipairs(found) do all[#all + 1] = item end
+    for _, item in ipairs(found) do
+      offered[#offered + 1] = item
+      if key ~= "MONSTER" then all[#all + 1] = item end
     end
   end
-  local defaults = ns.db.showDefaultItems and ns.DefaultItems(all) or {}
+  local defaults = ns.db.showDefaultItems and ns.DefaultItems(all, offered) or {}
   local shown = #defaults > 0
-  y = PlaceTitle(list.defaultLabel, list.defaultRule, shown and y - 6 or y, shown)
+  y = PlaceTitle(list.defaultLabel, list.defaultRule, (shown and any) and y - 6 or y, shown)
   y = Fill(defaultRows, defaults, width, y)
-  if not any then return 0 end
+  if not any and not shown then return 0 end
   return -y + 6
 end
 

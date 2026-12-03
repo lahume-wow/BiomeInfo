@@ -446,6 +446,7 @@ ns.DefineOptions(function(o)
   o:Header(L.SECTION_ITEMS)
   o:Checkbox("showItems", L.SHOW_ITEMS, nil, refresh)
   o:Checkbox("showDefaultItems", L.SHOW_DEFAULT_ITEMS, nil, sub)
+  o:Checkbox("defaultAlways", L.DEFAULT_ALWAYS, L.DEFAULT_ALWAYS_TIP, { onChange = refresh.onChange, indent = 40 })
   o:Checkbox("itemNames", L.ITEM_NAMES, nil, sub)
   o:Checkbox("itemTooltip", L.ITEM_TOOLTIP_OPTION, nil, { indent = 20 })
   o:Dropdown("clickMode", L.CLICK_MODE, {

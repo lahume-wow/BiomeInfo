@@ -51,6 +51,7 @@ end
 WoW.swimming, WoW.mounted = false, false
 function IsSwimming() return WoW.swimming end
 function IsMounted() return WoW.mounted end
+function UnitOnTaxi(unit) return unit == "player" and WoW.onTaxi == true end
 
 function hooksecurefunc(a, b, c)
   local tbl, name, hook = a, b, c

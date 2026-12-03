@@ -6,6 +6,7 @@ ns.SLASH_ALIASES = { "/biome" }
 ns.DEFAULTS.showBiome = true
 ns.DEFAULTS.showItems = true
 ns.DEFAULTS.showDefaultItems = true
+ns.DEFAULTS.defaultAlways = true
 ns.DEFAULTS.showZone = true
 ns.DEFAULTS.showSubzone = true
 ns.DEFAULTS.showBiomeNames = false

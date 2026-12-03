@@ -564,8 +564,8 @@ local function AddSets(env)
   }
 end
 
-tests["liste: section Par défaut avec l'ensemble de la spécialisation"] = function()
-  local env, ns = Load("enUS", { characters = { [CHAR] = { specs = { { set = "Daily" } } } } })
+tests["liste: section Par défaut avec l'ensemble, « Toujours visible » décoché"] = function()
+  local env, ns = Load("enUS", { defaultAlways = false, characters = { [CHAR] = { specs = { { set = "Daily" } } } } })
   local f = ns.GetItemsFrame()
   T.ok(not f.defaultLabel:IsShown(), "sans ensemble : pas de section")
   AddSets(env)
@@ -611,6 +611,41 @@ tests["liste: section Par défaut avec l'ensemble de la spécialisation"] = func
   T.eq(Shown(), "")
   T.ok(ns.GetFrame():GetHeight() < full)
   T.ok(f.rows[1]:IsShown(), "les objets du biome restent")
+end
+
+tests["liste: « Toujours visible », bijoux et bagues de l'ensemble en permanence"] = function()
+  local env, ns = Load("enUS", { characters = { [CHAR] = { specs = { { set = "Daily" } } } } })
+  T.eq(ns.db.defaultAlways, true, "coché par défaut")
+  AddSets(env)
+  env.WoW.Give(9999, 13)
+  env.WoW.Give(9996)
+  env.WoW.Give(9998, 11)
+  env.WoW.Give(9995)
+  env.WoW.SetPlace("Durotar", "Razor Hill")
+  local f = ns.GetItemsFrame()
+  local function Shown()
+    local ids = {}
+    for _, row in ipairs(f.defaultRows) do
+      if row:IsShown() then ids[#ids + 1] = row.item.id end
+    end
+    return table.concat(ids, " ")
+  end
+  T.ok(not f.sections.TERRAIN.label:IsShown(), "aucun objet de biome ici")
+  T.ok(f:IsShown() and f.defaultLabel:IsShown(), "la section reste visible")
+  T.eq(Shown(), "9999 9996 9998 9995")
+
+  ns.ToggleOptions()
+  local cb = Check(ns, "defaultAlways")
+  local function Left(w) return w._point[4] and type(w._point[4]) == "number" and w._point[4] or w._point[2] end
+  T.eq(cb.label:GetText(), "Always visible")
+  T.eq(Left(cb), Left(Check(ns, "showDefaultItems")) + 20, "sous « Afficher la section Par défaut »")
+  env.WoW.Click(cb)
+  T.eq(ns.db.defaultAlways, false)
+  T.ok(not f.defaultLabel:IsShown(), "décoché : rien à départager ici")
+
+  local env2, ns2 = Load()
+  env2.WoW.Fire("BAG_UPDATE_DELAYED")
+  T.ok(not ns2.GetItemsFrame().defaultLabel:IsShown(), "rien à montrer : la section est cachée")
 end
 
 tests["liste: clic gauche emplacement 1, clic droit emplacement 2"] = function()

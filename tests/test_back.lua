@@ -24,7 +24,10 @@ tests["par défaut: le collier d'avant revient en un clic"] = function()
   env.WoW.Give(AMULET)
   env.WoW.SetPlace("Duskwood", "Darkshire")
   local f = ns.GetItemsFrame()
-  T.eq(Shown(f.defaultRows), "", "rien à remettre tant qu'on porte son collier")
+  T.eq(Shown(f.defaultRows), tostring(PENDANT), "la fenêtre propose un collier : le sien est affiché")
+  T.ok(Row(f.defaultRows, PENDANT).border:IsShown(), "porté : liseré doré")
+  env.WoW.Click(Row(f.defaultRows, PENDANT), "LeftButton")
+  T.eq(#env.WoW.equipCalls, 0, "déjà porté : rien à faire")
   env.WoW.Click(Row(f.sections.MONSTER.rows, AMULET), "LeftButton")
   T.eq(env.WoW.equipped[2], AMULET)
   T.ok(f.defaultLabel:IsShown())
@@ -37,7 +40,12 @@ tests["par défaut: le collier d'avant revient en un clic"] = function()
   T.eq(char.override[2], nil, "plus de dérogation")
   T.eq(char.before[2], nil)
   T.eq((char.previous or {})[2], nil)
-  T.eq(Shown(f.defaultRows), "")
+  T.eq(Shown(f.defaultRows), tostring(PENDANT), "il reste affiché tant que l'amulette est proposée")
+  T.ok(Row(f.defaultRows, PENDANT).border:IsShown())
+
+  ns.db.defaultAlways = false
+  ns.RefreshUI()
+  T.eq(Shown(f.defaultRows), "", "« Toujours visible » décoché : plus rien à remettre")
 end
 
 tests["par défaut: un bijou de biome cliqué à la main, sans ensemble"] = function()
@@ -134,7 +142,8 @@ tests["par défaut: remettre soi-même sa pièce efface la mémoire"] = function
   T.eq(ns.Character().previous[2], PENDANT)
   env.WoW.Equip(PENDANT, 2)
   T.eq(ns.Character().previous[2], nil)
-  T.eq(Shown(f.defaultRows), "")
+  T.eq(Shown(f.defaultRows), tostring(PENDANT), "le collier porté reste affiché")
+  T.ok(Row(f.defaultRows, PENDANT).border:IsShown())
 end
 
 return tests

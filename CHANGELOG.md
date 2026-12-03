@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- The "Default" section can stay on screen: new option "Always visible", on by default. It always shows the
+  trinkets and rings of your equipment set, and your usual piece for every slot where the window offers an item,
+  even after you put it back. It's hidden only when there is nothing to show.
+- Mount items are no longer put on during a flight path. If you take one while mounted, what you wore before
+  comes back.
+
 ## v1.3.2 - 2026-12-03
 
 - New option in the General group: "Show messages in the chat". Turn it off to hide the "Equipped: ..." lines and

@@ -32,6 +32,26 @@ tests["états: monture détectée par l'événement, eau après 1,5 s stable"] =
   T.eq(ns.InWater(), false)
 end
 
+tests["monture: pas d'objet de monture en taxi"] = function()
+  local env, ns = T.load("enUS", { mountList = { 11122 } })
+  env.WoW.Give(9999, 13)
+  env.WoW.Give(11122)
+  env.WoW.onTaxi = true
+  env.WoW.mounted = true
+  env.WoW.Fire("PLAYER_CONTROL_LOST")
+  T.eq(ns.Mounted(), false, "en taxi, on n'est pas à cheval")
+  T.eq(env.WoW.equipped[13], 9999, "la carotte n'est pas mise")
+  env.WoW.onTaxi = false
+  env.WoW.mounted = false
+  env.WoW.Fire("PLAYER_CONTROL_GAINED")
+  Mount(env, true)
+  T.eq(env.WoW.equipped[13], 11122, "sur sa monture : la carotte")
+  env.WoW.onTaxi = true
+  env.WoW.Tick(0.5)
+  T.eq(ns.Mounted(), false)
+  T.eq(env.WoW.equipped[13], 9999, "en prenant le taxi : le bijou d'avant revient")
+end
+
 tests["eau: ignorée complètement si l'option est cochée"] = function()
   local env, ns = T.load("enUS", { autoWater = true, waterList = { 9996 } })
   env.WoW.Give(9999, 13)

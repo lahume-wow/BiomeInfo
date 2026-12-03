@@ -14,6 +14,10 @@ local function Read(fn)
   return value and true or false
 end
 
+local function OnTaxi()
+  return UnitOnTaxi and UnitOnTaxi("player")
+end
+
 function ns.InWater() return state.water end
 function ns.Mounted() return state.mounted end
 function ns.OnStateChange(fn) listeners[#listeners + 1] = fn end
@@ -21,7 +25,7 @@ function ns.OnStateChange(fn) listeners[#listeners + 1] = fn end
 function ns.CheckState(elapsed)
   if not ns.db then return end
   local changed = false
-  local mounted = Read(IsMounted)
+  local mounted = Read(IsMounted) and not Read(OnTaxi)
   if mounted ~= state.mounted then
     state.mounted = mounted
     changed = true
@@ -55,4 +59,6 @@ ns.OnLogin(function()
   end
 end)
 
-ns.On("PLAYER_MOUNT_DISPLAY_CHANGED", function() ns.CheckState(0) end)
+for _, event in ipairs({ "PLAYER_MOUNT_DISPLAY_CHANGED", "PLAYER_CONTROL_LOST", "PLAYER_CONTROL_GAINED" }) do
+  ns.On(event, function() ns.CheckState(0) end)
+end
