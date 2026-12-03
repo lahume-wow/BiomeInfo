@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v1.3.7 - 2026-12-04
+
 - No equipment set? When a biome item stops being useful, the piece you wore before now comes back on its own, if
   it's still in your bags. Before, it stayed on and you had to click your old piece in the "Default" section.
 - Default gear has a new look: one card per specialization, with the icon and name of its equipment set and the
