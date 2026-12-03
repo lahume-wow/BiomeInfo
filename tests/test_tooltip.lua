@@ -18,6 +18,19 @@ tests["infobulle: couleurs"] = function()
   T.contains(env.GameTooltip._lines[2], "|cff808080")
 end
 
+tests["infobulle: pièce d'un ensemble à effet de biome"] = function()
+  local env = T.load()
+  env.WoW.SetPlace("Duskwood", "Darkshire")
+  T.eq(env.WoW.ItemTooltip(286978), "Active here (Haunted)\nBiome effect with 4 pieces of the set")
+  T.contains(env.GameTooltip._lines[3], "|cff808080")
+  env.WoW.SetPlace("Elwynn Forest", "Goldshire")
+  T.eq(env.WoW.ItemTooltip(286978), "Inactive here\nBiome effect with 4 pieces of the set")
+  T.eq(env.WoW.ItemTooltip(19120), "Active here (Forest and Grassland)", "pas de ligne pour un objet seul")
+  local fr = T.load("frFR")
+  fr.WoW.SetPlace("Durotar", "Razor Hill")
+  T.eq(fr.WoW.ItemTooltip(271214), "Actif ici (Terres désolées)\nEffet de biome avec 4 pièces de l'ensemble")
+end
+
 tests["infobulle: objet lié à des zones"] = function()
   local env = T.load()
   env.WoW.SetPlace("Westfall", "Sentinel Hill")

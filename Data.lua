@@ -189,6 +189,11 @@ ns.ITEMS = {
   [277950] = { "Wastewanderer Rations", WASTELAND },
   [11302]  = { "Uther's Strength", WASTELAND, HAUNTED },
   [20512]  = { "Sanctified Orb", WASTELAND, HAUNTED },
+  [286978] = { "Rotmender's Garb", WASTELAND, HAUNTED, set = 4 },
+  [286980] = { "Rotmender's Sash", WASTELAND, HAUNTED, set = 4 },
+  [271207] = { "Rotmender's Leggings", WASTELAND, HAUNTED, set = 4 },
+  [271214] = { "Rotmender's Treads", WASTELAND, HAUNTED, set = 4 },
+  [286979] = { "Rotmender's Gloves", WASTELAND, HAUNTED, set = 4 },
 
   [277844] = { "Mirage Mirror", DESERT },
   [286556] = { "Winds of Tanaris", DESERT },

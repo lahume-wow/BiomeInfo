@@ -82,7 +82,12 @@ tests["données: objets"] = function()
       T.ok(#entry >= 2, entry[1] .. " : aucun biome")
     end
   end
-  T.eq(count, 50)
+  T.eq(count, 55)
+  for _, id in ipairs({ 286978, 286980, 271207, 271214, 286979 }) do
+    local entry = ns.ITEMS[id]
+    T.ok(entry and entry.set == 4, tostring(id) .. " : pièce de Rotmender's Raiment, effet à 4 pièces")
+    T.eq(table.concat(ns.Item(id).list, ","), "WASTELAND,HAUNTED")
+  end
   T.eq(ns.ITEMS[286982][2], "MARSH", "Unearthed Barrier : marais")
   T.eq(ns.ITEMS[13966][2], "CITY", "Mark of Tyranny : ville")
   T.eq(ns.ITEMS[274648], nil, "la Rose du désert ne sert qu'en monture")

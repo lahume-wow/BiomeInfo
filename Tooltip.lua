@@ -19,6 +19,8 @@ end
 local function AddLine(tooltip, itemID)
   local line = ns.TooltipLine(itemID)
   if line then tooltip:AddLine(line) end
+  local item = ns.Item(itemID)
+  if item and item.set then tooltip:AddLine("|cff808080" .. L.SET_BONUS_BIOME:format(item.set) .. "|r") end
   local monster = ns.MonsterLine(itemID)
   if monster then tooltip:AddLine(monster) end
 end

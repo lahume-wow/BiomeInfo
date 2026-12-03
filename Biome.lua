@@ -209,7 +209,7 @@ local items, stateItems
 
 local function Build(id, entry)
   local set, list = Biomes(entry)
-  return { id = id, name = entry[1], biomes = set, list = list, zones = entry.zones }
+  return { id = id, name = entry[1], biomes = set, list = list, zones = entry.zones, set = entry.set }
 end
 
 function ns.Item(itemID)

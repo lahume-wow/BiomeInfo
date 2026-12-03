@@ -4,6 +4,8 @@
 
 - New option in the General group: "Show messages in the chat". Turn it off to hide the "Equipped: ..." lines and
   the other notices. Errors and the replies to commands are always shown.
+- Rotmender's Raiment, the cloth set from Ruins of Lordaeron: with 4 pieces, its mana restore is doubled in Haunted
+  and Wasteland areas. Its five pieces now count as biome items, and their tooltip says the effect needs 4 pieces.
 
 ## v1.3.1 - 2026-12-03
 
