@@ -118,6 +118,7 @@ WoW.items = {
   [23206] = { name = "Mark of the Champion", quality = 4, icon = 118, equipLoc = "INVTYPE_TRINKET" },
   [1465] = { name = "Tigerbane", quality = 3, icon = 119, equipLoc = "INVTYPE_WEAPON" },
   [286568] = { name = "Blisterpaw Bones", quality = 3, icon = 120, equipLoc = "INVTYPE_TRINKET" },
+  [13044] = { name = "Demonslayer", quality = 3, icon = 121, equipLoc = "INVTYPE_2HWEAPON" },
 }
 
 WoW.equipmentSets = {}

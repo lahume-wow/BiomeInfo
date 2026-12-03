@@ -1,7 +1,7 @@
 local T = ...
 local tests = {}
 
-local SEAL, MARK, TIGERBANE, BLISTERPAW = 13209, 23206, 1465, 286568
+local SEAL, MARK, TIGERBANE, BLISTERPAW, DEMONSLAYER = 13209, 23206, 1465, 286568, 13044
 
 local function Types(ns)
   return table.concat(ns.Location().monsters, ",")
@@ -301,6 +301,63 @@ tests["commande: /biome where donne les types de monstres"] = function()
   env.WoW.ClearChat()
   env.WoW.Slash("/biome where")
   T.contains(env.WoW.Chat(), "Monster types: Humanoid, Undead, Beast, Demon, Dragonkin, Elemental, Mechanical")
+end
+
+local function OptionCheck(ns, key)
+  for _, cb in ipairs(ns.GetOptionsFrame().checks) do
+    if cb.key == key then return cb end
+  end
+end
+
+tests["options: indice de présence et 3 types, sous les types de monstres"] = function()
+  local env, ns = T.load()
+  T.eq(ns.db.showPresence, true)
+  T.eq(ns.db.topMonsterTypes, false)
+  ns.ToggleOptions()
+  local types = OptionCheck(ns, "showMonsterTypes")
+  local presence, top = OptionCheck(ns, "showPresence"), OptionCheck(ns, "topMonsterTypes")
+  T.eq(presence.label:GetText(), "Show how common they are (dots)")
+  T.eq(top.label:GetText(), "Only the 3 most common types")
+  T.ok(presence._point[2] > types._point[2] and top._point[2] > types._point[2], "en retrait")
+  T.ok(presence._point[3] < types._point[3] and top._point[3] < presence._point[3], "juste en dessous")
+  env.WoW.Click(top)
+  T.eq(ns.db.topMonsterTypes, true)
+end
+
+tests["fenêtre: sans l'indice de présence"] = function()
+  local env, ns = T.load("enUS", { showPresence = false })
+  env.WoW.SetPlace("Duskwood", "Darkshire")
+  local icons = ns.GetBanner().monsterIcons
+  T.eq(#ns.Location().monsters, 7, "tous les types restent")
+  T.ok(icons[1]:IsShown() and not icons[1].dots[1]:IsShown(), "pas de points")
+  T.eq(icons[7]._points.TOPLEFT[3], icons[1]._points.TOPLEFT[3] - (ns.db.iconSize + 4), "pas de place pour les points")
+  icons[1]._scripts.OnEnter(icons[1])
+  T.contains(env.WoW.TooltipText(), "Very common", "le niveau reste dans l'infobulle")
+  ns.db.showBiomeNames = true
+  ns.RefreshUI()
+  T.eq(icons[1].text._points.LEFT[4], 6, "le nom juste après l'icône")
+end
+
+tests["fenêtre: seulement les 3 types les plus présents"] = function()
+  local env, ns = T.load()
+  env.WoW.Give(SEAL)
+  env.WoW.Give(TIGERBANE)
+  env.WoW.Give(DEMONSLAYER)
+  env.WoW.SetPlace("Duskwood", "Darkshire")
+  local section = ns.GetItemsFrame().sections.MONSTER
+  T.eq(Shown(section.rows), SEAL .. " " .. TIGERBANE .. " " .. DEMONSLAYER)
+  env.WoW.Click(ns.GetBanner().monsterIcons[4])
+  T.eq(ns.MonsterFilter(), "DEMON")
+
+  ns.db.topMonsterTypes = true
+  ns.RefreshUI()
+  T.eq(Icons(ns), "Humanoid,Undead,Beast")
+  T.eq(ns.MonsterFilter(), nil, "le type filtré n'est plus affiché : plus de filtre")
+  T.eq(Shown(section.rows), SEAL .. " " .. TIGERBANE, "rien contre les types cachés")
+  T.eq(#ns.Location().monsters, 7, "le lieu garde tous ses types")
+
+  env.WoW.SetPlace("The Deadmines", nil, "The Deadmines", 36)
+  T.eq(Icons(ns), "Humanoid,Mechanical,Beast", "moins de 4 types : tous")
 end
 
 tests["options: types et section Monstres cochés par défaut"] = function()

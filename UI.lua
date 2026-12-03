@@ -182,6 +182,23 @@ function ns.ActiveItems(loc)
   return Sorted(Collect(function(id) return ns.ActiveFor(id, loc) end))
 end
 
+local TOP_TYPES = 3
+
+function ns.ShownMonsterTypes(loc)
+  loc = loc or ns.Location()
+  if not ns.db.topMonsterTypes then return loc.monsters end
+  local shown = {}
+  for i = 1, math.min(TOP_TYPES, #loc.monsters) do shown[i] = loc.monsters[i] end
+  return shown
+end
+
+local function Shown(loc, key)
+  for _, shown in ipairs(ns.ShownMonsterTypes(loc)) do
+    if shown == key then return true end
+  end
+  return false
+end
+
 function ns.SectionItems(loc)
   loc = loc or ns.Location()
   local seen = {}
@@ -192,9 +209,10 @@ function ns.SectionItems(loc)
     table.sort(items, order)
     return items
   end
-  local shares = {}
+  local shares, visible = {}, {}
+  for _, key in ipairs(ns.ShownMonsterTypes(loc)) do visible[key] = true end
   local function Share(id)
-    if shares[id] == nil then shares[id] = ns.MonsterShare(id, loc, monsterFilter) or false end
+    if shares[id] == nil then shares[id] = ns.MonsterShare(id, loc, monsterFilter or visible) or false end
     return shares[id]
   end
   local function Located(id, zone)
@@ -674,12 +692,14 @@ local function RefreshHeader(width)
   end
   y = y - (names and count * (line + 4) - 4 or iconSize) - 3
 
-  local monsters = ns.db.showMonsterTypes and loc.monsters or {}
+  local monsters = ns.db.showMonsterTypes and ns.ShownMonsterTypes(loc) or {}
   local perLine = names and 1 or math.max(1, math.floor((width - 16 + 4) / (iconSize + 4)))
+  local presence = ns.db.showPresence
   local dot = math.max(4, math.floor(iconSize / 6))
-  local dots = 3 * dot + 4
+  local dots = presence and 3 * dot + 4 + 5 or 0
+  local below = presence and dot + 2 or 0
   local step = names and line + 4 or iconSize + 4
-  local stepY = names and step or step + dot + 2
+  local stepY = names and step or step + below
   for i, icon in ipairs(header.monsterIcons) do
     local key = monsters[i]
     if key then
@@ -703,6 +723,7 @@ local function RefreshHeader(width)
         else
           texture:SetVertexColor(0.35, 0.35, 0.35, 0.9)
         end
+        texture:SetShown(presence)
       end
       if names then
         local middle = top - line / 2
@@ -710,12 +731,12 @@ local function RefreshHeader(width)
         ApplyFont(icon.text, size)
         icon.text:SetText(icon.label)
         icon.text:ClearAllPoints()
-        icon.text:SetPoint("LEFT", icon, "RIGHT", 5 + dots + 6, 0)
+        icon.text:SetPoint("LEFT", icon, "RIGHT", dots + 6, 0)
         icon.text:SetPoint("RIGHT", header, "TOPRIGHT", -RightMargin(top), middle)
-        icon:SetHitRectInsets(0, -(5 + dots + 6 + (icon.text:GetStringWidth() or 0)), 0, 0)
+        icon:SetHitRectInsets(0, -(dots + 6 + (icon.text:GetStringWidth() or 0)), 0, 0)
       else
         icon:SetPoint("TOPLEFT", 8 + column * step, top)
-        icon:SetHitRectInsets(0, 0, 0, -(dot + 2))
+        icon:SetHitRectInsets(0, 0, 0, -below)
       end
       icon.text:SetShown(names)
       local selected = monsterFilter == key
@@ -830,6 +851,7 @@ end
 
 function ns.RefreshUI()
   if not frame or sizing then return end
+  if monsterFilter and not Shown(ns.Location(), monsterFilter) then monsterFilter = nil end
   ApplyScale()
   if frame.SetBackdropColor then
     frame:SetBackdropColor(0.05, 0.05, 0.05, 1 - ns.db.bgTransparency / 100)
@@ -859,10 +881,7 @@ ns.OnLogin(function()
   ns.RefreshUI()
 end)
 
-ns.OnPlaceChange(function(loc)
-  if monsterFilter and not loc.monsterSet[monsterFilter] then monsterFilter = nil end
-  ns.RefreshUI()
-end)
+ns.OnPlaceChange(function() ns.RefreshUI() end)
 ns.OnStateChange(function() ns.RefreshUI() end)
 
 local function RefreshIfListShown()

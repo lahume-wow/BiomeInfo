@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Two options under "Show monster types": show how common each type is (the dots, on by default), and show only
+  the 3 most common types (off by default). With the second one, the Monsters section only lists the items against
+  those 3 types.
+
 ## v1.2.2 - 2026-12-03
 
 - Monster types: every type of the zone is shown now, not only the main ones, from the most to the least common.

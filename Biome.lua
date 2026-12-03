@@ -187,7 +187,8 @@ function ns.MonsterShare(itemID, loc, only)
   local best
   for _, key in ipairs(ns.StrongHere(itemID, loc)) do
     local share = loc.monsterShares[key]
-    if (not only or key == only) and (not best or share > best) then best = share end
+    local allowed = not only or key == only or (type(only) == "table" and only[key])
+    if allowed and (not best or share > best) then best = share end
   end
   return best
 end
