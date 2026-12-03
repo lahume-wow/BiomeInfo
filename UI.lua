@@ -185,10 +185,12 @@ end
 local TOP_TYPES = 3
 
 function ns.ShownMonsterTypes(loc)
-  loc = loc or ns.Location()
-  if not ns.db.topMonsterTypes then return loc.monsters end
+  local view = ns.MonsterView(loc)
+  if not ns.db.topMonsterTypes then return view.monsters end
   local shown = {}
-  for i = 1, math.min(TOP_TYPES, #loc.monsters) do shown[i] = loc.monsters[i] end
+  for _, key in ipairs(view.monsters) do
+    if #shown < TOP_TYPES and (not view.nearby or view.monsterSet[key] > 0) then shown[#shown + 1] = key end
+  end
   return shown
 end
 
@@ -209,10 +211,10 @@ function ns.SectionItems(loc)
     table.sort(items, order)
     return items
   end
-  local shares, visible = {}, {}
+  local shares, visible, view = {}, {}, ns.MonsterView(loc)
   for _, key in ipairs(ns.ShownMonsterTypes(loc)) do visible[key] = true end
   local function Share(id)
-    if shares[id] == nil then shares[id] = ns.MonsterShare(id, loc, monsterFilter or visible) or false end
+    if shares[id] == nil then shares[id] = ns.MonsterShare(id, view, monsterFilter or visible) or false end
     return shares[id]
   end
   local function Located(id, zone)
@@ -321,11 +323,25 @@ local function MonsterTooltip(icon)
   if not icon.label then return end
   GameTooltip:SetOwner(icon, "ANCHOR_TOP")
   GameTooltip:SetText(icon.label, 1, 1, 1)
-  local share = icon.key and ns.Location().monsterShares[icon.key]
-  if share == 0 then
+  local view = ns.MonsterView()
+  local share = icon.key and view.monsterShares[icon.key]
+  local level = icon.key and view.monsterSet[icon.key]
+  if view.nearby then
+    local zone = view.zoneShares[icon.key]
+    if level and level > 0 then
+      GameTooltip:AddLine(L.NEARBY_SHARE:format(PRESENCE[level], share), 1, 0.82, 0)
+    else
+      GameTooltip:AddLine(L.NOT_NEARBY, 0.75, 0.75, 0.75)
+    end
+    if zone == 0 then
+      GameTooltip:AddLine(L.PRESENCE_RARE_ONLY, 1, 0.82, 0)
+    elseif zone then
+      GameTooltip:AddLine(L.ZONE_SHARE:format(zone), 1, 0.82, 0)
+    end
+  elseif share == 0 then
     GameTooltip:AddLine(L.PRESENCE_RARE_ONLY, 1, 0.82, 0)
-  elseif icon.level then
-    GameTooltip:AddLine(L.PRESENCE_SHARE:format(PRESENCE[icon.level], share or 0), 1, 0.82, 0)
+  elseif level then
+    GameTooltip:AddLine(L.PRESENCE_SHARE:format(PRESENCE[level], share or 0), 1, 0.82, 0)
   end
   GameTooltip:AddLine(monsterFilter == icon.key and L.MONSTER_FILTER_OFF or L.MONSTER_FILTER_ON, 0.6, 0.6, 0.6)
   GameTooltip:Show()
@@ -727,6 +743,7 @@ local function RefreshHeader(width)
   end
   y = y - (names and count * (line + 4) - 4 or iconSize) - 3
 
+  local view = ns.MonsterView(loc)
   local monsters = ns.db.showMonsterTypes and ns.ShownMonsterTypes(loc) or {}
   local perLine = names and 1 or math.max(1, math.floor((width - 16 + 4) / (iconSize + 4)))
   local presence = ns.db.showPresence
@@ -739,10 +756,11 @@ local function RefreshHeader(width)
     local key = monsters[i]
     if key then
       local creature = ns.CREATURES[key]
-      icon.key, icon.label, icon.level = key, creature.name, loc.monsterSet[key]
+      icon.key, icon.label, icon.level = key, creature.name, view.monsterSet[key]
       icon:SetSize(iconSize, iconSize)
       icon:ClearAllPoints()
       icon.tex:SetTexture(creature.icon)
+      icon.tex:SetDesaturated(icon.level == 0)
       local column, lineIndex = (i - 1) % perLine, math.floor((i - 1) / perLine)
       local top = y - lineIndex * stepY
       for d, texture in ipairs(icon.dots) do
@@ -776,7 +794,7 @@ local function RefreshHeader(width)
       icon.text:SetShown(names)
       local selected = monsterFilter == key
       icon.ring:SetShown(selected)
-      icon:SetAlpha((monsterFilter and not selected) and 0.4 or 1)
+      icon:SetAlpha(((monsterFilter and not selected) or icon.level == 0) and 0.4 or 1)
       icon:Show()
     else
       icon.key, icon.label, icon.level = nil, nil, nil

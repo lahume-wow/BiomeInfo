@@ -84,6 +84,9 @@ C_Map = {
   end,
   GetBestMapForUnit = function(unit) if unit == "player" then return WoW.mapID end end,
   GetMapInfo = function(id) return WoW.maps[id] end,
+  GetPlayerMapPosition = function(_, unit)
+    if unit == "player" and WoW.position then return { x = WoW.position[1], y = WoW.position[2] } end
+  end,
 }
 function GetRealZoneText() return WoW.place.zone or "" end
 function GetZoneText() return WoW.place.zone or "" end

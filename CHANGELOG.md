@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- Monster types now follow you. Outdoors, their order, their dots and the share in their tooltip are about the
+  monsters around you, and they change as you move: in the west of Azshara, beasts come first, near the giants of
+  the east, giants do. A type with none around you is greyed out, and its tooltip still gives its share in the
+  whole zone. In dungeons and raids, it's the whole instance. Automatic swaps and the Enemies lists still look at
+  the whole zone, so your gear doesn't change at every step.
+- Monster data refreshed from Wowhead: outdoor shares now count the monsters you meet, not the number of different
+  species, which gives a truer picture (beasts first in Duskwood, demons in Moonglade). Dungeons include their
+  WoW: Forever monsters: Blackmaw Hold now has its beasts and elementals, and Alcaz Prison, City of Dalaran,
+  The Drowned City, The Hall of Thanes, Krol'dok Stronghold and Ruins of Lordaeron have their monster types.
+- `/biome where` also lists the monster types around you.
+- With "Only the 3 most common types", the three are picked among the monsters around you.
+
 ## v1.3.4 - 2026-12-03
 
 - Better place detection: when the zone name isn't recognised, the addon now falls back on the map you're on (for

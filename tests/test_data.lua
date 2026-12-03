@@ -139,8 +139,27 @@ tests["données: types de monstres"] = function()
     T.ok(types > 0, tostring(id) .. " : aucun type")
     T.ok(total >= 97 and total <= 103, tostring(id) .. " : les parts font " .. total .. " %")
   end
-  T.eq(count, 75)
+  T.eq(count, 81)
   T.eq(ns.MONSTERS[1519], nil, "pas de types dans les capitales")
+end
+
+tests["données: grille des monstres par zone"] = function()
+  local _, ns = T.load()
+  local count = 0
+  for id, grid in pairs(ns.MONSTER_GRID) do
+    count = count + 1
+    local shares = ns.MONSTERS[id]
+    T.ok(shares, tostring(id) .. " : pas de parts pour cette zone")
+    for key, data in pairs(grid) do
+      T.ok(shares and (shares[key] or 0) > 0, tostring(id) .. " : " .. key .. " absent des parts de la zone")
+      T.ok(#data > 0 and #data % 4 == 0, tostring(id) .. " : " .. key .. " mal formé")
+      for i = 1, #data - 3, 4 do
+        local cell, n = tonumber(data:sub(i, i + 1), 36), tonumber(data:sub(i + 2, i + 3), 36)
+        T.ok(cell and cell < 100 and n and n > 0, tostring(id) .. " : " .. key .. " case invalide")
+      end
+    end
+  end
+  T.eq(count, 44)
 end
 
 tests["données: objets contre les types de monstres"] = function()

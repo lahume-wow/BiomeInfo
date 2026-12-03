@@ -100,6 +100,19 @@ local function MapPlace(mapID)
   end
 end
 
+function ns.ZoneMapID(zoneID)
+  Index()
+  local mapID = CurrentMap()
+  for _ = 1, 6 do
+    local info = MapInfo(mapID)
+    if not info then return nil end
+    local name = Text(info.name)
+    local place = name and zones[Key(name)]
+    if place and place.id == zoneID then return mapID end
+    mapID = info.parentMapID
+  end
+end
+
 function ns.PresenceLevel(share)
   if share >= 25 then return 3 end
   if share >= 10 then return 2 end

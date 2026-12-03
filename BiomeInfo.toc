@@ -21,7 +21,9 @@ Locales.lua
 Core.lua
 Options.lua
 Data.lua
+MonsterGrid.lua
 Biome.lua
+Nearby.lua
 State.lua
 Equip.lua
 UI.lua

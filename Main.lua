@@ -90,6 +90,14 @@ ns.RegisterCommand("where", function()
     ns.Print(L.UNKNOWN_BIOME)
   end
   if #loc.monsters > 0 then ns.Print(L.WHERE_MONSTERS, ns.CreatureNames(loc.monsters)) end
+  local view = ns.MonsterView(loc)
+  if view.nearby then
+    local near = {}
+    for _, key in ipairs(view.monsters) do
+      if view.monsterSet[key] > 0 then near[#near + 1] = key end
+    end
+    ns.Print(L.WHERE_NEARBY, ns.CreatureNames(near))
+  end
 end, L.HELP_WHERE)
 
 ns.RegisterCommand("equip", function() ns.EquipSets(true) end, L.HELP_EQUIP)
