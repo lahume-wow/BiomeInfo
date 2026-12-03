@@ -72,7 +72,7 @@ tests["options: réglages de l'eau et valeurs par défaut"] = function()
   local water = f.water
   T.ok(not water.ignore:IsShown(), "seulement dans la catégorie Eau")
   local height = f:GetHeight()
-  env.WoW.Click(f.categories[3])
+  env.WoW.Click(f.categories[4])
   T.ok(water.ignore:IsShown() and water.delay:IsShown() and water.reset:IsShown())
   T.eq(water.ignore.label:GetText(), "Ignore water")
   T.eq(water.label:GetText(), "Water detection delay")
@@ -93,7 +93,7 @@ tests["options: réglages de l'eau et valeurs par défaut"] = function()
   T.eq(water.ignore:GetChecked(), false, "les cases suivent")
   T.eq(f.categoryAuto:GetChecked(), false)
   T.eq(water.delay.valueText:GetText(), "1.5 s")
-  env.WoW.Click(f.categories[4])
+  env.WoW.Click(f.categories[5])
   T.ok(not water.ignore:IsShown())
 end
 
@@ -234,7 +234,7 @@ tests["options: objets connus d'eau et de monture en tête de grille"] = functio
   ns.ToggleOptions()
   ns.SelectOptionsTab(2)
   local f = ns.GetOptionsFrame()
-  env.WoW.Click(f.categories[3])
+  env.WoW.Click(f.categories[4])
   T.eq(f.grid.cells[1].id, 7052, "objets d'eau connus d'abord")
   T.eq(f.grid.cells[1].icon:IsDesaturated(), true, "pas possédé : grisé")
   local shown = {}
@@ -242,7 +242,7 @@ tests["options: objets connus d'eau et de monture en tête de grille"] = functio
     if cell:IsShown() then shown[cell.id] = true end
   end
   T.ok(not shown[9999] and not shown[11122], "rien d'autre que les objets d'eau")
-  env.WoW.Click(f.categories[4])
+  env.WoW.Click(f.categories[5])
   T.eq(f.grid.cells[1].id, 11122, "objet de monture possédé en premier")
   T.eq(f.grid.cells[1].icon:IsDesaturated(), false)
   for _, cell in ipairs(f.grid.cells) do

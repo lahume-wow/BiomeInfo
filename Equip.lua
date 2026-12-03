@@ -221,6 +221,9 @@ local function Wanted(id, loc)
   if not ns.StateFits(id, loc) then return false end
   if ns.Mounted() and InList(ns.db.mountList, id) then return true end
   if ns.InWater() and InList(ns.db.waterList, id) then return true end
+  for _, key in ipairs(loc.monsters or {}) do
+    if InList(ns.db.sets[key], id) then return true end
+  end
   return false
 end
 
@@ -415,6 +418,9 @@ function ns.EquipPlan(loc, manual)
     end
     Assign(here)
   end
+  if manual or ns.db.autoEnemy then
+    for _, key in ipairs(loc.monsters or {}) do Assign(ns.db.sets[key]) end
+  end
   for _, key in ipairs(loc.list) do Assign(ns.db.sets[key]) end
   KeepInPlace(11, 12)
   KeepInPlace(13, 14)
@@ -474,6 +480,12 @@ function ns.SetCandidates(key, includeMissing)
   if state then
     for id in pairs(key == "WATER" and ns.WATER_ITEMS or ns.MOUNT_ITEMS) do
       if includeMissing or ownedIDs[id] then Add(id) end
+    end
+  elseif ns.CREATURES[key] then
+    for id in pairs(ns.MONSTER_ITEMS) do
+      local against = false
+      for _, kind in ipairs(ns.MonsterTypesOf(id)) do against = against or kind == key end
+      if against and (includeMissing or ownedIDs[id]) then Add(id) end
     end
   else
     for id in pairs(ns.ITEMS) do

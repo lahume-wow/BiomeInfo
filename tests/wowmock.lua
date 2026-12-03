@@ -114,6 +114,9 @@ WoW.items = {
   [9994] = { name = "Plain Sword", quality = 2, icon = 114, equipLoc = "INVTYPE_WEAPON" },
   [11122] = { name = "Carrot on a Stick", quality = 2, icon = 115, equipLoc = "INVTYPE_TRINKET" },
   [274648] = { name = "The Desert Rose", quality = 3, icon = 116, equipLoc = "INVTYPE_TRINKET" },
+  [13209] = { name = "Seal of the Dawn", quality = 3, icon = 117, equipLoc = "INVTYPE_TRINKET" },
+  [23206] = { name = "Mark of the Champion", quality = 4, icon = 118, equipLoc = "INVTYPE_TRINKET" },
+  [1465] = { name = "Tigerbane", quality = 3, icon = 119, equipLoc = "INVTYPE_WEAPON" },
 }
 
 WoW.equipmentSets = {}

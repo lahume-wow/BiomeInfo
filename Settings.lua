@@ -8,10 +8,13 @@ local PER_ROW = 10
 local GRID_ROWS = 4
 local LEFT = 18
 
-local CATEGORIES = { "TERRAIN", "ZONE", "WATER", "MOUNT" }
-local PRIORITY = { "MOUNT", "WATER", "ZONE", "TERRAIN" }
-local CATEGORY_NAMES = { TERRAIN = L.CAT_TERRAIN, ZONE = L.CAT_ZONE, WATER = L.CAT_WATER, MOUNT = L.CAT_MOUNT }
+local CATEGORIES = { "TERRAIN", "ENEMY", "ZONE", "WATER", "MOUNT" }
+local PRIORITY = { "MOUNT", "WATER", "ZONE", "ENEMY", "TERRAIN" }
+local CATEGORY_NAMES = {
+  TERRAIN = L.CAT_TERRAIN, ENEMY = L.CAT_ENEMY, ZONE = L.CAT_ZONE, WATER = L.CAT_WATER, MOUNT = L.CAT_MOUNT,
+}
 local AUTO = {
+  ENEMY = { key = "autoEnemy", label = L.AUTO_ENEMY },
   ZONE = { key = "autoZone", label = L.AUTO_ZONE },
   WATER = { key = "autoWater", label = L.AUTO_WATER },
   MOUNT = { key = "autoMount", label = L.AUTO_MOUNT },
@@ -19,6 +22,7 @@ local AUTO = {
 
 local category = "TERRAIN"
 local selected = ns.BIOME_ORDER[1]
+local enemy = ns.CREATURE_ORDER[1]
 local grid
 
 local function Root()
@@ -27,15 +31,16 @@ end
 
 local function CurrentKey()
   if category == "TERRAIN" then return selected end
+  if category == "ENEMY" then return enemy end
   return category
 end
 
 local function SetName(key)
-  return ns.BIOMES[key].name
+  return (ns.BIOMES[key] or ns.CREATURES[key]).name
 end
 
 local function SetIcon(key)
-  return ns.BIOMES[key].icon
+  return (ns.BIOMES[key] or ns.CREATURES[key]).icon
 end
 
 local function TextTab(parent, text)
@@ -175,10 +180,33 @@ end
 
 local function BuildSelector(parent, y, x)
   local left = x + LEFT
-  local buttons = {}
   local label = parent:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-  label:SetPoint("TOPLEFT", left + 2, y - CELL - 8)
   local RefreshWater = BuildWater(parent, y, x)
+
+  local function Row(keys, top, onClick)
+    local row = {}
+    for i, key in ipairs(keys) do
+      local b = Square(parent, CELL)
+      b:SetPoint("TOPLEFT", left + (i - 1) * (CELL + GAP), top)
+      b.icon:SetTexture(SetIcon(key))
+      b.key = key
+      b:SetScript("OnClick", function()
+        onClick(key)
+        if grid then grid.offset = 0 end
+        ns.RefreshOptions()
+      end)
+      b:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:SetText(SetName(key), 1, 1, 1)
+        GameTooltip:Show()
+      end)
+      b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+      row[i] = b
+    end
+    return row
+  end
+  local buttons = Row(ns.BIOME_ORDER, y, function(key) selected = key end)
+  local enemyButtons = Row(ns.CREATURE_ORDER, y - 30, function(key) enemy = key end)
 
   local auto = Check(parent, left - 2, y)
   auto:SetScript("OnClick", function(self)
@@ -192,43 +220,33 @@ local function BuildSelector(parent, y, x)
   Root().categoryAuto = auto
 
   local function Refresh()
-    local terrain = category == "TERRAIN"
+    local isTerrain, isEnemy = category == "TERRAIN", category == "ENEMY"
     for _, b in ipairs(buttons) do
-      b:SetShown(terrain)
+      b:SetShown(isTerrain)
       b.border:SetShown(b.key == selected)
     end
-    label:SetShown(terrain)
-    label:SetText(L.LIST_OF:format(SetName(selected)))
+    for _, b in ipairs(enemyButtons) do
+      b:SetShown(isEnemy)
+      b.border:SetShown(b.key == enemy)
+    end
+    local top = isEnemy and y - 30 or y
+    label:SetShown(isTerrain or isEnemy)
+    label:ClearAllPoints()
+    label:SetPoint("TOPLEFT", left + 2, top - CELL - 8)
+    label:SetText(L.LIST_OF:format(SetName(isEnemy and enemy or selected)))
     RefreshWater(category == "WATER")
     local setting = AUTO[category]
     auto:SetShown(setting ~= nil)
     if setting then
       auto.label:SetText(setting.label)
       auto:SetChecked(ns.db[setting.key] and true or false)
-      return category == "WATER" and 114 or 30
     end
-    return CELL + 30
+    if isTerrain or isEnemy then return y - top + CELL + 30 end
+    return category == "WATER" and 114 or 30
   end
 
-  for i, key in ipairs(ns.BIOME_ORDER) do
-    local b = Square(parent, CELL)
-    b:SetPoint("TOPLEFT", left + (i - 1) * (CELL + GAP), y)
-    b.icon:SetTexture(SetIcon(key))
-    b.key = key
-    b:SetScript("OnClick", function()
-      selected = key
-      if grid then grid.offset = 0 end
-      ns.RefreshOptions()
-    end)
-    b:SetScript("OnEnter", function(self)
-      GameTooltip:SetOwner(self, "ANCHOR_TOP")
-      GameTooltip:SetText(SetName(key), 1, 1, 1)
-      GameTooltip:Show()
-    end)
-    b:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    buttons[i] = b
-  end
   Root().setButtons = buttons
+  Root().enemyButtons = enemyButtons
   Root().setLabel = label
   return Refresh
 end
@@ -296,8 +314,11 @@ local function BuildGrid(parent, y, x)
     end
     local text = ""
     if #candidates == 0 then
-      local none = category == "TERRAIN" and not ns.db.gridShowMissing
-      text = none and L.GRID_NONE_OWNED or L.GRID_EMPTY
+      if ns.db.gridShowMissing or (category ~= "TERRAIN" and category ~= "ENEMY") then
+        text = L.GRID_EMPTY
+      else
+        text = category == "ENEMY" and L.GRID_NONE_ENEMY or L.GRID_NONE_OWNED
+      end
     elseif lines > GRID_ROWS then
       text = L.SCROLL_HINT
     end

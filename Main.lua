@@ -37,6 +37,8 @@ ns.DEFAULTS.characters = {}
 ns.DEFAULTS.bannerPos = { "TOPRIGHT", "TOPRIGHT", -230, -12 }
 ns.DEFAULTS.sets = {}
 for _, key in ipairs(ns.BIOME_ORDER) do ns.DEFAULTS.sets[key] = {} end
+for _, key in ipairs(ns.CREATURE_ORDER) do ns.DEFAULTS.sets[key] = {} end
+ns.DEFAULTS.autoEnemy = false
 
 ns.Migrate(function(db)
   db.greetOnLogin = nil
