@@ -163,6 +163,25 @@ C_EquipmentSet = {
     local set = EquipmentSet(id)
     return set and set.ignored or {}
   end,
+  GetEquipmentSetID = function(name)
+    for _, set in ipairs(WoW.equipmentSets) do
+      if set.name == name then return set.id end
+    end
+  end,
+  CreateEquipmentSet = function(name, icon)
+    local id = 0
+    for _, set in ipairs(WoW.equipmentSets) do id = math.max(id, set.id + 1) end
+    local items = {}
+    for slot, item in pairs(WoW.equipped) do items[slot] = item end
+    WoW.equipmentSets[#WoW.equipmentSets + 1] = { id = id, name = name, icon = icon, items = items }
+  end,
+  SaveEquipmentSet = function(id, icon)
+    local set = EquipmentSet(id)
+    if not set then return end
+    set.items = {}
+    for slot, item in pairs(WoW.equipped) do set.items[slot] = item end
+    if icon then set.icon = icon end
+  end,
 }
 WoW.spec = 1
 C_SpecializationInfo = { GetActiveSpecGroup = function() return WoW.spec end }
@@ -192,6 +211,10 @@ end
 function InCombatLockdown() return WoW.inCombat end
 function IsShiftKeyDown() return WoW.shift == true end
 function GetInventoryItemID(unit, slot) if unit == "player" then return WoW.equipped[slot] end end
+function GetInventoryItemTexture(unit, slot)
+  local item = unit == "player" and WoW.items[WoW.equipped[slot] or 0]
+  return item and item.icon or nil
+end
 C_Container = {
   GetContainerNumSlots = function(bag) return WoW.bags[bag] and 16 or 0 end,
   GetContainerItemID = function(bag, slot) return WoW.bags[bag] and WoW.bags[bag][slot] end,

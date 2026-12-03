@@ -141,8 +141,6 @@ function ns.EquipmentSets()
   return sets
 end
 
-ns.SAVED_GEAR = ":saved:"
-
 local function Copy(gear)
   if type(gear) ~= "table" or next(gear) == nil then return nil end
   local copy = {}
@@ -151,10 +149,8 @@ local function Copy(gear)
 end
 
 function ns.DefaultGear(spec)
-  local settings = ns.Character().specs[spec or ns.ActiveSpec()]
-  local name = settings.set
+  local name = ns.Character().specs[spec or ns.ActiveSpec()].set
   if not name then return nil end
-  if name == ns.SAVED_GEAR then return Copy(settings.saved) end
   local setID
   for _, set in ipairs(ns.EquipmentSets()) do
     if set.name == name then setID = set.id end
@@ -188,19 +184,29 @@ function ns.KeptItem(spec, kind)
   return gear[a] or gear[b]
 end
 
+function ns.SetNameFor(spec)
+  return "Biome Ahead " .. spec
+end
+
 function ns.SaveCurrentGear(spec)
-  local char = ns.Character()
-  local saved = {}
-  for slot = 1, 19 do
-    if slot ~= 4 and slot ~= 19 then
-      local id = ns.WornItem(slot)
-      if id and ns.IsAddonItem(id) then id = char.previous and char.previous[slot] end
-      if id then saved[slot] = id end
-    end
+  local E = C_EquipmentSet
+  if not (E and E.CreateEquipmentSet and E.SaveEquipmentSet and E.GetEquipmentSetID) then return nil end
+  if InCombatLockdown and InCombatLockdown() then
+    ns.Print(L.NOT_IN_COMBAT)
+    return nil
   end
-  char.specs[spec].saved = saved
-  char.specs[spec].set = ns.SAVED_GEAR
-  return saved
+  local name = ns.SetNameFor(spec)
+  local icon = Plain(Call(GetInventoryItemTexture, "player", 16)) or Plain(Call(GetInventoryItemTexture, "player", 5))
+  local id = Plain(Call(E.GetEquipmentSetID, name))
+  if id then
+    Call(E.SaveEquipmentSet, id, icon)
+  else
+    Call(E.CreateEquipmentSet, name, icon)
+    id = Plain(Call(E.GetEquipmentSetID, name))
+  end
+  if not id then return nil end
+  ns.Character().specs[spec].set = name
+  return name
 end
 
 function ns.SetKeptItem(spec, kind, id)

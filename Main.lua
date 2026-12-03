@@ -78,6 +78,18 @@ ns.Migrate(function(db)
   end
 end)
 
+ns.Migrate(function(db)
+  if type(db.characters) ~= "table" then return end
+  for _, char in pairs(db.characters) do
+    for _, spec in pairs(type(char) == "table" and type(char.specs) == "table" and char.specs or {}) do
+      if type(spec) == "table" then
+        if spec.set == ":saved:" then spec.set = nil end
+        spec.saved = nil
+      end
+    end
+  end
+end)
+
 function ns.DefaultCommand() ns.ToggleOptions() end
 
 ns.RegisterCommand("where", function()

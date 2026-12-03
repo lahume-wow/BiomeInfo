@@ -426,20 +426,40 @@ end
 
 local KEEP_SLOTS = { { "TRINKET", 13 }, { "TRINKET", 14 }, { "RING", 11 }, { "RING", 12 } }
 
-local function SetChoices(spec)
-  return function()
-    local choices = { { value = "", text = L.NO_SET } }
-    if ns.Character().specs[spec].saved then
-      choices[#choices + 1] = { value = ns.SAVED_GEAR, text = L.SAVED_GEAR }
-    end
-    for _, set in ipairs(ns.EquipmentSets()) do
-      choices[#choices + 1] = { value = set.name, text = set.name }
-    end
-    return choices
+local function SetChoices()
+  local choices = { { value = "", text = L.NO_SET } }
+  for _, set in ipairs(ns.EquipmentSets()) do
+    choices[#choices + 1] = { value = set.name, text = set.name }
   end
+  return choices
 end
 
 local SAVE_H = 28
+
+local function BuildNoDefault(parent, y, x)
+  local box = CreateFrame("Frame", nil, parent)
+  box:SetPoint("TOPLEFT", x + LEFT - 4, y)
+  box:SetSize(COLUMN - LEFT - 8, 40)
+  local bg = box:CreateTexture(nil, "BACKGROUND")
+  bg:SetAllPoints()
+  bg:SetColorTexture(0.55, 0.05, 0.05, 0.4)
+  local text = box:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+  text:SetPoint("TOPLEFT", 8, -6)
+  text:SetWidth(COLUMN - LEFT - 24)
+  text:SetJustifyH("LEFT")
+  text:SetTextColor(1, 0.35, 0.35)
+  text:SetText(L.NO_DEFAULT_GEAR)
+  box.text = text
+  Root().noDefault = box
+  return function()
+    local missing = ns.DefaultGear(1) == nil
+    box:SetShown(missing)
+    if not missing then return 0 end
+    local height = (text:GetStringHeight() or 14) + 12
+    box:SetHeight(height)
+    return height + 10
+  end
+end
 
 local function BuildKeep(spec)
   return function(parent, y, x)
@@ -456,7 +476,7 @@ local function BuildKeep(spec)
     save:SetScript("OnEnter", function(self)
       GameTooltip:SetOwner(self, "ANCHOR_TOP")
       GameTooltip:SetText(L.SAVE_GEAR, 1, 1, 1)
-      GameTooltip:AddLine(L.SAVE_GEAR_TIP, 1, 0.82, 0, true)
+      GameTooltip:AddLine(L.SAVE_GEAR_TIP:format(ns.SetNameFor(spec)), 1, 0.82, 0, true)
       GameTooltip:Show()
     end)
     save:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -575,10 +595,11 @@ ns.DefineOptions(function(o)
   o:Custom(0, BuildFamilies)
 
   o:Column()
+  o:Custom(0, BuildNoDefault)
   o:Header(L.SECTION_DEFAULT)
   o:Hint(L.DEFAULT_HINT)
   for spec = 1, 2 do
-    o:Dropdown("defaultSet" .. spec, L.SPEC_SET:format(spec), SetChoices(spec), {
+    o:Dropdown("defaultSet" .. spec, L.SPEC_SET:format(spec), SetChoices, {
       get = function() return ns.Character().specs[spec].set or "" end,
       set = function(v) ns.Character().specs[spec].set = v ~= "" and v or nil end,
       onChange = function()

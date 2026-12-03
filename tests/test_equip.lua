@@ -179,6 +179,14 @@ local function AddSets(env)
   }
 end
 
+tests["par défaut: l'ancien équipement mémorisé est oublié, les ensembles restent"] = function()
+  local env, ns = Load(WithSets({}, { set = ":saved:", saved = { [13] = 9999 } }, { set = "Tank" }))
+  local specs = ns.db.characters[CHAR].specs
+  T.eq(specs[1].set, nil)
+  T.eq(specs[1].saved, nil)
+  T.eq(specs[2].set, "Tank")
+end
+
 tests["par défaut: on sort d'un des deux biomes, l'autre bijou devient celui de l'ensemble"] = function()
   local env = Load(WithSets({ autoEquip = true, sets = { FOREST = { 19120 }, HAUNTED = { 11302 } } }, { set = "Daily" }))
   AddSets(env)
@@ -343,10 +351,12 @@ tests["options: la grille et les ensembles prennent la hauteur de leur contenu"]
   AddSets(env)
   ns.RefreshOptions()
   local before = Y(spec2)
+  local banner = f.noDefault:GetHeight() + 10
   local spec1 = f.dropdowns.defaultSet1
   env.WoW.Click(spec1.button)
   env.WoW.Click(spec1.rows[2])
-  T.eq(Y(spec2), before - (32 + 24), "les objets de l'ensemble poussent la spécialisation 2")
+  T.ok(not f.noDefault:IsShown())
+  T.eq(Y(spec2), before - (32 + 24) + banner, "les objets de l'ensemble poussent la spécialisation 2, le bandeau disparaît")
   env.WoW.Click(spec1.button)
   env.WoW.Click(spec1.rows[1])
   T.eq(Y(spec2), before)
@@ -363,7 +373,7 @@ tests["options: onglets Fenêtre et Équipement, deux colonnes chacun"] = functi
   local equipment = f.tabs[2].page
   T.eq(f.setButtons[1]:GetParent(), equipment)
   T.eq(f.setButtons[1]._point[2], 18, "listes à gauche")
-  T.ok(f.keep[1].squares[1]._point[2] > 380, "équipement par défaut à droite")
+  T.ok(select(4, f.keep[1].squares[1]:GetPoint(1)) > 380, "équipement par défaut à droite")
   T.ok(not f.setButtons[1]:IsVisible(), "onglet Fenêtre affiché d'abord")
   env.WoW.Click(f.tabs[2].button)
   T.ok(f.setButtons[1]:IsVisible())

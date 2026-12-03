@@ -4,10 +4,10 @@
 
 - No equipment set? When a biome item stops being useful, the piece you wore before now comes back on its own, if
   it's still in your bags. Before, it stayed on and you had to click your old piece in the "Default" section.
-- New button in Default gear: "Save my current gear". It saves what you wear as the default gear of the
-  specialization, without creating an equipment set in the game, and then works like one: "My saved gear" in the
-  list, and the trinket and ring to keep next to a biome item. Biome items you wear are replaced by the piece they
-  took the place of.
+- New button in Default gear: "Create a set from my current gear". It creates the equipment set "Biome Ahead 1"
+  (or 2) with what you wear, picks it for the specialization, and updates it on the next click. You'll find it in
+  the equipment manager of your character sheet.
+- A red banner at the top of Default gear tells you when specialization 1 has no equipment set yet.
 - Fix: items like Stoneslayer or Hammer of Expertise picked in the Elemental or Giant list no longer disappear from
   it after a reload.
 - Fix: an item against a family, put on from the window because it's in the list of a type around you, now stays
