@@ -56,6 +56,11 @@ tests["autour de vous: les types près du joueur"] = function()
   T.eq(select(1, icons[3].dots[1]:GetVertexColor()), 0.35, "aucun point")
   T.ok(not icons[1].tex._desaturated)
   T.eq(icons[1]:GetAlpha(), 1)
+  env.WoW.Click(icons[3])
+  T.eq(ns.MonsterFilter(), "HUMANOID")
+  T.eq(icons[3]:GetAlpha(), 1, "le panneau choisi reste vif, même sans humanoïdes autour")
+  T.eq(icons[1]:GetAlpha(), 0.4)
+  env.WoW.Click(icons[3])
 
   local fr, frNs = T.load("frFR")
   Azshara(fr, 0.05, 0.45)
@@ -105,6 +110,10 @@ tests["autour de vous: toute la zone sans position, hors de la carte ou sans gri
 
   env.WoW.position = { 1.4, 0.5 }
   T.eq(ns.MonsterView(), ns.Location(), "position hors de la carte")
+  env.WoW.position = { 0.07, 0.45 }
+  env.WoW.secrets[0.07] = true
+  T.eq(ns.MonsterView(), ns.Location(), "position secrète écartée")
+  env.WoW.secrets[0.07] = nil
   env.WoW.position = { 0.05, 0.45 }
   env.WoW.mapID = 1414
   T.eq(ns.MonsterView(), ns.Location(), "la carte n'est pas celle de la zone")

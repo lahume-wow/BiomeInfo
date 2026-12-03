@@ -253,7 +253,7 @@ local function BuildSelector(parent, y, x)
     local top = (isTerrain or isEnemy) and y - 30 or y
     label:SetShown(isTerrain or isEnemy)
     label:ClearAllPoints()
-    label:SetPoint("TOPLEFT", left + 2, top - CELL - 8)
+    label:SetPoint("TOPLEFT", (isEnemy and enemyButtons or buttons)[1], "BOTTOMLEFT", 2, -8)
     label:SetText(L.LIST_OF:format(SetName(isEnemy and enemy or selected)))
     RefreshWater(category == "WATER")
     local isMount = category == "MOUNT"

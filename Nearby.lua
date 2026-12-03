@@ -30,14 +30,15 @@ end
 local function Position(mapID)
   if not (C_Map and C_Map.GetPlayerMapPosition) then return nil end
   local ok, pos = pcall(C_Map.GetPlayerMapPosition, mapID, "player")
-  if not ok or type(pos) ~= "table" then return nil end
+  if not ok or Secret(pos) or type(pos) ~= "table" then return nil end
   local x, y = pos.x, pos.y
+  if Secret(x) or Secret(y) then return nil end
   if (x == nil or y == nil) and pos.GetXY then
     local got
     got, x, y = pcall(pos.GetXY, pos)
-    if not got then return nil end
+    if not got or Secret(x) or Secret(y) then return nil end
   end
-  if Secret(x) or Secret(y) or type(x) ~= "number" or type(y) ~= "number" then return nil end
+  if type(x) ~= "number" or type(y) ~= "number" then return nil end
   if x < 0 or x > 1 or y < 0 or y > 1 or (x == 0 and y == 0) then return nil end
   return x, y
 end

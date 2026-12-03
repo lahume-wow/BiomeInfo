@@ -813,7 +813,7 @@ local function RefreshHeader(width)
       icon.text:SetShown(names)
       local selected = monsterFilter == key
       icon.ring:SetShown(selected)
-      icon:SetAlpha(((monsterFilter and not selected) or icon.level == 0) and 0.4 or 1)
+      icon:SetAlpha((not selected and (monsterFilter or icon.level == 0)) and 0.4 or 1)
       icon:Show()
     else
       icon.key, icon.label, icon.level = nil, nil, nil

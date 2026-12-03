@@ -268,7 +268,11 @@ end
 local function Holds(id, kind, loc)
   if kind == "WATER" then return ns.InWater() and ns.StateFits(id, loc) end
   if kind == "MOUNT" then return ns.Mounted() and ns.StateFits(id, loc) end
-  return #ns.StrongHere(id, loc) > 0 or #ns.FamiliesHere(id, loc) > 0
+  if #ns.StrongHere(id, loc) > 0 or #ns.FamiliesHere(id, loc) > 0 then return true end
+  for _, key in ipairs(loc.monsters or {}) do
+    if InList(ns.db.sets[key], id) then return true end
+  end
+  return false
 end
 
 local function Matches(entry, found)

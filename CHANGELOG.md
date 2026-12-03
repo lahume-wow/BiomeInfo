@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Fix: items like Stoneslayer or Hammer of Expertise picked in the Elemental or Giant list no longer disappear from
+  it after a reload.
+- Fix: an item against a family, put on from the window because it's in the list of a type around you, now stays
+  on as long as that type is there, instead of coming off at the next zone change.
+- Fix: in Equipment, the "List: …" title no longer overlaps the row of icons when automatic equipment is paused.
+- The monster sign you clicked to filter stays bright even when that type isn't around you.
+- The map position is checked more carefully, so a protected value from the game can't cause an error.
+
 ## v1.3.6 - 2026-12-03
 
 - Creature families: some items only work against one kind of creature, like Bolt's Charged Eyeball against

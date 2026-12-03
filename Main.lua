@@ -78,18 +78,6 @@ ns.Migrate(function(db)
   end
 end)
 
-ns.Migrate(function(db)
-  if type(db.sets) ~= "table" then return end
-  for _, key in ipairs({ "ELEMENTAL", "GIANT" }) do
-    local list = db.sets[key]
-    if type(list) == "table" then
-      for i = #list, 1, -1 do
-        if ns.FAMILY_ITEMS[list[i]] and not ns.MONSTER_ITEMS[list[i]] then table.remove(list, i) end
-      end
-    end
-  end
-end)
-
 function ns.DefaultCommand() ns.ToggleOptions() end
 
 ns.RegisterCommand("where", function()

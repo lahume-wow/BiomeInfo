@@ -201,6 +201,27 @@ tests["familles: onglets sous chaque type dans Ennemis"] = function()
   T.contains(f.familyGrid.counter:GetText(), "You have none of the items against this family.")
 end
 
+tests["familles: onglets et titre de liste restent en place quand la hauteur change"] = function()
+  local env, ns = T.load("enUS", { autoEquip = false })
+  env.WoW.Give(EYEBALL)
+  ns.ToggleOptions()
+  ns.SelectOptionsTab(2)
+  local f = ns.GetOptionsFrame()
+  env.WoW.Click(f.categories[2])
+  T.ok(f.paused:IsShown(), "ligne « en pause » : le bloc du dessus grandit")
+  for _ = 1, 3 do
+    ns.RefreshOptions()
+    T.eq(f.setLabel._point[2], f.enemyButtons[1], "le titre de liste suit les icônes")
+    for _, b in ipairs(f.familyTabs) do
+      if b:IsShown() then T.eq(b._point[2], f.familyTitle, "les onglets suivent le titre Familles") end
+    end
+    T.eq(f.familyGrid.box._point[2], f.familyTitle)
+  end
+  env.WoW.Click(f.enemyButtons[6])
+  env.WoW.Click(f.categories[1])
+  T.eq(f.setLabel._point[2], f.setButtons[1], "terrains : sous les icônes de biome")
+end
+
 tests["familles: listes mises automatiquement dans leurs zones"] = function()
   local env, ns = T.load("enUS", { autoEnemy = true, sets = { DINOSAUR = { EYEBALL } } })
   env.WoW.Give(EYEBALL)
@@ -248,10 +269,27 @@ tests["familles: mis à la main, tient tant que la famille est là"] = function(
   T.eq(ns.Character().override[13], nil)
 end
 
-tests["familles: retirées des listes Ennemis"] = function()
+tests["familles: mis à la main depuis une liste de type, tient tant que le type est là"] = function()
+  local env, ns = T.load("enUS", { clickMode = "BUTTONS", sets = { BEAST = { EYEBALL } } })
+  env.WoW.Give(9999, 13)
+  env.WoW.Give(EYEBALL)
+  env.WoW.SetPlace("Mulgore", "")
+  T.ok(not ns.FamilyHere("DINOSAUR"), "pas de dinosaures ici")
+  local families = ns.GetItemsFrame().sections.FAMILY
+  T.eq(Shown(families.rows), tostring(EYEBALL), "dans la liste Bête : proposé")
+  env.WoW.Click(families.rows[1], "LeftButton")
+  T.eq(env.WoW.equipped[13], EYEBALL)
+  env.WoW.SetPlace("Elwynn Forest", "Goldshire")
+  T.ok(not ns.FamilyHere("DINOSAUR"))
+  T.eq(env.WoW.equipped[13], EYEBALL, "encore des bêtes : il reste")
+  env.WoW.SetPlace("The Stockade", nil, "The Stockade", 34)
+  T.eq(env.WoW.equipped[13], 9999, "plus de bêtes : l'objet d'avant revient")
+end
+
+tests["familles: gardées dans les listes de type au rechargement"] = function()
   local _, ns = T.load("enUS", { sets = { ELEMENTAL = { STONESLAYER, 9391 }, GIANT = { 8708 } } })
-  T.eq(table.concat(ns.db.sets.ELEMENTAL, ","), "9391")
-  T.eq(#ns.db.sets.GIANT, 0)
+  T.eq(table.concat(ns.db.sets.ELEMENTAL, ","), STONESLAYER .. ",9391", "la liste Élémentaire les propose")
+  T.eq(table.concat(ns.db.sets.GIANT, ","), "8708")
 end
 
 return tests
