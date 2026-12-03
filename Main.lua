@@ -49,7 +49,6 @@ ns.Migrate(function(db)
   db.greetOnLogin = nil
   db.names = nil
   db.itemsPos = nil
-  db.chatMessages = nil
   db.frameHeight = nil
   db.tooltip = nil
   if ns.OLD_FONT_KEYS[db.font] then db.font = ns.OLD_FONT_KEYS[db.font] end

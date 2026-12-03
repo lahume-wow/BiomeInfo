@@ -253,14 +253,36 @@ tests["bandeau: Maj + clic ne fait rien de plus qu'un clic"] = function()
   T.eq(ns.db.showItems, false)
 end
 
-tests["options: plus de case pour les messages ni de lignes d'aide"] = function()
-  local env, ns = Load("enUS", { chatMessages = false })
-  T.eq(ns.db.chatMessages, true, "ancien réglage remis par défaut")
+tests["options: plus de lignes d'aide sur Maj ni sur le coin"] = function()
+  local env, ns = Load()
   ns.ToggleOptions()
-  T.eq(Check(ns, "chatMessages"), nil)
   local text = env.WoW.Texts(ns.GetOptionsFrame())
   T.ok(not text:find("Shift", 1, true))
   T.ok(not text:find("corner", 1, true))
+end
+
+tests["options: messages du chat, « Équipé » masquable"] = function()
+  local env, ns = Load("enUS", { sets = { FOREST = { 19120 } } })
+  T.eq(ns.db.chatMessages, true, "affichés par défaut")
+  ns.ToggleOptions()
+  local cb = Check(ns, "chatMessages")
+  T.ok(cb, "case dans Général")
+  T.eq(cb.label:GetText(), "Show messages in the chat")
+  T.ok(cb._point[3] < Check(ns, "minimapButton")._point[3], "sous le bouton de la minicarte")
+  env.WoW.Click(cb)
+  T.eq(ns.db.chatMessages, false)
+
+  env.WoW.Give(19120)
+  env.WoW.SetPlace("Durotar", "Razor Hill")
+  env.WoW.ClearChat()
+  env.WoW.SetPlace("Elwynn Forest", "Goldshire")
+  T.eq(env.WoW.equipped[13], 19120, "l'équipement se fait quand même")
+  T.ok(not env.WoW.Chat():find("Equipped", 1, true), "sans message")
+  env.WoW.Slash("/biome where")
+  T.contains(env.WoW.Chat(), "Zone: Elwynn Forest", "les réponses aux commandes restent")
+
+  local _, kept = Load("enUS", { chatMessages = false })
+  T.eq(kept.db.chatMessages, false, "le réglage est gardé au rechargement")
 end
 
 tests["fenêtre: police, taille, échelle et transparence"] = function()

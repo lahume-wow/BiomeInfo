@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- New option in the General group: "Show messages in the chat". Turn it off to hide the "Equipped: ..." lines and
+  the other notices. Errors and the replies to commands are always shown.
+
 ## v1.3.1 - 2026-12-03
 
 - The "Default" section of the window now works for every slot, not only trinkets and rings. Put on a necklace,
