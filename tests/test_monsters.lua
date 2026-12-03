@@ -52,6 +52,20 @@ tests["monstres: tous les types du lieu, du plus présent au moins présent"] = 
   T.eq(Types(ns), "")
 end
 
+tests["monstres: les instances du Mont Rochenoire"] = function()
+  local env, ns = T.load()
+  env.WoW.SetPlace("Blackrock Mountain", "")
+  T.eq(Types(ns), "", "le hall lui-même : pas de données")
+  env.WoW.SetPlace("Blackrock Depths", nil, "Blackrock Depths", 230)
+  T.eq(Types(ns), "HUMANOID,ELEMENTAL,BEAST,UNDEAD,DEMON,MECHANICAL")
+  env.WoW.SetPlace("Blackrock Spire", nil, "Blackrock Spire", 229)
+  T.eq(Types(ns), "HUMANOID,DRAGONKIN,BEAST,DEMON,UNDEAD")
+  env.WoW.SetPlace("Molten Core", nil, "Molten Core", 409)
+  T.eq(Types(ns), "ELEMENTAL,HUMANOID,BEAST,GIANT")
+  env.WoW.SetPlace("Blackwing Lair", nil, "Blackwing Lair", 469)
+  T.eq(Types(ns), "HUMANOID,DRAGONKIN,DEMON,UNDEAD")
+end
+
 tests["monstres: niveaux de présence"] = function()
   local _, ns = T.load()
   T.eq(ns.PresenceLevel(100), 3)
