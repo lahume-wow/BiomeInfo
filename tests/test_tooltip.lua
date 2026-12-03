@@ -40,7 +40,6 @@ tests["infobulle: toujours affichée, plus d'option"] = function()
   for _, cb in ipairs(ns.GetOptionsFrame().checks) do
     T.ok(cb.key ~= "tooltip", "plus de case pour la ligne d'infobulle")
   end
-  T.ok(not env.WoW.Texts(ns.GetOptionsFrame()):find("General", 1, true), "plus de section Général")
 end
 
 tests["infobulle: identifiant secret, pas de ligne"] = function()

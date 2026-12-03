@@ -324,6 +324,28 @@ tests["options: indice de présence et 3 types, sous les types de monstres"] = f
   T.eq(ns.db.topMonsterTypes, true)
 end
 
+tests["options: onglet Fenêtre rangé par thème"] = function()
+  local env, ns = T.load("frFR")
+  ns.ToggleOptions()
+  local text = env.WoW.Texts(ns.GetOptionsFrame().tabs[1].page)
+  local last = 0
+  for _, title in ipairs({ "Général", "Lieu", "Monstres", "Signalements", "Objets", "Apparence" }) do
+    local at = text:find("\n" .. title .. "\n", 1, true) or (text:sub(1, #title + 1) == title .. "\n" and 1)
+    T.ok(at and at > last, "titre « " .. title .. " » à sa place")
+    last = at or last
+  end
+  local y = {}
+  for _, key in ipairs({ "showBiome", "showZone", "showMonsterTypes", "reportUnknown" }) do
+    y[key] = OptionCheck(ns, key)._point[3]
+  end
+  T.ok(y.showBiome > y.showZone and y.showZone > y.showMonsterTypes and y.showMonsterTypes > y.reportUnknown,
+    "Général, Lieu, Monstres, Signalements dans la colonne de gauche")
+  T.ok(OptionCheck(ns, "showItems")._point[2] > OptionCheck(ns, "showBiome")._point[2], "Objets à droite")
+  for _, key in ipairs({ "showDefaultItems", "itemNames", "itemTooltip" }) do
+    T.eq(OptionCheck(ns, key)._point[2], OptionCheck(ns, "showItems")._point[2] + 20, key .. " sous la liste des objets")
+  end
+end
+
 tests["fenêtre: sans l'indice de présence"] = function()
   local env, ns = T.load("enUS", { showPresence = false })
   env.WoW.SetPlace("Duskwood", "Darkshire")

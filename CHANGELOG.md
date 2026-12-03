@@ -5,6 +5,8 @@
 - Two options under "Show monster types": show how common each type is (the dots, on by default), and show only
   the 3 most common types (off by default). With the second one, the Monsters section only lists the items against
   those 3 types.
+- The Window tab of the options is sorted into groups: General, Place, Monsters and Reports on the left, Items and
+  Appearance on the right.
 
 ## v1.2.2 - 2026-12-03
 

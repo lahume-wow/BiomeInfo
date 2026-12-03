@@ -409,29 +409,37 @@ end
 ns.DefineOptions(function(o)
   local refresh = { onChange = function() ns.RefreshUI() end }
   local percent = function(v) return v .. "%" end
+  local sub = { onChange = refresh.onChange, indent = 20 }
   o:Tab(L.SECTION_WINDOW)
-  o:Header(L.SECTION_DISPLAY)
+  o:Header(L.SECTION_GENERAL)
   o:Checkbox("showBiome", L.SHOW_BIOME, nil, refresh)
+  o:Checkbox("locked", L.LOCK_WINDOWS, nil, refresh)
+  o:Checkbox("minimapButton", L.MINIMAP_BUTTON, nil, { onChange = function() ns.RefreshMinimap() end })
+  o:Header(L.SECTION_PLACE)
   o:Checkbox("showZone", L.SHOW_ZONE, nil, refresh)
   o:Checkbox("showSubzone", L.SHOW_SUBZONE, nil, refresh)
   o:Checkbox("showBiomeNames", L.SHOW_BIOME_NAMES, nil, refresh)
+  o:Header(L.SECTION_MONSTERS)
   o:Checkbox("showMonsterTypes", L.SHOW_MONSTER_TYPES, nil, refresh)
-  o:Checkbox("showPresence", L.SHOW_PRESENCE, nil, { onChange = refresh.onChange, indent = 20 })
-  o:Checkbox("topMonsterTypes", L.TOP_MONSTER_TYPES, nil, { onChange = refresh.onChange, indent = 20 })
-  o:Checkbox("showItems", L.SHOW_ITEMS, nil, refresh)
+  o:Checkbox("showPresence", L.SHOW_PRESENCE, nil, sub)
+  o:Checkbox("topMonsterTypes", L.TOP_MONSTER_TYPES, nil, sub)
   o:Checkbox("showMonsterItems", L.SHOW_MONSTER_ITEMS, nil, refresh)
-  o:Checkbox("showDefaultItems", L.SHOW_DEFAULT_ITEMS, nil, refresh)
-  o:Checkbox("itemNames", L.ITEM_NAMES, nil, refresh)
-  o:Checkbox("locked", L.LOCK_WINDOWS, nil, refresh)
-  o:Checkbox("minimapButton", L.MINIMAP_BUTTON, nil, { onChange = function() ns.RefreshMinimap() end })
-  o:Checkbox("itemTooltip", L.ITEM_TOOLTIP_OPTION)
+  o:Header(L.SECTION_REPORT)
+  o:Checkbox("reportUnknown", L.REPORT_UNKNOWN, L.REPORT_UNKNOWN_TIP, {
+    onChange = function(on) if on then ns.NoteUnknownPlace() end end,
+  })
 
   o:Column()
-  o:Header(L.SECTION_STYLE)
+  o:Header(L.SECTION_ITEMS)
+  o:Checkbox("showItems", L.SHOW_ITEMS, nil, refresh)
+  o:Checkbox("showDefaultItems", L.SHOW_DEFAULT_ITEMS, nil, sub)
+  o:Checkbox("itemNames", L.ITEM_NAMES, nil, sub)
+  o:Checkbox("itemTooltip", L.ITEM_TOOLTIP_OPTION, nil, { indent = 20 })
   o:Dropdown("clickMode", L.CLICK_MODE, {
     { value = "BUTTONS", text = L.CLICK_BUTTONS },
     { value = "MENU", text = L.CLICK_MENU },
   })
+  o:Header(L.SECTION_STYLE)
   o:Slider("iconSize", L.ICON_SIZE, 16, 48, 2, refresh)
   o:Dropdown("font", L.FONT, ns.FontChoices, {
     onChange = refresh.onChange,
@@ -440,10 +448,6 @@ ns.DefineOptions(function(o)
   o:Slider("fontSize", L.FONT_SIZE, 8, 20, 1, refresh)
   o:Slider("scale", L.SCALE, 50, 200, 5, { onChange = refresh.onChange, format = percent })
   o:Slider("bgTransparency", L.BG_TRANSPARENCY, 0, 100, 5, { onChange = refresh.onChange, format = percent })
-  o:Header(L.SECTION_REPORT)
-  o:Checkbox("reportUnknown", L.REPORT_UNKNOWN, L.REPORT_UNKNOWN_TIP, {
-    onChange = function(on) if on then ns.NoteUnknownPlace() end end,
-  })
 
   o:Tab(L.SECTION_EQUIPMENT)
   o:Header(L.SECTION_LISTS)
