@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v1.3.4 - 2026-12-03
+
 - Better place detection: when the zone name isn't recognised, the addon now falls back on the map you're on (for
   example in front of The Shaper's Terrace, in Un'Goro Crater). Curly apostrophes in localized names no longer get
   in the way. `/biome where` also shows the map.
