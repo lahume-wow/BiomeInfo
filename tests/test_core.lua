@@ -169,6 +169,38 @@ tests["options: liste déroulante liée par get et set"] = function()
   T.eq(dropdown.button:GetText(), "A")
 end
 
+tests["options: menu accroché à un bouton libre"] = function()
+  local env, ns = T.load()
+  local stored, changed = "b", nil
+  local button, menu
+  ns.DefineOptions(function(o)
+    o:Custom(30, function(page, y, x)
+      button = env.CreateFrame("Button", nil, page)
+      button:SetPoint("TOPLEFT", x, y)
+      menu = ns.AttachMenu(button, function() return { { value = "a", text = "A" }, { value = "b", text = "B" } } end, {
+        get = function() return stored end,
+        set = function(v) stored = v end,
+        onChange = function(v) changed = v end,
+      })
+    end)
+  end)
+  ns.ToggleOptions()
+  T.eq(menu.Selected().text, "B")
+  T.eq(menu.menu:GetParent(), button:GetParent(), "le menu vit avec le bouton")
+  env.WoW.Click(button)
+  T.ok(menu.menu:IsShown())
+  T.ok(menu.rows[2].check:IsShown())
+  env.WoW.Click(menu.rows[1])
+  T.eq(stored, "a")
+  T.eq(changed, "a")
+  T.ok(not menu.menu:IsShown())
+  T.eq(menu.Selected().text, "A")
+  menu.Open()
+  T.ok(menu.menu:IsShown())
+  menu.Open()
+  T.ok(not menu.menu:IsShown(), "un second appel referme")
+end
+
 tests["options: élément libre de hauteur variable"] = function()
   local _, ns = T.load()
   local height = 100
