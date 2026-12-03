@@ -79,6 +79,7 @@ ns.RegisterCommand("where", function()
   else
     ns.Print(L.UNKNOWN_BIOME)
   end
+  if #loc.monsters > 0 then ns.Print(L.WHERE_MONSTERS, ns.CreatureNames(loc.monsters)) end
 end, L.HELP_WHERE)
 
 ns.RegisterCommand("equip", function() ns.EquipSets(true) end, L.HELP_EQUIP)

@@ -9,9 +9,18 @@ function ns.TooltipLine(itemID)
   return "|cff808080" .. L.INACTIVE_HERE .. "|r"
 end
 
+function ns.MonsterLine(itemID)
+  local types = ns.MonsterTypesOf(itemID)
+  if not types then return nil end
+  local color = #ns.StrongHere(itemID) > 0 and "|cff40c040" or "|cff808080"
+  return color .. L.STRONG_AGAINST:format(ns.CreatureNames(types)) .. "|r"
+end
+
 local function AddLine(tooltip, itemID)
   local line = ns.TooltipLine(itemID)
   if line then tooltip:AddLine(line) end
+  local monster = ns.MonsterLine(itemID)
+  if monster then tooltip:AddLine(monster) end
 end
 
 if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType then
