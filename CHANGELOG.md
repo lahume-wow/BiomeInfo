@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- The "Default" section of the window now works for every slot, not only trinkets and rings. Put on a necklace,
+  a cloak or a weapon from the window, or let the addon do it, and the piece you wore before shows up there: one
+  click puts it back in its slot. Without a known previous piece, it offers the one of your equipment set. It
+  works without an equipment set too.
+- A two-handed weapon put on over a weapon and a shield: going back puts both back.
+
 ## v1.3.0 - 2026-12-03
 
 - Two options under "Show monster types": show how common each type is (the dots, on by default), and show only

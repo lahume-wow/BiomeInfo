@@ -533,10 +533,26 @@ end
 
 local pending
 
+function ns.IsAddonItem(id)
+  return ns.Item(id) ~= nil or ns.StateItem(id) ~= nil or ns.MONSTER_ITEMS[id] ~= nil or Listed(id)
+end
+
+local function NotePrevious(slot, current)
+  if not current or ns.IsAddonItem(current) then return end
+  local char = ns.Character()
+  char.previous = char.previous or {}
+  char.previous[slot] = current
+end
+
 local function Remember(target)
   local char = ns.Character()
   char.before = char.before or {}
   char.override = char.override or {}
+  for slot = 1, 19 do
+    local found, current = target[slot], ns.WornItem(slot)
+    if found and current ~= found.id then NotePrevious(slot, current) end
+    if found == false then NotePrevious(slot, current) end
+  end
   for slot in pairs(char.override) do
     local found = target[slot]
     if not (found and found.override) then
@@ -557,17 +573,53 @@ local function Remember(target)
   end
 end
 
-function ns.EquipUntilLeaving(item, slot, kind)
+function ns.EquipFromWindow(item, slot, kind)
   slot = slot or (ns.ItemSlots(item.id) or {})[1]
-  if not slot or item.equipped == slot then return end
-  local current = ns.WornItem(slot)
-  if not ns.EquipItem(item.id, slot) then return end
+  if not slot then
+    ns.EquipItem(item.id)
+    return
+  end
+  if item.equipped == slot then return end
   local char = ns.Character()
+  char.previous = char.previous or {}
+  local saved = { [slot] = char.previous[slot], [17] = char.previous[17] }
+  local current = ns.WornItem(slot)
+  NotePrevious(slot, current)
+  if EquipLoc(item.id) == "INVTYPE_2HWEAPON" then NotePrevious(17, ns.WornItem(17)) end
+  if not ns.EquipItem(item.id, slot) then
+    char.previous[slot], char.previous[17] = saved[slot], saved[17]
+    return
+  end
+  if not kind then return end
   char.before = char.before or {}
   char.override = char.override or {}
   if current and current ~= item.id and char.before[slot] == nil then char.before[slot] = current end
-  char.override[slot] = { id = item.id, kind = kind or "MONSTER" }
+  char.override[slot] = { id = item.id, kind = kind }
 end
+
+function ns.EquipBack(id, slot)
+  local char = ns.Character()
+  local saved = {}
+  for _, field in ipairs({ "override", "before", "previous" }) do
+    char[field] = char[field] or {}
+    saved[field] = char[field][slot]
+    char[field][slot] = nil
+  end
+  local offhand = slot == 16 and EquipLoc(id) ~= "INVTYPE_2HWEAPON" and char.previous[17]
+  if offhand then char.previous[17] = nil end
+  if not ns.EquipItem(id, slot) then
+    for field, value in pairs(saved) do char[field][slot] = value end
+    if offhand then char.previous[17] = offhand end
+    return
+  end
+  if offhand then ns.EquipItem(offhand, 17) end
+end
+
+ns.On("PLAYER_EQUIPMENT_CHANGED", function(slot)
+  local previous = ns.db and type(slot) == "number" and ns.Character().previous
+  local worn = previous and ns.WornItem(slot)
+  if worn and not ns.IsAddonItem(worn) then previous[slot] = nil end
+end)
 
 function ns.AutoListed(section, id, loc)
   if not ns.db.autoEquip then return false end

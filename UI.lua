@@ -252,19 +252,30 @@ function ns.MonsterFilter() return monsterFilter end
 
 function ns.DefaultItems(active)
   local gear = ns.DefaultGear()
-  if not gear then return nil end
-  local skip, groups, order = {}, {}, {}
+  local char = ns.Character()
+  local skip, groups, order, backSlot = {}, {}, {}, {}
   for _, item in ipairs(active or {}) do
     skip[item.id] = true
     local slots = ns.PairedSlots(item.id)
     if slots then groups[slots[1]] = true end
   end
   for i, slot in ipairs({ 13, 14, 11, 12 }) do
-    local id = gear[slot]
+    local id = gear and gear[slot]
     local group = slot > 12 and 13 or 11
     if id and groups[group] and not skip[id] and not order[id] then order[id] = i end
   end
+  for slot = 1, 19 do
+    local worn = ns.WornItem(slot)
+    if worn and ns.IsAddonItem(worn) then
+      local id = (char.previous or {})[slot] or (char.before or {})[slot] or (gear and gear[slot])
+      if id and id ~= worn and not skip[id] and not order[id] then
+        order[id] = 10 + slot
+        backSlot[id] = slot
+      end
+    end
+  end
   local items = Collect(function(id) return order[id] ~= nil end)
+  for _, item in ipairs(items) do item.backSlot = backSlot[item.id] end
   table.sort(items, function(a, b) return order[a.id] < order[b.id] end)
   return items
 end
@@ -440,11 +451,7 @@ local function CreateHeader()
 end
 
 local function EquipTo(item, slot, kind)
-  if kind then
-    ns.EquipUntilLeaving(item, slot, kind)
-  elseif slot == nil or item.equipped ~= slot then
-    ns.EquipItem(item.id, slot)
-  end
+  ns.EquipFromWindow(item, slot, kind)
 end
 
 local function MenuButton(i)
@@ -510,6 +517,10 @@ end
 local function ClickRow(row, button)
   local item = row.item
   if not item then return end
+  if item.backSlot then
+    if button == "LeftButton" then ns.EquipBack(item.id, item.backSlot) end
+    return
+  end
   local slots = ns.PairedSlots(item.id)
   if not slots then
     if button == "LeftButton" and not item.equipped then EquipTo(item, nil, row.kind) end

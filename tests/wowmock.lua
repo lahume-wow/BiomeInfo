@@ -121,6 +121,9 @@ WoW.items = {
   [13044] = { name = "Demonslayer", quality = 3, icon = 121, equipLoc = "INVTYPE_2HWEAPON" },
   [7052] = { name = "Azure Silk Belt", quality = 2, icon = 122, equipLoc = "INVTYPE_WAIST" },
   [9993] = { name = "Plain Belt", quality = 2, icon = 123, equipLoc = "INVTYPE_WAIST" },
+  [9992] = { name = "Plain Pendant", quality = 2, icon = 124, equipLoc = "INVTYPE_NECK" },
+  [6695] = { name = "Stygian Bone Amulet", quality = 3, icon = 125, equipLoc = "INVTYPE_NECK" },
+  [287035] = { name = "Demon Worshipper's Necklace", quality = 3, icon = 126, equipLoc = "INVTYPE_NECK" },
 }
 
 WoW.equipmentSets = {}
