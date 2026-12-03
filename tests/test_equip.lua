@@ -5,7 +5,7 @@ local function Load(saved)
   return T.load("enUS", saved)
 end
 
-tests["équipement: liste du biome, rien n'est remis en quittant le biome"] = function()
+tests["équipement: liste du biome, sans ensemble la pièce d'avant revient en quittant le biome"] = function()
   local env = Load({ autoEquip = true, sets = { FOREST = { 19120 } } })
   env.WoW.Give(19120)
   env.WoW.Give(9999, 13)
@@ -17,7 +17,25 @@ tests["équipement: liste du biome, rien n'est remis en quittant le biome"] = fu
   T.contains(env.WoW.Chat(), "Equipped: ")
   T.contains(env.WoW.Chat(), "Rune of the Guard Captain")
   env.WoW.SetPlace("Durotar", "Razor Hill")
-  T.eq(env.WoW.equipped[13], 19120, "rien n'est remis en place")
+  T.eq(env.WoW.equipped[13], 9999, "le bijou d'avant revient")
+  env.WoW.SetPlace("Elwynn Forest", "Goldshire")
+  T.eq(env.WoW.equipped[13], 19120, "et ainsi de suite")
+end
+
+tests["équipement: sans ensemble, rien ne change si la pièce d'avant n'est plus là"] = function()
+  local env = Load({ autoEquip = true, sets = { FOREST = { 19120 } } })
+  env.WoW.Give(19120)
+  env.WoW.Give(9999, 13)
+  env.WoW.SetPlace("Durotar", "Razor Hill")
+  env.WoW.SetPlace("Elwynn Forest", "Goldshire")
+  T.eq(env.WoW.equipped[13], 19120)
+  for bag = 0, 4 do
+    for slot, id in pairs(env.WoW.bags[bag]) do
+      if id == 9999 then env.WoW.bags[bag][slot] = nil end
+    end
+  end
+  env.WoW.SetPlace("Durotar", "Razor Hill")
+  T.eq(env.WoW.equipped[13], 19120, "vendu ou détruit : le bijou de biome reste")
 end
 
 tests["équipement: ancienne liste par défaut retirée"] = function()
@@ -223,7 +241,7 @@ tests["par défaut: arme à deux mains, l'arme et la main gauche de l'ensemble r
   T.eq(env.WoW.equipped[17], 9997)
 end
 
-tests["par défaut: sans ensemble, rien n'est remis"] = function()
+tests["par défaut: sans ensemble choisi, la pièce d'avant revient"] = function()
   local env = Load({ autoEquip = true, sets = { FOREST = { 19120 } } })
   AddSets(env)
   env.WoW.Give(9999, 13)
@@ -231,7 +249,7 @@ tests["par défaut: sans ensemble, rien n'est remis"] = function()
   env.WoW.SetPlace("Durotar", "Razor Hill")
   env.WoW.SetPlace("Elwynn Forest", "Goldshire")
   env.WoW.SetPlace("Durotar", "Razor Hill")
-  T.eq(env.WoW.equipped[13], 19120)
+  T.eq(env.WoW.equipped[13], 9999)
 end
 
 tests["par défaut: ensemble de la spécialisation active, changement de spécialisation"] = function()

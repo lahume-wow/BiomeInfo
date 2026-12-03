@@ -426,23 +426,46 @@ end
 
 local KEEP_SLOTS = { { "TRINKET", 13 }, { "TRINKET", 14 }, { "RING", 11 }, { "RING", 12 } }
 
-local function SetChoices()
-  local choices = { { value = "", text = L.NO_SET } }
-  for _, set in ipairs(ns.EquipmentSets()) do
-    choices[#choices + 1] = { value = set.name, text = set.name }
+local function SetChoices(spec)
+  return function()
+    local choices = { { value = "", text = L.NO_SET } }
+    if ns.Character().specs[spec].saved then
+      choices[#choices + 1] = { value = ns.SAVED_GEAR, text = L.SAVED_GEAR }
+    end
+    for _, set in ipairs(ns.EquipmentSets()) do
+      choices[#choices + 1] = { value = set.name, text = set.name }
+    end
+    return choices
   end
-  return choices
 end
+
+local SAVE_H = 28
 
 local function BuildKeep(spec)
   return function(parent, y, x)
     local left = x + LEFT + 2
+    local save = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+    save:SetSize(240, 22)
+    save:SetPoint("TOPLEFT", left - 2, y - 2)
+    save:SetText(L.SAVE_GEAR)
+    save:SetScript("OnClick", function()
+      ns.SaveCurrentGear(spec)
+      ns.RefreshOptions()
+      ns.RefreshUI()
+    end)
+    save:SetScript("OnEnter", function(self)
+      GameTooltip:SetOwner(self, "ANCHOR_TOP")
+      GameTooltip:SetText(L.SAVE_GEAR, 1, 1, 1)
+      GameTooltip:AddLine(L.SAVE_GEAR_TIP, 1, 0.82, 0, true)
+      GameTooltip:Show()
+    end)
+    save:SetScript("OnLeave", function() GameTooltip:Hide() end)
     local label = parent:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    label:SetPoint("TOPLEFT", left, y - 2)
+    label:SetPoint("TOPLEFT", left, y - 2 - SAVE_H)
     local squares = {}
     for i, entry in ipairs(KEEP_SLOTS) do
       local b = Square(parent, CELL)
-      b:SetPoint("TOPLEFT", left + (i - 1) * (CELL + GAP) + (i > 2 and 12 or 0), y - 18)
+      b:SetPoint("TOPLEFT", left + (i - 1) * (CELL + GAP) + (i > 2 and 12 or 0), y - 18 - SAVE_H)
       b.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
       b.kind, b.slot = entry[1], entry[2]
       b:SetScript("OnClick", function(self)
@@ -456,16 +479,11 @@ local function BuildKeep(spec)
     end
     local root = Root()
     root.keep = root.keep or {}
-    root.keep[spec] = { label = label, squares = squares }
+    root.keep[spec] = { label = label, squares = squares, save = save }
 
     return function()
       local gear = ns.DefaultGear(spec)
-      local text = ""
-      if gear then
-        text = L.KEEP_WITH_BIOME
-      elseif spec == 1 and #ns.EquipmentSets() == 0 then
-        text = L.NO_SETS
-      end
+      local text = gear and L.KEEP_WITH_BIOME or ""
       label:SetText(text)
       local shown = false
       for _, b in ipairs(squares) do
@@ -483,9 +501,9 @@ local function BuildKeep(spec)
           b:Hide()
         end
       end
-      if shown then return CELL + 24 end
-      if text ~= "" then return 20 end
-      return 0
+      if shown then return SAVE_H + CELL + 24 end
+      if text ~= "" then return SAVE_H + 20 end
+      return SAVE_H
     end
   end
 end
@@ -560,7 +578,7 @@ ns.DefineOptions(function(o)
   o:Header(L.SECTION_DEFAULT)
   o:Hint(L.DEFAULT_HINT)
   for spec = 1, 2 do
-    o:Dropdown("defaultSet" .. spec, L.SPEC_SET:format(spec), SetChoices, {
+    o:Dropdown("defaultSet" .. spec, L.SPEC_SET:format(spec), SetChoices(spec), {
       get = function() return ns.Character().specs[spec].set or "" end,
       set = function(v) ns.Character().specs[spec].set = v ~= "" and v or nil end,
       onChange = function()
@@ -568,7 +586,7 @@ ns.DefineOptions(function(o)
         ns.RefreshUI()
       end,
     })
-    o:Custom(CELL + 24, BuildKeep(spec))
+    o:Custom(SAVE_H + CELL + 24, BuildKeep(spec))
   end
 end, { columnWidth = COLUMN })
 

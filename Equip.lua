@@ -141,9 +141,20 @@ function ns.EquipmentSets()
   return sets
 end
 
+ns.SAVED_GEAR = ":saved:"
+
+local function Copy(gear)
+  if type(gear) ~= "table" or next(gear) == nil then return nil end
+  local copy = {}
+  for slot, id in pairs(gear) do copy[slot] = id end
+  return copy
+end
+
 function ns.DefaultGear(spec)
-  local name = ns.Character().specs[spec or ns.ActiveSpec()].set
+  local settings = ns.Character().specs[spec or ns.ActiveSpec()]
+  local name = settings.set
   if not name then return nil end
+  if name == ns.SAVED_GEAR then return Copy(settings.saved) end
   local setID
   for _, set in ipairs(ns.EquipmentSets()) do
     if set.name == name then setID = set.id end
@@ -175,6 +186,21 @@ function ns.KeptItem(spec, kind)
   local id = keep and keep[kind]
   if id and (gear[a] == id or gear[b] == id) then return id end
   return gear[a] or gear[b]
+end
+
+function ns.SaveCurrentGear(spec)
+  local char = ns.Character()
+  local saved = {}
+  for slot = 1, 19 do
+    if slot ~= 4 and slot ~= 19 then
+      local id = ns.WornItem(slot)
+      if id and ns.IsAddonItem(id) then id = char.previous and char.previous[slot] end
+      if id then saved[slot] = id end
+    end
+  end
+  char.specs[spec].saved = saved
+  char.specs[spec].set = ns.SAVED_GEAR
+  return saved
 end
 
 function ns.SetKeptItem(spec, kind, id)
@@ -292,6 +318,8 @@ function ns.EquipPlan(loc, manual)
   local kept = {}
   if gear then
     kept.RING, kept.TRINKET = ns.KeptItem(nil, "RING"), ns.KeptItem(nil, "TRINKET")
+  else
+    gear = Copy(ns.Character().previous)
   end
 
   local released = {}
