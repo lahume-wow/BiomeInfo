@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v1.2.0 - 2026-12-03
+
 - Monster types: the window shows a second row of icons with the types of monsters you meet where you are. Outdoors,
   the types that make at least 15% of the hostile monsters; in dungeons, raids and battlegrounds, every type.
 - New Monsters section: the items you have that deal more damage to those types, such as Seal of the Dawn, Mark of
