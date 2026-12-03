@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v1.3.5 - 2026-12-03
+
 - Monster types now follow you. Outdoors, their order, their dots and the share in their tooltip are about the
   monsters around you, and they change as you move: in the west of Azshara, beasts come first, near the giants of
   the east, giants do. A type with none around you is greyed out, and its tooltip still gives its share in the
