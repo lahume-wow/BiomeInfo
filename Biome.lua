@@ -100,6 +100,10 @@ local function Compute()
     or (here.zone and zones[here.zone])
     or (here.instance and zones[here.instance])
 
+  local monsters = place and ns.MONSTERS[place.parent or place.id] or {}
+  local monsterSet = {}
+  for _, key in ipairs(monsters) do monsterSet[key] = true end
+
   return {
     zone = zone,
     subzone = subzone,
@@ -110,6 +114,8 @@ local function Compute()
     name = place and place.name or subzone or zone or instance,
     biomes = place and place.biomes or {},
     list = place and place.list or {},
+    monsters = monsters,
+    monsterSet = monsterSet,
   }
 end
 
@@ -127,6 +133,7 @@ function ns.RefreshLocation()
     or previous.place ~= current.place
     or previous.zone ~= current.zone
     or previous.subzone ~= current.subzone
+    or previous.instance ~= current.instance
   if changed then
     for _, fn in ipairs(listeners) do fn(current, previous) end
   end
@@ -139,6 +146,29 @@ end
 
 for _, event in ipairs({ "PLAYER_ENTERING_WORLD", "ZONE_CHANGED", "ZONE_CHANGED_INDOORS", "ZONE_CHANGED_NEW_AREA" }) do
   ns.On(event, function() ns.RefreshLocation() end)
+end
+
+function ns.MonsterTypesOf(itemID)
+  local entry = ns.MONSTER_ITEMS[itemID]
+  if not entry then return nil end
+  local types = {}
+  for i = 2, #entry do types[#types + 1] = entry[i] end
+  return types
+end
+
+function ns.StrongHere(itemID, loc)
+  local here = {}
+  loc = loc or ns.Location()
+  for _, key in ipairs(ns.MonsterTypesOf(itemID) or {}) do
+    if loc.monsterSet[key] then here[#here + 1] = key end
+  end
+  return here
+end
+
+function ns.CreatureNames(list)
+  local names = {}
+  for _, key in ipairs(list) do names[#names + 1] = ns.CREATURES[key].name end
+  return table.concat(names, ", ")
 end
 
 function ns.BiomeNames(list, separator)

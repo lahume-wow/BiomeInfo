@@ -23,6 +23,7 @@ tests["données: chaque icône existe dans Media"] = function()
   local _, ns = T.load()
   local icons = { ns.UNKNOWN_ICON, ns.AUTO_EQUIP_ICON, ns.LOGO_ICON }
   for _, key in ipairs(ns.BIOME_ORDER) do icons[#icons + 1] = ns.BIOMES[key].icon end
+  for _, key in ipairs(ns.CREATURE_ORDER) do icons[#icons + 1] = ns.CREATURES[key].icon end
   for _, icon in ipairs(icons) do
     local file = icon:match("\\Media\\(.+)$")
     T.ok(file, icon .. " : pas dans Media")
@@ -96,6 +97,48 @@ tests["données: objets d'eau et de monture"] = function()
   end
   T.ok(ns.WATER_ITEMS[7052] and ns.MOUNT_ITEMS[11122])
   T.eq(ns.StateItem(274648).list[1], "DESERT")
+end
+
+tests["données: types de monstres"] = function()
+  local _, ns = T.load("frFR")
+  T.eq(#ns.CREATURE_ORDER, 8)
+  local ids = {}
+  for _, key in ipairs(ns.CREATURE_ORDER) do
+    local creature = ns.CREATURES[key]
+    T.ok(creature and creature.icon, key .. " : icône manquante")
+    T.ok(creature.name and creature.name ~= "CREATURE_" .. key, key .. " : nom manquant")
+    T.ok(not ids[creature.typeID], key .. " : typeID en double")
+    ids[creature.typeID] = true
+  end
+  T.eq(ns.CREATURES.UNDEAD.name, "Mort-vivant")
+  for id, list in pairs(ns.MONSTERS) do
+    T.ok(ns.ZONES[id], tostring(id) .. " : zone inconnue")
+    T.ok(#list > 0, tostring(id) .. " : aucun type")
+    local seen = {}
+    for _, key in ipairs(list) do
+      T.ok(ns.CREATURES[key], tostring(id) .. " : type inconnu " .. tostring(key))
+      T.ok(not seen[key], tostring(id) .. " : type en double")
+      seen[key] = true
+    end
+  end
+end
+
+tests["données: objets contre les types de monstres"] = function()
+  local _, ns = T.load()
+  local count = 0
+  for id, entry in pairs(ns.MONSTER_ITEMS) do
+    count = count + 1
+    T.ok(type(id) == "number", tostring(id) .. " : ID numérique attendu")
+    T.ok(type(entry[1]) == "string" and entry[1] ~= "", tostring(id) .. " : nom manquant")
+    T.ok(#entry >= 2, entry[1] .. " : aucun type")
+    for i = 2, #entry do
+      T.ok(ns.CREATURES[entry[i]], entry[1] .. " : type inconnu " .. tostring(entry[i]))
+    end
+    T.ok(not ns.WATER_ITEMS[id] and not ns.MOUNT_ITEMS[id], entry[1] .. " : objet d'eau ou de monture")
+  end
+  T.eq(count, 145)
+  T.eq(table.concat(ns.MonsterTypesOf(23206), ","), "DEMON,UNDEAD", "Mark of the Champion")
+  T.eq(ns.MonsterTypesOf(19120), nil)
 end
 
 return tests
