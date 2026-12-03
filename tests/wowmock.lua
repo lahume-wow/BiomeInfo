@@ -117,6 +117,7 @@ WoW.items = {
   [13209] = { name = "Seal of the Dawn", quality = 3, icon = 117, equipLoc = "INVTYPE_TRINKET" },
   [23206] = { name = "Mark of the Champion", quality = 4, icon = 118, equipLoc = "INVTYPE_TRINKET" },
   [1465] = { name = "Tigerbane", quality = 3, icon = 119, equipLoc = "INVTYPE_WEAPON" },
+  [286568] = { name = "Blisterpaw Bones", quality = 3, icon = 120, equipLoc = "INVTYPE_TRINKET" },
 }
 
 WoW.equipmentSets = {}
@@ -328,6 +329,8 @@ function Widget:SetScale(s) self._scale = s end
 function Widget:GetScale() return self._scale or 1 end
 function Widget:SetBackdropColor(r, g, b, a) self._backdropColor = { r, g, b, a } end
 function Widget:SetAlpha(a) self._alpha = a end
+function Widget:SetVertexColor(r, g, b, a) self._vertex = { r, g, b, a or 1 } end
+function Widget:GetVertexColor() return unpack(self._vertex or { 1, 1, 1, 1 }) end
 function Widget:GetAlpha() return self._alpha or 1 end
 function Widget:SetTexture(t) self._texture = t end
 function Widget:GetTexture() return self._texture end

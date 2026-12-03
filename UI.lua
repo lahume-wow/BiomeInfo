@@ -185,10 +185,17 @@ end
 function ns.SectionItems(loc)
   loc = loc or ns.Location()
   local seen = {}
-  local function Pick(accept)
+  local function Pick(accept, order)
     local items = Collect(function(id) return not seen[id] and accept(id) end)
     for _, item in ipairs(items) do seen[item.id] = true end
-    return Sorted(items)
+    if not order then return Sorted(items) end
+    table.sort(items, order)
+    return items
+  end
+  local shares = {}
+  local function Share(id)
+    if shares[id] == nil then shares[id] = ns.MonsterShare(id, loc, monsterFilter) or false end
+    return shares[id]
   end
   local function Located(id, zone)
     local item = ns.Item(id)
@@ -204,12 +211,11 @@ function ns.SectionItems(loc)
       return ns.InStateList("MOUNT", id) and ns.StateFits(id, loc)
     end) or {},
     MONSTER = ns.db.showMonsterItems and Pick(function(id)
-      local here = ns.StrongHere(id, loc)
-      if not monsterFilter then return #here > 0 end
-      for _, key in ipairs(here) do
-        if key == monsterFilter then return true end
-      end
-      return false
+      return Share(id) ~= false
+    end, function(a, b)
+      if Share(a.id) ~= Share(b.id) then return Share(a.id) > Share(b.id) end
+      if (a.equipped ~= nil) ~= (b.equipped ~= nil) then return a.equipped ~= nil end
+      return a.name < b.name
     end) or {},
   }
 end
@@ -269,10 +275,13 @@ local function IconTooltip(icon)
   GameTooltip:Show()
 end
 
+local PRESENCE = { L.PRESENCE_LOW, L.PRESENCE_MEDIUM, L.PRESENCE_HIGH }
+
 local function MonsterTooltip(icon)
   if not icon.label then return end
   GameTooltip:SetOwner(icon, "ANCHOR_TOP")
   GameTooltip:SetText(icon.label, 1, 1, 1)
+  if icon.level then GameTooltip:AddLine(PRESENCE[icon.level], 1, 0.82, 0) end
   GameTooltip:AddLine(monsterFilter == icon.key and L.MONSTER_FILTER_OFF or L.MONSTER_FILTER_ON, 0.6, 0.6, 0.6)
   GameTooltip:Show()
 end
@@ -368,6 +377,11 @@ local function CreateHeader()
     icon.text = icon:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     icon.text:SetJustifyH("LEFT")
     icon.text:SetWordWrap(false)
+    icon.dots = {}
+    for d = 1, 3 do
+      icon.dots[d] = icon:CreateTexture(nil, "ARTWORK")
+      icon.dots[d]:SetTexture(ns.DOT_ICON)
+    end
     h.monsterIcons[i] = icon
   end
 
@@ -662,29 +676,46 @@ local function RefreshHeader(width)
 
   local monsters = ns.db.showMonsterTypes and loc.monsters or {}
   local perLine = names and 1 or math.max(1, math.floor((width - 16 + 4) / (iconSize + 4)))
+  local dot = math.max(4, math.floor(iconSize / 6))
+  local dots = 3 * dot + 4
   local step = names and line + 4 or iconSize + 4
+  local stepY = names and step or step + dot + 2
   for i, icon in ipairs(header.monsterIcons) do
     local key = monsters[i]
     if key then
       local creature = ns.CREATURES[key]
-      icon.key, icon.label = key, creature.name
+      icon.key, icon.label, icon.level = key, creature.name, loc.monsterSet[key]
       icon:SetSize(iconSize, iconSize)
       icon:ClearAllPoints()
       icon.tex:SetTexture(creature.icon)
       local column, lineIndex = (i - 1) % perLine, math.floor((i - 1) / perLine)
-      local top = y - lineIndex * step
+      local top = y - lineIndex * stepY
+      for d, texture in ipairs(icon.dots) do
+        texture:SetSize(dot, dot)
+        texture:ClearAllPoints()
+        if names then
+          texture:SetPoint("LEFT", icon, "RIGHT", 5 + (d - 1) * (dot + 2), 0)
+        else
+          texture:SetPoint("TOP", icon, "BOTTOM", (d - 2) * (dot + 2), -2)
+        end
+        if d <= icon.level then
+          texture:SetVertexColor(1, 0.82, 0, 1)
+        else
+          texture:SetVertexColor(0.35, 0.35, 0.35, 0.9)
+        end
+      end
       if names then
         local middle = top - line / 2
         icon:SetPoint("LEFT", header, "TOPLEFT", 8, middle)
         ApplyFont(icon.text, size)
         icon.text:SetText(icon.label)
         icon.text:ClearAllPoints()
-        icon.text:SetPoint("LEFT", icon, "RIGHT", 6, 0)
+        icon.text:SetPoint("LEFT", icon, "RIGHT", 5 + dots + 6, 0)
         icon.text:SetPoint("RIGHT", header, "TOPRIGHT", -RightMargin(top), middle)
-        icon:SetHitRectInsets(0, -(6 + (icon.text:GetStringWidth() or 0)), 0, 0)
+        icon:SetHitRectInsets(0, -(5 + dots + 6 + (icon.text:GetStringWidth() or 0)), 0, 0)
       else
         icon:SetPoint("TOPLEFT", 8 + column * step, top)
-        icon:SetHitRectInsets(0, 0, 0, 0)
+        icon:SetHitRectInsets(0, 0, 0, -(dot + 2))
       end
       icon.text:SetShown(names)
       local selected = monsterFilter == key
@@ -692,12 +723,12 @@ local function RefreshHeader(width)
       icon:SetAlpha((monsterFilter and not selected) and 0.4 or 1)
       icon:Show()
     else
-      icon.key, icon.label = nil, nil
+      icon.key, icon.label, icon.level = nil, nil, nil
       icon:Hide()
     end
   end
   if #monsters > 0 then
-    y = y - math.ceil(#monsters / perLine) * step + 4 - 3
+    y = y - math.ceil(#monsters / perLine) * stepY + 4 - 3
   end
 
   local on = ns.db.autoEquip

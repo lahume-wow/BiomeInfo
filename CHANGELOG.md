@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Monster types: every type of the zone is shown now, not only the main ones, from the most to the least common.
+  One to three dots under each icon tell how common it is, and its tooltip says "Very common", "Common" or
+  "Uncommon".
+- Monster data refreshed from Wowhead WoW: Forever. Zones now include their Forever monsters, such as the
+  dragonkin and demons of Duskwood, and Moonglade has its monster types.
+- The Monsters section lists first the items against the most common types.
+- The Enemies lists and an item put on from the Monsters section now count every type of the zone, even an
+  uncommon one.
+
 ## v1.2.1 - 2026-12-03
 
 - BiomeInfo is now called Biome Ahead, with a new signpost logo, also shown in the addon list. Nothing else

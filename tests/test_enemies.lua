@@ -60,11 +60,17 @@ tests["équipement: liste Ennemis, automatique si la case est cochée"] = functi
 
   local env2, ns2 = T.load("enUS", { autoEnemy = true, sets = { UNDEAD = { SEAL } } })
   env2.WoW.Give(SEAL)
-  env2.WoW.SetPlace("Westfall", "Sentinel Hill")
+  env2.WoW.SetPlace("Mulgore", "")
   T.eq(env2.WoW.equipped[13], nil, "pas de morts-vivants ici")
   env2.WoW.SetPlace("Duskwood", "Darkshire")
   T.eq(env2.WoW.equipped[13], SEAL)
   T.eq(ns2.Character().override[13], nil, "pas une dérogation")
+
+  local env3 = T.load("enUS", { autoEnemy = true, sets = { UNDEAD = { SEAL } } })
+  env3.WoW.Give(SEAL)
+  env3.WoW.SetPlace("Mulgore", "")
+  env3.WoW.SetPlace("Elwynn Forest", "Goldshire")
+  T.eq(env3.WoW.equipped[13], SEAL, "un type peu présent suffit")
 end
 
 tests["équipement: Ennemis passe devant les terrains"] = function()
@@ -79,7 +85,7 @@ tests["équipement: Ennemis passe devant les terrains"] = function()
   local worn = { env.WoW.equipped[13], env.WoW.equipped[14] }
   table.sort(worn)
   T.eq(table.concat(worn, " "), SEAL .. " 19120")
-  env.WoW.SetPlace("Westfall", "Sentinel Hill")
+  env.WoW.SetPlace("Teldrassil", "")
   worn = { env.WoW.equipped[13], env.WoW.equipped[14] }
   table.sort(worn)
   T.eq(table.concat(worn, " "), "19120 270226", "plus de morts-vivants : la Forêt reprend l'emplacement")

@@ -21,7 +21,7 @@ end
 
 tests["données: chaque icône existe dans Media"] = function()
   local _, ns = T.load()
-  local icons = { ns.UNKNOWN_ICON, ns.AUTO_EQUIP_ICON, ns.LOGO_ICON }
+  local icons = { ns.UNKNOWN_ICON, ns.AUTO_EQUIP_ICON, ns.LOGO_ICON, ns.DOT_ICON }
   for _, key in ipairs(ns.BIOME_ORDER) do icons[#icons + 1] = ns.BIOMES[key].icon end
   for _, key in ipairs(ns.CREATURE_ORDER) do icons[#icons + 1] = ns.CREATURES[key].icon end
   for _, icon in ipairs(icons) do
@@ -120,16 +120,22 @@ tests["données: types de monstres"] = function()
     ids[creature.typeID] = true
   end
   T.eq(ns.CREATURES.UNDEAD.name, "Mort-vivant")
-  for id, list in pairs(ns.MONSTERS) do
+  local count = 0
+  for id, shares in pairs(ns.MONSTERS) do
+    count = count + 1
     T.ok(ns.ZONES[id], tostring(id) .. " : zone inconnue")
-    T.ok(#list > 0, tostring(id) .. " : aucun type")
-    local seen = {}
-    for _, key in ipairs(list) do
+    local total, types = 0, 0
+    for key, share in pairs(shares) do
+      types = types + 1
       T.ok(ns.CREATURES[key], tostring(id) .. " : type inconnu " .. tostring(key))
-      T.ok(not seen[key], tostring(id) .. " : type en double")
-      seen[key] = true
+      T.ok(type(share) == "number" and share >= 0 and share <= 100, tostring(id) .. " : part invalide pour " .. key)
+      total = total + share
     end
+    T.ok(types > 0, tostring(id) .. " : aucun type")
+    T.ok(total >= 97 and total <= 103, tostring(id) .. " : les parts font " .. total .. " %")
   end
+  T.eq(count, 75)
+  T.eq(ns.MONSTERS[1519], nil, "pas de types dans les capitales")
 end
 
 tests["données: objets contre les types de monstres"] = function()

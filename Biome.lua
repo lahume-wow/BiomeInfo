@@ -74,6 +74,12 @@ local function InParent(place, here)
   return false
 end
 
+function ns.PresenceLevel(share)
+  if share >= 25 then return 3 end
+  if share >= 10 then return 2 end
+  return 1
+end
+
 local function Compute()
   Index()
   local zone = Text(GetRealZoneText and GetRealZoneText())
@@ -100,9 +106,19 @@ local function Compute()
     or (here.zone and zones[here.zone])
     or (here.instance and zones[here.instance])
 
-  local monsters = place and ns.MONSTERS[place.parent or place.id] or {}
-  local monsterSet = {}
-  for _, key in ipairs(monsters) do monsterSet[key] = true end
+  local shares = place and ns.MONSTERS[place.parent or place.id] or {}
+  local monsters, monsterSet, rank = {}, {}, {}
+  for i, key in ipairs(ns.CREATURE_ORDER) do
+    rank[key] = i
+    if shares[key] then
+      monsters[#monsters + 1] = key
+      monsterSet[key] = ns.PresenceLevel(shares[key])
+    end
+  end
+  table.sort(monsters, function(a, b)
+    if shares[a] ~= shares[b] then return shares[a] > shares[b] end
+    return rank[a] < rank[b]
+  end)
 
   return {
     zone = zone,
@@ -116,6 +132,7 @@ local function Compute()
     list = place and place.list or {},
     monsters = monsters,
     monsterSet = monsterSet,
+    monsterShares = shares,
   }
 end
 
@@ -163,6 +180,16 @@ function ns.StrongHere(itemID, loc)
     if loc.monsterSet[key] then here[#here + 1] = key end
   end
   return here
+end
+
+function ns.MonsterShare(itemID, loc, only)
+  loc = loc or ns.Location()
+  local best
+  for _, key in ipairs(ns.StrongHere(itemID, loc)) do
+    local share = loc.monsterShares[key]
+    if (not only or key == only) and (not best or share > best) then best = share end
+  end
+  return best
 end
 
 function ns.CreatureNames(list)
