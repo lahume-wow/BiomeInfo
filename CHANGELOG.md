@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+- Creature families: some items only work against one kind of creature, like Bolt's Charged Eyeball against
+  dinosaurs, Cursed Murloc Eye against murlocs, Heart of Wyrmthalak against orcs, Hedgecutter against plants or
+  Tidal Charm against naga. The addon now knows 43 of them, in 22 families (plants, aquatic creatures, trolls,
+  ogres, gnomes, dwarves, furbolgs, wolves and worgen, swine, silithids and Qiraji, earth and fire elementals,
+  golems…).
+  - The tooltip of a monster sign lists the families of that type living in the zone, for example "Here:
+    Dinosaurs, Silithids" on the Beast sign in Un'Goro Crater.
+  - A new Families section in the window shows the ones you have that work here. Click a monster sign to only
+    see the families of that type. A new option in the Monsters group shows or hides it (shown by default).
+  - Their tooltip says "Strong against: Dinosaurs", in green where they live.
+  - In Equipment > Enemies, each type has tabs for its families, with the items that only work against that
+    family. Pick some, and with "Equip items against enemies automatically" they go on in the zones where the
+    family lives, before the lists of whole types. The list of a type also offers the items of its families, for
+    example Hammer of Expertise under Giant. One you put on from the window stays on as long as you're in such a
+    zone.
+- Verigan's Fist, Hammer of Expertise, Stoneslayer and Stoneshatter no longer count as items against every
+  elemental: they only hit earth and fire elementals, golems or titan-forged harder. They leave the Enemies lists.
+
 ## v1.3.5 - 2026-12-03
 
 - Monster types now follow you. Outdoors, their order, their dots and the share in their tooltip are about the

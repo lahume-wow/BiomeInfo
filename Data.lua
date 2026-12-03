@@ -406,19 +406,15 @@ ns.MONSTER_ITEMS = {
 
   [2169]   = { "Buzzer Blade", ELEMENTAL },
   [5444]   = { "Miner's Cape", ELEMENTAL },
-  [6953]   = { "Verigan's Fist", ELEMENTAL },
   [9391]   = { "The Shoveler", ELEMENTAL },
-  [9418]   = { "Stoneslayer", ELEMENTAL },
   [11745]  = { "Fists of Phalanx", ELEMENTAL },
   [18310]  = { "Fiendish Machete", ELEMENTAL },
   [18323]  = { "Satyr's Bow", ELEMENTAL },
-  [18388]  = { "Stoneshatter", ELEMENTAL },
   [279835] = { "Vine Pruner's Cloak", ELEMENTAL },
   [279836] = { "Thorn Protecting Girdle", ELEMENTAL },
   [280071] = { "Flamebreak Talisman", ELEMENTAL },
   [286552] = { "Sandcaster's Mantle", ELEMENTAL },
   [286658] = { "Umbral Scaled Belt", ELEMENTAL },
-  [8708]   = { "Hammer of Expertise", ELEMENTAL, GIANT },
 
   [867]    = { "Gloves of Holy Might", UNDEAD },
   [6695]   = { "Stygian Bone Amulet", UNDEAD },
@@ -492,4 +488,124 @@ ns.MONSTER_ITEMS = {
   [9446]   = { "Electrocutioner Leg", MECHANICAL },
   [18537]  = { "Counterattack Lodestone", MECHANICAL },
   [275700] = { "Glaive Thrower Muffler", MECHANICAL },
+}
+
+local DINOSAUR, PLANT, AQUATIC, MURLOC, NAGA, SATYR = "DINOSAUR", "PLANT", "AQUATIC", "MURLOC", "NAGA", "SATYR"
+local TROLL, ORC, OGRE, GNOME, DWARF, FURBOLG = "TROLL", "ORC", "OGRE", "GNOME", "DWARF", "FURBOLG"
+local WOLF, WORGEN, SWINE, QIRAJI, SILITHID = "WOLF", "WORGEN", "SWINE", "QIRAJI", "SILITHID"
+local EARTH, FIRE, MOUNTAIN_GIANT, GOLEM, TITAN = "EARTH_ELEMENTAL", "FIRE_ELEMENTAL", "MOUNTAIN_GIANT", "GOLEM", "TITANFORGED"
+
+ns.FAMILY_ORDER = {
+  DINOSAUR, PLANT, AQUATIC, MURLOC, NAGA, SATYR, TROLL, ORC, OGRE, GNOME, DWARF, FURBOLG,
+  WOLF, WORGEN, SWINE, QIRAJI, SILITHID, EARTH, FIRE, MOUNTAIN_GIANT, GOLEM, TITAN,
+}
+
+ns.FAMILIES = {
+  DINOSAUR        = { name = L.FAMILY_DINOSAUR,        types = { BEAST } },
+  PLANT           = { name = L.FAMILY_PLANT,           types = { ELEMENTAL } },
+  AQUATIC         = { name = L.FAMILY_AQUATIC,         types = { BEAST, HUMANOID } },
+  MURLOC          = { name = L.FAMILY_MURLOC,          types = { HUMANOID } },
+  NAGA            = { name = L.FAMILY_NAGA,            types = { HUMANOID } },
+  SATYR           = { name = L.FAMILY_SATYR,           types = { DEMON } },
+  TROLL           = { name = L.FAMILY_TROLL,           types = { HUMANOID } },
+  ORC             = { name = L.FAMILY_ORC,             types = { HUMANOID } },
+  OGRE            = { name = L.FAMILY_OGRE,            types = { HUMANOID } },
+  GNOME           = { name = L.FAMILY_GNOME,           types = { HUMANOID } },
+  DWARF           = { name = L.FAMILY_DWARF,           types = { HUMANOID } },
+  FURBOLG         = { name = L.FAMILY_FURBOLG,         types = { HUMANOID } },
+  WOLF            = { name = L.FAMILY_WOLF,            types = { BEAST } },
+  WORGEN          = { name = L.FAMILY_WORGEN,          types = { HUMANOID } },
+  SWINE           = { name = L.FAMILY_SWINE,           types = { BEAST, HUMANOID } },
+  QIRAJI          = { name = L.FAMILY_QIRAJI,          types = { HUMANOID } },
+  SILITHID        = { name = L.FAMILY_SILITHID,        types = { BEAST } },
+  EARTH_ELEMENTAL = { name = L.FAMILY_EARTH_ELEMENTAL, types = { ELEMENTAL } },
+  FIRE_ELEMENTAL  = { name = L.FAMILY_FIRE_ELEMENTAL,  types = { ELEMENTAL } },
+  MOUNTAIN_GIANT  = { name = L.FAMILY_MOUNTAIN_GIANT,  types = { GIANT } },
+  GOLEM           = { name = L.FAMILY_GOLEM,           types = { MECHANICAL } },
+  TITANFORGED     = { name = L.FAMILY_TITANFORGED,     types = { MECHANICAL } },
+}
+
+ns.FAMILY_ITEMS = {
+  [280032] = { "Bolt's Charged Eyeball", DINOSAUR },
+
+  [744]    = { "Thunderbrew's Boot Flask", PLANT },
+  [11750]  = { "Kindling Stave", PLANT },
+  [13171]  = { "Smokey's Lighter", PLANT },
+  [18498]  = { "Hedgecutter", PLANT },
+  [18538]  = { "Treant's Bane", PLANT },
+  [274265] = { "Brush Cutter", PLANT },
+  [274270] = { "Weed Whacker", PLANT },
+  [274271] = { "Deadhead Blade", PLANT },
+  [274759] = { "Everlook Pathcarver", PLANT },
+
+  [9467]   = { "Gahz'rilla Fang", AQUATIC },
+  [18324]  = { "Waveslicer", AQUATIC },
+  [19289]  = { "Darkmoon Card: Maelstrom", AQUATIC },
+  [274963] = { "Rot-Covered Harpoon", AQUATIC },
+
+  [273840] = { "Cursed Murloc Eye", MURLOC },
+
+  [1404]   = { "Tidal Charm", NAGA },
+  [3078]   = { "Naga Heartpiercer", NAGA },
+  [260205] = { "Highborne Research Tablet", NAGA, SATYR },
+
+  [9372]   = { "Sul'thraze the Lasher", TROLL },
+  [9477]   = { "The Chief's Enforcer", TROLL },
+  [10455]  = { "Chained Essence of Eranikus", TROLL },
+  [11816]  = { "Angerforge's Battle Axe", TROLL, ORC },
+
+  [11684]  = { "Ironfoe", ORC },
+  [22321]  = { "Heart of Wyrmthalak", ORC },
+  [13198]  = { "Hurd Smasher", ORC, OGRE },
+  [13965]  = { "Blackhand's Breadth", ORC, OGRE },
+  [275009] = { "Emblem of Slamming", OGRE },
+
+  [10645]  = { "Gnomish Death Ray", GNOME },
+
+  [11815]  = { "Hand of Justice", DWARF },
+  [11625]  = { "Enthralled Sphere", DWARF },
+
+  [269741] = { "Scented Runewood Brooch", FURBOLG },
+
+  [267369] = { "Wolfsbane", WOLF, WORGEN },
+  [273643] = { "Worgenbane Talisman", WORGEN },
+
+  [10758]  = { "X'caliboar", SWINE },
+  [10760]  = { "Swine Fists", SWINE },
+  [274152] = { "Roogug's Severed Head", SWINE },
+
+  [274641] = { "Theka's Last Breath", QIRAJI, SILITHID },
+
+  [6953]   = { "Verigan's Fist", FIRE, EARTH },
+  [8708]   = { "Hammer of Expertise", EARTH, FIRE, MOUNTAIN_GIANT },
+  [9418]   = { "Stoneslayer", EARTH, GOLEM, TITAN },
+  [18388]  = { "Stoneshatter", EARTH, GOLEM, TITAN },
+  [17733]  = { "Fist of Stone", EARTH, GOLEM, TITAN },
+  [17943]  = { "Fist of Stone", EARTH, GOLEM, TITAN },
+}
+
+ns.FAMILY_ZONES = {
+  DINOSAUR        = { 11, 14, 15, 17, 33, 45, 405, 490, 718, 1977, 2100, 16667 },
+  PLANT           = { 8, 10, 11, 15, 33, 36, 130, 141, 331, 357, 361, 406, 490, 616, 718, 2100, 2557, 16667 },
+  AQUATIC         = { 8, 10, 11, 12, 14, 15, 16, 17, 33, 36, 38, 40, 44, 45, 47, 85, 130, 148, 267, 331, 357, 405, 440,
+                      719, 16550, 16591, 16620, 16732 },
+  MURLOC          = { 8, 10, 11, 12, 15, 33, 36, 40, 44, 45, 85, 130, 148, 267, 331, 719, 16550, 16591 },
+  NAGA            = { 14, 15, 16, 33, 45, 148, 267, 331, 357, 405, 719, 16550, 16620 },
+  SATYR           = { 16, 141, 148, 331, 361, 405, 719, 2100, 2557, 16554 },
+  TROLL           = { 1, 8, 14, 33, 45, 47, 139, 148, 440, 1176, 1477, 1583, 1977 },
+  ORC             = { 11, 14, 17, 44, 46, 405, 1583, 2437, 2677, 16732, 16842 },
+  OGRE            = { 3, 4, 10, 33, 36, 38, 41, 45, 46, 357, 440, 1583, 2557, 16591 },
+  GNOME           = { 1, 721 },
+  DWARF           = { 3, 11, 25, 38, 45, 46, 51, 721, 1337, 1584, 16919 },
+  FURBOLG         = { 16, 141, 148, 331, 361, 493, 616, 618, 16554 },
+  WOLF            = { 1, 3, 10, 12, 17, 28, 40, 46, 47, 51, 85, 130, 209, 215, 331, 361, 1583, 16591, 16842 },
+  WORGEN          = { 10, 130, 209 },
+  SWINE           = { 1, 4, 12, 14, 17, 38, 40, 44, 139, 141, 215, 400, 491, 722, 16591, 16651 },
+  QIRAJI          = { 17, 148, 357, 400, 440, 1377, 3428, 3429, 16076 },
+  SILITHID        = { 17, 148, 357, 400, 440, 490, 1377, 3428, 3429, 16076 },
+  EARTH_ELEMENTAL = { 3, 12, 28, 36, 45, 148, 331, 357, 400, 405, 406, 440, 490, 491, 1337, 1377, 2100, 16591, 16667 },
+  FIRE_ELEMENTAL  = { 36, 40, 45, 46, 51, 406, 490, 1584, 2437, 2717, 16620, 16667, 16919 },
+  MOUNTAIN_GIANT  = { 16, 357 },
+  GOLEM           = { 3, 40, 46, 51, 1337, 1581, 1584, 16919 },
+  TITANFORGED     = { 1337 },
 }

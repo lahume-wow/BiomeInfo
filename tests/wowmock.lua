@@ -131,6 +131,9 @@ WoW.items = {
   [9992] = { name = "Plain Pendant", quality = 2, icon = 124, equipLoc = "INVTYPE_NECK" },
   [6695] = { name = "Stygian Bone Amulet", quality = 3, icon = 125, equipLoc = "INVTYPE_NECK" },
   [287035] = { name = "Demon Worshipper's Necklace", quality = 3, icon = 126, equipLoc = "INVTYPE_NECK" },
+  [280032] = { name = "Bolt's Charged Eyeball", quality = 3, icon = 127, equipLoc = "INVTYPE_TRINKET" },
+  [9418] = { name = "Stoneslayer", quality = 3, icon = 128, equipLoc = "INVTYPE_2HWEAPON" },
+  [10758] = { name = "X'caliboar", quality = 3, icon = 129, equipLoc = "INVTYPE_2HWEAPON" },
 }
 
 WoW.equipmentSets = {}

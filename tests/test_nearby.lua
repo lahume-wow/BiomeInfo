@@ -46,9 +46,11 @@ tests["autour de vous: les types près du joueur"] = function()
   T.eq(Icons(ns), "Beast,Giant,Humanoid,Demon,Elemental,Dragonkin,Undead")
   local icons = ns.GetBanner().monsterIcons
   icons[1]._scripts.OnEnter(icons[1])
-  T.eq(env.WoW.TooltipText(), "Beast\nAround you: Very common (92%)\nWhole zone: 13%\nClick: only items against this type")
+  T.eq(env.WoW.TooltipText(),
+    "Beast\nAround you: Very common (92%)\nWhole zone: 13%\nHere: Aquatic creatures\nClick: only items against this type")
   icons[3]._scripts.OnEnter(icons[3])
-  T.eq(env.WoW.TooltipText(), "Humanoid\nNone around you\nWhole zone: 49%\nClick: only items against this type")
+  T.eq(env.WoW.TooltipText(), "Humanoid\nNone around you\nWhole zone: 49%\nHere: Aquatic creatures, Naga, Furbolgs\n"
+    .. "Click: only items against this type")
   T.ok(icons[3].tex._desaturated, "absent autour : grisé")
   T.eq(icons[3]:GetAlpha(), 0.4)
   T.eq(select(1, icons[3].dots[1]:GetVertexColor()), 0.35, "aucun point")
@@ -99,7 +101,7 @@ tests["autour de vous: toute la zone sans position, hors de la carte ou sans gri
   T.eq(Icons(ns), "Humanoid,Giant,Beast,Demon,Elemental,Dragonkin,Undead")
   local icons = ns.GetBanner().monsterIcons
   icons[3]._scripts.OnEnter(icons[3])
-  T.eq(env.WoW.TooltipText(), "Beast\nCommon (13%)\nClick: only items against this type")
+  T.eq(env.WoW.TooltipText(), "Beast\nCommon (13%)\nHere: Aquatic creatures\nClick: only items against this type")
 
   env.WoW.position = { 1.4, 0.5 }
   T.eq(ns.MonsterView(), ns.Location(), "position hors de la carte")

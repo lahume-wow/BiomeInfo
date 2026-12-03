@@ -225,6 +225,56 @@ function ns.StrongHere(itemID, loc)
   return here
 end
 
+function ns.FamiliesOf(itemID)
+  local entry = ns.FAMILY_ITEMS[itemID]
+  if not entry then return nil end
+  local families = {}
+  for i = 2, #entry do families[#families + 1] = entry[i] end
+  return families
+end
+
+local familyZones
+
+function ns.FamilyHere(key, loc)
+  if not familyZones then
+    familyZones = {}
+    for family, ids in pairs(ns.FAMILY_ZONES) do
+      familyZones[family] = {}
+      for _, id in ipairs(ids) do familyZones[family][id] = true end
+    end
+  end
+  loc = loc or ns.Location()
+  local place = loc.place
+  return place ~= nil and familyZones[key] ~= nil and familyZones[key][place.parent or place.id] == true
+end
+
+function ns.FamiliesOfType(typeKey)
+  local list = {}
+  for _, key in ipairs(ns.FAMILY_ORDER) do
+    for _, kind in ipairs(ns.FAMILIES[key].types) do
+      if kind == typeKey then list[#list + 1] = key end
+    end
+  end
+  return list
+end
+
+function ns.FamiliesAt(loc, typeKey)
+  local list = {}
+  for _, key in ipairs(typeKey and ns.FamiliesOfType(typeKey) or ns.FAMILY_ORDER) do
+    if ns.FamilyHere(key, loc) then list[#list + 1] = key end
+  end
+  return list
+end
+
+function ns.FamiliesHere(itemID, loc)
+  local here = {}
+  loc = loc or ns.Location()
+  for _, key in ipairs(ns.FamiliesOf(itemID) or {}) do
+    if ns.FamilyHere(key, loc) then here[#here + 1] = key end
+  end
+  return here
+end
+
 function ns.MonsterShare(itemID, loc, only)
   loc = loc or ns.Location()
   local best
@@ -238,7 +288,7 @@ end
 
 function ns.CreatureNames(list)
   local names = {}
-  for _, key in ipairs(list) do names[#names + 1] = ns.CREATURES[key].name end
+  for _, key in ipairs(list) do names[#names + 1] = (ns.CREATURES[key] or ns.FAMILIES[key]).name end
   return table.concat(names, ", ")
 end
 

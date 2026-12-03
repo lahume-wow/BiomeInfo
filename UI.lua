@@ -9,7 +9,7 @@ local BACKDROP = {
   insets = { left = 4, right = 4, top = 4, bottom = 4 },
 }
 local MAX_ICONS = 6
-local SECTIONS = { "TERRAIN", "ZONE", "WATER", "MOUNT", "MONSTER" }
+local SECTIONS = { "TERRAIN", "ZONE", "WATER", "MOUNT", "MONSTER", "FAMILY" }
 local BUTTON = 20
 local MIN_WIDTH = 120
 local MAX_WIDTH, MAX_HEIGHT = 600, 800
@@ -217,6 +217,21 @@ function ns.SectionItems(loc)
     if shares[id] == nil then shares[id] = ns.MonsterShare(id, view, monsterFilter or visible) or false end
     return shares[id]
   end
+  local families, listedTypes = {}, {}
+  for _, key in ipairs(ns.FamiliesAt(loc, monsterFilter)) do families[key] = true end
+  for _, key in ipairs(loc.monsters or {}) do
+    if not monsterFilter or key == monsterFilter then listedTypes[#listedTypes + 1] = key end
+  end
+  local function AgainstFamily(id)
+    if not ns.FAMILY_ITEMS[id] then return false end
+    for _, key in ipairs(ns.FamiliesOf(id)) do
+      if families[key] then return true end
+    end
+    for _, key in ipairs(listedTypes) do
+      if ns.InList(key, id) then return true end
+    end
+    return false
+  end
   local function Located(id, zone)
     local item = ns.Item(id)
     return item ~= nil and (item.zones ~= nil) == zone and ns.ActiveFor(id, loc) == true
@@ -243,6 +258,7 @@ function ns.SectionItems(loc)
       if (a.equipped ~= nil) ~= (b.equipped ~= nil) then return a.equipped ~= nil end
       return a.name < b.name
     end) or {},
+    FAMILY = ns.db.showFamilyItems and Pick(AgainstFamily) or {},
   }
   for key, items in pairs(sections) do
     for _, item in ipairs(items) do item.auto = ns.AutoListed(key, item.id, loc) end
@@ -343,6 +359,8 @@ local function MonsterTooltip(icon)
   elseif level then
     GameTooltip:AddLine(L.PRESENCE_SHARE:format(PRESENCE[level], share or 0), 1, 0.82, 0)
   end
+  local families = icon.key and ns.FamiliesAt(ns.Location(), icon.key) or {}
+  if #families > 0 then GameTooltip:AddLine(L.FAMILIES_HERE:format(ns.CreatureNames(families)), 1, 1, 1, true) end
   GameTooltip:AddLine(monsterFilter == icon.key and L.MONSTER_FILTER_OFF or L.MONSTER_FILTER_ON, 0.6, 0.6, 0.6)
   GameTooltip:Show()
 end
@@ -662,6 +680,7 @@ local function Create()
   list = CreateFrame("Frame", nil, frame)
   local titles = {
     TERRAIN = L.TERRAIN_ITEMS, ZONE = L.CAT_ZONE, WATER = L.CAT_WATER, MOUNT = L.CAT_MOUNT, MONSTER = L.MONSTER_ITEMS,
+    FAMILY = L.FAMILY_ITEMS,
   }
   list.sections = {}
   for _, key in ipairs(SECTIONS) do
@@ -823,7 +842,7 @@ local function ListLayout(width, count)
   return math.max(1, math.floor((width - 16 + 4) / step)), step, false, cell
 end
 
-local HELD = { MONSTER = "MONSTER", WATER = "WATER", MOUNT = "MOUNT" }
+local HELD = { MONSTER = "MONSTER", FAMILY = "MONSTER", WATER = "WATER", MOUNT = "MOUNT" }
 
 local function Fill(pool, items, width, top, kind)
   local _, small, rowHeight, cell = Sizes()
@@ -887,9 +906,10 @@ local function RefreshList(width)
   for _, key in ipairs(SECTIONS) do
     local section, found = list.sections[key], items[key]
     local shown = #found > 0
-    if key == "MONSTER" then
+    if key == "MONSTER" or key == "FAMILY" then
+      local title = key == "MONSTER" and L.MONSTER_ITEMS or L.FAMILY_ITEMS
       local filter = monsterFilter and ns.CREATURES[monsterFilter].name
-      section.label:SetText(filter and L.MONSTER_ITEMS .. " - " .. filter or L.MONSTER_ITEMS)
+      section.label:SetText(filter and title .. " - " .. filter or title)
     end
     y = PlaceTitle(section.label, section.rule, (shown and any) and y - 6 or y, shown)
     y = Fill(section.rows, found, width, y, HELD[key])

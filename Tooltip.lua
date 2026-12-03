@@ -10,10 +10,13 @@ function ns.TooltipLine(itemID)
 end
 
 function ns.MonsterLine(itemID)
-  local types = ns.MonsterTypesOf(itemID)
-  if not types then return nil end
-  local color = #ns.StrongHere(itemID) > 0 and "|cff40c040" or "|cff808080"
-  return color .. L.STRONG_AGAINST:format(ns.CreatureNames(types)) .. "|r"
+  local types, families = ns.MonsterTypesOf(itemID), ns.FamiliesOf(itemID)
+  if not types and not families then return nil end
+  local against = {}
+  for _, key in ipairs(types or {}) do against[#against + 1] = key end
+  for _, key in ipairs(families or {}) do against[#against + 1] = key end
+  local here = #ns.StrongHere(itemID) > 0 or #ns.FamiliesHere(itemID) > 0
+  return (here and "|cff40c040" or "|cff808080") .. L.STRONG_AGAINST:format(ns.CreatureNames(against)) .. "|r"
 end
 
 local function AddLine(tooltip, itemID)

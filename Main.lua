@@ -13,6 +13,7 @@ ns.DEFAULTS.showMonsterTypes = true
 ns.DEFAULTS.showPresence = true
 ns.DEFAULTS.topMonsterTypes = false
 ns.DEFAULTS.showMonsterItems = true
+ns.DEFAULTS.showFamilyItems = true
 ns.DEFAULTS.minimapButton = true
 ns.DEFAULTS.minimapAngle = 225
 ns.DEFAULTS.locked = false
@@ -45,6 +46,7 @@ ns.DEFAULTS.bannerPos = { "TOPRIGHT", "TOPRIGHT", -230, -12 }
 ns.DEFAULTS.sets = {}
 for _, key in ipairs(ns.BIOME_ORDER) do ns.DEFAULTS.sets[key] = {} end
 for _, key in ipairs(ns.CREATURE_ORDER) do ns.DEFAULTS.sets[key] = {} end
+for _, key in ipairs(ns.FAMILY_ORDER) do ns.DEFAULTS.sets[key] = {} end
 ns.DEFAULTS.autoEnemy = false
 
 ns.Migrate(function(db)
@@ -71,6 +73,18 @@ ns.Migrate(function(db)
           for _, entry in ipairs(db[field]) do listed = listed or entry == id end
           if not listed then table.insert(db[field], id) end
         end
+      end
+    end
+  end
+end)
+
+ns.Migrate(function(db)
+  if type(db.sets) ~= "table" then return end
+  for _, key in ipairs({ "ELEMENTAL", "GIANT" }) do
+    local list = db.sets[key]
+    if type(list) == "table" then
+      for i = #list, 1, -1 do
+        if ns.FAMILY_ITEMS[list[i]] and not ns.MONSTER_ITEMS[list[i]] then table.remove(list, i) end
       end
     end
   end

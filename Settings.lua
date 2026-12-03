@@ -24,7 +24,8 @@ local AUTO = {
 local category = "TERRAIN"
 local selected = ns.BIOME_ORDER[1]
 local enemy = ns.CREATURE_ORDER[1]
-local grid
+local family = ns.FamiliesOfType(enemy)[1]
+local grid, familyGrid
 
 local function Root()
   return ns.GetOptionsFrame()
@@ -37,7 +38,7 @@ local function CurrentKey()
 end
 
 local function SetName(key)
-  return (ns.BIOMES[key] or ns.CREATURES[key]).name
+  return (ns.BIOMES[key] or ns.CREATURES[key] or ns.FAMILIES[key]).name
 end
 
 local function SetIcon(key)
@@ -286,7 +287,7 @@ local function CellTooltip(cell)
   GameTooltip:Show()
 end
 
-local function BuildGrid(parent, y, x)
+local function BuildGrid(parent, y, x, keyOf, noneText)
   local g = { cells = {}, offset = 0 }
   local box = CreateFrame("Frame", nil, parent)
   box:SetPoint("TOPLEFT", x + LEFT - 4, y)
@@ -307,7 +308,7 @@ local function BuildGrid(parent, y, x)
     cell.rank:SetPoint("BOTTOMRIGHT", -2, 2)
     cell:SetScript("OnClick", function(self)
       if self.id == nil then return end
-      ns.ToggleSetEntry(CurrentKey(), self.id)
+      ns.ToggleSetEntry(keyOf(), self.id)
       ns.RefreshOptions()
       ns.RefreshUI()
     end)
@@ -317,7 +318,7 @@ local function BuildGrid(parent, y, x)
   end
 
   function g.Refresh()
-    local key = CurrentKey()
+    local key = keyOf()
     local candidates = ns.SetCandidates(key, ns.db.gridShowMissing)
     local lines = math.ceil(#candidates / PER_ROW)
     g.offset = math.max(0, math.min(g.offset, lines - GRID_ROWS))
@@ -338,11 +339,7 @@ local function BuildGrid(parent, y, x)
     end
     local text = ""
     if #candidates == 0 then
-      if ns.db.gridShowMissing or (category ~= "TERRAIN" and category ~= "ENEMY") then
-        text = L.GRID_EMPTY
-      else
-        text = category == "ENEMY" and L.GRID_NONE_ENEMY or L.GRID_NONE_OWNED
-      end
+      text = not ns.db.gridShowMissing and noneText() or L.GRID_EMPTY
     elseif lines > GRID_ROWS then
       text = L.SCROLL_HINT
     end
@@ -360,8 +357,71 @@ local function BuildGrid(parent, y, x)
     g.offset = math.max(0, g.offset - delta)
     g.Refresh()
   end)
-  Root().grid = g
   return g
+end
+
+local function GridNone()
+  if category == "TERRAIN" then return L.GRID_NONE_OWNED end
+  if category == "ENEMY" then return L.GRID_NONE_ENEMY end
+end
+
+local function BuildFamilies(parent, y, x)
+  local width = PER_ROW * (CELL + GAP) + 5
+  local title = parent:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+  title:SetPoint("TOPLEFT", x + LEFT + 2, y)
+  title:SetText(L.FAMILY_ITEMS)
+  local tabs = {}
+  for _, key in ipairs(ns.FAMILY_ORDER) do
+    local b = TextTab(parent, ns.FAMILIES[key].name)
+    b.key = key
+    b:SetScript("OnClick", function()
+      family = key
+      familyGrid.offset = 0
+      ns.RefreshOptions()
+    end)
+    tabs[#tabs + 1] = b
+  end
+  familyGrid = BuildGrid(parent, y, x, function() return family end, function() return L.GRID_NONE_FAMILY end)
+  local root = Root()
+  root.familyTitle, root.familyTabs, root.familyGrid = title, tabs, familyGrid
+
+  return function()
+    local keys = category == "ENEMY" and ns.FamiliesOfType(enemy) or {}
+    local listed = {}
+    for _, key in ipairs(keys) do listed[key] = true end
+    if #keys > 0 and not listed[family] then
+      family = keys[1]
+      familyGrid.offset = 0
+    end
+    title:SetShown(#keys > 0)
+    local tabX, tabY = 0, -18
+    for _, b in ipairs(tabs) do
+      b:SetShown(listed[b.key] == true)
+      if listed[b.key] then
+        local tabWidth = b:GetWidth()
+        if tabX > 0 and tabX + tabWidth > width then tabX, tabY = 0, tabY - 24 end
+        b:ClearAllPoints()
+        b:SetPoint("TOPLEFT", title, "TOPLEFT", tabX - 6, tabY)
+        tabX = tabX + tabWidth + 4
+        local current = b.key == family
+        b.line:SetShown(current)
+        if current then
+          b.text:SetTextColor(1, 1, 1)
+        else
+          b.text:SetTextColor(1, 0.82, 0)
+        end
+      end
+    end
+    if #keys == 0 then
+      familyGrid.box:Hide()
+      familyGrid.counter:SetText("")
+      return 0
+    end
+    local top = tabY - 28
+    familyGrid.box:ClearAllPoints()
+    familyGrid.box:SetPoint("TOPLEFT", title, "TOPLEFT", -6, top)
+    return -top + familyGrid.Refresh()
+  end
 end
 
 local KEEP_SLOTS = { { "TRINKET", 13 }, { "TRINKET", 14 }, { "RING", 11 }, { "RING", 12 } }
@@ -449,6 +509,7 @@ ns.DefineOptions(function(o)
   o:Checkbox("showPresence", L.SHOW_PRESENCE, nil, sub)
   o:Checkbox("topMonsterTypes", L.TOP_MONSTER_TYPES, nil, sub)
   o:Checkbox("showMonsterItems", L.SHOW_MONSTER_ITEMS, nil, refresh)
+  o:Checkbox("showFamilyItems", L.SHOW_FAMILY_ITEMS, nil, refresh)
   o:Header(L.SECTION_REPORT)
   o:Checkbox("reportUnknown", L.REPORT_UNKNOWN, L.REPORT_UNKNOWN_TIP, {
     onChange = function(on) if on then ns.NoteUnknownPlace() end end,
@@ -457,7 +518,8 @@ ns.DefineOptions(function(o)
   o:Column()
   o:Header(L.SECTION_ITEMS)
   o:Checkbox("showItems", L.SHOW_ITEMS, nil, refresh)
-  o:Checkbox("showDefaultItems", L.SHOW_DEFAULT_ITEMS, nil, sub)  o:Checkbox("itemNames", L.ITEM_NAMES, nil, sub)
+  o:Checkbox("showDefaultItems", L.SHOW_DEFAULT_ITEMS, nil, sub)
+  o:Checkbox("itemNames", L.ITEM_NAMES, nil, sub)
   o:Checkbox("itemTooltip", L.ITEM_TOOLTIP_OPTION, nil, { indent = 20 })
   o:Dropdown("clickMode", L.CLICK_MODE, {
     { value = "BUTTONS", text = L.CLICK_BUTTONS },
@@ -488,9 +550,11 @@ ns.DefineOptions(function(o)
   o:Custom(46, BuildCategories)
   o:Custom(CELL + 60, BuildSelector)
   o:Custom(GRID_ROWS * (CELL + GAP) + 28, function(parent, y, x)
-    grid = BuildGrid(parent, y, x)
+    grid = BuildGrid(parent, y, x, CurrentKey, GridNone)
+    Root().grid = grid
     return grid.Refresh
   end)
+  o:Custom(0, BuildFamilies)
 
   o:Column()
   o:Header(L.SECTION_DEFAULT)

@@ -224,6 +224,9 @@ local function Wanted(id, loc)
   for _, key in ipairs(loc.monsters or {}) do
     if InList(ns.db.sets[key], id) then return true end
   end
+  for _, key in ipairs(ns.FamiliesAt(loc)) do
+    if InList(ns.db.sets[key], id) then return true end
+  end
   return false
 end
 
@@ -265,7 +268,7 @@ end
 local function Holds(id, kind, loc)
   if kind == "WATER" then return ns.InWater() and ns.StateFits(id, loc) end
   if kind == "MOUNT" then return ns.Mounted() and ns.StateFits(id, loc) end
-  return #ns.StrongHere(id, loc) > 0
+  return #ns.StrongHere(id, loc) > 0 or #ns.FamiliesHere(id, loc) > 0
 end
 
 local function Matches(entry, found)
@@ -449,6 +452,7 @@ function ns.EquipPlan(loc, manual)
     Assign(here)
   end
   if manual or ns.db.autoEnemy then
+    for _, key in ipairs(ns.FamiliesAt(loc)) do Assign(ns.db.sets[key]) end
     for _, key in ipairs(loc.monsters or {}) do Assign(ns.db.sets[key]) end
   end
   if manual or ns.db.autoTerrain then
@@ -513,10 +517,18 @@ function ns.SetCandidates(key, includeMissing)
     for id in pairs(key == "WATER" and ns.WATER_ITEMS or ns.MOUNT_ITEMS) do
       if includeMissing or ownedIDs[id] then Add(id) end
     end
-  elseif ns.CREATURES[key] then
-    for id in pairs(ns.MONSTER_ITEMS) do
+  elseif ns.CREATURES[key] or ns.FAMILIES[key] then
+    for id in pairs(ns.CREATURES[key] and ns.MONSTER_ITEMS or {}) do
       local against = false
       for _, kind in ipairs(ns.MonsterTypesOf(id)) do against = against or kind == key end
+      if against and (includeMissing or ownedIDs[id]) then Add(id) end
+    end
+    for id in pairs(ns.FAMILY_ITEMS) do
+      local against = false
+      for _, family in ipairs(ns.FamiliesOf(id)) do
+        if family == key then against = true end
+        for _, kind in ipairs(ns.FAMILIES[family].types) do against = against or kind == key end
+      end
       if against and (includeMissing or ownedIDs[id]) then Add(id) end
     end
   else
@@ -544,7 +556,8 @@ end
 local pending
 
 function ns.IsAddonItem(id)
-  return ns.Item(id) ~= nil or ns.StateItem(id) ~= nil or ns.MONSTER_ITEMS[id] ~= nil or Listed(id)
+  return ns.Item(id) ~= nil or ns.StateItem(id) ~= nil or ns.MONSTER_ITEMS[id] ~= nil or ns.FAMILY_ITEMS[id] ~= nil
+    or Listed(id)
 end
 
 local function NotePrevious(slot, current)
@@ -642,6 +655,9 @@ function ns.AutoListed(section, id, loc)
   end
   if section == "TERRAIN" then return ns.db.autoTerrain and Any(loc.list) or false end
   if section == "MONSTER" then return ns.db.autoEnemy and Any(ns.StrongHere(id, loc)) or false end
+  if section == "FAMILY" then
+    return ns.db.autoEnemy and (Any(ns.FamiliesHere(id, loc)) or Any(loc.monsters or {})) or false
+  end
   if section == "MOUNT" then return ns.MountAuto() and ns.InList(section, id) or false end
   local setting = ({ ZONE = "autoZone", WATER = "autoWater" })[section]
   return setting ~= nil and ns.db[setting] and ns.InList(section, id) or false
@@ -673,7 +689,8 @@ function ns.EquipSets(manual)
 end
 
 local function Signature(loc)
-  return table.concat(loc.list, ",") .. "|" .. table.concat(loc.monsters or {}, ",")
+  return table.concat(loc.list, ",") .. "|" .. table.concat(loc.monsters or {}, ",") .. "|"
+    .. table.concat(ns.FamiliesAt(loc), ",")
 end
 
 ns.OnPlaceChange(function(loc, previous)
