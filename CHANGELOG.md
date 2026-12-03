@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v1.3.3 - 2026-12-03
+
 - The "Default" section now follows what the window offers: for every slot where a biome, zone, water, mount or
   monster item can go, it shows your usual piece for that slot (both trinkets, or both rings). So you see at a
   glance what you wear, and it stays there after you put it back. No necklace offered, no necklace there; no ring
