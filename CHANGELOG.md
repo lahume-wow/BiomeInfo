@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v1.2.1 - 2026-12-03
+
 - BiomeInfo is now called Biome Ahead, with a new signpost logo, also shown in the addon list. Nothing else
   changes: same folder, same settings, same `/biome` command.
 
