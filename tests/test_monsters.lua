@@ -31,7 +31,7 @@ end
 tests["monstres: tous les types du lieu, du plus présent au moins présent"] = function()
   local env, ns = T.load()
   env.WoW.SetPlace("Duskwood", "Darkshire")
-  T.eq(Types(ns), "BEAST,UNDEAD,HUMANOID,DEMON,DRAGONKIN,ELEMENTAL,MECHANICAL")
+  T.eq(Types(ns), "BEAST,UNDEAD,HUMANOID,DEMON,DRAGONKIN,ELEMENTAL")
   local set = ns.Location().monsterSet
   T.eq(set.BEAST, 3)
   T.eq(set.UNDEAD, 3)
@@ -39,10 +39,13 @@ tests["monstres: tous les types du lieu, du plus présent au moins présent"] = 
   T.eq(set.DEMON, 1)
   T.eq(set.GIANT, nil)
   env.WoW.SetPlace("Elwynn Forest", "Goldshire")
-  T.eq(Types(ns), "HUMANOID,BEAST,UNDEAD,MECHANICAL,DRAGONKIN")
+  T.eq(Types(ns), "HUMANOID,BEAST")
+  ns.MONSTERS[12].DRAGONKIN = 0
+  env.WoW.SetPlace("Elwynn Forest", "Goldshire")
   T.eq(ns.Location().monsterSet.DRAGONKIN, 1, "seulement des rares ou des boss : un point")
+  ns.MONSTERS[12].DRAGONKIN = nil
   env.WoW.SetPlace("Winterspring", "Everlook")
-  T.eq(Types(ns), "BEAST,HUMANOID,DEMON,DRAGONKIN,GIANT,UNDEAD,ELEMENTAL", "la sous-zone prend les types de sa zone")
+  T.eq(Types(ns), "BEAST,HUMANOID,DEMON,DRAGONKIN,GIANT,UNDEAD", "la sous-zone prend les types de sa zone")
   T.eq(ns.Location().monsterSet.DEMON, 2)
   env.WoW.SetPlace("The Deadmines", nil, "The Deadmines", 36)
   T.eq(Types(ns), "HUMANOID,MECHANICAL,BEAST")
@@ -50,6 +53,19 @@ tests["monstres: tous les types du lieu, du plus présent au moins présent"] = 
   T.eq(Types(ns), "BEAST,ELEMENTAL,GIANT")
   env.WoW.SetPlace("Nowhere", "")
   T.eq(Types(ns), "")
+end
+
+tests["monstres: ni événement, ni invocation, ni type tenu par un seul rare"] = function()
+  local env, ns = T.load()
+  env.WoW.SetPlace("Moonglade", "")
+  T.eq(Types(ns), "HUMANOID,ELEMENTAL", "sans Omen de la Fête lunaire")
+  env.WoW.SetPlace("Badlands", "")
+  T.ok(not ns.Location().monsterSet.DEMON, "le Doomguard du rituel des joueurs ne compte pas")
+  for zone, shares in pairs(ns.MONSTERS) do
+    for key, share in pairs(shares) do
+      T.ok(share > 0, zone .. " " .. key .. " : pas de type tenu par un seul rare")
+    end
+  end
 end
 
 tests["monstres: les instances du Mont Rochenoire"] = function()
@@ -93,15 +109,18 @@ tests["fenêtre: rangée des types de monstres"] = function()
   local env, ns = T.load()
   env.WoW.SetPlace("Duskwood", "Darkshire")
   local h = ns.GetBanner()
-  T.eq(Icons(ns), "Beast,Undead,Humanoid,Demon,Dragonkin,Elemental,Mechanical")
+  T.eq(Icons(ns), "Beast,Undead,Humanoid,Demon,Dragonkin,Elemental")
   local icons = h.monsterIcons
   local undead = icons[2]
   T.eq(undead.tex:GetTexture(), ns.CREATURES.UNDEAD.icon)
   T.ok(undead._points.TOPLEFT[3] < h.icons[1]._points.TOPLEFT[3], "sous les icônes des biomes")
   T.eq(undead._points.TOPLEFT[2], icons[1]._points.TOPLEFT[2] + ns.db.iconSize + 4, "en ligne")
+  T.ok(not undead.text:IsShown())
+  env.WoW.SetPlace("Ashenvale", "")
+  T.eq(Icons(ns), "Beast,Humanoid,Demon,Elemental,Dragonkin,Undead,Mechanical")
   T.eq(icons[7]._points.TOPLEFT[2], icons[1]._points.TOPLEFT[2], "six par ligne, le septième passe à la ligne")
   T.eq(icons[7]._points.TOPLEFT[3], icons[1]._points.TOPLEFT[3] - (ns.db.iconSize + 4 + 5 + 2), "place pour les points")
-  T.ok(not undead.text:IsShown())
+  env.WoW.SetPlace("Duskwood", "Darkshire")
 
   local demon = icons[4]
   T.eq(demon.dots[1]:GetTexture(), ns.DOT_ICON)
@@ -130,11 +149,12 @@ end
 
 tests["fenêtre: infobulle d'un type présent seulement par des rares"] = function()
   local env, ns = T.load()
+  ns.MONSTERS[12].DRAGONKIN = 0
   env.WoW.SetPlace("Duskwood", "Darkshire")
   env.WoW.SetPlace("Elwynn Forest", "Goldshire")
   local icons = ns.GetBanner().monsterIcons
-  T.eq(icons[5].label, "Dragonkin")
-  icons[5]._scripts.OnEnter(icons[5])
+  T.eq(icons[3].label, "Dragonkin")
+  icons[3]._scripts.OnEnter(icons[3])
   T.eq(env.WoW.TooltipText(), "Dragonkin\nOnly rares and bosses\nClick: only items against this type")
   local frEnv, frNs = T.load("frFR")
   frEnv.WoW.SetPlace("Duskwood", "Darkshire")
@@ -337,7 +357,7 @@ tests["commande: /biome where donne les types de monstres"] = function()
   env.WoW.SetPlace("Duskwood", "Darkshire")
   env.WoW.ClearChat()
   env.WoW.Slash("/biome where")
-  T.contains(env.WoW.Chat(), "Monster types: Beast, Undead, Humanoid, Demon, Dragonkin, Elemental, Mechanical")
+  T.contains(env.WoW.Chat(), "Monster types: Beast, Undead, Humanoid, Demon, Dragonkin, Elemental")
   T.ok(not env.WoW.Chat():find("Around you", 1, true), "sans position : pas de ligne autour de vous")
 end
 
@@ -390,7 +410,7 @@ end
 
 tests["fenêtre: sans l'indice de présence"] = function()
   local env, ns = T.load("enUS", { showPresence = false })
-  env.WoW.SetPlace("Duskwood", "Darkshire")
+  env.WoW.SetPlace("Ashenvale", "")
   local icons = ns.GetBanner().monsterIcons
   T.eq(#ns.Location().monsters, 7, "tous les types restent")
   T.ok(icons[1]:IsShown() and not icons[1].dots[1]:IsShown(), "pas de points")
@@ -418,7 +438,7 @@ tests["fenêtre: seulement les 3 types les plus présents"] = function()
   T.eq(Icons(ns), "Beast,Undead,Humanoid")
   T.eq(ns.MonsterFilter(), nil, "le type filtré n'est plus affiché : plus de filtre")
   T.eq(Shown(section.rows), TIGERBANE .. " " .. SEAL, "rien contre les types cachés")
-  T.eq(#ns.Location().monsters, 7, "le lieu garde tous ses types")
+  T.eq(#ns.Location().monsters, 6, "le lieu garde tous ses types")
 
   env.WoW.SetPlace("The Deadmines", nil, "The Deadmines", 36)
   T.eq(Icons(ns), "Humanoid,Mechanical,Beast", "moins de 4 types : tous")

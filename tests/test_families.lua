@@ -104,7 +104,7 @@ tests["familles: section Familles de la fenêtre"] = function()
   T.ok(not families.label:IsShown())
   env.WoW.Click(h.monsterIcons[2])
 
-  env.WoW.SetPlace("Elwynn Forest", "Goldshire")
+  env.WoW.SetPlace("Westfall", "")
   T.eq(Shown(families.rows), "", "pas de dinosaures ici")
   T.eq(Shown(monsters.rows), TIGERBANE .. " " .. XCALIBOAR, "X'caliboar par son type, pas en double")
 
@@ -141,6 +141,22 @@ tests["familles: dans l'infobulle des panneaux, avec leur panneau"] = function()
   local beast = frNs.GetBanner().monsterIcons[1]
   beast._scripts.OnEnter(beast)
   T.contains(fr.WoW.TooltipText(), "|t Dinosaures\n")
+end
+
+tests["familles: l'invasion qiraji écartée, les silithides permanents gardés"] = function()
+  local env, ns = T.load()
+  local function Families(zone)
+    env.WoW.SetPlace(zone, "")
+    return "," .. table.concat(ns.FamiliesAt(ns.Location()), ",") .. ","
+  end
+  local barrens = Families("The Barrens")
+  T.ok(barrens:find(",SILITHID,", 1, true), "les silithides du Champ des Géants")
+  T.ok(not barrens:find(",QIRAJI,", 1, true), "les Qiraji ne viennent que de l'invasion")
+  local darkshore = Families("Darkshore")
+  T.ok(not darkshore:find(",QIRAJI,", 1, true) and not darkshore:find(",SILITHID,", 1, true))
+  local feralas = Families("Feralas")
+  T.ok(feralas:find(",SILITHID,", 1, true), "la ruche Zukk'ash")
+  T.ok(not feralas:find(",QIRAJI,", 1, true))
 end
 
 tests["familles: un clic sur un type montre ses familles sur la ligne du dessous"] = function()

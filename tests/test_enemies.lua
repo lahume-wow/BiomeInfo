@@ -70,7 +70,7 @@ tests["équipement: liste Ennemis, automatique si la case est cochée"] = functi
   local env3 = T.load("enUS", { autoEnemy = true, sets = { UNDEAD = { SEAL } } })
   env3.WoW.Give(SEAL)
   env3.WoW.SetPlace("Mulgore", "")
-  env3.WoW.SetPlace("Elwynn Forest", "Goldshire")
+  env3.WoW.SetPlace("Ashenvale", "")
   T.eq(env3.WoW.equipped[13], SEAL, "un type peu présent suffit")
 end
 

@@ -33,24 +33,24 @@ end
 tests["autour de vous: les types près du joueur"] = function()
   local env, ns = T.load()
   Azshara(env, 0.05, 0.45)
-  T.eq(table.concat(ns.Location().monsters, ","), "HUMANOID,GIANT,BEAST,DEMON,ELEMENTAL,DRAGONKIN,UNDEAD",
+  T.eq(table.concat(ns.Location().monsters, ","), "HUMANOID,GIANT,BEAST,DEMON,DRAGONKIN,UNDEAD",
     "le lieu garde les parts de toute la zone")
   local view = ns.MonsterView()
   T.ok(view.nearby)
-  T.eq(table.concat(view.monsters, ","), "BEAST,GIANT,HUMANOID,DEMON,ELEMENTAL,DRAGONKIN,UNDEAD")
+  T.eq(table.concat(view.monsters, ","), "BEAST,GIANT,HUMANOID,DEMON,DRAGONKIN,UNDEAD")
   T.eq(view.monsterShares.BEAST, 92)
   T.eq(view.monsterSet.BEAST, 3)
   T.eq(view.monsterSet.GIANT, 1)
   T.eq(view.monsterSet.HUMANOID, 0)
 
-  T.eq(Icons(ns), "Beast,Giant,Humanoid,Demon,Elemental,Dragonkin,Undead")
+  T.eq(Icons(ns), "Beast,Giant,Humanoid,Demon,Dragonkin,Undead")
   local icons = ns.GetBanner().monsterIcons
   icons[1]._scripts.OnEnter(icons[1])
   local function Line(key) return "|T" .. ns.FAMILIES[key].icon .. ":14:14|t " .. ns.FAMILIES[key].name end
-  T.eq(env.WoW.TooltipText(), "Beast\nAround you: Very common (92%)\nWhole zone: 13%\n" .. Line("AQUATIC")
+  T.eq(env.WoW.TooltipText(), "Beast\nAround you: Very common (92%)\nWhole zone: 14%\n" .. Line("AQUATIC")
     .. "\nClick: only items against this type")
   icons[3]._scripts.OnEnter(icons[3])
-  T.eq(env.WoW.TooltipText(), "Humanoid\nNone around you\nWhole zone: 49%\n" .. Line("AQUATIC") .. "\n" .. Line("NAGA")
+  T.eq(env.WoW.TooltipText(), "Humanoid\nNone around you\nWhole zone: 52%\n" .. Line("AQUATIC") .. "\n" .. Line("NAGA")
     .. "\n" .. Line("FURBOLG") .. "\nClick: only items against this type")
   T.ok(icons[3].tex._desaturated, "absent autour : grisé")
   T.eq(icons[3]:GetAlpha(), 0.4)
@@ -67,7 +67,7 @@ tests["autour de vous: les types près du joueur"] = function()
   Azshara(fr, 0.05, 0.45)
   local beast = frNs.GetBanner().monsterIcons[1]
   beast._scripts.OnEnter(beast)
-  T.contains(fr.WoW.TooltipText(), "Autour de vous : Très présent (92 %)\nToute la zone : 13 %")
+  T.contains(fr.WoW.TooltipText(), "Autour de vous : Très présent (92 %)\nToute la zone : 14 %")
 end
 
 tests["autour de vous: suit le joueur"] = function()
@@ -80,9 +80,9 @@ tests["autour de vous: suit le joueur"] = function()
   T.eq(Shown(section.rows), BLISTERPAW .. " " .. TIGERBANE .. " " .. SEAL, "triés par présence autour")
 
   env.WoW.position = { 0.65, 0.55 }
-  T.eq(Icons(ns), "Beast,Giant,Humanoid,Demon,Elemental,Dragonkin,Undead", "pas encore vu")
+  T.eq(Icons(ns), "Beast,Giant,Humanoid,Demon,Dragonkin,Undead", "pas encore vu")
   env.WoW.Tick(1)
-  T.eq(Icons(ns), "Giant,Humanoid,Beast,Demon,Elemental,Dragonkin,Undead", "la fenêtre suit le déplacement")
+  T.eq(Icons(ns), "Giant,Humanoid,Beast,Demon,Dragonkin,Undead", "la fenêtre suit le déplacement")
   T.eq(ns.MonsterView().monsterShares.GIANT, 82)
   T.eq(Shown(section.rows), BLISTERPAW .. " " .. SEAL .. " " .. TIGERBANE)
 
@@ -95,7 +95,7 @@ tests["autour de vous: l'équipement suit toute la zone"] = function()
   Azshara(env, 0.05, 0.45)
   T.eq(ns.Location().monsterSet.HUMANOID, 3)
   T.eq(table.concat(ns.StrongHere(BLISTERPAW), ","), "BEAST,HUMANOID")
-  T.eq(ns.MonsterShare(BLISTERPAW), 49, "parts de la zone hors de la fenêtre")
+  T.eq(ns.MonsterShare(BLISTERPAW), 52, "parts de la zone hors de la fenêtre")
 end
 
 tests["autour de vous: toute la zone sans position, hors de la carte ou sans grille"] = function()
@@ -104,10 +104,10 @@ tests["autour de vous: toute la zone sans position, hors de la carte ou sans gri
   env.WoW.position = nil
   T.eq(ns.MonsterView(), ns.Location(), "sans position")
   env.WoW.Tick(1)
-  T.eq(Icons(ns), "Humanoid,Giant,Beast,Demon,Elemental,Dragonkin,Undead")
+  T.eq(Icons(ns), "Humanoid,Giant,Beast,Demon,Dragonkin,Undead")
   local icons = ns.GetBanner().monsterIcons
   icons[3]._scripts.OnEnter(icons[3])
-  T.eq(env.WoW.TooltipText(), "Beast\nCommon (13%)\n|T" .. ns.FAMILIES.AQUATIC.icon .. ":14:14|t Aquatic creatures\n"
+  T.eq(env.WoW.TooltipText(), "Beast\nCommon (14%)\n|T" .. ns.FAMILIES.AQUATIC.icon .. ":14:14|t Aquatic creatures\n"
     .. "Click: only items against this type")
 
   env.WoW.position = { 1.4, 0.5 }
@@ -156,7 +156,7 @@ tests["autour de vous: /biome where"] = function()
   env.WoW.ClearChat()
   env.WoW.Slash("/biome where")
   local chat = env.WoW.Chat()
-  T.contains(chat, "Monster types: Humanoid, Giant, Beast, Demon, Elemental, Dragonkin, Undead")
+  T.contains(chat, "Monster types: Humanoid, Giant, Beast, Demon, Dragonkin, Undead")
   T.contains(chat, "Around you: Beast, Giant")
 end
 
