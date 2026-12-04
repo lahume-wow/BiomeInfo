@@ -119,6 +119,8 @@ WoW.items = {
   [9996] = { name = "Plain Charm", quality = 2, icon = 112, equipLoc = "INVTYPE_TRINKET" },
   [9995] = { name = "Plain Band", quality = 2, icon = 113, equipLoc = "INVTYPE_FINGER" },
   [9994] = { name = "Plain Sword", quality = 2, icon = 114, equipLoc = "INVTYPE_WEAPON" },
+  [9993] = { name = "Odd Trinket", quality = 2, icon = 128, equipLoc = "INVTYPE_TRINKET" },
+  [9992] = { name = "Odd Ring", quality = 2, icon = 129, equipLoc = "INVTYPE_FINGER" },
   [11122] = { name = "Carrot on a Stick", quality = 2, icon = 115, equipLoc = "INVTYPE_TRINKET" },
   [274648] = { name = "The Desert Rose", quality = 3, icon = 116, equipLoc = "INVTYPE_TRINKET" },
   [13209] = { name = "Seal of the Dawn", quality = 3, icon = 117, equipLoc = "INVTYPE_TRINKET" },

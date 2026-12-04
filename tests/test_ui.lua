@@ -612,6 +612,39 @@ tests["liste: section Par défaut avec l'ensemble de la spécialisation"] = func
   T.ok(f.rows[1]:IsShown(), "les objets du biome restent")
 end
 
+tests["liste: Par défaut, bijoux et bagues toujours ceux de l'ensemble"] = function()
+  local env, ns = Load("enUS", { autoEquip = false, characters = { [CHAR] = { specs = { { set = "Daily" } } } } })
+  AddSets(env)
+  env.WoW.Give(9993, 13)
+  env.WoW.Give(9992, 11)
+  env.WoW.Give(9999)
+  env.WoW.Give(9996)
+  env.WoW.Give(9998)
+  env.WoW.Give(9995)
+  env.WoW.Give(19120)
+  env.WoW.Give(287043)
+  env.WoW.Fire("BAG_UPDATE_DELAYED")
+  local f = ns.GetItemsFrame()
+  local function Shown()
+    local ids = {}
+    for _, row in ipairs(f.defaultRows) do
+      if row:IsShown() then ids[#ids + 1] = row.item.id end
+    end
+    return table.concat(ids, " ")
+  end
+  T.eq(Shown(), "9999 9996 9998 9995", "un bijou et une bague portés à la main ne remplacent pas ceux de l'ensemble")
+  local trinket
+  for _, row in ipairs(f.rows) do
+    if row.item and row.item.id == 19120 then trinket = row end
+  end
+  env.WoW.Click(trinket, "LeftButton")
+  T.eq(env.WoW.equipped[13], 19120)
+  T.eq(ns.Character().previous[13], 9993, "la pièce d'avant est bien notée")
+  T.eq(Shown(), "9999 9996 9998 9995", "mais la section montre toujours l'ensemble")
+  env.WoW.Click(f.defaultRows[1], "LeftButton")
+  T.eq(env.WoW.equipped[13], 9999, "un clic remet le bijou de l'ensemble")
+end
+
 tests["liste: Par défaut, seulement ce qui est remplaçable, même sans ensemble"] = function()
   local env, ns = Load("enUS", { clickMode = "BUTTONS", autoEquip = false })
   env.WoW.Give(9999, 13)

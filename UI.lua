@@ -285,7 +285,8 @@ function ns.DefaultItems(offered)
     local worn = ns.WornItem(slot)
     local addonWorn = worn ~= nil and ns.IsAddonItem(worn)
     if wanted[slot] or addonWorn then
-      local id = not addonWorn and worn or nil
+      local id = gear and SLOT_ORDER[slot] and gear[slot]
+      if not id then id = not addonWorn and worn or nil end
       if not id then id = (char.previous or {})[slot] or (char.before or {})[slot] or (gear and gear[slot]) end
       if id and not (addonWorn and id == worn) and not skip[id] and not order[id] then
         order[id] = SLOT_ORDER[slot] or 10 + slot
