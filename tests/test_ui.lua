@@ -182,8 +182,7 @@ tests["bandeau: bouton d'équipement automatique à côté du rouage"] = functio
   T.eq(b.auto._point[2], b.gear, "à gauche du rouage")
   T.eq(b.auto.tex:GetTexture(), ns.AUTO_EQUIP_ICON)
   T.eq(ns.db.autoEquip, false)
-  T.ok(b.auto.tex:IsDesaturated(), "désactivé : grisé")
-  T.ok(b.auto:GetAlpha() < 1)
+  T.ok(b.auto:GetAlpha() < 1, "en pause : estompé")
   b.auto:GetScript("OnEnter")(b.auto)
   local tip = "Pauses or resumes all automatic equipment: Terrains, Enemies, Zone, Water, Mount."
   T.eq(env.WoW.TooltipText(), "Automatic equipment\nPaused\n" .. tip)
@@ -193,13 +192,26 @@ tests["bandeau: bouton d'équipement automatique à côté du rouage"] = functio
   env.WoW.Click(b.auto)
   T.eq(ns.db.autoEquip, true)
   T.ok(not ns.GetOptionsFrame().paused:IsShown(), "les options suivent le bouton")
-  T.ok(not b.auto.tex:IsDesaturated())
   T.eq(b.auto:GetAlpha(), 1)
   T.eq(env.WoW.equipped[13], 19120, "l'activation équipe la liste du biome")
   T.eq(env.WoW.TooltipText(), "Automatic equipment\nOn\n" .. tip)
   env.WoW.Click(b.auto)
   T.eq(ns.db.autoEquip, false)
-  T.ok(b.auto.tex:IsDesaturated())
+  T.ok(b.auto:GetAlpha() < 1)
+end
+
+tests["bandeau: les trois boutons du haut dans le même gris"] = function()
+  local env, ns = Load()
+  local b = ns.GetBanner()
+  for _, button in ipairs({ b.list, b.auto, b.gear }) do
+    T.ok(button.tex:IsDesaturated())
+    T.eq(button.tex._vertex[1], 0.6, "gris moyen")
+    button._scripts.OnEnter(button)
+    T.eq(button.tex._vertex[1], 0.9, "plus clair au survol")
+    button._scripts.OnLeave(button)
+    T.eq(button.tex._vertex[1], 0.6)
+  end
+  T.eq(ns.GetFrame().lock.tex._vertex[1], 0.6, "le cadenas aussi")
 end
 
 tests["bandeau: noms des biomes, une ligne par biome"] = function()
@@ -591,7 +603,7 @@ end
 tests["fenêtre: le rouage ouvre les options"] = function()
   local env, ns = Load()
   local gear = ns.GetBanner().gear
-  T.eq(gear._normalTexture, ns.GEAR_ICON, "le rouage de l'addon")
+  T.eq(gear.tex:GetTexture(), ns.GEAR_ICON, "le rouage de l'addon")
   gear._scripts.OnEnter(gear)
   T.eq(env.WoW.TooltipText(), ns.title .. "\nClick to open the options.")
   env.WoW.Click(gear)

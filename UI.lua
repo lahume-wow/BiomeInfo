@@ -407,6 +407,31 @@ local function RightMargin(top)
   return 8
 end
 
+local GRAY, GRAY_HOVER = 0.6, 0.9
+
+local function GrayTexture(texture, level)
+  texture:SetDesaturated(true)
+  texture:SetVertexColor(level or GRAY, level or GRAY, level or GRAY)
+end
+
+local function GrayButton(parent, texture, tip)
+  local b = CreateFrame("Button", nil, parent)
+  b:SetSize(BUTTON, BUTTON)
+  b.tex = b:CreateTexture(nil, "ARTWORK")
+  b.tex:SetAllPoints()
+  b.tex:SetTexture(texture)
+  GrayTexture(b.tex)
+  b:SetScript("OnEnter", function(self)
+    GrayTexture(self.tex, GRAY_HOVER)
+    tip(self)
+  end)
+  b:SetScript("OnLeave", function(self)
+    GrayTexture(self.tex)
+    GameTooltip:Hide()
+  end)
+  return b
+end
+
 local function CreateHeader()
   local h = CreateFrame("Button", nil, frame)
   h:SetPoint("TOPLEFT")
@@ -489,51 +514,34 @@ local function CreateHeader()
     h.familyIcons[i] = icon
   end
 
-  h.gear = CreateFrame("Button", nil, h)
-  h.gear:SetSize(BUTTON, BUTTON)
-  h.gear:SetPoint("TOPRIGHT", -5, -5)
-  h.gear:SetNormalTexture(ns.GEAR_ICON)
-  h.gear:SetHighlightTexture(ns.GEAR_ICON, "ADD")
-  h.gear:SetScript("OnClick", function() ns.ToggleOptions() end)
-  h.gear:SetScript("OnEnter", function(self)
+  h.gear = GrayButton(h, ns.GEAR_ICON, function(self)
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
     GameTooltip:SetText(ns.title, 1, 1, 1)
     GameTooltip:AddLine(L.OPTIONS_TIP, 0.6, 0.6, 0.6, true)
     GameTooltip:Show()
   end)
-  h.gear:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  h.gear:SetPoint("TOPRIGHT", -5, -5)
+  h.gear:SetScript("OnClick", function() ns.ToggleOptions() end)
 
-  h.auto = CreateFrame("Button", nil, h)
-  h.auto:SetSize(BUTTON, BUTTON)
+  h.auto = GrayButton(h, ns.AUTO_EQUIP_ICON, AutoTooltip)
   h.auto:SetPoint("TOPRIGHT", h.gear, "TOPLEFT", -3, 0)
-  h.auto.tex = h.auto:CreateTexture(nil, "ARTWORK")
-  h.auto.tex:SetAllPoints()
-  h.auto.tex:SetTexture(ns.AUTO_EQUIP_ICON)
-  h.auto:SetHighlightTexture(ns.AUTO_EQUIP_ICON, "ADD")
   h.auto:SetScript("OnClick", function(self)
     ns.SetAutoEquip(not ns.db.autoEquip)
     AutoTooltip(self)
   end)
-  h.auto:SetScript("OnEnter", AutoTooltip)
-  h.auto:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
-  h.list = CreateFrame("Button", nil, h)
-  h.list:SetSize(BUTTON, BUTTON)
-  h.list:SetPoint("TOPRIGHT", h.auto, "TOPLEFT", -3, 0)
-  h.list.tex = h.list:CreateTexture(nil, "ARTWORK")
-  h.list.tex:SetAllPoints()
   local function ListTooltip(self)
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
     GameTooltip:SetText(L.SECTION_ITEMS, 1, 1, 1)
     GameTooltip:AddLine(ns.db.showItems and L.HIDE_ITEMS_TIP or L.SHOW_ITEMS_TIP, 0.6, 0.6, 0.6, true)
     GameTooltip:Show()
   end
+  h.list = GrayButton(h, ns.COLLAPSE_ICON, ListTooltip)
+  h.list:SetPoint("TOPRIGHT", h.auto, "TOPLEFT", -3, 0)
   h.list:SetScript("OnClick", function(self)
     ToggleList()
     ListTooltip(self)
   end)
-  h.list:SetScript("OnEnter", ListTooltip)
-  h.list:SetScript("OnLeave", function() GameTooltip:Hide() end)
   return h
 end
 
@@ -706,8 +714,7 @@ local function CreateLock()
   b:SetFrameLevel(frame:GetFrameLevel() + 5)
   b.tex = b:CreateTexture(nil, "ARTWORK")
   b.tex:SetAllPoints()
-  b.tex:SetDesaturated(true)
-  b.tex:SetVertexColor(0.8, 0.8, 0.8)
+  GrayTexture(b.tex)
   b:Hide()
   b:SetScript("OnClick", function(self)
     ns.db.locked = not ns.db.locked
@@ -949,7 +956,6 @@ local function RefreshHeader(width)
   header.list.tex:SetTexture(ns.db.showItems and ns.COLLAPSE_ICON or ns.EXPAND_ICON)
 
   local on = ns.db.autoEquip
-  header.auto.tex:SetDesaturated(not on)
   header.auto:SetAlpha(on and 1 or 0.45)
 
   local height = math.max(-y + 3, BUTTON + 10)

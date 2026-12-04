@@ -18,6 +18,8 @@
 - A chevron at the top of the window folds or unfolds the items. Clicking the top of the window or a biome sign no
   longer does it.
 - The options button of the window is a simpler gear, with a tooltip.
+- The three buttons at the top of the window share the same medium gray, a little lighter on hover. When automatic
+  equipment is paused, its button is dimmed.
 - In the options, "Show the Monsters section" and "Show the Families section" moved under Items.
 
 ## v1.3.8 - 2026-12-04
