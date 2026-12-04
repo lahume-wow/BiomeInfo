@@ -620,8 +620,6 @@ ns.DefineOptions(function(o)
   o:Checkbox("showMonsterTypes", L.SHOW_MONSTER_TYPES, nil, refresh)
   o:Checkbox("showPresence", L.SHOW_PRESENCE, nil, sub)
   o:Checkbox("topMonsterTypes", L.TOP_MONSTER_TYPES, nil, sub)
-  o:Checkbox("showMonsterItems", L.SHOW_MONSTER_ITEMS, nil, refresh)
-  o:Checkbox("showFamilyItems", L.SHOW_FAMILY_ITEMS, nil, refresh)
   o:Header(L.SECTION_REPORT)
   o:Checkbox("reportUnknown", L.REPORT_UNKNOWN, L.REPORT_UNKNOWN_TIP, {
     onChange = function(on) if on then ns.NoteUnknownPlace() end end,
@@ -635,6 +633,8 @@ ns.DefineOptions(function(o)
     { value = "DETAILED", text = L.MODE_DETAILED },
   }, refresh)
   o:Checkbox("showItems", L.SHOW_ITEMS, nil, refresh)
+  o:Checkbox("showMonsterItems", L.SHOW_MONSTER_ITEMS, nil, sub)
+  o:Checkbox("showFamilyItems", L.SHOW_FAMILY_ITEMS, nil, sub)
   o:Checkbox("showDefaultItems", L.SHOW_DEFAULT_ITEMS, nil, sub)
   o:Checkbox("itemTooltip", L.ITEM_TOOLTIP_OPTION, nil, { indent = 20 })
   o:Dropdown("clickMode", L.CLICK_MODE, {

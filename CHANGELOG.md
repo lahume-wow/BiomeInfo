@@ -13,6 +13,12 @@
 - The tooltip of a monster type lists the families around you one per line, each with its sign. Click a type and
   its families show up on the line below, as signs of the same size.
 - Fix: trolls are no longer a family around you in Darkshore, where the only trolls are allies of the Horde.
+- A gray padlock next to the resize grip locks or unlocks the window in one click. It only shows when the mouse is
+  over the window.
+- A chevron at the top of the window folds or unfolds the items. Clicking the top of the window or a biome sign no
+  longer does it.
+- The options button of the window is a simpler gear, with a tooltip.
+- In the options, "Show the Monsters section" and "Show the Families section" moved under Items.
 
 ## v1.3.8 - 2026-12-04
 

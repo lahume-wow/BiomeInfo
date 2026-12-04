@@ -380,7 +380,7 @@ tests["options: onglet Fenêtre rangé par thème"] = function()
     "Général, Lieu, Monstres, Signalements dans la colonne de gauche")
   T.ok(OptionCheck(ns, "showItems")._point[2] > OptionCheck(ns, "showBiome")._point[2], "Objets à droite")
   local below = OptionCheck(ns, "showItems")._point[3]
-  for _, key in ipairs({ "showDefaultItems", "itemTooltip" }) do
+  for _, key in ipairs({ "showMonsterItems", "showFamilyItems", "showDefaultItems", "itemTooltip" }) do
     local cb = OptionCheck(ns, key)
     T.eq(cb._point[2], OptionCheck(ns, "showItems")._point[2] + 20, key .. " sous la liste des objets")
     T.ok(cb._point[3] < below, key .. " dans l'ordre")

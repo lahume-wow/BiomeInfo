@@ -47,7 +47,7 @@ local EMPTY_SLOT = {
   [14] = "Interface\\PaperDoll\\UI-PaperDoll-Slot-Trinket",
 }
 
-local frame, header, list, grip, slotMenu
+local frame, header, list, grip, lock, slotMenu
 local monsterFilter
 local rows, defaultRows, wornRows = {}, {}, {}
 local sizing = false
@@ -403,7 +403,7 @@ function ns.SetAutoEquip(on)
 end
 
 local function RightMargin(top)
-  if top > -(5 + BUTTON) then return 5 + 2 * BUTTON + 7 end
+  if top > -(5 + BUTTON) then return 5 + 3 * BUTTON + 10 end
   return 8
 end
 
@@ -432,7 +432,6 @@ local function CreateHeader()
     icon:RegisterForDrag("LeftButton")
     icon:SetScript("OnDragStart", StartMove)
     icon:SetScript("OnDragStop", StopMove)
-    icon:SetScript("OnClick", ToggleList)
     icon:SetScript("OnEnter", IconTooltip)
     icon:SetScript("OnLeave", function() GameTooltip:Hide() end)
     icon.text = icon:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
@@ -493,9 +492,16 @@ local function CreateHeader()
   h.gear = CreateFrame("Button", nil, h)
   h.gear:SetSize(BUTTON, BUTTON)
   h.gear:SetPoint("TOPRIGHT", -5, -5)
-  h.gear:SetNormalTexture("Interface\\Icons\\INV_Misc_Gear_01")
-  h.gear:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+  h.gear:SetNormalTexture(ns.GEAR_ICON)
+  h.gear:SetHighlightTexture(ns.GEAR_ICON, "ADD")
   h.gear:SetScript("OnClick", function() ns.ToggleOptions() end)
+  h.gear:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_TOP")
+    GameTooltip:SetText(ns.title, 1, 1, 1)
+    GameTooltip:AddLine(L.OPTIONS_TIP, 0.6, 0.6, 0.6, true)
+    GameTooltip:Show()
+  end)
+  h.gear:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
   h.auto = CreateFrame("Button", nil, h)
   h.auto:SetSize(BUTTON, BUTTON)
@@ -511,7 +517,23 @@ local function CreateHeader()
   h.auto:SetScript("OnEnter", AutoTooltip)
   h.auto:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
-  h:SetScript("OnClick", ToggleList)
+  h.list = CreateFrame("Button", nil, h)
+  h.list:SetSize(BUTTON, BUTTON)
+  h.list:SetPoint("TOPRIGHT", h.auto, "TOPLEFT", -3, 0)
+  h.list.tex = h.list:CreateTexture(nil, "ARTWORK")
+  h.list.tex:SetAllPoints()
+  local function ListTooltip(self)
+    GameTooltip:SetOwner(self, "ANCHOR_TOP")
+    GameTooltip:SetText(L.SECTION_ITEMS, 1, 1, 1)
+    GameTooltip:AddLine(ns.db.showItems and L.HIDE_ITEMS_TIP or L.SHOW_ITEMS_TIP, 0.6, 0.6, 0.6, true)
+    GameTooltip:Show()
+  end
+  h.list:SetScript("OnClick", function(self)
+    ToggleList()
+    ListTooltip(self)
+  end)
+  h.list:SetScript("OnEnter", ListTooltip)
+  h.list:SetScript("OnLeave", function() GameTooltip:Hide() end)
   return h
 end
 
@@ -671,6 +693,33 @@ local function CreateGrip()
   return g
 end
 
+local function LockTooltip(button)
+  GameTooltip:SetOwner(button, "ANCHOR_TOP")
+  GameTooltip:SetText(L.LOCK_WINDOWS, 1, 1, 1)
+  GameTooltip:AddLine(ns.db.locked and L.CLICK_TO_UNLOCK or L.CLICK_TO_LOCK, 0.6, 0.6, 0.6, true)
+  GameTooltip:Show()
+end
+
+local function CreateLock()
+  local b = CreateFrame("Button", nil, frame)
+  b:SetSize(14, 14)
+  b:SetFrameLevel(frame:GetFrameLevel() + 5)
+  b.tex = b:CreateTexture(nil, "ARTWORK")
+  b.tex:SetAllPoints()
+  b.tex:SetDesaturated(true)
+  b.tex:SetVertexColor(0.8, 0.8, 0.8)
+  b:Hide()
+  b:SetScript("OnClick", function(self)
+    ns.db.locked = not ns.db.locked
+    ns.RefreshUI()
+    ns.RefreshOptions()
+    LockTooltip(self)
+  end)
+  b:SetScript("OnEnter", LockTooltip)
+  b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  return b
+end
+
 local function SectionTitle(text)
   local label = list:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
   label:SetText(text)
@@ -724,6 +773,14 @@ local function Create()
 
   grip = CreateGrip()
   frame.grip = grip
+  lock = CreateLock()
+  frame.lock = lock
+  frame:SetScript("OnUpdate", function(self, elapsed)
+    self.hoverWait = (self.hoverWait or 0) + elapsed
+    if self.hoverWait < 0.1 then return end
+    self.hoverWait = 0
+    lock:SetShown(self:IsMouseOver() == true)
+  end)
 
   Place()
 end
@@ -888,6 +945,8 @@ local function RefreshHeader(width)
   if #families > 0 then
     y = y - math.ceil(#families / familyLine) * familyStep + 4 - 3
   end
+
+  header.list.tex:SetTexture(ns.db.showItems and ns.COLLAPSE_ICON or ns.EXPAND_ICON)
 
   local on = ns.db.autoEquip
   header.auto.tex:SetDesaturated(not on)
@@ -1238,6 +1297,9 @@ function ns.RefreshUI()
   end
   list:SetShown(ns.db.showItems)
   grip:SetShown(not ns.db.locked)
+  lock.tex:SetTexture(ns.db.locked and ns.LOCK_ICON or ns.UNLOCK_ICON)
+  lock:ClearAllPoints()
+  lock:SetPoint("BOTTOMRIGHT", ns.db.locked and -3 or -19, 3)
   frame:SetSize(math.ceil(width), math.ceil(height))
   frame:SetShown(ns.db.showBiome)
 end
