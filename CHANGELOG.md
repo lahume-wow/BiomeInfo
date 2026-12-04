@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fix: trolls are no longer a family around you in Darkshore, where the only trolls are allies of the Horde.
+
 ## v1.3.8 - 2026-12-04
 
 - Creature families get their own road signs: in Equipment > Enemies, each family of the chosen monster type is
