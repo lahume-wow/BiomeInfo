@@ -381,6 +381,7 @@ end
 function Widget:GetValue() return self._value end
 function Widget:SetCooldown(start, duration) self._cooldown = { start, duration } end
 function Widget:SetDesaturated(v) self._desaturated = v and true or false end
+function Widget:IsMouseOver() return self._mouseOver == true end
 function Widget:IsDesaturated() return self._desaturated == true end
 function Widget:SetFont(file, size, flags)
   if WoW.missingFonts and WoW.missingFonts[file] then return false end
@@ -401,6 +402,7 @@ function Widget:GetVertexColor() return unpack(self._vertex or { 1, 1, 1, 1 }) e
 function Widget:GetAlpha() return self._alpha or 1 end
 function Widget:SetTexture(t) self._texture = t end
 function Widget:SetColorTexture() self._texture = "color" end
+function Widget:SetNormalTexture(t) self._normalTexture = t end
 function Widget:SetTextColor(r, g, b) self._textColor = { r, g, b } end
 function Widget:GetTextColor() return unpack(self._textColor or { 1, 1, 1 }) end
 function Widget:SetBackdropBorderColor(r, g, b, a) self._borderColor = { r, g, b, a } end
@@ -467,7 +469,7 @@ function Widget:HasFocus() return self._focus == true end
 function Widget:GetFrameLevel() return 1 end
 function Widget:CreateFontString(name) return New("FontString", name, self) end
 function Widget:CreateTexture(name) return New("Texture", name, self) end
-function Widget:StartMoving() end
+function Widget:StartMoving() self._moving = true end
 function Widget:StartSizing(point) self._sizing = point end
 function Widget:StopMovingOrSizing() end
 

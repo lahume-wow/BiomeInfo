@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Three window displays, chosen in the options under Items > Display. They replace the "Show biome names" and
+  "Show item names" boxes. If you had names on, you get Detailed; otherwise Compact.
+  - Compact (new, the default): one line per piece. What you wear (gold frame), then an arrow and the items that
+    would be better here, then a back arrow and the piece to put back. Long lines continue below, after the arrow.
+    Each item shows in its corner the sign of why it works here: the biome, the monster type or family, water,
+    mount, or a globe for zone items. Hover the arrows for a reminder.
+  - Sections: signs and item icons under their titles (Terrain, Monsters, Default…), as before.
+  - Detailed: the names of the biomes, monster types and items.
+- The tooltip of a monster type lists the families around you one per line, each with its sign. Click a type and
+  its families show up on the line below, as signs of the same size.
 - Fix: trolls are no longer a family around you in Darkshore, where the only trolls are allies of the Horde.
 
 ## v1.3.8 - 2026-12-04

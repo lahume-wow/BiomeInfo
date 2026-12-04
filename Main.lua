@@ -8,7 +8,7 @@ ns.DEFAULTS.showItems = true
 ns.DEFAULTS.showDefaultItems = true
 ns.DEFAULTS.showZone = true
 ns.DEFAULTS.showSubzone = true
-ns.DEFAULTS.showBiomeNames = false
+ns.DEFAULTS.displayMode = "COMPACT"
 ns.DEFAULTS.showMonsterTypes = true
 ns.DEFAULTS.showPresence = true
 ns.DEFAULTS.topMonsterTypes = false
@@ -18,7 +18,6 @@ ns.DEFAULTS.minimapButton = true
 ns.DEFAULTS.minimapAngle = 225
 ns.DEFAULTS.locked = false
 ns.DEFAULTS.itemTooltip = false
-ns.DEFAULTS.itemNames = false
 ns.DEFAULTS.iconSize = 30
 ns.DEFAULTS.frameWidth = 220
 ns.DEFAULTS.font = "DEFAULT"
@@ -58,6 +57,16 @@ ns.Migrate(function(db)
   db.tooltip = nil
   if ns.OLD_FONT_KEYS[db.font] then db.font = ns.OLD_FONT_KEYS[db.font] end
   if type(db.sets) == "table" then db.sets.DEFAULT = nil end
+end)
+
+local DISPLAY_MODES = { SECTIONS = true, COMPACT = true, DETAILED = true }
+
+ns.Migrate(function(db)
+  if db.displayMode == nil and (db.itemNames ~= nil or db.showBiomeNames ~= nil) then
+    db.displayMode = (db.itemNames or db.showBiomeNames) and "DETAILED" or "COMPACT"
+  end
+  if not DISPLAY_MODES[db.displayMode] then db.displayMode = nil end
+  db.itemNames, db.showBiomeNames, db.showFamilies = nil, nil, nil
 end)
 
 ns.Migrate(function(db)

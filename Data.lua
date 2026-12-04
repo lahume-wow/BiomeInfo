@@ -48,6 +48,8 @@ ns.STATES = {
   MOUNT = { name = L.CAT_MOUNT, icon = Media("Mount") },
 }
 ns.AUTO_EQUIP_ICON = Media("AutoEquip")
+ns.ARROW_ICON = Media("Arrow")
+ns.BACK_ICON = Media("Back")
 ns.LOGO_ICON = Media("Logo")
 ns.DOT_ICON = Media("Dot")
 ns.MISSING_ITEM_ICON = "Interface\\Icons\\INV_Misc_QuestionMark"

@@ -313,7 +313,7 @@ tests["options: objets connus d'eau et de monture en tête de grille"] = functio
 end
 
 tests["fenêtre: icônes Eau et Monture, sections dans l'ordre"] = function()
-  local env, ns = T.load("enUS", { itemNames = true, waterList = { 9996 }, mountList = { 9999 } })
+  local env, ns = T.load("enUS", { displayMode = "DETAILED", waterList = { 9996 }, mountList = { 9999 } })
   env.WoW.Give(19120)
   env.WoW.Give(2042)
   env.WoW.Give(9996)

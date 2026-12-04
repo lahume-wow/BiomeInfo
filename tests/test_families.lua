@@ -80,7 +80,7 @@ tests["familles: infobulle"] = function()
 end
 
 tests["familles: section Familles de la fenêtre"] = function()
-  local env, ns = T.load()
+  local env, ns = T.load("enUS", { displayMode = "DETAILED" })
   env.WoW.Give(EYEBALL)
   env.WoW.Give(TIGERBANE)
   env.WoW.Give(XCALIBOAR)
@@ -123,22 +123,61 @@ tests["familles: section Familles de la fenêtre"] = function()
   T.eq(Shown(monsters.rows), tostring(TIGERBANE), "la section Monstres reste")
 end
 
-tests["familles: dans l'infobulle des panneaux"] = function()
+tests["familles: dans l'infobulle des panneaux, avec leur panneau"] = function()
   local env, ns = T.load()
   env.WoW.SetPlace("Un'Goro Crater", "")
+  local function Line(key) return "|T" .. ns.FAMILIES[key].icon .. ":14:14|t " .. ns.FAMILIES[key].name end
   local icons = ns.GetBanner().monsterIcons
   icons[1]._scripts.OnEnter(icons[1])
-  T.eq(env.WoW.TooltipText(), "Beast\nVery common (76%)\nHere: Dinosaurs, Silithids\nClick: only items against this type")
+  T.eq(env.WoW.TooltipText(), "Beast\nVery common (76%)\n" .. Line("DINOSAUR") .. "\n" .. Line("SILITHID")
+    .. "\nClick: only items against this type")
   icons[2]._scripts.OnEnter(icons[2])
-  T.contains(env.WoW.TooltipText(), "Here: Plants, Earth elementals, Fire elementals")
+  T.contains(env.WoW.TooltipText(), Line("PLANT") .. "\n" .. Line("EARTH_ELEMENTAL") .. "\n" .. Line("FIRE_ELEMENTAL"))
   env.WoW.SetPlace("Mulgore", "")
   icons[2]._scripts.OnEnter(icons[2])
-  T.eq(env.WoW.TooltipText(), "Humanoid\nVery common (49%)\nHere: Swine\nClick: only items against this type")
+  T.eq(env.WoW.TooltipText(), "Humanoid\nVery common (49%)\n" .. Line("SWINE") .. "\nClick: only items against this type")
   local fr, frNs = T.load("frFR")
   fr.WoW.SetPlace("Un'Goro Crater", "")
   local beast = frNs.GetBanner().monsterIcons[1]
   beast._scripts.OnEnter(beast)
-  T.contains(fr.WoW.TooltipText(), "Ici : Dinosaures, Silithides")
+  T.contains(fr.WoW.TooltipText(), "|t Dinosaures\n")
+end
+
+tests["familles: un clic sur un type montre ses familles sur la ligne du dessous"] = function()
+  local env, ns = T.load()
+  env.WoW.SetPlace("Un'Goro Crater", "")
+  local h = ns.GetBanner()
+  local function Shown()
+    local keys = {}
+    for _, icon in ipairs(h.familyIcons) do
+      if icon:IsShown() then keys[#keys + 1] = icon.key end
+    end
+    return table.concat(keys, ",")
+  end
+  T.eq(Shown(), "", "sans filtre : pas de familles")
+  local height = h:GetHeight()
+  env.WoW.Click(h.monsterIcons[1])
+  T.eq(ns.MonsterFilter(), "BEAST")
+  T.eq(Shown(), "DINOSAUR,SILITHID", "les familles des bêtes ici")
+  local first, beast = h.familyIcons[1], h.monsterIcons[1]
+  T.eq(first:GetWidth(), beast:GetWidth(), "même taille que les types")
+  T.eq(first.tex:GetTexture(), ns.FAMILIES.DINOSAUR.icon)
+  T.ok(first._points.TOPLEFT[3] < beast._points.TOPLEFT[3], "sur la ligne du dessous")
+  T.eq(first._points.TOPLEFT[2], 8)
+  T.eq(h.familyIcons[2]._points.TOPLEFT[3], first._points.TOPLEFT[3], "côte à côte")
+  T.ok(h:GetHeight() > height, "le bandeau grandit")
+  first._scripts.OnEnter(first)
+  T.eq(env.WoW.TooltipText(), "Dinosaurs")
+  env.WoW.Click(h.monsterIcons[2])
+  T.eq(Shown(), "PLANT,EARTH_ELEMENTAL,FIRE_ELEMENTAL", "un autre type : ses familles")
+  env.WoW.Click(h.monsterIcons[2])
+  T.eq(Shown(), "", "second clic : plus de filtre, plus de familles")
+  T.eq(h:GetHeight(), height)
+  ns.db.displayMode = "DETAILED"
+  env.WoW.Click(h.monsterIcons[1])
+  T.ok(first.text:IsShown(), "Détaillé : avec leur nom")
+  T.eq(first.text:GetText(), "Dinosaurs")
+  T.ok(h.familyIcons[2]._points.LEFT[5] < first._points.LEFT[5], "une par ligne")
 end
 
 tests["familles: un panneau par famille sous chaque type dans Ennemis"] = function()

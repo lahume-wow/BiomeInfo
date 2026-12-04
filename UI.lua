@@ -49,7 +49,7 @@ local EMPTY_SLOT = {
 
 local frame, header, list, grip, slotMenu
 local monsterFilter
-local rows, defaultRows = {}, {}
+local rows, defaultRows, wornRows = {}, {}, {}
 local sizing = false
 
 local probe
@@ -328,7 +328,7 @@ local function ToggleList()
 end
 
 local function IconTooltip(icon)
-  if not icon.label or ns.db.showBiomeNames then return end
+  if not icon.label or ns.db.displayMode == "DETAILED" then return end
   GameTooltip:SetOwner(icon, "ANCHOR_TOP")
   GameTooltip:SetText(icon.label, 1, 1, 1)
   GameTooltip:Show()
@@ -361,7 +361,10 @@ local function MonsterTooltip(icon)
     GameTooltip:AddLine(L.PRESENCE_SHARE:format(PRESENCE[level], share or 0), 1, 0.82, 0)
   end
   local families = icon.key and ns.FamiliesAt(ns.Location(), icon.key) or {}
-  if #families > 0 then GameTooltip:AddLine(L.FAMILIES_HERE:format(ns.CreatureNames(families)), 1, 1, 1, true) end
+  for _, key in ipairs(families) do
+    local family = ns.FAMILIES[key]
+    GameTooltip:AddLine("|T" .. family.icon .. ":14:14|t " .. family.name, 1, 1, 1)
+  end
   GameTooltip:AddLine(monsterFilter == icon.key and L.MONSTER_FILTER_OFF or L.MONSTER_FILTER_ON, 0.6, 0.6, 0.6)
   GameTooltip:Show()
 end
@@ -466,6 +469,27 @@ local function CreateHeader()
     h.monsterIcons[i] = icon
   end
 
+  h.familyIcons = {}
+  for i = 1, #ns.FAMILY_ORDER do
+    local icon = CreateFrame("Button", nil, h)
+    icon.tex = icon:CreateTexture(nil, "ARTWORK")
+    icon.tex:SetAllPoints()
+    icon:RegisterForDrag("LeftButton")
+    icon:SetScript("OnDragStart", StartMove)
+    icon:SetScript("OnDragStop", StopMove)
+    icon:SetScript("OnEnter", function(self)
+      if not self.label or ns.db.displayMode == "DETAILED" then return end
+      GameTooltip:SetOwner(self, "ANCHOR_TOP")
+      GameTooltip:SetText(self.label, 1, 1, 1)
+      GameTooltip:Show()
+    end)
+    icon:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    icon.text = icon:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    icon.text:SetJustifyH("LEFT")
+    icon.text:SetWordWrap(false)
+    h.familyIcons[i] = icon
+  end
+
   h.gear = CreateFrame("Button", nil, h)
   h.gear:SetSize(BUTTON, BUTTON)
   h.gear:SetPoint("TOPRIGHT", -5, -5)
@@ -557,7 +581,7 @@ end
 
 local function ClickRow(row, button)
   local item = row.item
-  if not item then return end
+  if not item or row.plain then return end
   if item.backSlot then
     if button == "LeftButton" and item.equipped ~= item.backSlot then ns.EquipBack(item.id, item.backSlot) end
     return
@@ -607,6 +631,9 @@ local function Row(pool, i)
   row.badge:SetTexture(ns.AUTO_EQUIP_ICON)
   row.badge:SetPoint("TOPLEFT", row.icon, "TOPLEFT", -2, 2)
   row.badge:Hide()
+  row.reason = overlay:CreateTexture(nil, "OVERLAY")
+  row.reason:SetPoint("BOTTOMRIGHT", row.icon, "BOTTOMRIGHT", 3, -3)
+  row.reason:Hide()
   row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
   row:SetScript("OnClick", ClickRow)
   row:SetScript("OnEnter", ItemTooltip)
@@ -692,6 +719,8 @@ local function Create()
   list.defaultLabel, list.defaultRule = SectionTitle(L.DEFAULT_ITEMS)
   list.rows = rows
   list.defaultRows = defaultRows
+  list.wornRows = wornRows
+  list.glyphs = {}
 
   grip = CreateGrip()
   frame.grip = grip
@@ -725,7 +754,7 @@ local function RefreshHeader(width)
   end
   if ns.db.showZone or showSubzone then y = y - 3 end
 
-  local names = ns.db.showBiomeNames
+  local names = ns.db.displayMode == "DETAILED"
   local line = names and math.max(iconSize, size + 2) or iconSize
   local keys = {}
   for _, key in ipairs(loc.list) do keys[#keys + 1] = key end
@@ -825,6 +854,41 @@ local function RefreshHeader(width)
     y = y - math.ceil(#monsters / perLine) * stepY + 4 - 3
   end
 
+  local families = monsterFilter and ns.FamiliesAt(loc, monsterFilter) or {}
+  local familyStep = names and line + 4 or iconSize + 4
+  local familyLine = names and 1 or perLine
+  for i, icon in ipairs(header.familyIcons) do
+    local key = families[i]
+    if key then
+      local family = ns.FAMILIES[key]
+      icon.key, icon.label = key, family.name
+      icon:SetSize(iconSize, iconSize)
+      icon.tex:SetTexture(family.icon)
+      icon:ClearAllPoints()
+      local column, lineIndex = (i - 1) % familyLine, math.floor((i - 1) / familyLine)
+      local top = y - lineIndex * familyStep
+      if names then
+        local middle = top - line / 2
+        icon:SetPoint("LEFT", header, "TOPLEFT", 8, middle)
+        ApplyFont(icon.text, size)
+        icon.text:SetText(family.name)
+        icon.text:ClearAllPoints()
+        icon.text:SetPoint("LEFT", icon, "RIGHT", 6, 0)
+        icon.text:SetPoint("RIGHT", header, "TOPRIGHT", -RightMargin(top), middle)
+      else
+        icon:SetPoint("TOPLEFT", 8 + column * familyStep, top)
+      end
+      icon.text:SetShown(names)
+      icon:Show()
+    else
+      icon.key, icon.label = nil, nil
+      icon:Hide()
+    end
+  end
+  if #families > 0 then
+    y = y - math.ceil(#families / familyLine) * familyStep + 4 - 3
+  end
+
   local on = ns.db.autoEquip
   header.auto.tex:SetDesaturated(not on)
   header.auto:SetAlpha(on and 1 or 0.45)
@@ -836,7 +900,7 @@ end
 
 local function ListLayout(width, count)
   local _, _, rowHeight, cell = Sizes()
-  if ns.db.itemNames or count == 0 then
+  if ns.db.displayMode == "DETAILED" or count == 0 then
     return 1, rowHeight, true, rowHeight
   end
   local step = cell + 4
@@ -871,10 +935,12 @@ local function Fill(pool, items, width, top, kind)
     ApplyFont(row.text, small)
     row.item = item
     row.kind = kind
+    row.plain = nil
     row.icon:SetTexture(item.icon)
     row.border:SetShown(item.equipped ~= nil)
     row.badge:SetSize(math.floor(cell * 0.42), math.floor(cell * 0.42))
     row.badge:SetShown(item.auto == true)
+    row.reason:Hide()
     row.text:SetText(item.label)
     UpdateCooldown(row)
     row:Show()
@@ -885,6 +951,220 @@ local function Fill(pool, items, width, top, kind)
   end
   if count == 0 then return top end
   return top - ((math.ceil(count / perLine) - 1) * step + lineHeight)
+end
+
+local GROUP = { [11] = 11, [12] = 11, [13] = 13, [14] = 13, [16] = 16, [17] = 16 }
+local GROUP_SLOTS = { [11] = { 11, 12 }, [13] = { 13, 14 }, [16] = { 16, 17 } }
+local GROUP_ORDER = { [13] = 1, [11] = 2 }
+
+local function GroupOf(slot)
+  return GROUP[slot] or slot
+end
+
+local function ItemGroup(item)
+  if item.backSlot then return GroupOf(item.backSlot) end
+  if item.equipped then return GroupOf(item.equipped) end
+  local slots = ns.ItemSlots(item.id)
+  return slots and GroupOf(slots[1])
+end
+
+local function ReasonIcon(key, id, loc)
+  if key == "TERRAIN" then
+    local item = ns.Item(id)
+    for _, biome in ipairs(loc.list) do
+      if (item and item.biomes and item.biomes[biome]) or ns.InList(biome, id) then return ns.BIOMES[biome].icon end
+    end
+    return nil
+  end
+  if key == "ZONE" then return ns.UNKNOWN_ICON end
+  if key == "WATER" or key == "MOUNT" then return ns.STATES[key].icon end
+  if key == "FAMILY" then
+    local family = ns.FamiliesHere(id, loc)[1]
+    if family then return ns.FAMILIES[family].icon end
+    for _, kind in ipairs(loc.monsters or {}) do
+      if (not monsterFilter or kind == monsterFilter) and ns.InList(kind, id) then return ns.CREATURES[kind].icon end
+    end
+    return nil
+  end
+  local view = ns.MonsterView(loc)
+  local best, share
+  for _, kind in ipairs(ns.StrongHere(id, view)) do
+    local value = view.monsterShares[kind] or 0
+    if (not monsterFilter or kind == monsterFilter) and (not share or value > share) then best, share = kind, value end
+  end
+  return best and ns.CREATURES[best].icon
+end
+
+local function GlyphTooltip(glyph)
+  if not glyph.tip then return end
+  GameTooltip:SetOwner(glyph, "ANCHOR_TOP")
+  GameTooltip:SetText(glyph.tip, 1, 1, 1, 1, true)
+  GameTooltip:Show()
+end
+
+local function Glyph(i, texture, tip)
+  local glyphs = list.glyphs
+  if not glyphs[i] then
+    local glyph = CreateFrame("Frame", nil, list)
+    glyph.tex = glyph:CreateTexture(nil, "ARTWORK")
+    glyph.tex:SetAllPoints()
+    glyph:EnableMouse(true)
+    glyph:SetScript("OnEnter", GlyphTooltip)
+    glyph:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    glyphs[i] = glyph
+  end
+  glyphs[i].tex:SetTexture(texture)
+  glyphs[i].tip = tip
+  return glyphs[i]
+end
+
+local function SlotList(items, width)
+  local loc = ns.Location()
+  local _, _, _, cell = Sizes()
+  local step = cell + 4
+  local glyphSize = math.floor(cell * 0.6 + 0.5)
+  local groups, order, offered, seq = {}, {}, {}, 0
+  local function Group(key)
+    if not groups[key] then
+      groups[key] = { key = key, worn = {}, offered = {}, back = {} }
+      order[#order + 1] = key
+    end
+    return groups[key]
+  end
+  for _, key in ipairs(SECTIONS) do
+    for i, item in ipairs(items[key]) do
+      offered[#offered + 1] = item
+      local groupKey = ItemGroup(item)
+      if groupKey then
+        seq = seq + 1
+        local entry = { item = item, pool = list.sections[key].rows, index = i, kind = HELD[key], seq = seq,
+          reason = ReasonIcon(key, item.id, loc) }
+        local group = Group(groupKey)
+        group.useful = true
+        if item.equipped and GroupOf(item.equipped) == groupKey then
+          group.worn[item.equipped] = group.worn[item.equipped] or entry
+        else
+          group.offered[#group.offered + 1] = entry
+        end
+      end
+    end
+  end
+  local defaults = ns.db.showDefaultItems and ns.DefaultItems(offered) or {}
+  for i, item in ipairs(defaults) do
+    local groupKey = ItemGroup(item)
+    if groupKey then
+      local entry = { item = item, pool = defaultRows, index = i }
+      if item.equipped and GroupOf(item.equipped) == groupKey then
+        local group = groups[groupKey]
+        if group and not group.worn[item.equipped] then group.worn[item.equipped] = entry end
+      else
+        local back = Group(groupKey).back
+        back[#back + 1] = entry
+      end
+    end
+  end
+  table.sort(order, function(a, b) return (GROUP_ORDER[a] or 10 + a) < (GROUP_ORDER[b] or 10 + b) end)
+
+  local used, plain, glyphCount = {}, 0, 0
+  local y = -2
+  local function Show(entry, x, top)
+    local row = Row(entry.pool, entry.index)
+    used[row] = true
+    row:ClearAllPoints()
+    row:SetSize(cell, cell)
+    row:SetPoint("TOPLEFT", x, top)
+    row.border:SetPoint("LEFT", 0, 0)
+    row.border:SetSize(cell, cell)
+    row.icon:SetSize(cell - 4, cell - 4)
+    row.text:Hide()
+    row.item, row.kind, row.plain = entry.item, entry.kind, entry.plain
+    row.icon:SetTexture(entry.item.icon)
+    row.border:SetShown(entry.worn == true)
+    local badge = math.floor(cell * 0.42)
+    row.badge:SetSize(badge, badge)
+    row.badge:SetShown(entry.item.auto == true)
+    row.reason:SetSize(math.floor(cell * 0.45), math.floor(cell * 0.45))
+    row.reason:SetTexture(entry.reason)
+    row.reason:SetShown(entry.reason ~= nil)
+    UpdateCooldown(row)
+    row:Show()
+  end
+  local shownAny = false
+  for _, key in ipairs(order) do
+    local group = groups[key]
+    if group.useful or #group.back > 0 then
+      shownAny = true
+      table.sort(group.offered, function(a, b)
+        if (a.item.auto == true) ~= (b.item.auto == true) then return a.item.auto == true end
+        return a.seq < b.seq
+      end)
+      local x, top, wrap = 8, y, 8
+      local function Fits(size)
+        return x + size <= width - 8 or x <= wrap
+      end
+      local function Put(entry)
+        if not Fits(cell) then x, top = wrap, top - step end
+        Show(entry, x, top)
+        x = x + step
+      end
+      local function Mark(texture, tip)
+        if not Fits(glyphSize + 4 + cell) then x, top = wrap, top - step end
+        glyphCount = glyphCount + 1
+        local glyph = Glyph(glyphCount, texture, tip)
+        glyph:SetSize(glyphSize, glyphSize)
+        glyph:ClearAllPoints()
+        glyph:SetPoint("LEFT", list, "TOPLEFT", x, top - cell / 2)
+        glyph:Show()
+        x = x + glyphSize + 4
+      end
+      for _, slot in ipairs(GROUP_SLOTS[key] or { key }) do
+        local entry = group.worn[slot]
+        if not entry then
+          local id = ns.WornItem(slot)
+          if id then
+            plain = plain + 1
+            local item = { id = id, equipped = slot }
+            item.name, item.icon, item.label = ns.ItemDisplay(id)
+            entry = { item = item, pool = wornRows, index = plain, plain = true }
+          end
+        end
+        if entry then
+          entry.worn = true
+          Put(entry)
+        end
+      end
+      if #group.offered > 0 then
+        if x > 8 then Mark(ns.ARROW_ICON, L.ARROW_TIP) end
+        wrap = x
+        for _, entry in ipairs(group.offered) do Put(entry) end
+      end
+      if #group.back > 0 then
+        Mark(ns.BACK_ICON, L.BACK_TIP)
+        if #group.offered == 0 then wrap = x end
+        for _, entry in ipairs(group.back) do Put(entry) end
+      end
+      y = top - step
+    end
+  end
+  for _, pool in ipairs({ wornRows, defaultRows }) do
+    for _, row in ipairs(pool) do
+      if not used[row] then
+        row.item = nil
+        row:Hide()
+      end
+    end
+  end
+  for _, section in pairs(list.sections) do
+    for _, row in ipairs(section.rows) do
+      if not used[row] then
+        row.item = nil
+        row:Hide()
+      end
+    end
+  end
+  for i = glyphCount + 1, #list.glyphs do list.glyphs[i]:Hide() end
+  if not shownAny then return 0 end
+  return -y + 2
 end
 
 local function PlaceTitle(label, rule, y, shown)
@@ -903,6 +1183,20 @@ end
 
 local function RefreshList(width)
   local items = ns.SectionItems()
+  if ns.db.displayMode == "COMPACT" then
+    for _, section in pairs(list.sections) do
+      section.label:Hide()
+      section.rule:Hide()
+    end
+    list.defaultLabel:Hide()
+    list.defaultRule:Hide()
+    return SlotList(items, width)
+  end
+  for i = 1, #list.glyphs do list.glyphs[i]:Hide() end
+  for _, row in ipairs(wornRows) do
+    row.item = nil
+    row:Hide()
+  end
   local y, any, offered = -2, false, {}
   for _, key in ipairs(SECTIONS) do
     local section, found = list.sections[key], items[key]
@@ -969,7 +1263,7 @@ ns.On("PLAYER_EQUIPMENT_CHANGED", RefreshIfListShown)
 
 ns.On("BAG_UPDATE_COOLDOWN", function()
   if not list then return end
-  local pools = { defaultRows }
+  local pools = { defaultRows, wornRows }
   for _, section in pairs(list.sections) do pools[#pools + 1] = section.rows end
   for _, pool in ipairs(pools) do
     for _, row in ipairs(pool) do

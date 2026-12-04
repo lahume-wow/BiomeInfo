@@ -157,7 +157,7 @@ tests["fenêtre: rangée des types qui passe à la ligne"] = function()
 end
 
 tests["fenêtre: types avec leur nom, une ligne chacun"] = function()
-  local env, ns = T.load("enUS", { showBiomeNames = true })
+  local env, ns = T.load("enUS", { displayMode = "DETAILED" })
   env.WoW.SetPlace("Duskwood", "Darkshire")
   local h = ns.GetBanner()
   local first, second = h.monsterIcons[1], h.monsterIcons[2]
@@ -171,8 +171,8 @@ tests["fenêtre: types avec leur nom, une ligne chacun"] = function()
   T.contains(env.WoW.TooltipText(), "Click: only items against this type", "l'aide du clic reste")
 end
 
-tests["fenêtre: section Monstres et filtre par type"] = function()
-  local env, ns = T.load()
+tests["fenêtre: section Monstres et filtre par type, avec les noms"] = function()
+  local env, ns = T.load("enUS", { displayMode = "DETAILED" })
   env.WoW.Give(SEAL)
   env.WoW.Give(MARK)
   env.WoW.Give(TIGERBANE)
@@ -379,8 +379,12 @@ tests["options: onglet Fenêtre rangé par thème"] = function()
   T.ok(y.showBiome > y.showZone and y.showZone > y.showMonsterTypes and y.showMonsterTypes > y.reportUnknown,
     "Général, Lieu, Monstres, Signalements dans la colonne de gauche")
   T.ok(OptionCheck(ns, "showItems")._point[2] > OptionCheck(ns, "showBiome")._point[2], "Objets à droite")
-  for _, key in ipairs({ "showDefaultItems", "itemNames", "itemTooltip" }) do
-    T.eq(OptionCheck(ns, key)._point[2], OptionCheck(ns, "showItems")._point[2] + 20, key .. " sous la liste des objets")
+  local below = OptionCheck(ns, "showItems")._point[3]
+  for _, key in ipairs({ "showDefaultItems", "itemTooltip" }) do
+    local cb = OptionCheck(ns, key)
+    T.eq(cb._point[2], OptionCheck(ns, "showItems")._point[2] + 20, key .. " sous la liste des objets")
+    T.ok(cb._point[3] < below, key .. " dans l'ordre")
+    below = cb._point[3]
   end
 end
 
@@ -393,7 +397,7 @@ tests["fenêtre: sans l'indice de présence"] = function()
   T.eq(icons[7]._points.TOPLEFT[3], icons[1]._points.TOPLEFT[3] - (ns.db.iconSize + 4), "pas de place pour les points")
   icons[1]._scripts.OnEnter(icons[1])
   T.contains(env.WoW.TooltipText(), "Very common", "le niveau reste dans l'infobulle")
-  ns.db.showBiomeNames = true
+  ns.db.displayMode = "DETAILED"
   ns.RefreshUI()
   T.eq(icons[1].text._points.LEFT[4], 6, "le nom juste après l'icône")
 end

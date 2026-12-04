@@ -616,7 +616,6 @@ ns.DefineOptions(function(o)
   o:Header(L.SECTION_PLACE)
   o:Checkbox("showZone", L.SHOW_ZONE, nil, refresh)
   o:Checkbox("showSubzone", L.SHOW_SUBZONE, nil, refresh)
-  o:Checkbox("showBiomeNames", L.SHOW_BIOME_NAMES, nil, refresh)
   o:Header(L.SECTION_MONSTERS)
   o:Checkbox("showMonsterTypes", L.SHOW_MONSTER_TYPES, nil, refresh)
   o:Checkbox("showPresence", L.SHOW_PRESENCE, nil, sub)
@@ -630,9 +629,13 @@ ns.DefineOptions(function(o)
 
   o:Column()
   o:Header(L.SECTION_ITEMS)
+  o:Dropdown("displayMode", L.DISPLAY_MODE, {
+    { value = "SECTIONS", text = L.MODE_SECTIONS },
+    { value = "COMPACT", text = L.MODE_COMPACT },
+    { value = "DETAILED", text = L.MODE_DETAILED },
+  }, refresh)
   o:Checkbox("showItems", L.SHOW_ITEMS, nil, refresh)
   o:Checkbox("showDefaultItems", L.SHOW_DEFAULT_ITEMS, nil, sub)
-  o:Checkbox("itemNames", L.ITEM_NAMES, nil, sub)
   o:Checkbox("itemTooltip", L.ITEM_TOOLTIP_OPTION, nil, { indent = 20 })
   o:Dropdown("clickMode", L.CLICK_MODE, {
     { value = "BUTTONS", text = L.CLICK_BUTTONS },
