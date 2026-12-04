@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v1.3.11 - 2026-12-04
+
 - Monster types and families no longer show what you only meet by exception: world event monsters (the Qiraji
   invasion, Omen in Moonglade, the elemental invasion), summoned demons and quest creatures, and types that only
   come from a single rare or boss. About thirty zones lose one or two small types.
