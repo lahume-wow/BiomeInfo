@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v1.3.8 - 2026-12-04
+
 - Creature families get their own road signs: in Equipment > Enemies, each family of the chosen monster type is
   now a sign in a row, like the monster types, with its name under the row. Hover a sign to see the family name.
 - Fix: with a default equipment set, the "Default" section of the window always offers the trinkets and rings of
