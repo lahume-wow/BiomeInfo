@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Creature families get their own road signs: in Equipment > Enemies, each family of the chosen monster type is
+  now a sign in a row, like the monster types, with its name under the row. Hover a sign to see the family name.
+
 ## v1.3.7 - 2026-12-04
 
 - No equipment set? When a biome item stops being useful, the piece you wore before now comes back on its own, if

@@ -524,6 +524,7 @@ ns.FAMILIES = {
   GOLEM           = { name = L.FAMILY_GOLEM,           types = { MECHANICAL } },
   TITANFORGED     = { name = L.FAMILY_TITANFORGED,     types = { MECHANICAL } },
 }
+for key, family in pairs(ns.FAMILIES) do family.icon = Media("Family_" .. key) end
 
 ns.FAMILY_ITEMS = {
   [280032] = { "Bolt's Charged Eyeball", DINOSAUR },

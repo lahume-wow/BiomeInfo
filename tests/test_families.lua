@@ -16,6 +16,10 @@ tests["familles: données"] = function()
   T.eq(#ns.FAMILY_ORDER, 22)
   for _, key in ipairs(ns.FAMILY_ORDER) do
     T.ok(ns.FAMILIES[key] and type(ns.FAMILIES[key].name) == "string", key .. " : nom manquant")
+    local file = io.open("Media/Family_" .. key .. ".tga", "rb")
+    T.ok(file, key .. " : panneau manquant")
+    if file then file:close() end
+    T.eq(ns.FAMILIES[key].icon, "Interface\\AddOns\\BiomeInfo\\Media\\Family_" .. key)
     T.ok(ns.FAMILY_ZONES[key] and #ns.FAMILY_ZONES[key] > 0, key .. " : aucune zone")
     for _, zone in ipairs(ns.FAMILY_ZONES[key] or {}) do
       T.ok(ns.ZONES[zone], key .. " : zone inconnue " .. tostring(zone))
@@ -137,7 +141,7 @@ tests["familles: dans l'infobulle des panneaux"] = function()
   T.contains(fr.WoW.TooltipText(), "Ici : Dinosaures, Silithides")
 end
 
-tests["familles: onglets sous chaque type dans Ennemis"] = function()
+tests["familles: un panneau par famille sous chaque type dans Ennemis"] = function()
   local env, ns = T.load("enUS", { autoEquip = false, gridShowMissing = false })
   env.WoW.Give(EYEBALL)
   env.WoW.Give(TIGERBANE)
@@ -151,10 +155,15 @@ tests["familles: onglets sous chaque type dans Ennemis"] = function()
   T.eq(f.familyTitle:GetText(), "Families")
   local function Tabs()
     local names = {}
-    for _, b in ipairs(f.familyTabs) do
-      if b:IsShown() then names[#names + 1] = b.text:GetText() .. (b.line:IsShown() and "*" or "") end
+    for _, b in ipairs(f.familyButtons) do
+      if b:IsShown() then names[#names + 1] = ns.FAMILIES[b.key].name .. (b.border:IsShown() and "*" or "") end
     end
     return table.concat(names, ",")
+  end
+  local function Button(key)
+    for _, b in ipairs(f.familyButtons) do
+      if b.key == key then return b end
+    end
   end
   local function Has(g, id)
     for _, cell in ipairs(g.cells) do
@@ -164,9 +173,14 @@ tests["familles: onglets sous chaque type dans Ennemis"] = function()
   T.eq(Tabs(), "Dinosaurs*,Aquatic creatures,Wolves,Swine,Silithids", "les familles des bêtes")
   T.ok(Has(f.grid, TIGERBANE) and Has(f.grid, EYEBALL), "la liste du type a aussi les objets de ses familles")
   T.ok(Has(f.familyGrid, EYEBALL) and not Has(f.familyGrid, TIGERBANE), "pas les objets contre toutes les bêtes")
-  for _, b in ipairs(f.familyTabs) do
-    if b:IsShown() then T.eq(b._point[2], f.familyTitle, "onglets accrochés au titre") end
+  T.eq(Button("DINOSAUR").icon:GetTexture(), "Interface\\AddOns\\BiomeInfo\\Media\\Family_DINOSAUR")
+  T.eq(f.familyLabel:GetText(), "List: Dinosaurs")
+  Button("WOLF")._scripts.OnEnter(Button("WOLF"))
+  T.eq(env.GameTooltip._lines[1], "Wolves", "le nom de la famille au survol")
+  for _, b in ipairs(f.familyButtons) do
+    if b:IsShown() then T.eq(b._point[2], f.familyTitle, "panneaux accrochés au titre") end
   end
+  T.eq(f.familyLabel._point[2], f.familyTitle)
   T.eq(f.familyGrid.box._point[2], f.familyTitle, "liste accrochée au titre")
   local giant = {}
   for _, c in ipairs(ns.SetCandidates("GIANT", true)) do giant[c.id] = true end
@@ -175,10 +189,9 @@ tests["familles: onglets sous chaque type dans Ennemis"] = function()
   T.eq(ns.db.sets.DINOSAUR[1], EYEBALL)
   T.eq(Has(f.familyGrid, EYEBALL).rank:GetText(), "1")
 
-  for _, b in ipairs(f.familyTabs) do
-    if b.key == "SWINE" then env.WoW.Click(b) end
-  end
+  env.WoW.Click(Button("SWINE"))
   T.eq(Tabs(), "Dinosaurs,Aquatic creatures,Wolves,Swine*,Silithids")
+  T.eq(f.familyLabel:GetText(), "List: Swine")
   T.ok(Has(f.familyGrid, XCALIBOAR), "un objet contre un type et une famille, dans les deux")
   env.WoW.Click(f.enemyButtons[6])
   T.ok(Has(f.grid, XCALIBOAR))
@@ -186,22 +199,19 @@ tests["familles: onglets sous chaque type dans Ennemis"] = function()
   T.ok(not f.familyGrid.box:IsShown())
   env.WoW.Click(f.enemyButtons[7])
   T.eq(Tabs(), "Aquatic creatures,Murlocs,Naga,Trolls,Orcs,Ogres,Gnomes,Dwarves,Furbolgs,Worgen,Swine*,Qiraji",
-    "les sangliers sont aussi des humanoïdes : l'onglet reste")
-  local tab = {}
-  for _, b in ipairs(f.familyTabs) do tab[b.key] = b end
+    "les sangliers sont aussi des humanoïdes : le panneau reste")
   local function Top(w) return w._point[5] or w._point[3] end
-  T.ok(Top(tab.QIRAJI) < Top(tab.AQUATIC), "les onglets passent à la ligne")
-  T.ok(Top(f.familyGrid.box) < Top(tab.QIRAJI), "la liste sous les onglets")
+  T.ok(Top(Button("QIRAJI")) < Top(Button("AQUATIC")), "au-delà de dix, les panneaux passent à la ligne")
+  T.ok(Top(f.familyLabel) < Top(Button("QIRAJI")), "le nom de la famille sous les panneaux")
+  T.ok(Top(f.familyGrid.box) < Top(f.familyLabel), "la liste sous le nom")
   env.WoW.Click(f.enemyButtons[3])
   T.eq(Tabs(), "Satyrs*", "sinon la première famille du type")
   env.WoW.Click(f.enemyButtons[7])
-  for _, b in ipairs(f.familyTabs) do
-    if b.key == "DWARF" then env.WoW.Click(b) end
-  end
+  env.WoW.Click(Button("DWARF"))
   T.contains(f.familyGrid.counter:GetText(), "You have none of the items against this family.")
 end
 
-tests["familles: onglets et titre de liste restent en place quand la hauteur change"] = function()
+tests["familles: panneaux et titre de liste restent en place quand la hauteur change"] = function()
   local env, ns = T.load("enUS", { autoEquip = false })
   env.WoW.Give(EYEBALL)
   ns.ToggleOptions()
@@ -212,8 +222,8 @@ tests["familles: onglets et titre de liste restent en place quand la hauteur cha
   for _ = 1, 3 do
     ns.RefreshOptions()
     T.eq(f.setLabel._point[2], f.enemyButtons[1], "le titre de liste suit les icônes")
-    for _, b in ipairs(f.familyTabs) do
-      if b:IsShown() then T.eq(b._point[2], f.familyTitle, "les onglets suivent le titre Familles") end
+    for _, b in ipairs(f.familyButtons) do
+      if b:IsShown() then T.eq(b._point[2], f.familyTitle, "les panneaux suivent le titre Familles") end
     end
     T.eq(f.familyGrid.box._point[2], f.familyTitle)
   end

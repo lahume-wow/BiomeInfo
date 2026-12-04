@@ -366,24 +366,31 @@ local function GridNone()
 end
 
 local function BuildFamilies(parent, y, x)
-  local width = PER_ROW * (CELL + GAP) + 5
   local title = parent:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
   title:SetPoint("TOPLEFT", x + LEFT + 2, y)
   title:SetText(L.FAMILY_ITEMS)
-  local tabs = {}
+  local label = parent:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+  local buttons = {}
   for _, key in ipairs(ns.FAMILY_ORDER) do
-    local b = TextTab(parent, ns.FAMILIES[key].name)
+    local b = Square(parent, CELL)
+    b.icon:SetTexture(ns.FAMILIES[key].icon)
     b.key = key
     b:SetScript("OnClick", function()
       family = key
       familyGrid.offset = 0
       ns.RefreshOptions()
     end)
-    tabs[#tabs + 1] = b
+    b:SetScript("OnEnter", function(self)
+      GameTooltip:SetOwner(self, "ANCHOR_TOP")
+      GameTooltip:SetText(ns.FAMILIES[key].name, 1, 1, 1)
+      GameTooltip:Show()
+    end)
+    b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    buttons[#buttons + 1] = b
   end
   familyGrid = BuildGrid(parent, y, x, function() return family end, function() return L.GRID_NONE_FAMILY end)
   local root = Root()
-  root.familyTitle, root.familyTabs, root.familyGrid = title, tabs, familyGrid
+  root.familyTitle, root.familyButtons, root.familyLabel, root.familyGrid = title, buttons, label, familyGrid
 
   return function()
     local keys = category == "ENEMY" and ns.FamiliesOfType(enemy) or {}
@@ -394,22 +401,17 @@ local function BuildFamilies(parent, y, x)
       familyGrid.offset = 0
     end
     title:SetShown(#keys > 0)
-    local tabX, tabY = 0, -18
-    for _, b in ipairs(tabs) do
-      b:SetShown(listed[b.key] == true)
-      if listed[b.key] then
-        local tabWidth = b:GetWidth()
-        if tabX > 0 and tabX + tabWidth > width then tabX, tabY = 0, tabY - 24 end
+    label:SetShown(#keys > 0)
+    local shown = 0
+    for _, b in ipairs(buttons) do
+      local visible = listed[b.key] == true
+      b:SetShown(visible)
+      if visible then
+        local column, line = shown % PER_ROW, math.floor(shown / PER_ROW)
         b:ClearAllPoints()
-        b:SetPoint("TOPLEFT", title, "TOPLEFT", tabX - 6, tabY)
-        tabX = tabX + tabWidth + 4
-        local current = b.key == family
-        b.line:SetShown(current)
-        if current then
-          b.text:SetTextColor(1, 1, 1)
-        else
-          b.text:SetTextColor(1, 0.82, 0)
-        end
+        b:SetPoint("TOPLEFT", title, "TOPLEFT", -2 + column * (CELL + GAP), -20 - line * (CELL + GAP))
+        b.border:SetShown(b.key == family)
+        shown = shown + 1
       end
     end
     if #keys == 0 then
@@ -417,7 +419,11 @@ local function BuildFamilies(parent, y, x)
       familyGrid.counter:SetText("")
       return 0
     end
-    local top = tabY - 28
+    local below = -20 - math.ceil(shown / PER_ROW) * (CELL + GAP) + GAP
+    label:ClearAllPoints()
+    label:SetPoint("TOPLEFT", title, "TOPLEFT", 0, below - 8)
+    label:SetText(L.LIST_OF:format(ns.FAMILIES[family].name))
+    local top = below - 30
     familyGrid.box:ClearAllPoints()
     familyGrid.box:SetPoint("TOPLEFT", title, "TOPLEFT", -6, top)
     return -top + familyGrid.Refresh()
