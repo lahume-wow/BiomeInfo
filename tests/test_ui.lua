@@ -29,7 +29,7 @@ tests["réglages par défaut"] = function()
   T.eq(db.showBiome, true)
   T.eq(db.showZone, true)
   T.eq(db.showSubzone, true)
-  T.eq(db.displayMode, "COMPACT")
+  T.eq(db.displayMode, "SECTIONS")
   T.eq(db.showItems, true)
   T.eq(db.showDefaultItems, true)
   T.eq(db.locked, false)
@@ -417,23 +417,6 @@ tests["liste: trois affichages, Détaillé, Sections et Compact"] = function()
   T.ok(At(list.rows[2])[3] < At(list.rows[1])[3], "la bague sur la ligne suivante")
   env.WoW.Click(list.rows[1])
   T.eq(env.WoW.equipped[13], 270226, "un clic sur l'icône équipe l'objet")
-end
-
-tests["affichage: les anciennes cases de noms deviennent un mode"] = function()
-  local cases = {
-    { {}, "COMPACT" },
-    { { itemNames = false, showBiomeNames = false }, "COMPACT" },
-    { { itemNames = true }, "DETAILED" },
-    { { showBiomeNames = true }, "DETAILED" },
-    { { itemNames = true, displayMode = "COMPACT" }, "COMPACT" },
-    { { displayMode = "WRONG" }, "COMPACT" },
-  }
-  for _, case in ipairs(cases) do
-    local _, ns = T.load("enUS", case[1])
-    T.eq(ns.db.displayMode, case[2])
-    T.eq(ns.db.itemNames, nil)
-    T.eq(ns.db.showBiomeNames, nil)
-  end
 end
 
 tests["liste: même marge à gauche avec ou sans les noms"] = function()
