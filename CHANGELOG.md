@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## v1.3.10 - 2026-12-04
+
+- Default mode is SECTIONS
+- Patch tests
+
 ## v1.3.9 - 2026-12-04
 
 - Three window displays, chosen in the options under Items > Display. They replace the "Show biome names" and
