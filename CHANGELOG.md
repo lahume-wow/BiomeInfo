@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v1.3.9 - 2026-12-04
+
 - Three window displays, chosen in the options under Items > Display. They replace the "Show biome names" and
   "Show item names" boxes. If you had names on, you get Detailed; otherwise Compact.
   - Compact (new, the default): one line per piece. What you wear (gold frame), then an arrow and the items that
