@@ -235,6 +235,7 @@ function GetInventoryItemCooldown(unit, slot)
 end
 
 function InCombatLockdown() return WoW.inCombat end
+function UnitIsDeadOrGhost(unit) return unit == "player" and WoW.dead == true end
 function IsShiftKeyDown() return WoW.shift == true end
 function GetInventoryItemID(unit, slot) if unit == "player" then return WoW.equipped[slot] end end
 function GetInventoryItemTexture(unit, slot)

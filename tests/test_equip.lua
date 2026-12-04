@@ -82,6 +82,40 @@ tests["équipement: attend la fin du combat"] = function()
   T.eq(env.WoW.equipped[13], 19120)
 end
 
+tests["équipement: rien en étant mort ou fantôme, tout au retour à la vie"] = function()
+  local env, ns = Load({ autoEquip = true, sets = { FOREST = { 19120 } } })
+  env.WoW.Give(19120)
+  env.WoW.SetPlace("Durotar", "Razor Hill")
+  env.WoW.dead = true
+  env.WoW.Fire("PLAYER_DEAD")
+  env.WoW.SetPlace("Elwynn Forest", "Goldshire")
+  T.eq(#env.WoW.equipCalls, 0, "mort : pas de changement en arrivant dans un autre biome")
+  env.WoW.ClearChat()
+  env.WoW.Slash("/biome equip")
+  T.contains(env.WoW.Chat(), "Gear will be swapped once you are alive again.")
+  T.eq(#env.WoW.equipCalls, 0)
+  env.WoW.ClearChat()
+  T.eq(ns.EquipItem(19120, 13), false, "un clic sur un objet est refusé")
+  T.contains(env.WoW.Chat(), "Not possible while dead.")
+  env.WoW.Fire("PLAYER_ALIVE")
+  T.eq(#env.WoW.equipCalls, 0, "esprit libéré : toujours fantôme")
+  env.WoW.dead = false
+  env.WoW.Fire("PLAYER_UNGHOST")
+  T.eq(env.WoW.equipped[13], 19120, "de nouveau en vie : l'équipement du lieu")
+end
+
+tests["équipement: ressuscité sur place, l'équipement suit"] = function()
+  local env = Load({ autoEquip = true, sets = { FOREST = { 19120 } } })
+  env.WoW.Give(19120)
+  env.WoW.SetPlace("Durotar", "Razor Hill")
+  env.WoW.dead = true
+  env.WoW.SetPlace("Elwynn Forest", "Goldshire")
+  T.eq(#env.WoW.equipCalls, 0)
+  env.WoW.dead = false
+  env.WoW.Fire("PLAYER_ALIVE")
+  T.eq(env.WoW.equipped[13], 19120)
+end
+
 tests["équipement: par nom, arme à deux mains"] = function()
   local env = Load({ autoEquip = true, sets = { FOREST = { "staff of westfall" } } })
   env.WoW.Give(2042)

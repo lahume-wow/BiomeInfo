@@ -12,6 +12,10 @@ local function Call(fn, ...)
   if ok then return a, b, c, d, e, f, g, h, i, j end
 end
 
+function ns.IsDead()
+  return Plain(Call(UnitIsDeadOrGhost, "player")) == true
+end
+
 function ns.ScanItems()
   local found = {}
   for slot = 1, 19 do
@@ -71,6 +75,10 @@ end
 function ns.EquipItem(id, slot)
   if InCombatLockdown and InCombatLockdown() then
     ns.Print(L.NOT_IN_COMBAT)
+    return false
+  end
+  if ns.IsDead() then
+    ns.Print(L.NOT_WHILE_DEAD)
     return false
   end
   local equip = (C_Item and C_Item.EquipItemByName) or EquipItemByName
@@ -761,8 +769,9 @@ end
 
 function ns.EquipSets(manual)
   if not manual and not ns.db.autoEquip then return end
-  if InCombatLockdown and InCombatLockdown() then
-    if manual then ns.Print(L.EQUIP_AFTER_COMBAT) end
+  local dead = ns.IsDead()
+  if dead or (InCombatLockdown and InCombatLockdown()) then
+    if manual then ns.Print(dead and L.EQUIP_AFTER_DEATH or L.EQUIP_AFTER_COMBAT) end
     if pending ~= "manual" then pending = manual and "manual" or "auto" end
     return
   end
@@ -793,9 +802,13 @@ ns.OnPlaceChange(function(loc, previous)
   if not previous or Signature(loc) ~= Signature(previous) then ns.EquipSets(false) end
 end)
 
-ns.On("PLAYER_REGEN_ENABLED", function()
+local function Resume()
   if pending then ns.EquipSets(pending == "manual") end
-end)
+end
+
+ns.On("PLAYER_REGEN_ENABLED", Resume)
+ns.On("PLAYER_ALIVE", Resume)
+ns.On("PLAYER_UNGHOST", Resume)
 
 ns.OnStateChange(function() ns.EquipSets(false) end)
 
