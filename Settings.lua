@@ -709,6 +709,8 @@ ns.DefineOptions(function(o)
     { value = "SECTIONS", text = L.MODE_SECTIONS },
     { value = "COMPACT", text = L.MODE_COMPACT },
     { value = "DETAILED", text = L.MODE_DETAILED },
+    { value = "HORIZONTAL", text = L.MODE_HORIZONTAL },
+    { value = "VERTICAL", text = L.MODE_VERTICAL },
   }, refresh)
   o:Checkbox("showItems", L.SHOW_ITEMS, nil, refresh)
   o:Checkbox("showMonsterItems", L.SHOW_MONSTER_ITEMS, nil, sub)

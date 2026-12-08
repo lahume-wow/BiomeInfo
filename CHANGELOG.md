@@ -8,6 +8,10 @@
   in Gadgetzan, Snowy items in Everlook.
 - Choose the background color (black by default) and the border color of the window, in the options under
   Appearance. Right-click a color to go back to the default one.
+- Two new displays, under Items > Display: Horizontal bar and Vertical bar. Everything on one line: the place name
+  (in the tooltip of the biome signs for the vertical bar), biome signs, monster types, then only the items worth
+  switching to, and after them the items to put back. Click a monster type and its families show up right after it.
+  The bar grows with its content; the buttons and the padlock show at its end when the mouse is over it.
 
 ## v1.3.11 - 2026-12-04
 

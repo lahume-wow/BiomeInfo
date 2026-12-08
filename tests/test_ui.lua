@@ -1097,4 +1097,152 @@ tests["liste: clic équipe, sauf en combat"] = function()
   T.ok(f.rows[1].border:IsShown(), "équipé après le clic")
 end
 
+local function X(w) return w._points.TOPLEFT[2] end
+local function Y(w) return w._points.TOPLEFT[3] end
+
+local function ShownGlyph(list, texture)
+  for _, glyph in ipairs(list.glyphs) do
+    if glyph:IsShown() and glyph.tex:GetTexture() == texture then return glyph end
+  end
+end
+
+local function ShownRules(banner)
+  local found = {}
+  for _, rule in ipairs(banner.rules) do
+    if rule:IsShown() then found[#found + 1] = rule end
+  end
+  return found
+end
+
+local function Hover(f, over)
+  f._mouseOver = over
+  f._scripts.OnUpdate(f, 0.2)
+end
+
+tests["barre horizontale: lieu, biomes, types puis objets, sur une ligne"] = function()
+  local env, ns = Load("enUS", { displayMode = "HORIZONTAL", autoEquip = false })
+  env.WoW.Give(9999, 13)
+  env.WoW.Give(19120)
+  env.WoW.Give(270226)
+  env.WoW.Fire("BAG_UPDATE_DELAYED")
+  local f, h, list = ns.GetFrame(), ns.GetBanner(), ns.GetItemsFrame()
+  T.ok(not Find(list, 9999), "rien de ce qui est porté")
+  env.WoW.Click(Find(list, 19120))
+  T.eq(env.WoW.equipped[13], 19120)
+  T.ok(not Find(list, 19120), "équipé : il quitte la barre")
+  local biome, beast = h.icons[1], h.monsterIcons[1]
+  local better, back = Find(list, 270226), Find(list, 9999)
+  local arrow, backArrow = ShownGlyph(list, ns.ARROW_ICON), ShownGlyph(list, ns.BACK_ICON)
+  T.ok(biome:IsShown() and beast:IsShown() and better and back and arrow and backArrow)
+  T.eq(h.title:GetText(), "Elwynn Forest")
+  T.ok(h.title:IsShown() and h.subzone:IsShown())
+  T.eq(X(h.title), 6, "le nom au début")
+  local order = { h.title, h.subzone, biome, beast, arrow, better, backArrow, back }
+  for i = 2, #order do T.ok(X(order[i]) > X(order[i - 1]), "de gauche à droite (" .. i .. ")") end
+  local function Middle(w) return Y(w) - w:GetHeight() / 2 end
+  for _, w in ipairs({ beast, arrow, better, back }) do
+    T.ok(math.abs(Middle(w) - Middle(biome)) <= 1, "centrés sur la même ligne")
+  end
+  local rules = ShownRules(h)
+  T.eq(#rules, 4, "un séparateur entre lieu, biomes, monstres, meilleurs objets et objets à remettre")
+  T.ok(X(rules[4]) > X(better) and X(rules[4]) < X(backArrow), "les objets à remettre à part")
+  T.ok(f:GetHeight() < 2 * better:GetHeight(), "une seule ligne")
+  T.eq(f:GetWidth(), X(back) + back:GetWidth() + 6, "la longueur suit le contenu")
+  T.ok(not f.grip:IsShown(), "pas de poignée")
+  env.WoW.Click(back)
+  T.eq(env.WoW.equipped[13], 9999, "un clic remet l'objet")
+end
+
+tests["barre: boutons et cadenas au bout, au survol"] = function()
+  local env, ns = Load("enUS", { displayMode = "HORIZONTAL" })
+  local f, h = ns.GetFrame(), ns.GetBanner()
+  local width, height = f:GetSize()
+  local anchor = f._points.TOPLEFT
+  local tray = { h.list, h.auto, h.gear, f.lock }
+  for _, b in ipairs(tray) do T.ok(not b:IsShown(), "cachés") end
+  Hover(f, true)
+  for _, b in ipairs(tray) do T.ok(b:IsShown(), "visibles au survol") end
+  T.ok(X(h.list) >= width - 6, "au bout de la barre")
+  for i = 2, #tray do T.ok(X(tray[i]) > X(tray[i - 1])) end
+  T.ok(f:GetWidth() > width, "la barre s'allonge")
+  T.eq(f:GetHeight(), height)
+  T.eq(f._points.TOPLEFT, anchor, "le début ne bouge pas")
+  Hover(f, false)
+  for _, b in ipairs(tray) do T.ok(not b:IsShown(), "cachés quand la souris s'en va") end
+  T.eq(f:GetWidth(), width)
+  Hover(f, true)
+  env.WoW.Click(h.list)
+  T.eq(ns.db.showItems, false)
+  T.ok(h.gear:IsShown(), "toujours là après un clic")
+end
+
+tests["barre: les familles d'un type s'insèrent juste après lui"] = function()
+  local env, ns = Load("enUS", { displayMode = "HORIZONTAL" })
+  env.WoW.SetPlace("Un'Goro Crater", "")
+  local h = ns.GetBanner()
+  local beast, following = h.monsterIcons[1], h.monsterIcons[2]
+  local before = X(following)
+  T.ok(not h.familyIcons[1]:IsShown())
+  env.WoW.Click(beast)
+  T.eq(ns.MonsterFilter(), "BEAST")
+  local dinosaur, silithid = h.familyIcons[1], h.familyIcons[2]
+  T.eq(dinosaur.key, "DINOSAUR")
+  T.eq(silithid.key, "SILITHID")
+  T.ok(X(beast) < X(dinosaur) and X(dinosaur) < X(silithid) and X(silithid) < X(following))
+  T.eq(Y(dinosaur), Y(beast), "sur la même ligne")
+  T.eq(dinosaur:GetWidth(), beast:GetWidth(), "à la même taille")
+  T.eq(X(following) - before, 2 * (24 + 4), "les types suivants se décalent")
+  env.WoW.Click(beast)
+  T.ok(not dinosaur:IsShown())
+  T.eq(X(following), before)
+end
+
+tests["barre verticale: une colonne, le lieu dans l'infobulle des biomes"] = function()
+  local env, ns = Load("enUS", { displayMode = "VERTICAL", autoEquip = false })
+  env.WoW.Give(270226)
+  env.WoW.Fire("BAG_UPDATE_DELAYED")
+  local f, h, list = ns.GetFrame(), ns.GetBanner(), ns.GetItemsFrame()
+  local biome, beast, item = h.icons[1], h.monsterIcons[1], Find(list, 270226)
+  T.ok(item)
+  T.ok(not h.title:IsShown() and not h.subzone:IsShown(), "pas de nom dans la barre")
+  T.ok(Y(beast) < Y(biome) and Y(item) < Y(beast), "de haut en bas")
+  local function Center(w) return X(w) + w:GetWidth() / 2 end
+  for _, w in ipairs({ beast, item }) do T.ok(math.abs(Center(w) - Center(biome)) <= 1, "dans la même colonne") end
+  local width, height = f:GetSize()
+  T.ok(width < 2 * item:GetWidth(), "la largeur d'une icône")
+  T.ok(height > width)
+  biome._scripts.OnEnter(biome)
+  T.eq(env.WoW.TooltipText(), "Elwynn Forest\nGoldshire\n" .. biome.label)
+  Hover(f, true)
+  T.ok(Y(h.list) < Y(item), "les boutons en bas")
+  T.ok(f:GetHeight() > height, "la barre s'allonge vers le bas")
+  T.eq(f:GetWidth(), width)
+end
+
+tests["barre: choix d'affichage, retour à la fenêtre, réglage gardé"] = function()
+  local env, ns = Load("enUS", { displayMode = "HORIZONTAL" })
+  local f, h = ns.GetFrame(), ns.GetBanner()
+  ns.ToggleOptions()
+  local dropdown = ns.GetOptionsFrame().dropdowns.displayMode
+  T.eq(dropdown.button:GetText(), "Horizontal bar")
+  env.WoW.Click(dropdown.button)
+  T.eq(dropdown.rows[4].text:GetText(), "Horizontal bar")
+  T.eq(dropdown.rows[5].text:GetText(), "Vertical bar")
+  env.WoW.Click(dropdown.rows[2])
+  T.eq(ns.db.displayMode, "COMPACT")
+  T.ok(h.gear:IsShown() and h.auto:IsShown() and h.list:IsShown(), "boutons en haut, toujours visibles")
+  T.eq(h.gear._points.TOPRIGHT[2], -5)
+  T.ok(f.grip:IsShown(), "la poignée revient")
+  T.eq(X(h.title), 8, "le nom reprend sa place en haut")
+  T.ok(not h.title._points.LEFT)
+  T.eq(#ShownRules(h), 0)
+  T.eq(f:GetWidth(), 220)
+  Mode(env, ns, 5)
+  T.eq(ns.db.displayMode, "VERTICAL")
+  local _, kept = T.load("enUS", { displayMode = "VERTICAL" })
+  T.eq(kept.db.displayMode, "VERTICAL")
+  local _, reset = T.load("enUS", { displayMode = "BOGUS" })
+  T.eq(reset.db.displayMode, "SECTIONS", "valeur inconnue : réglage par défaut")
+end
+
 return tests

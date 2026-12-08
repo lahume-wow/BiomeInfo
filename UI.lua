@@ -327,10 +327,29 @@ local function ToggleList()
   ns.RefreshOptions()
 end
 
+local function BarMode()
+  local mode = ns.db.displayMode
+  return mode == "HORIZONTAL" or mode == "VERTICAL", mode == "VERTICAL"
+end
+
+local function TipAnchor()
+  return ns.db.displayMode == "VERTICAL" and "ANCHOR_RIGHT" or "ANCHOR_TOP"
+end
+
 local function IconTooltip(icon)
   if not icon.label or ns.db.displayMode == "DETAILED" then return end
-  GameTooltip:SetOwner(icon, "ANCHOR_TOP")
-  GameTooltip:SetText(icon.label, 1, 1, 1)
+  GameTooltip:SetOwner(icon, TipAnchor())
+  local first = true
+  local function Line(text, r, g, b)
+    if first then GameTooltip:SetText(text, r, g, b) else GameTooltip:AddLine(text, r, g, b) end
+    first = false
+  end
+  if ns.db.displayMode == "VERTICAL" then
+    local zone, subzone = ns.PlaceLines(ns.Location())
+    if ns.db.showZone then Line(zone, 1, 0.82, 0) end
+    if ns.db.showSubzone and subzone ~= "" then Line(subzone, 0.82, 0.82, 0.82) end
+  end
+  Line(icon.label, 1, 1, 1)
   GameTooltip:Show()
 end
 
@@ -338,7 +357,7 @@ local PRESENCE = { L.PRESENCE_LOW, L.PRESENCE_MEDIUM, L.PRESENCE_HIGH }
 
 local function MonsterTooltip(icon)
   if not icon.label then return end
-  GameTooltip:SetOwner(icon, "ANCHOR_TOP")
+  GameTooltip:SetOwner(icon, TipAnchor())
   GameTooltip:SetText(icon.label, 1, 1, 1)
   local view = ns.MonsterView()
   local share = icon.key and view.monsterShares[icon.key]
@@ -384,7 +403,7 @@ local function ToggleMonsterFilter(icon)
 end
 
 local function AutoTooltip(button)
-  GameTooltip:SetOwner(button, "ANCHOR_TOP")
+  GameTooltip:SetOwner(button, TipAnchor())
   GameTooltip:SetText(L.AUTO_EQUIP, 1, 1, 1)
   if ns.db.autoEquip then
     GameTooltip:AddLine(L.ON, 0.1, 1, 0.1)
@@ -503,7 +522,7 @@ local function CreateHeader()
     icon:SetScript("OnDragStop", StopMove)
     icon:SetScript("OnEnter", function(self)
       if not self.label or ns.db.displayMode == "DETAILED" then return end
-      GameTooltip:SetOwner(self, "ANCHOR_TOP")
+      GameTooltip:SetOwner(self, TipAnchor())
       GameTooltip:SetText(self.label, 1, 1, 1)
       GameTooltip:Show()
     end)
@@ -513,31 +532,29 @@ local function CreateHeader()
     icon.text:SetWordWrap(false)
     h.familyIcons[i] = icon
   end
+  h.rules = {}
 
   h.gear = GrayButton(h, ns.GEAR_ICON, function(self)
-    GameTooltip:SetOwner(self, "ANCHOR_TOP")
+    GameTooltip:SetOwner(self, TipAnchor())
     GameTooltip:SetText(ns.title, 1, 1, 1)
     GameTooltip:AddLine(L.OPTIONS_TIP, 0.6, 0.6, 0.6, true)
     GameTooltip:Show()
   end)
-  h.gear:SetPoint("TOPRIGHT", -5, -5)
   h.gear:SetScript("OnClick", function() ns.ToggleOptions() end)
 
   h.auto = GrayButton(h, ns.AUTO_EQUIP_ICON, AutoTooltip)
-  h.auto:SetPoint("TOPRIGHT", h.gear, "TOPLEFT", -3, 0)
   h.auto:SetScript("OnClick", function(self)
     ns.SetAutoEquip(not ns.db.autoEquip)
     AutoTooltip(self)
   end)
 
   local function ListTooltip(self)
-    GameTooltip:SetOwner(self, "ANCHOR_TOP")
+    GameTooltip:SetOwner(self, TipAnchor())
     GameTooltip:SetText(L.SECTION_ITEMS, 1, 1, 1)
     GameTooltip:AddLine(ns.db.showItems and L.HIDE_ITEMS_TIP or L.SHOW_ITEMS_TIP, 0.6, 0.6, 0.6, true)
     GameTooltip:Show()
   end
   h.list = GrayButton(h, ns.COLLAPSE_ICON, ListTooltip)
-  h.list:SetPoint("TOPRIGHT", h.auto, "TOPLEFT", -3, 0)
   h.list:SetScript("OnClick", function(self)
     ToggleList()
     ListTooltip(self)
@@ -702,7 +719,7 @@ local function CreateGrip()
 end
 
 local function LockTooltip(button)
-  GameTooltip:SetOwner(button, "ANCHOR_TOP")
+  GameTooltip:SetOwner(button, TipAnchor())
   GameTooltip:SetText(L.LOCK_WINDOWS, 1, 1, 1)
   GameTooltip:AddLine(ns.db.locked and L.CLICK_TO_UNLOCK or L.CLICK_TO_LOCK, 0.6, 0.6, 0.6, true)
   GameTooltip:Show()
@@ -736,6 +753,37 @@ local function SectionTitle(text)
   return label, rule
 end
 
+local function SetBounds(bar)
+  if frame.bounded == not bar then return end
+  frame.bounded = not bar
+  local minWidth, maxWidth, maxHeight = MIN_WIDTH, MAX_WIDTH, MAX_HEIGHT
+  if bar then minWidth, maxWidth, maxHeight = 1, 4000, 4000 end
+  if frame.SetResizeBounds then
+    pcall(frame.SetResizeBounds, frame, minWidth, 1, maxWidth, maxHeight)
+  elseif frame.SetMinResize then
+    pcall(frame.SetMinResize, frame, minWidth, 1)
+    pcall(frame.SetMaxResize, frame, maxWidth, maxHeight)
+  end
+end
+
+local function TrayButtons()
+  return { header.list, header.auto, header.gear }
+end
+
+local function ApplyHover()
+  local over = frame.hover == true
+  lock:SetShown(over)
+  local bar = frame.bar
+  if not bar then return end
+  for _, button in ipairs(TrayButtons()) do button:SetShown(over) end
+  local length = math.ceil(bar.length + (over and bar.tray or 0))
+  if bar.vertical then
+    frame:SetSize(bar.thick, length)
+  else
+    frame:SetSize(length, bar.thick)
+  end
+end
+
 local function Create()
   frame = CreateFrame("Frame", nil, UIParent, BACKDROP_TEMPLATE)
   if frame.SetBackdrop then frame:SetBackdrop(BACKDROP) end
@@ -744,12 +792,7 @@ local function Create()
   frame:SetFrameStrata(ns.db.frameStrata or "MEDIUM")
   frame:SetMovable(true)
   frame:SetResizable(true)
-  if frame.SetResizeBounds then
-    pcall(frame.SetResizeBounds, frame, MIN_WIDTH, 1, MAX_WIDTH, MAX_HEIGHT)
-  elseif frame.SetMinResize then
-    pcall(frame.SetMinResize, frame, MIN_WIDTH, 1)
-    pcall(frame.SetMaxResize, frame, MAX_WIDTH, MAX_HEIGHT)
-  end
+  SetBounds(false)
   frame:SetClampedToScreen(true)
   frame:EnableMouse(true)
   frame:RegisterForDrag("LeftButton")
@@ -783,55 +826,125 @@ local function Create()
     self.hoverWait = (self.hoverWait or 0) + elapsed
     if self.hoverWait < 0.1 then return end
     self.hoverWait = 0
-    lock:SetShown(self:IsMouseOver() == true)
+    local over = self:IsMouseOver() == true
+    if over ~= (self.hover == true) then
+      self.hover = over
+      ApplyHover()
+    end
   end)
 
   Place()
+end
+
+local function DotSize(iconSize)
+  return math.max(4, math.floor(iconSize / 6))
+end
+
+local function PlaceTexts(loc)
+  local size, small = Sizes()
+  ApplyFont(header.title, size)
+  ApplyFont(header.subzone, small)
+  local zone, subzone = ns.PlaceLines(loc)
+  header.title:SetText(zone)
+  header.subzone:SetText(subzone)
+  header.title:ClearAllPoints()
+  header.subzone:ClearAllPoints()
+  return ns.db.showZone, ns.db.showSubzone and subzone ~= ""
+end
+
+local function BiomeKeys(loc)
+  local keys = {}
+  for _, key in ipairs(loc.list) do keys[#keys + 1] = key end
+  if #keys == 0 then keys[1] = false end
+  if ns.InWater() then keys[#keys + 1] = "WATER" end
+  if ns.Mounted() then keys[#keys + 1] = "MOUNT" end
+  return keys
+end
+
+local function BiomeIcon(icon, key, iconSize, names)
+  local badge = key and (ns.STATES[key] or ns.BIOMES[key])
+  icon:SetSize(iconSize, iconSize)
+  icon:ClearAllPoints()
+  icon.tex:SetTexture(badge and badge.icon or ns.UNKNOWN_ICON)
+  icon.label = badge and badge.name or L.UNKNOWN_BIOME
+  icon.text:SetShown(names)
+  icon:Show()
+end
+
+local function MonsterIcon(icon, key, view, iconSize, names)
+  local creature = ns.CREATURES[key]
+  local dot = DotSize(iconSize)
+  icon.key, icon.label, icon.level = key, creature.name, view.monsterSet[key]
+  icon:SetSize(iconSize, iconSize)
+  icon:ClearAllPoints()
+  icon.tex:SetTexture(creature.icon)
+  icon.tex:SetDesaturated(icon.level == 0)
+  for d, texture in ipairs(icon.dots) do
+    texture:SetSize(dot, dot)
+    texture:ClearAllPoints()
+    if names then
+      texture:SetPoint("LEFT", icon, "RIGHT", 5 + (d - 1) * (dot + 2), 0)
+    else
+      texture:SetPoint("TOP", icon, "BOTTOM", (d - 2) * (dot + 2), -2)
+    end
+    if d <= icon.level then
+      texture:SetVertexColor(1, 0.82, 0, 1)
+    else
+      texture:SetVertexColor(0.35, 0.35, 0.35, 0.9)
+    end
+    texture:SetShown(ns.db.showPresence)
+  end
+  icon.text:SetShown(names)
+  local selected = monsterFilter == key
+  icon.ring:SetShown(selected)
+  icon:SetAlpha((not selected and (monsterFilter or icon.level == 0)) and 0.4 or 1)
+  icon:Show()
+end
+
+local function FamilyIcon(icon, key, iconSize, names)
+  local family = ns.FAMILIES[key]
+  icon.key, icon.label = key, family.name
+  icon:SetSize(iconSize, iconSize)
+  icon.tex:SetTexture(family.icon)
+  icon:ClearAllPoints()
+  icon.text:SetShown(names)
+  icon:Show()
+end
+
+local function HideIcon(icon)
+  icon.key, icon.label, icon.level = nil, nil, nil
+  icon:Hide()
 end
 
 local function RefreshHeader(width)
   local loc = ns.Location()
   local iconSize = ns.db.iconSize
   local size, small = Sizes()
-  ApplyFont(header.title, size)
-  ApplyFont(header.subzone, small)
-
-  local zone, subzone = ns.PlaceLines(loc)
+  local showZone, showSubzone = PlaceTexts(loc)
   local y = -7
-  header.title:SetText(zone)
-  header.title:SetShown(ns.db.showZone)
-  if ns.db.showZone then
+  header.title:SetShown(showZone)
+  if showZone then
     header.title:SetPoint("TOPLEFT", 8, y)
     header.title:SetPoint("TOPRIGHT", -RightMargin(y), y)
     y = y - (size + 3)
   end
-  header.subzone:SetText(subzone)
-  local showSubzone = ns.db.showSubzone and subzone ~= ""
   header.subzone:SetShown(showSubzone)
   if showSubzone then
     header.subzone:SetPoint("TOPLEFT", 8, y)
     header.subzone:SetPoint("TOPRIGHT", -RightMargin(y), y)
     y = y - (small + 3)
   end
-  if ns.db.showZone or showSubzone then y = y - 3 end
+  if showZone or showSubzone then y = y - 3 end
 
   local names = ns.db.displayMode == "DETAILED"
   local line = names and math.max(iconSize, size + 2) or iconSize
-  local keys = {}
-  for _, key in ipairs(loc.list) do keys[#keys + 1] = key end
-  if #keys == 0 then keys[1] = false end
-  if ns.InWater() then keys[#keys + 1] = "WATER" end
-  if ns.Mounted() then keys[#keys + 1] = "MOUNT" end
+  local keys = BiomeKeys(loc)
   local count = 0
   for i = 1, MAX_ICONS do
     local key, icon = keys[i], header.icons[i]
     if key ~= nil then
       count = i
-      local badge = key and (ns.STATES[key] or ns.BIOMES[key])
-      icon:SetSize(iconSize, iconSize)
-      icon:ClearAllPoints()
-      icon.tex:SetTexture(badge and badge.icon or ns.UNKNOWN_ICON)
-      icon.label = badge and badge.name or L.UNKNOWN_BIOME
+      BiomeIcon(icon, key, iconSize, names)
       if names then
         local top = y - (i - 1) * (line + 4)
         local middle = top - line / 2
@@ -844,11 +957,8 @@ local function RefreshHeader(width)
       else
         icon:SetPoint("TOPLEFT", 8 + (i - 1) * (iconSize + 4), y)
       end
-      icon.text:SetShown(names)
-      icon:Show()
     else
-      icon.label = nil
-      icon:Hide()
+      HideIcon(icon)
     end
   end
   y = y - (names and count * (line + 4) - 4 or iconSize) - 3
@@ -857,7 +967,7 @@ local function RefreshHeader(width)
   local monsters = ns.db.showMonsterTypes and ns.ShownMonsterTypes(loc) or {}
   local perLine = names and 1 or math.max(1, math.floor((width - 16 + 4) / (iconSize + 4)))
   local presence = ns.db.showPresence
-  local dot = math.max(4, math.floor(iconSize / 6))
+  local dot = DotSize(iconSize)
   local dots = presence and 3 * dot + 4 + 5 or 0
   local below = presence and dot + 2 or 0
   local step = names and line + 4 or iconSize + 4
@@ -865,29 +975,9 @@ local function RefreshHeader(width)
   for i, icon in ipairs(header.monsterIcons) do
     local key = monsters[i]
     if key then
-      local creature = ns.CREATURES[key]
-      icon.key, icon.label, icon.level = key, creature.name, view.monsterSet[key]
-      icon:SetSize(iconSize, iconSize)
-      icon:ClearAllPoints()
-      icon.tex:SetTexture(creature.icon)
-      icon.tex:SetDesaturated(icon.level == 0)
+      MonsterIcon(icon, key, view, iconSize, names)
       local column, lineIndex = (i - 1) % perLine, math.floor((i - 1) / perLine)
       local top = y - lineIndex * stepY
-      for d, texture in ipairs(icon.dots) do
-        texture:SetSize(dot, dot)
-        texture:ClearAllPoints()
-        if names then
-          texture:SetPoint("LEFT", icon, "RIGHT", 5 + (d - 1) * (dot + 2), 0)
-        else
-          texture:SetPoint("TOP", icon, "BOTTOM", (d - 2) * (dot + 2), -2)
-        end
-        if d <= icon.level then
-          texture:SetVertexColor(1, 0.82, 0, 1)
-        else
-          texture:SetVertexColor(0.35, 0.35, 0.35, 0.9)
-        end
-        texture:SetShown(presence)
-      end
       if names then
         local middle = top - line / 2
         icon:SetPoint("LEFT", header, "TOPLEFT", 8, middle)
@@ -901,14 +991,8 @@ local function RefreshHeader(width)
         icon:SetPoint("TOPLEFT", 8 + column * step, top)
         icon:SetHitRectInsets(0, 0, 0, -below)
       end
-      icon.text:SetShown(names)
-      local selected = monsterFilter == key
-      icon.ring:SetShown(selected)
-      icon:SetAlpha((not selected and (monsterFilter or icon.level == 0)) and 0.4 or 1)
-      icon:Show()
     else
-      icon.key, icon.label, icon.level = nil, nil, nil
-      icon:Hide()
+      HideIcon(icon)
     end
   end
   if #monsters > 0 then
@@ -921,39 +1005,27 @@ local function RefreshHeader(width)
   for i, icon in ipairs(header.familyIcons) do
     local key = families[i]
     if key then
-      local family = ns.FAMILIES[key]
-      icon.key, icon.label = key, family.name
-      icon:SetSize(iconSize, iconSize)
-      icon.tex:SetTexture(family.icon)
-      icon:ClearAllPoints()
+      FamilyIcon(icon, key, iconSize, names)
       local column, lineIndex = (i - 1) % familyLine, math.floor((i - 1) / familyLine)
       local top = y - lineIndex * familyStep
       if names then
         local middle = top - line / 2
         icon:SetPoint("LEFT", header, "TOPLEFT", 8, middle)
         ApplyFont(icon.text, size)
-        icon.text:SetText(family.name)
+        icon.text:SetText(icon.label)
         icon.text:ClearAllPoints()
         icon.text:SetPoint("LEFT", icon, "RIGHT", 6, 0)
         icon.text:SetPoint("RIGHT", header, "TOPRIGHT", -RightMargin(top), middle)
       else
         icon:SetPoint("TOPLEFT", 8 + column * familyStep, top)
       end
-      icon.text:SetShown(names)
-      icon:Show()
     else
-      icon.key, icon.label = nil, nil
-      icon:Hide()
+      HideIcon(icon)
     end
   end
   if #families > 0 then
     y = y - math.ceil(#families / familyLine) * familyStep + 4 - 3
   end
-
-  header.list.tex:SetTexture(ns.db.showItems and ns.COLLAPSE_ICON or ns.EXPAND_ICON)
-
-  local on = ns.db.autoEquip
-  header.auto:SetAlpha(on and 1 or 0.45)
 
   local height = math.max(-y + 3, BUTTON + 10)
   header:SetHeight(height)
@@ -1059,7 +1131,7 @@ end
 
 local function GlyphTooltip(glyph)
   if not glyph.tip then return end
-  GameTooltip:SetOwner(glyph, "ANCHOR_TOP")
+  GameTooltip:SetOwner(glyph, TipAnchor())
   GameTooltip:SetText(glyph.tip, 1, 1, 1, 1, true)
   GameTooltip:Show()
 end
@@ -1080,11 +1152,7 @@ local function Glyph(i, texture, tip)
   return glyphs[i]
 end
 
-local function SlotList(items, width)
-  local loc = ns.Location()
-  local _, _, _, cell = Sizes()
-  local step = cell + 4
-  local glyphSize = math.floor(cell * 0.6 + 0.5)
+local function SlotGroups(items, loc)
   local groups, order, offered, seq = {}, {}, {}, 0
   local function Group(key)
     if not groups[key] then
@@ -1126,47 +1194,86 @@ local function SlotList(items, width)
     end
   end
   table.sort(order, function(a, b) return (GROUP_ORDER[a] or 10 + a) < (GROUP_ORDER[b] or 10 + b) end)
+  for _, key in ipairs(order) do
+    table.sort(groups[key].offered, function(a, b)
+      if (a.item.auto == true) ~= (b.item.auto == true) then return a.item.auto == true end
+      return a.seq < b.seq
+    end)
+  end
+  return groups, order
+end
 
+local function ShowEntry(entry, used, x, top)
+  local _, _, _, cell = Sizes()
+  local row = Row(entry.pool, entry.index)
+  used[row] = true
+  row:ClearAllPoints()
+  row:SetSize(cell, cell)
+  row:SetPoint("TOPLEFT", x, top)
+  row.border:SetPoint("LEFT", 0, 0)
+  row.border:SetSize(cell, cell)
+  row.icon:SetSize(cell - 4, cell - 4)
+  row.text:Hide()
+  row.item, row.kind, row.plain = entry.item, entry.kind, entry.plain
+  row.icon:SetTexture(entry.item.icon)
+  row.border:SetShown(entry.worn == true)
+  local badge = math.floor(cell * 0.42)
+  row.badge:SetSize(badge, badge)
+  row.badge:SetShown(entry.item.auto == true)
+  row.reason:SetSize(math.floor(cell * 0.45), math.floor(cell * 0.45))
+  row.reason:SetTexture(entry.reason)
+  row.reason:SetShown(entry.reason ~= nil)
+  UpdateCooldown(row)
+  row:Show()
+  return row
+end
+
+local function HideUnused(used, glyphCount)
+  local pools = { wornRows, defaultRows }
+  for _, section in pairs(list.sections) do pools[#pools + 1] = section.rows end
+  for _, pool in ipairs(pools) do
+    for _, row in ipairs(pool) do
+      if not used[row] then
+        row.item = nil
+        row:Hide()
+      end
+    end
+  end
+  for i = glyphCount + 1, #list.glyphs do list.glyphs[i]:Hide() end
+end
+
+local function HideTitles()
+  for _, section in pairs(list.sections) do
+    section.label:Hide()
+    section.rule:Hide()
+  end
+  list.defaultLabel:Hide()
+  list.defaultRule:Hide()
+end
+
+local function GlyphSize(cell)
+  return math.floor(cell * 0.6 + 0.5)
+end
+
+local function SlotList(items, width)
+  local _, _, _, cell = Sizes()
+  local step = cell + 4
+  local glyphSize = GlyphSize(cell)
+  local groups, order = SlotGroups(items, ns.Location())
   local used, plain, glyphCount = {}, 0, 0
   local y = -2
-  local function Show(entry, x, top)
-    local row = Row(entry.pool, entry.index)
-    used[row] = true
-    row:ClearAllPoints()
-    row:SetSize(cell, cell)
-    row:SetPoint("TOPLEFT", x, top)
-    row.border:SetPoint("LEFT", 0, 0)
-    row.border:SetSize(cell, cell)
-    row.icon:SetSize(cell - 4, cell - 4)
-    row.text:Hide()
-    row.item, row.kind, row.plain = entry.item, entry.kind, entry.plain
-    row.icon:SetTexture(entry.item.icon)
-    row.border:SetShown(entry.worn == true)
-    local badge = math.floor(cell * 0.42)
-    row.badge:SetSize(badge, badge)
-    row.badge:SetShown(entry.item.auto == true)
-    row.reason:SetSize(math.floor(cell * 0.45), math.floor(cell * 0.45))
-    row.reason:SetTexture(entry.reason)
-    row.reason:SetShown(entry.reason ~= nil)
-    UpdateCooldown(row)
-    row:Show()
-  end
   local shownAny = false
   for _, key in ipairs(order) do
     local group = groups[key]
     if group.useful or #group.back > 0 then
       shownAny = true
-      table.sort(group.offered, function(a, b)
-        if (a.item.auto == true) ~= (b.item.auto == true) then return a.item.auto == true end
-        return a.seq < b.seq
-      end)
       local x, top, wrap = 8, y, 8
       local function Fits(size)
         return x + size <= width - 8 or x <= wrap
       end
       local function Put(entry)
         if not Fits(cell) then x, top = wrap, top - step end
-        Show(entry, x, top)
+        ShowEntry(entry, used, x, top)
         x = x + step
       end
       local function Mark(texture, tip)
@@ -1208,23 +1315,7 @@ local function SlotList(items, width)
       y = top - step
     end
   end
-  for _, pool in ipairs({ wornRows, defaultRows }) do
-    for _, row in ipairs(pool) do
-      if not used[row] then
-        row.item = nil
-        row:Hide()
-      end
-    end
-  end
-  for _, section in pairs(list.sections) do
-    for _, row in ipairs(section.rows) do
-      if not used[row] then
-        row.item = nil
-        row:Hide()
-      end
-    end
-  end
-  for i = glyphCount + 1, #list.glyphs do list.glyphs[i]:Hide() end
+  HideUnused(used, glyphCount)
   if not shownAny then return 0 end
   return -y + 2
 end
@@ -1246,12 +1337,7 @@ end
 local function RefreshList(width)
   local items = ns.SectionItems()
   if ns.db.displayMode == "COMPACT" then
-    for _, section in pairs(list.sections) do
-      section.label:Hide()
-      section.rule:Hide()
-    end
-    list.defaultLabel:Hide()
-    list.defaultRule:Hide()
+    HideTitles()
     return SlotList(items, width)
   end
   for i = 1, #list.glyphs do list.glyphs[i]:Hide() end
@@ -1281,6 +1367,148 @@ local function RefreshList(width)
   return -y + 6
 end
 
+local PAD, GAP = 6, 4
+
+local function ButtonStates()
+  header.list.tex:SetTexture(ns.db.showItems and ns.COLLAPSE_ICON or ns.EXPAND_ICON)
+  header.auto:SetAlpha(ns.db.autoEquip and 1 or 0.45)
+  lock.tex:SetTexture(ns.db.locked and ns.LOCK_ICON or ns.UNLOCK_ICON)
+end
+
+local function DockButtons()
+  header.gear:ClearAllPoints()
+  header.gear:SetPoint("TOPRIGHT", -5, -5)
+  header.auto:ClearAllPoints()
+  header.auto:SetPoint("TOPRIGHT", header.gear, "TOPLEFT", -3, 0)
+  header.list:ClearAllPoints()
+  header.list:SetPoint("TOPRIGHT", header.auto, "TOPLEFT", -3, 0)
+  for _, button in ipairs(TrayButtons()) do button:Show() end
+  lock:ClearAllPoints()
+  lock:SetPoint("BOTTOMRIGHT", ns.db.locked and -3 or -19, 3)
+end
+
+local function Rule(i)
+  local rules = header.rules
+  if not rules[i] then
+    rules[i] = header:CreateTexture(nil, "ARTWORK")
+    rules[i]:SetColorTexture(0.75, 0.62, 0.35, 0.5)
+  end
+  return rules[i]
+end
+
+local function RefreshBar(vertical)
+  local loc = ns.Location()
+  local iconSize = ns.db.iconSize
+  local size, small, _, cell = Sizes()
+  local below = ns.db.showPresence and DotSize(iconSize) + 2 or 0
+  local mid = math.max(cell, iconSize) / 2
+  local thick = vertical and math.max(cell, iconSize) or math.max(cell, mid + iconSize / 2 + below)
+  local pos, ruleCount, glyphCount, used, any = PAD, 0, 0, {}, false
+
+  local function Spot(main, crossSize)
+    local cross = PAD + math.floor(mid - crossSize / 2 + 0.5)
+    if vertical then return cross, -main end
+    return main, -cross
+  end
+  local function At(widget, length, crossSize)
+    widget:ClearAllPoints()
+    widget:SetPoint("TOPLEFT", Spot(pos, crossSize))
+    pos = pos + length + GAP
+  end
+  local function Block()
+    if any then
+      ruleCount = ruleCount + 1
+      local rule = Rule(ruleCount)
+      rule:ClearAllPoints()
+      if vertical then
+        rule:SetSize(thick, 1)
+        rule:SetPoint("TOPLEFT", PAD, -(pos + 2))
+      else
+        rule:SetSize(1, thick)
+        rule:SetPoint("TOPLEFT", pos + 2, -PAD)
+      end
+      rule:Show()
+      pos = pos + 9
+    end
+    any = true
+  end
+
+  local showZone, showSubzone = PlaceTexts(loc)
+  showZone, showSubzone = showZone and not vertical, showSubzone and not vertical
+  header.title:SetShown(showZone)
+  header.subzone:SetShown(showSubzone)
+  if showZone or showSubzone then Block() end
+  if showZone then At(header.title, math.ceil(header.title:GetStringWidth() or 0) + 2, size) end
+  if showSubzone then At(header.subzone, math.ceil(header.subzone:GetStringWidth() or 0), small) end
+
+  Block()
+  local keys = BiomeKeys(loc)
+  for i = 1, MAX_ICONS do
+    local key, icon = keys[i], header.icons[i]
+    if key ~= nil then
+      BiomeIcon(icon, key, iconSize, false)
+      At(icon, iconSize, iconSize)
+    else
+      HideIcon(icon)
+    end
+  end
+
+  local view = ns.MonsterView(loc)
+  local monsters = ns.db.showMonsterTypes and ns.ShownMonsterTypes(loc) or {}
+  local families = monsterFilter and ns.FamiliesAt(loc, monsterFilter) or {}
+  local placed = 0
+  if #monsters > 0 then Block() end
+  for i, icon in ipairs(header.monsterIcons) do
+    local key = monsters[i]
+    if key then
+      MonsterIcon(icon, key, view, iconSize, false)
+      icon:SetHitRectInsets(0, 0, 0, -below)
+      At(icon, vertical and iconSize + below or iconSize, iconSize)
+      if key == monsterFilter then
+        for f, family in ipairs(families) do
+          FamilyIcon(header.familyIcons[f], family, iconSize, false)
+          At(header.familyIcons[f], iconSize, iconSize)
+          placed = f
+        end
+      end
+    else
+      HideIcon(icon)
+    end
+  end
+  for f = placed + 1, #header.familyIcons do HideIcon(header.familyIcons[f]) end
+
+  HideTitles()
+  if ns.db.showItems then
+    local groups, order = SlotGroups(ns.SectionItems(), loc)
+    local better, back = {}, {}
+    for _, key in ipairs(order) do
+      for _, entry in ipairs(groups[key].offered) do better[#better + 1] = entry end
+      for _, entry in ipairs(groups[key].back) do back[#back + 1] = entry end
+    end
+    local glyphSize = GlyphSize(cell)
+    for _, set in ipairs({ { better, ns.ARROW_ICON, L.ARROW_TIP }, { back, ns.BACK_ICON, L.BACK_TIP } }) do
+      if #set[1] > 0 then
+        Block()
+        glyphCount = glyphCount + 1
+        local glyph = Glyph(glyphCount, set[2], set[3])
+        glyph:SetSize(glyphSize, glyphSize)
+        At(glyph, glyphSize, glyphSize)
+        glyph:Show()
+        for _, entry in ipairs(set[1]) do At(ShowEntry(entry, used, 0, 0), cell, cell) end
+      end
+    end
+  end
+  HideUnused(used, glyphCount)
+  for i = ruleCount + 1, #header.rules do header.rules[i]:Hide() end
+
+  local length = pos - GAP + PAD
+  pos = pos + 2
+  for _, button in ipairs(TrayButtons()) do At(button, BUTTON, BUTTON) end
+  At(lock, 14, 14)
+  ButtonStates()
+  return { vertical = vertical, length = length, tray = pos - GAP + PAD - length, thick = math.ceil(thick + 2 * PAD) }
+end
+
 function ns.ColorRGB(value, default)
   if type(value) ~= "string" or not value:match("^%x%x%x%x%x%x$") then value = default end
   return tonumber(value:sub(1, 2), 16) / 255, tonumber(value:sub(3, 4), 16) / 255, tonumber(value:sub(5, 6), 16) / 255
@@ -1299,21 +1527,35 @@ function ns.RefreshUI()
     local r, g, b = ns.ColorRGB(ns.db.borderColor, ns.DEFAULTS.borderColor)
     frame:SetBackdropBorderColor(r, g, b, 1)
   end
-  local width = math.max(MIN_WIDTH, ns.db.frameWidth or ns.DEFAULTS.frameWidth)
-  local headerHeight = RefreshHeader(width)
-  local height = headerHeight
+  local bar, vertical = BarMode()
+  SetBounds(bar)
+  header:ClearAllPoints()
   list:ClearAllPoints()
-  list:SetPoint("TOPLEFT", 0, -headerHeight)
-  list:SetPoint("BOTTOMRIGHT")
-  if ns.db.showItems then
-    height = headerHeight + RefreshList(width)
+  if bar then
+    header:SetAllPoints(frame)
+    list:SetAllPoints(frame)
+    frame.bar = RefreshBar(vertical)
+    grip:Hide()
+  else
+    frame.bar = nil
+    for _, rule in ipairs(header.rules) do rule:Hide() end
+    DockButtons()
+    ButtonStates()
+    header:SetPoint("TOPLEFT")
+    header:SetPoint("TOPRIGHT")
+    local width = math.max(MIN_WIDTH, ns.db.frameWidth or ns.DEFAULTS.frameWidth)
+    local headerHeight = RefreshHeader(width)
+    local height = headerHeight
+    list:SetPoint("TOPLEFT", 0, -headerHeight)
+    list:SetPoint("BOTTOMRIGHT")
+    if ns.db.showItems then
+      height = headerHeight + RefreshList(width)
+    end
+    grip:SetShown(not ns.db.locked)
+    frame:SetSize(math.ceil(width), math.ceil(height))
   end
   list:SetShown(ns.db.showItems)
-  grip:SetShown(not ns.db.locked)
-  lock.tex:SetTexture(ns.db.locked and ns.LOCK_ICON or ns.UNLOCK_ICON)
-  lock:ClearAllPoints()
-  lock:SetPoint("BOTTOMRIGHT", ns.db.locked and -3 or -19, 3)
-  frame:SetSize(math.ceil(width), math.ceil(height))
+  ApplyHover()
   frame:SetShown(ns.db.showBiome)
 end
 
