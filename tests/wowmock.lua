@@ -236,6 +236,8 @@ end
 
 function InCombatLockdown() return WoW.inCombat end
 function UnitIsDeadOrGhost(unit) return unit == "player" and WoW.dead == true end
+function UnitCastingInfo(unit) if unit == "player" then return WoW.casting end end
+function UnitChannelInfo(unit) if unit == "player" then return WoW.channeling end end
 function IsShiftKeyDown() return WoW.shift == true end
 function GetInventoryItemID(unit, slot) if unit == "player" then return WoW.equipped[slot] end end
 function GetInventoryItemTexture(unit, slot)

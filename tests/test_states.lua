@@ -171,6 +171,51 @@ tests["monture: le bijou de monture prend la place, l'ancien revient en descenda
   T.eq(ns.Character().before[14], nil, "oublié une fois remis")
 end
 
+tests["monture: descendre en dépeçant, l'ancien bijou revient à la fin de l'incantation"] = function()
+  local env, ns = T.load("enUS", { sets = { FOREST = { 19120 } }, mountList = { 9996 } })
+  env.WoW.Give(19120, 13)
+  env.WoW.Give(9999, 14)
+  env.WoW.Give(9996)
+  Mount(env, true)
+  T.eq(env.WoW.equipped[14], 9996)
+  local calls = #env.WoW.equipCalls
+  env.WoW.casting = "Skinning"
+  Mount(env, false)
+  T.eq(#env.WoW.equipCalls, calls, "pendant l'incantation, le jeu refuserait le changement : il attend")
+  env.WoW.Fire("UNIT_SPELLCAST_STOP", "target")
+  env.WoW.RunTimers()
+  T.eq(env.WoW.equipped[14], 9996, "l'incantation d'un autre ne compte pas")
+  env.WoW.casting = nil
+  env.WoW.Fire("UNIT_SPELLCAST_STOP", "player")
+  env.WoW.RunTimers()
+  T.eq(env.WoW.equipped[14], 9999, "incantation finie : ce que je portais avant revient")
+  T.eq(ns.Character().before[14], nil)
+end
+
+tests["monture: une incantation interrompue ou canalisée relance aussi l'échange"] = function()
+  local env = T.load("enUS", { sets = { FOREST = { 19120 } }, mountList = { 9996 } })
+  env.WoW.Give(19120, 13)
+  env.WoW.Give(9999, 14)
+  env.WoW.Give(9996)
+  Mount(env, true)
+  T.eq(env.WoW.equipped[14], 9996)
+  env.WoW.channeling = "Herb Gathering"
+  Mount(env, false)
+  T.eq(env.WoW.equipped[14], 9996)
+  env.WoW.channeling = nil
+  env.WoW.Fire("UNIT_SPELLCAST_CHANNEL_STOP", "player")
+  env.WoW.RunTimers()
+  T.eq(env.WoW.equipped[14], 9999)
+
+  Mount(env, true)
+  env.WoW.casting = "Mining"
+  Mount(env, false)
+  env.WoW.casting = nil
+  env.WoW.Fire("UNIT_SPELLCAST_INTERRUPTED", "player")
+  env.WoW.RunTimers()
+  T.eq(env.WoW.equipped[14], 9999)
+end
+
 tests["monture: priorité sur le terrain quand les deux veulent les deux emplacements"] = function()
   local env = T.load("enUS", { sets = { FOREST = { 19120, 270226 } }, mountList = { 9996, 9999 } })
   env.WoW.Give(19120, 13)

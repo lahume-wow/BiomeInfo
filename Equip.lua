@@ -16,6 +16,10 @@ function ns.IsDead()
   return Plain(Call(UnitIsDeadOrGhost, "player")) == true
 end
 
+local function Casting()
+  return Plain(Call(UnitCastingInfo, "player")) ~= nil or Plain(Call(UnitChannelInfo, "player")) ~= nil
+end
+
 function ns.ScanItems()
   local found = {}
   for slot = 1, 19 do
@@ -770,8 +774,9 @@ end
 function ns.EquipSets(manual)
   if not manual and not ns.db.autoEquip then return end
   local dead = ns.IsDead()
-  if dead or (InCombatLockdown and InCombatLockdown()) then
-    if manual then ns.Print(dead and L.EQUIP_AFTER_DEATH or L.EQUIP_AFTER_COMBAT) end
+  local combat = InCombatLockdown and InCombatLockdown()
+  if dead or combat or Casting() then
+    if manual and (dead or combat) then ns.Print(dead and L.EQUIP_AFTER_DEATH or L.EQUIP_AFTER_COMBAT) end
     if pending ~= "manual" then pending = manual and "manual" or "auto" end
     return
   end
@@ -809,6 +814,16 @@ end
 ns.On("PLAYER_REGEN_ENABLED", Resume)
 ns.On("PLAYER_ALIVE", Resume)
 ns.On("PLAYER_UNGHOST", Resume)
+
+local function CastEnded(unit)
+  if unit ~= "player" or not pending then return end
+  if C_Timer and C_Timer.After then C_Timer.After(0, Resume) else Resume() end
+end
+
+for _, event in ipairs({ "UNIT_SPELLCAST_STOP", "UNIT_SPELLCAST_CHANNEL_STOP", "UNIT_SPELLCAST_INTERRUPTED",
+  "UNIT_SPELLCAST_FAILED" }) do
+  ns.On(event, CastEnded)
+end
 
 ns.OnStateChange(function() ns.EquipSets(false) end)
 
