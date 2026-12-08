@@ -56,6 +56,7 @@ end
 
 local LANGS = { "enUS", "enGB", "frFR", "deDE", "esES", "esMX", "itIT", "ptBR", "ruRU", "koKR", "zhCN", "zhTW" }
 local env, ns
+local translations = {}
 for _, lang in ipairs(LANGS) do
   local ok, e, n = pcall(Load, lang)
   if not ok then
@@ -67,6 +68,8 @@ for _, lang in ipairs(LANGS) do
     end)
     if not ok2 then Fail(("aide ou options en %s : %s"):format(lang, tostring(err2))) end
     if lang == "enUS" then env, ns = e, n end
+    local texts = n.LOCALES and n.LOCALES[lang]
+    if texts and texts ~= n.LOCALES.enUS then translations[lang] = texts end
   end
 end
 
@@ -77,8 +80,8 @@ if ns and ns.LOCALES then
     for p in tostring(s):gmatch("%%[%d%.]*[sdif]") do t[#t + 1] = p end
     return table.concat(t, " ")
   end
-  for lang, texts in pairs(ns.LOCALES) do
-    if texts ~= en then
+  for lang, texts in pairs(translations) do
+    do
       local missing = 0
       for key in pairs(en) do if texts[key] == nil then missing = missing + 1 end end
       for key, text in pairs(texts) do

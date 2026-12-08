@@ -1097,6 +1097,47 @@ tests["liste: clic équipe, sauf en combat"] = function()
   T.ok(f.rows[1].border:IsShown(), "équipé après le clic")
 end
 
+tests["langues: seuls l'anglais et la langue du jeu restent en mémoire"] = function()
+  local _, fr = T.load("frFR")
+  T.ok(fr.LOCALES.enUS and fr.LOCALES.frFR)
+  T.eq(fr.LOCALES.deDE, nil)
+  T.eq(fr.LOCALES.esMX, nil)
+  T.eq(fr.L.SHOW_ZONE, fr.LOCALES.frFR.SHOW_ZONE)
+  local _, mx = T.load("esMX")
+  T.ok(mx.LOCALES.esES and mx.LOCALES.esMX, "le mexicain s'appuie sur l'espagnol")
+  T.eq(mx.L.ADD, "Agregar")
+  T.eq(mx.L.SHOW_ZONE, mx.LOCALES.esES.SHOW_ZONE)
+  local _, en = T.load("enGB")
+  T.eq(en.L.SHOW_ZONE, en.LOCALES.enUS.SHOW_ZONE)
+  T.eq(en.L.NO_SUCH_KEY, "NO_SUCH_KEY")
+end
+
+tests["noms d'objets: la fenêtre ne se refait que si un nom manquait"] = function()
+  local env, ns = Load()
+  env.WoW.Give(19120)
+  env.WoW.Fire("BAG_UPDATE_DELAYED")
+  local refresh, calls = ns.RefreshUI, 0
+  ns.RefreshUI = function()
+    calls = calls + 1
+    return refresh()
+  end
+  env.WoW.Fire("GET_ITEM_INFO_RECEIVED", 12345)
+  env.WoW.RunTimers()
+  T.eq(calls, 0, "tous les noms connus : rien à refaire")
+  local info = env.WoW.items[19120]
+  env.WoW.items[19120] = nil
+  refresh()
+  T.eq(ns.GetItemsFrame().rows[1].item.name, "Rune of the Guard Captain", "le nom des données en attendant")
+  env.WoW.items[19120] = info
+  env.WoW.Fire("GET_ITEM_INFO_RECEIVED", 19120)
+  env.WoW.Fire("GET_ITEM_INFO_RECEIVED", 19120)
+  env.WoW.RunTimers()
+  T.eq(calls, 1, "un nom manquait : une seule mise à jour")
+  env.WoW.Fire("GET_ITEM_INFO_RECEIVED", 19120)
+  env.WoW.RunTimers()
+  T.eq(calls, 1, "plus rien en attente")
+end
+
 local function X(w) return w._points.TOPLEFT[2] end
 local function Y(w) return w._points.TOPLEFT[3] end
 

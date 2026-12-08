@@ -148,9 +148,9 @@ local function StopMove()
   SavePosition()
 end
 
-local function Collect(accept)
+local function Collect(accept, owned)
   local items, byID = {}, {}
-  for _, found in ipairs(ns.ScanItems()) do
+  for _, found in ipairs(owned or ns.ScanItems()) do
     if accept(found.id) then
       local item = byID[found.id]
       if not item then
@@ -177,11 +177,6 @@ local function Sorted(items)
   return items
 end
 
-function ns.ActiveItems(loc)
-  loc = loc or ns.Location()
-  return Sorted(Collect(function(id) return ns.ActiveFor(id, loc) end))
-end
-
 local TOP_TYPES = 3
 
 function ns.ShownMonsterTypes(loc)
@@ -201,11 +196,27 @@ local function Shown(loc, key)
   return false
 end
 
+local function Relevant(scan)
+  local ids, names = ns.ListedEntries()
+  local byName = next(names) ~= nil
+  local kept = {}
+  for _, found in ipairs(scan) do
+    local id = found.id
+    if ids[id] or ns.Item(id) or ns.StateItem(id) or ns.MONSTER_ITEMS[id] or ns.FAMILY_ITEMS[id]
+      or (byName and names[ns.ItemDisplay(id):lower()]) then
+      kept[#kept + 1] = found
+    end
+  end
+  return kept
+end
+
 function ns.SectionItems(loc)
   loc = loc or ns.Location()
   local seen = {}
+  local scan = ns.ScanItems()
+  local owned = Relevant(scan)
   local function Pick(accept, order)
-    local items = Collect(function(id) return not seen[id] and accept(id) end)
+    local items = Collect(function(id) return not seen[id] and accept(id) end, owned)
     for _, item in ipairs(items) do seen[item.id] = true end
     if not order then return Sorted(items) end
     table.sort(items, order)
@@ -263,7 +274,7 @@ function ns.SectionItems(loc)
   for key, items in pairs(sections) do
     for _, item in ipairs(items) do item.auto = ns.AutoListed(key, item.id, loc) end
   end
-  return sections
+  return sections, scan
 end
 
 function ns.MonsterFilter() return monsterFilter end
@@ -271,7 +282,7 @@ function ns.MonsterFilter() return monsterFilter end
 local PAIRS = { [11] = { 11, 12 }, [12] = { 11, 12 }, [13] = { 13, 14 }, [14] = { 13, 14 } }
 local SLOT_ORDER = { [13] = 1, [14] = 2, [11] = 3, [12] = 4 }
 
-function ns.DefaultItems(offered)
+function ns.DefaultItems(offered, scan)
   local gear = ns.DefaultGear()
   local char = ns.Character()
   local skip, wanted, order, backSlot = {}, {}, {}, {}
@@ -294,7 +305,7 @@ function ns.DefaultItems(offered)
       end
     end
   end
-  local items = Collect(function(id) return order[id] ~= nil end)
+  local items = Collect(function(id) return order[id] ~= nil end, scan)
   for _, item in ipairs(items) do item.backSlot = backSlot[item.id] end
   table.sort(items, function(a, b) return order[a.id] < order[b.id] end)
   return items
@@ -1152,7 +1163,7 @@ local function Glyph(i, texture, tip)
   return glyphs[i]
 end
 
-local function SlotGroups(items, loc)
+local function SlotGroups(items, loc, scan)
   local groups, order, offered, seq = {}, {}, {}, 0
   local function Group(key)
     if not groups[key] then
@@ -1179,7 +1190,7 @@ local function SlotGroups(items, loc)
       end
     end
   end
-  local defaults = ns.db.showDefaultItems and ns.DefaultItems(offered) or {}
+  local defaults = ns.db.showDefaultItems and ns.DefaultItems(offered, scan) or {}
   for i, item in ipairs(defaults) do
     local groupKey = ItemGroup(item)
     if groupKey then
@@ -1255,11 +1266,11 @@ local function GlyphSize(cell)
   return math.floor(cell * 0.6 + 0.5)
 end
 
-local function SlotList(items, width)
+local function SlotList(items, width, scan)
   local _, _, _, cell = Sizes()
   local step = cell + 4
   local glyphSize = GlyphSize(cell)
-  local groups, order = SlotGroups(items, ns.Location())
+  local groups, order = SlotGroups(items, ns.Location(), scan)
   local used, plain, glyphCount = {}, 0, 0
   local y = -2
   local shownAny = false
@@ -1335,10 +1346,10 @@ local function PlaceTitle(label, rule, y, shown)
 end
 
 local function RefreshList(width)
-  local items = ns.SectionItems()
+  local items, scan = ns.SectionItems()
   if ns.db.displayMode == "COMPACT" then
     HideTitles()
-    return SlotList(items, width)
+    return SlotList(items, width, scan)
   end
   for i = 1, #list.glyphs do list.glyphs[i]:Hide() end
   for _, row in ipairs(wornRows) do
@@ -1359,7 +1370,7 @@ local function RefreshList(width)
     any = any or shown
     for _, item in ipairs(found) do offered[#offered + 1] = item end
   end
-  local defaults = ns.db.showDefaultItems and ns.DefaultItems(offered) or {}
+  local defaults = ns.db.showDefaultItems and ns.DefaultItems(offered, scan) or {}
   local shown = #defaults > 0
   y = PlaceTitle(list.defaultLabel, list.defaultRule, (shown and any) and y - 6 or y, shown)
   y = Fill(defaultRows, defaults, width, y)
@@ -1479,7 +1490,8 @@ local function RefreshBar(vertical)
 
   HideTitles()
   if ns.db.showItems then
-    local groups, order = SlotGroups(ns.SectionItems(), loc)
+    local items, scan = ns.SectionItems()
+    local groups, order = SlotGroups(items, loc, scan)
     local better, back = {}, {}
     for _, key in ipairs(order) do
       for _, entry in ipairs(groups[key].offered) do better[#better + 1] = entry end
@@ -1516,6 +1528,10 @@ end
 
 function ns.RefreshUI()
   if not frame or sizing then return end
+  if not ns.db.showBiome then
+    frame:Hide()
+    return
+  end
   if monsterFilter and not Shown(ns.Location(), monsterFilter) then monsterFilter = nil end
   ApplyScale()
   frame:SetFrameStrata(ns.db.frameStrata or "MEDIUM")
@@ -1556,7 +1572,7 @@ function ns.RefreshUI()
   end
   list:SetShown(ns.db.showItems)
   ApplyHover()
-  frame:SetShown(ns.db.showBiome)
+  frame:Show()
 end
 
 function ns.GetFrame() return frame end
@@ -1591,10 +1607,11 @@ end)
 
 local waiting = false
 ns.On("GET_ITEM_INFO_RECEIVED", function()
-  if waiting or not C_Timer then return end
+  if waiting or not ns.namesPending or not C_Timer then return end
   waiting = true
   C_Timer.After(0.2, function()
     waiting = false
+    ns.namesPending = false
     RefreshIfListShown()
   end)
 end)

@@ -370,6 +370,11 @@ function Widget:HookScript(name, fn)
   self._scripts[name] = function(...) if old then old(...) end fn(...) end
 end
 function Widget:RegisterEvent(event) self._events[event] = true end
+function Widget:RegisterUnitEvent(event, unit)
+  self._events[event] = true
+  self._units = self._units or {}
+  self._units[event] = unit
+end
 function Widget:UnregisterEvent(event) self._events[event] = nil end
 function Widget:IsEventRegistered(event) return self._events[event] == true end
 function Widget:SetText(text) self._text = text end
@@ -534,7 +539,8 @@ end
 
 function WoW.Fire(event, ...)
   for _, f in ipairs(WoW.frames) do
-    if f._events[event] and f._scripts.OnEvent then f._scripts.OnEvent(f, event, ...) end
+    local unit = f._units and f._units[event]
+    if f._events[event] and f._scripts.OnEvent and (not unit or unit == ...) then f._scripts.OnEvent(f, event, ...) end
   end
 end
 

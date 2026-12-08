@@ -1,8 +1,11 @@
 local ADDON_NAME, ns = ...
 
+local LOCALE = GetLocale()
 local LOCALES = {}
+local KEEP = { enUS = true, [LOCALE] = true, esES = LOCALE == "esMX" or nil }
 
 local function Add(locale, texts)
+  if not KEEP[locale] then return end
   LOCALES[locale] = LOCALES[locale] or {}
   for key, text in pairs(texts) do LOCALES[locale][key] = text end
 end
@@ -1900,13 +1903,18 @@ Add("zhTW", {
 })
 
 LOCALES.enGB = LOCALES.enUS
-LOCALES.esMX = setmetatable({ ADD = "Agregar", SCROLL_HINT = "(desplaza con la rueda del mouse)" },
-                            { __index = LOCALES.esES })
+if LOCALE == "esMX" then
+  LOCALES.esMX = setmetatable({ ADD = "Agregar", SCROLL_HINT = "(desplaza con la rueda del mouse)" },
+                              { __index = LOCALES.esES })
+end
 
-local current = LOCALES[GetLocale()] or LOCALES.enUS
+local current = LOCALES[LOCALE] or LOCALES.enUS
+local english = LOCALES.enUS
 ns.L = setmetatable({}, {
-  __index = function(_, key)
-    return current[key] or LOCALES.enUS[key] or key
+  __index = function(L, key)
+    local text = current[key] or english[key] or key
+    rawset(L, key, text)
+    return text
   end,
 })
 ns.LOCALES = LOCALES

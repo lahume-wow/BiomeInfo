@@ -62,6 +62,7 @@ function ns.ItemDisplay(id)
   name, quality, icon = Plain(name), Plain(quality), Plain(icon)
   if not name then
     if type(id) == "number" then
+      ns.namesPending = true
       Call(C_Item and C_Item.RequestLoadItemDataByID, id)
       local item = ns.Item(id) or ns.StateItem(id)
       name = item and item.name or ("#" .. id)
@@ -308,6 +309,18 @@ local function Listed(id)
     if InList(ns.db[field], id) then return true end
   end
   return false
+end
+
+function ns.ListedEntries()
+  local ids, names = {}, {}
+  local function Add(list)
+    for _, entry in ipairs(list or {}) do
+      if type(entry) == "string" then names[entry:lower()] = true else ids[entry] = true end
+    end
+  end
+  for _, list in pairs(ns.db.sets) do Add(list) end
+  for _, field in pairs(LISTS) do Add(ns.db[field]) end
+  return ids, names
 end
 
 local function Managed(id)
@@ -822,7 +835,7 @@ end
 
 for _, event in ipairs({ "UNIT_SPELLCAST_STOP", "UNIT_SPELLCAST_CHANNEL_STOP", "UNIT_SPELLCAST_INTERRUPTED",
   "UNIT_SPELLCAST_FAILED" }) do
-  ns.On(event, CastEnded)
+  ns.OnUnit(event, "player", CastEnded)
 end
 
 ns.OnStateChange(function() ns.EquipSets(false) end)
@@ -842,7 +855,7 @@ local function SpecChanged(unit)
 end
 
 ns.On("ACTIVE_TALENT_GROUP_CHANGED", function() SpecChanged() end)
-ns.On("PLAYER_SPECIALIZATION_CHANGED", SpecChanged)
+ns.OnUnit("PLAYER_SPECIALIZATION_CHANGED", "player", SpecChanged)
 ns.On("EQUIPMENT_SETS_CHANGED", function()
   ClaimNewSet()
   Refresh()

@@ -58,6 +58,14 @@ local function InitDB()
   ns.db = db
 end
 
+local function Run(list, event, ...)
+  if not list then return end
+  for _, fn in ipairs(list) do
+    local ok, err = pcall(fn, ...)
+    if not ok then ns.Print("|cffff4444%s|r (%s)", tostring(err), event) end
+  end
+end
+
 local handlers = {}
 local eventFrame = CreateFrame("Frame")
 
@@ -69,6 +77,25 @@ function ns.On(event, fn)
   table.insert(handlers[event], fn)
 end
 
+local unitFrames = {}
+
+function ns.OnUnit(event, unit, fn)
+  local f = unitFrames[unit]
+  if not f then
+    f = CreateFrame("Frame")
+    f.handlers = {}
+    f:SetScript("OnEvent", function(self, e, ...) Run(self.handlers[e], e, ...) end)
+    unitFrames[unit] = f
+  end
+  if not f.handlers[event] then
+    f.handlers[event] = {}
+    if not (f.RegisterUnitEvent and pcall(f.RegisterUnitEvent, f, event, unit)) then
+      pcall(f.RegisterEvent, f, event)
+    end
+  end
+  table.insert(f.handlers[event], fn)
+end
+
 local loadCallbacks = {}
 function ns.OnLoad(fn) loadCallbacks[#loadCallbacks + 1] = fn end
 function ns.OnLogin(fn) ns.On("PLAYER_LOGIN", fn) end
@@ -78,10 +105,7 @@ eventFrame:SetScript("OnEvent", function(_, event, ...)
     InitDB()
     for _, fn in ipairs(loadCallbacks) do fn() end
   end
-  for _, fn in ipairs(handlers[event] or {}) do
-    local ok, err = pcall(fn, ...)
-    if not ok then ns.Print("|cffff4444%s|r (%s)", tostring(err), event) end
-  end
+  Run(handlers[event], event, ...)
 end)
 ns.On("ADDON_LOADED", function() end)
 

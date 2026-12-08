@@ -4,7 +4,6 @@ local function Text(v)
   if issecretvalue and issecretvalue(v) then return nil end
   if type(v) == "string" and v ~= "" then return v end
 end
-ns.Text = Text
 
 local function Key(name)
   if not name then return nil end
@@ -82,10 +81,15 @@ local function MapInfo(mapID)
   if ok and type(info) == "table" then return info end
 end
 
-local function CurrentMap()
+local function BestMap()
   if not (C_Map and C_Map.GetBestMapForUnit and C_Map.GetMapInfo) then return nil end
   local ok, mapID = pcall(C_Map.GetBestMapForUnit, "player")
-  local info = ok and MapInfo(mapID)
+  if ok and type(mapID) == "number" and not (issecretvalue and issecretvalue(mapID)) then return mapID end
+end
+
+local function CurrentMap()
+  local mapID = BestMap()
+  local info = MapInfo(mapID)
   if info then return mapID, Text(info.name) end
 end
 
@@ -100,17 +104,26 @@ local function MapPlace(mapID)
   end
 end
 
+local zoneMap = {}
+
 function ns.ZoneMapID(zoneID)
   Index()
-  local mapID = CurrentMap()
+  local from = BestMap()
+  if zoneMap.from == from and zoneMap.zone == zoneID then return zoneMap.result end
+  local mapID, result = from, nil
   for _ = 1, 6 do
     local info = MapInfo(mapID)
-    if not info then return nil end
+    if not info then break end
     local name = Text(info.name)
     local place = name and zones[Key(name)]
-    if place and place.id == zoneID then return mapID end
+    if place and place.id == zoneID then
+      result = mapID
+      break
+    end
     mapID = info.parentMapID
   end
+  zoneMap.from, zoneMap.zone, zoneMap.result = from, zoneID, result
+  return result
 end
 
 function ns.PresenceLevel(share)

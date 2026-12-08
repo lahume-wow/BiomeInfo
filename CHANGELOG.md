@@ -12,6 +12,9 @@
   (in the tooltip of the biome signs for the vertical bar), biome signs, monster types, then only the items worth
   switching to, and after them the items to put back. Click a monster type and its families show up right after it.
   The bar grows with its content; the buttons and the padlock show at its end when the mouse is over it.
+- Lighter and faster: only English and your game language stay in memory, the monster map of a zone is dropped
+  when you leave it, the window reads your bags once per update instead of seven times, and nothing is computed
+  while the window is hidden. About 20% less memory after login, and memory no longer grows as you travel.
 
 ## v1.3.11 - 2026-12-04
 

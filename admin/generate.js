@@ -261,9 +261,12 @@ function localesLua(data) {
   const out = [
     'local ADDON_NAME, ns = ...',
     '',
+    'local LOCALE = GetLocale()',
     'local LOCALES = {}',
+    'local KEEP = { enUS = true, [LOCALE] = true, esES = LOCALE == "esMX" or nil }',
     '',
     'local function Add(locale, texts)',
+    '  if not KEEP[locale] then return end',
     '  LOCALES[locale] = LOCALES[locale] or {}',
     '  for key, text in pairs(texts) do LOCALES[locale][key] = text end',
     'end',
@@ -281,13 +284,18 @@ function localesLua(data) {
   }
   const esmx = Object.entries(L.esMX || {}).map(([k, t]) => k + ' = ' + luaText(t));
   out.push('LOCALES.enGB = LOCALES.enUS');
-  out.push('LOCALES.esMX = setmetatable({ ' + esmx.join(', ') + ' },');
-  out.push('                            { __index = LOCALES.esES })');
+  out.push('if LOCALE == "esMX" then');
+  out.push('  LOCALES.esMX = setmetatable({ ' + esmx.join(', ') + ' },');
+  out.push('                              { __index = LOCALES.esES })');
+  out.push('end');
   out.push('');
-  out.push('local current = LOCALES[GetLocale()] or LOCALES.enUS');
+  out.push('local current = LOCALES[LOCALE] or LOCALES.enUS');
+  out.push('local english = LOCALES.enUS');
   out.push('ns.L = setmetatable({}, {');
-  out.push('  __index = function(_, key)');
-  out.push('    return current[key] or LOCALES.enUS[key] or key');
+  out.push('  __index = function(L, key)');
+  out.push('    local text = current[key] or english[key] or key');
+  out.push('    rawset(L, key, text)');
+  out.push('    return text');
   out.push('  end,');
   out.push('})');
   out.push('ns.LOCALES = LOCALES');

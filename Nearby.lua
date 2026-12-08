@@ -6,7 +6,7 @@ local MIN_SPAWNS = 12
 local decoded = {}
 
 local function Grid(zoneID)
-  if decoded[zoneID] ~= nil then return decoded[zoneID] end
+  if decoded.zone == zoneID then return decoded.grid end
   local source = ns.MONSTER_GRID[zoneID]
   local grid = false
   if source then
@@ -19,7 +19,7 @@ local function Grid(zoneID)
       grid[key] = counts
     end
   end
-  decoded[zoneID] = grid
+  decoded.zone, decoded.grid = zoneID, grid
   return grid
 end
 
@@ -109,6 +109,8 @@ local shown
 
 local function Watch()
   if not (ns.db.showMonsterTypes or ns.db.showMonsterItems) then return end
+  local frame = ns.GetFrame and ns.GetFrame()
+  if not (frame and frame:IsShown()) then return end
   local view = ns.MonsterView()
   if view ~= shown then
     shown = view
