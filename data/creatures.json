@@ -1,0 +1,10 @@
+[
+  { "key": "BEAST", "typeID": 1 },
+  { "key": "DRAGONKIN", "typeID": 2 },
+  { "key": "DEMON", "typeID": 3 },
+  { "key": "ELEMENTAL", "typeID": 4 },
+  { "key": "GIANT", "typeID": 5 },
+  { "key": "UNDEAD", "typeID": 6 },
+  { "key": "HUMANOID", "typeID": 7 },
+  { "key": "MECHANICAL", "typeID": 9 }
+]

@@ -1,0 +1,142 @@
+[
+  { "key": "showBiome", "value": true, "section": "General", "label": "SHOW_BIOME" },
+  { "key": "showItems", "value": true, "section": "Items", "label": "SHOW_ITEMS" },
+  { "key": "showDefaultItems", "value": true, "section": "Items", "label": "SHOW_DEFAULT_ITEMS" },
+  { "key": "showZone", "value": true, "section": "Place", "label": "SHOW_ZONE" },
+  { "key": "showSubzone", "value": true, "section": "Place", "label": "SHOW_SUBZONE" },
+  {
+    "key": "displayMode",
+    "value": "SECTIONS",
+    "section": "Items",
+    "label": "DISPLAY_MODE",
+    "choices": [
+      { "value": "SECTIONS", "label": "MODE_SECTIONS" },
+      { "value": "COMPACT", "label": "MODE_COMPACT" },
+      { "value": "DETAILED", "label": "MODE_DETAILED" },
+      { "value": "HORIZONTAL", "label": "MODE_HORIZONTAL" },
+      { "value": "VERTICAL", "label": "MODE_VERTICAL" }
+    ]
+  },
+  { "key": "showMonsterTypes", "value": true, "section": "Monsters", "label": "SHOW_MONSTER_TYPES" },
+  { "key": "showPresence", "value": true, "section": "Monsters", "label": "SHOW_PRESENCE" },
+  { "key": "topMonsterTypes", "value": false, "section": "Monsters", "label": "TOP_MONSTER_TYPES" },
+  { "key": "showMonsterItems", "value": true, "section": "Items", "label": "SHOW_MONSTER_ITEMS" },
+  { "key": "showFamilyItems", "value": true, "section": "Items", "label": "SHOW_FAMILY_ITEMS" },
+  { "key": "minimapButton", "value": true, "section": "General", "label": "MINIMAP_BUTTON" },
+  { "key": "minimapAngle", "value": 225, "section": "Internal" },
+  { "key": "locked", "value": false, "section": "General", "label": "LOCK_WINDOWS" },
+  { "key": "itemTooltip", "value": false, "section": "Items", "label": "ITEM_TOOLTIP_OPTION" },
+  { "key": "iconSize", "value": 30, "section": "Appearance", "label": "ICON_SIZE", "min": 16, "max": 48, "step": 2 },
+  { "key": "frameWidth", "value": 220, "section": "Internal" },
+  {
+    "key": "font",
+    "value": "DEFAULT",
+    "section": "Appearance",
+    "label": "FONT",
+    "choices": [
+      { "value": "DEFAULT", "label": "FONT_DEFAULT" },
+      { "value": "Fonts\\FRIZQT__.TTF", "text": "Friz Quadrata" },
+      { "value": "Fonts\\ARIALN.TTF", "text": "Arial Narrow" },
+      { "value": "Fonts\\MORPHEUS.TTF", "text": "Morpheus" },
+      { "value": "Fonts\\SKURRI.TTF", "text": "Skurri" },
+      { "value": "Fonts\\2002.TTF", "text": "2002" }
+    ]
+  },
+  { "key": "fontSize", "value": 16, "section": "Appearance", "label": "FONT_SIZE", "min": 8, "max": 20, "step": 1 },
+  {
+    "key": "scale",
+    "value": 100,
+    "section": "Appearance",
+    "label": "SCALE",
+    "min": 50,
+    "max": 200,
+    "step": 5,
+    "unit": "%"
+  },
+  {
+    "key": "bgTransparency",
+    "value": 5,
+    "section": "Appearance",
+    "label": "BG_TRANSPARENCY",
+    "min": 0,
+    "max": 100,
+    "step": 5,
+    "unit": "%"
+  },
+  { "key": "bgColor", "value": "000000", "section": "Appearance", "label": "BG_COLOR", "color": true },
+  { "key": "borderColor", "value": "BF9E59", "section": "Appearance", "label": "BORDER_COLOR", "color": true },
+  {
+    "key": "frameStrata",
+    "value": "MEDIUM",
+    "section": "Appearance",
+    "label": "WINDOW_LAYER",
+    "choices": [
+      { "value": "BACKGROUND", "label": "LAYER_BACKGROUND" },
+      { "value": "LOW", "label": "LAYER_LOW" },
+      { "value": "MEDIUM", "label": "LAYER_MEDIUM" },
+      { "value": "HIGH", "label": "LAYER_HIGH" },
+      { "value": "DIALOG", "label": "LAYER_TOP" }
+    ]
+  },
+  { "key": "mountNoInstance", "value": true, "section": "Automatic equipment", "label": "MOUNT_NO_INSTANCE" },
+  { "key": "autoEquip", "value": true, "section": "Automatic equipment", "label": "AUTO_EQUIP" },
+  { "key": "autoTerrain", "value": true, "section": "Automatic equipment", "label": "AUTO_TERRAIN" },
+  { "key": "gridShowMissing", "value": true, "section": "Item lists", "label": "SHOW_MISSING" },
+  { "key": "autoMount", "value": true, "section": "Automatic equipment", "label": "AUTO_MOUNT" },
+  { "key": "autoWater", "value": false, "section": "Automatic equipment", "label": "AUTO_WATER" },
+  { "key": "ignoreWater", "value": false, "section": "Automatic equipment", "label": "IGNORE_WATER" },
+  {
+    "key": "waterDelay",
+    "value": 1.5,
+    "section": "Automatic equipment",
+    "label": "WATER_DELAY",
+    "min": 0,
+    "max": 5,
+    "step": 0.5,
+    "unit": " s"
+  },
+  { "key": "reportUnknown", "value": false, "section": "Reports", "label": "REPORT_UNKNOWN" },
+  {
+    "key": "unknownPlaces",
+    "value": {},
+    "section": "Internal"
+  },
+  { "key": "autoZone", "value": false, "section": "Automatic equipment", "label": "AUTO_ZONE" },
+  {
+    "key": "zoneList",
+    "value": {},
+    "section": "Internal"
+  },
+  {
+    "key": "waterList",
+    "value": {},
+    "section": "Internal"
+  },
+  {
+    "key": "mountList",
+    "value": {},
+    "section": "Internal"
+  },
+  {
+    "key": "clickMode",
+    "value": "MENU",
+    "section": "Items",
+    "label": "CLICK_MODE",
+    "choices": [
+      { "value": "BUTTONS", "label": "CLICK_BUTTONS" },
+      { "value": "MENU", "label": "CLICK_MENU" }
+    ]
+  },
+  {
+    "key": "characters",
+    "value": {},
+    "section": "Internal"
+  },
+  { "key": "bannerPos", "value": ["TOPRIGHT", "TOPRIGHT", -230, -12], "section": "Internal" },
+  {
+    "key": "sets",
+    "value": {},
+    "section": "Internal"
+  },
+  { "key": "autoEnemy", "value": false, "section": "Automatic equipment", "label": "AUTO_ENEMY" }
+]

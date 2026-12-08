@@ -1,0 +1,2791 @@
+{
+  "languages": ["enUS", "frFR", "deDE", "esES", "itIT", "ptBR", "ruRU", "koKR", "zhCN", "zhTW"],
+  "groups": [
+    {
+      "name": "core",
+      "keys": [
+        {
+          "key": "HELP_TITLE",
+          "texts": {
+            "enUS": "Commands:",
+            "frFR": "Commandes :",
+            "deDE": "Befehle:",
+            "esES": "Comandos:",
+            "itIT": "Comandi:",
+            "ptBR": "Comandos:",
+            "ruRU": "Команды:",
+            "koKR": "명령어:",
+            "zhCN": "命令：",
+            "zhTW": "指令："
+          }
+        },
+        {
+          "key": "HELP_OPTIONS",
+          "texts": {
+            "enUS": "open the options window",
+            "frFR": "ouvre la fenêtre d'options",
+            "deDE": "öffnet das Optionsfenster",
+            "esES": "abre la ventana de opciones",
+            "itIT": "apre la finestra delle opzioni",
+            "ptBR": "abre a janela de opções",
+            "ruRU": "открыть окно настроек",
+            "koKR": "설정 창 열기",
+            "zhCN": "打开设置窗口",
+            "zhTW": "開啟設定視窗"
+          }
+        },
+        {
+          "key": "HELP_VERSION",
+          "texts": {
+            "enUS": "show the addon version",
+            "frFR": "affiche la version de l'addon",
+            "deDE": "zeigt die Version des Addons",
+            "esES": "muestra la versión del accesorio",
+            "itIT": "mostra la versione dell'addon",
+            "ptBR": "mostra a versão do addon",
+            "ruRU": "показать версию аддона",
+            "koKR": "애드온 버전 표시",
+            "zhCN": "显示插件版本",
+            "zhTW": "顯示插件版本"
+          }
+        },
+        {
+          "key": "UNKNOWN_COMMAND",
+          "texts": {
+            "enUS": "Unknown command: %s",
+            "frFR": "Commande inconnue : %s",
+            "deDE": "Unbekannter Befehl: %s",
+            "esES": "Comando desconocido: %s",
+            "itIT": "Comando sconosciuto: %s",
+            "ptBR": "Comando desconhecido: %s",
+            "ruRU": "Неизвестная команда: %s",
+            "koKR": "알 수 없는 명령어: %s",
+            "zhCN": "未知命令：%s",
+            "zhTW": "未知指令：%s"
+          }
+        },
+        {
+          "key": "VERSION",
+          "texts": {
+            "enUS": "Version: %s",
+            "frFR": "Version : %s",
+            "deDE": "Version: %s",
+            "esES": "Versión: %s",
+            "itIT": "Versione: %s",
+            "ptBR": "Versão: %s",
+            "ruRU": "Версия: %s",
+            "koKR": "버전: %s",
+            "zhCN": "版本：%s",
+            "zhTW": "版本：%s"
+          }
+        },
+        {
+          "key": "ADD",
+          "texts": {
+            "enUS": "Add",
+            "frFR": "Ajouter",
+            "deDE": "Hinzufügen",
+            "esES": "Añadir",
+            "itIT": "Aggiungi",
+            "ptBR": "Adicionar",
+            "ruRU": "Добавить",
+            "koKR": "추가",
+            "zhCN": "添加",
+            "zhTW": "新增"
+          }
+        },
+        {
+          "key": "CHAT_MESSAGES",
+          "texts": {
+            "enUS": "Show messages in the chat",
+            "frFR": "Afficher les messages dans le chat",
+            "deDE": "Meldungen im Chat anzeigen",
+            "esES": "Mostrar mensajes en el chat",
+            "itIT": "Mostra i messaggi nella chat",
+            "ptBR": "Mostrar mensagens no chat",
+            "ruRU": "Показывать сообщения в чате",
+            "koKR": "채팅창에 메시지 표시",
+            "zhCN": "在聊天框显示消息",
+            "zhTW": "在聊天框顯示訊息"
+          }
+        },
+        {
+          "key": "CHAT_MESSAGES_TIP",
+          "texts": {
+            "enUS": "Notices from the addon. Errors and the replies to commands are always shown.",
+            "frFR": "Avis de l'addon. Les erreurs et les réponses aux commandes restent toujours affichées.",
+            "deDE": "Hinweise des Addons. Fehler und Antworten auf Befehle werden immer angezeigt.",
+            "esES": "Avisos del accesorio. Los errores y las respuestas a los comandos se muestran siempre.",
+            "itIT": "Avvisi dell'addon. Gli errori e le risposte ai comandi sono sempre mostrati.",
+            "ptBR": "Avisos do addon. Erros e respostas aos comandos são sempre exibidos.",
+            "ruRU": "Уведомления аддона. Ошибки и ответы на команды показываются всегда.",
+            "koKR": "애드온 알림. 오류와 명령어 응답은 항상 표시됩니다.",
+            "zhCN": "插件提示。错误和命令的回复始终显示。",
+            "zhTW": "插件提示。錯誤和指令的回覆一律顯示。"
+          }
+        },
+        {
+          "key": "ALREADY_LISTED",
+          "texts": {
+            "enUS": "Already in the list.",
+            "frFR": "Déjà dans la liste.",
+            "deDE": "Bereits in der Liste.",
+            "esES": "Ya está en la lista.",
+            "itIT": "Già nella lista.",
+            "ptBR": "Já está na lista.",
+            "ruRU": "Уже в списке.",
+            "koKR": "이미 목록에 있습니다.",
+            "zhCN": "已在列表中。",
+            "zhTW": "已在清單中。"
+          }
+        },
+        {
+          "key": "LIST_EMPTY",
+          "texts": {
+            "enUS": "The list is empty.",
+            "frFR": "La liste est vide.",
+            "deDE": "Die Liste ist leer.",
+            "esES": "La lista está vacía.",
+            "itIT": "La lista è vuota.",
+            "ptBR": "A lista está vazia.",
+            "ruRU": "Список пуст.",
+            "koKR": "목록이 비어 있습니다.",
+            "zhCN": "列表为空。",
+            "zhTW": "清單是空的。"
+          }
+        },
+        {
+          "key": "SCROLL_HINT",
+          "texts": {
+            "enUS": "(scroll with the mouse wheel)",
+            "frFR": "(molette pour défiler)",
+            "deDE": "(mit dem Mausrad scrollen)",
+            "esES": "(desplaza con la rueda del ratón)",
+            "itIT": "(scorri con la rotellina)",
+            "ptBR": "(role com a roda do mouse)",
+            "ruRU": "(прокрутка колесом мыши)",
+            "koKR": "(마우스 휠로 스크롤)",
+            "zhCN": "（用鼠标滚轮滚动）",
+            "zhTW": "（用滑鼠滾輪捲動）"
+          }
+        }
+      ]
+    },
+    {
+      "name": "addon",
+      "keys": [
+        {
+          "key": "BIOME_FOREST",
+          "texts": {
+            "enUS": "Forest and Grassland",
+            "frFR": "Forêt et prairie",
+            "deDE": "Wald und Grasland",
+            "esES": "Bosque y pradera",
+            "itIT": "Foresta e prateria",
+            "ptBR": "Floresta e campo",
+            "ruRU": "Леса и луга",
+            "koKR": "숲과 초원",
+            "zhCN": "森林与草原",
+            "zhTW": "森林與草原"
+          }
+        },
+        {
+          "key": "BIOME_MARSH",
+          "texts": {
+            "enUS": "Marsh and Swamp",
+            "frFR": "Marais et marécage",
+            "deDE": "Marsch und Sumpf",
+            "esES": "Marisma y pantano",
+            "itIT": "Palude e acquitrino",
+            "ptBR": "Pântano e brejo",
+            "ruRU": "Болота и топи",
+            "koKR": "습지와 늪",
+            "zhCN": "沼泽与湿地",
+            "zhTW": "沼澤與濕地"
+          }
+        },
+        {
+          "key": "BIOME_WASTELAND",
+          "texts": {
+            "enUS": "Wasteland",
+            "frFR": "Terres désolées",
+            "deDE": "Ödland",
+            "esES": "Tierra baldía",
+            "itIT": "Terre desolate",
+            "ptBR": "Ermo",
+            "ruRU": "Пустоши",
+            "koKR": "황무지",
+            "zhCN": "荒原",
+            "zhTW": "荒原"
+          }
+        },
+        {
+          "key": "BIOME_DESERT",
+          "texts": {
+            "enUS": "Desert",
+            "frFR": "Désert",
+            "deDE": "Wüste",
+            "esES": "Desierto",
+            "itIT": "Deserto",
+            "ptBR": "Deserto",
+            "ruRU": "Пустыня",
+            "koKR": "사막",
+            "zhCN": "沙漠",
+            "zhTW": "沙漠"
+          }
+        },
+        {
+          "key": "BIOME_SNOWY",
+          "texts": {
+            "enUS": "Snowy",
+            "frFR": "Enneigé",
+            "deDE": "Verschneit",
+            "esES": "Nevado",
+            "itIT": "Innevato",
+            "ptBR": "Nevado",
+            "ruRU": "Снега",
+            "koKR": "설원",
+            "zhCN": "雪地",
+            "zhTW": "雪地"
+          }
+        },
+        {
+          "key": "BIOME_MOUNTAIN",
+          "texts": {
+            "enUS": "Mountainous",
+            "frFR": "Montagneux",
+            "deDE": "Gebirgig",
+            "esES": "Montañoso",
+            "itIT": "Montuoso",
+            "ptBR": "Montanhoso",
+            "ruRU": "Горы",
+            "koKR": "산악",
+            "zhCN": "山地",
+            "zhTW": "山地"
+          }
+        },
+        {
+          "key": "BIOME_HAUNTED",
+          "texts": {
+            "enUS": "Haunted",
+            "frFR": "Hanté",
+            "deDE": "Heimgesucht",
+            "esES": "Encantado",
+            "itIT": "Infestato",
+            "ptBR": "Assombrado",
+            "ruRU": "Призрачные земли",
+            "koKR": "유령 출몰지",
+            "zhCN": "闹鬼之地",
+            "zhTW": "鬧鬼之地"
+          }
+        },
+        {
+          "key": "BIOME_UNDERGROUND",
+          "texts": {
+            "enUS": "Cavernous or Underground",
+            "frFR": "Caverneux ou souterrain",
+            "deDE": "Höhlen oder Untergrund",
+            "esES": "Cavernoso o subterráneo",
+            "itIT": "Cavernoso o sotterraneo",
+            "ptBR": "Cavernoso ou subterrâneo",
+            "ruRU": "Пещеры и подземелья",
+            "koKR": "동굴 또는 지하",
+            "zhCN": "洞穴或地下",
+            "zhTW": "洞穴或地下"
+          }
+        },
+        {
+          "key": "BIOME_CITY",
+          "texts": {
+            "enUS": "Stronghold or City",
+            "frFR": "Place forte ou ville",
+            "deDE": "Festung oder Stadt",
+            "esES": "Fortaleza o ciudad",
+            "itIT": "Roccaforte o città",
+            "ptBR": "Fortaleza ou cidade",
+            "ruRU": "Крепость или город",
+            "koKR": "요새 또는 도시",
+            "zhCN": "要塞或城市",
+            "zhTW": "要塞或城市"
+          }
+        },
+        {
+          "key": "BIOME_VOLCANIC",
+          "texts": {
+            "enUS": "Volcanic",
+            "frFR": "Volcanique",
+            "deDE": "Vulkanisch",
+            "esES": "Volcánico",
+            "itIT": "Vulcanico",
+            "ptBR": "Vulcânico",
+            "ruRU": "Вулканы",
+            "koKR": "화산",
+            "zhCN": "火山",
+            "zhTW": "火山"
+          }
+        },
+        {
+          "key": "UNKNOWN_BIOME",
+          "texts": {
+            "enUS": "Unknown biome",
+            "frFR": "Biome inconnu",
+            "deDE": "Unbekanntes Biom",
+            "esES": "Bioma desconocido",
+            "itIT": "Bioma sconosciuto",
+            "ptBR": "Bioma desconhecido",
+            "ruRU": "Неизвестный биом",
+            "koKR": "알 수 없는 생물 군계",
+            "zhCN": "未知生态区",
+            "zhTW": "未知生態區"
+          }
+        },
+        {
+          "key": "HELP_WHERE",
+          "texts": {
+            "enUS": "show the current place and its biomes",
+            "frFR": "affiche le lieu actuel et ses biomes",
+            "deDE": "zeigt den aktuellen Ort und seine Biome",
+            "esES": "muestra el lugar actual y sus biomas",
+            "itIT": "mostra il luogo attuale e i suoi biomi",
+            "ptBR": "mostra o local atual e seus biomas",
+            "ruRU": "показать текущее место и его биомы",
+            "koKR": "현재 장소와 생물 군계 표시",
+            "zhCN": "显示当前位置及其生态区",
+            "zhTW": "顯示目前位置及其生態區"
+          }
+        },
+        {
+          "key": "WHERE_ZONE",
+          "texts": {
+            "enUS": "Zone: %s",
+            "frFR": "Zone : %s",
+            "deDE": "Zone: %s",
+            "esES": "Zona: %s",
+            "itIT": "Zona: %s",
+            "ptBR": "Zona: %s",
+            "ruRU": "Зона: %s",
+            "koKR": "지역: %s",
+            "zhCN": "区域：%s",
+            "zhTW": "區域：%s"
+          }
+        },
+        {
+          "key": "WHERE_SUBZONE",
+          "texts": {
+            "enUS": "Subzone: %s",
+            "frFR": "Sous-zone : %s",
+            "deDE": "Unterzone: %s",
+            "esES": "Subzona: %s",
+            "itIT": "Sottozona: %s",
+            "ptBR": "Subzona: %s",
+            "ruRU": "Подзона: %s",
+            "koKR": "하위 지역: %s",
+            "zhCN": "子区域：%s",
+            "zhTW": "子區域：%s"
+          }
+        },
+        {
+          "key": "WHERE_INSTANCE",
+          "texts": {
+            "enUS": "Instance: %s (%s)",
+            "frFR": "Instance : %s (%s)",
+            "deDE": "Instanz: %s (%s)",
+            "esES": "Instancia: %s (%s)",
+            "itIT": "Istanza: %s (%s)",
+            "ptBR": "Instância: %s (%s)",
+            "ruRU": "Подземелье: %s (%s)",
+            "koKR": "인스턴스: %s (%s)",
+            "zhCN": "副本：%s（%s）",
+            "zhTW": "副本：%s（%s）"
+          }
+        },
+        {
+          "key": "WINDOW_LAYER",
+          "texts": {
+            "enUS": "Window layer",
+            "frFR": "Couche de la fenêtre",
+            "deDE": "Fensterebene",
+            "esES": "Capa de la ventana",
+            "itIT": "Livello della finestra",
+            "ptBR": "Camada da janela",
+            "ruRU": "Слой окна",
+            "koKR": "창 계층",
+            "zhCN": "窗口层级",
+            "zhTW": "視窗層級"
+          }
+        },
+        {
+          "key": "LAYER_BACKGROUND",
+          "texts": {
+            "enUS": "Background",
+            "frFR": "Arrière-plan",
+            "deDE": "Hintergrund",
+            "esES": "Fondo",
+            "itIT": "Sfondo",
+            "ptBR": "Fundo",
+            "ruRU": "Фон",
+            "koKR": "배경",
+            "zhCN": "背景",
+            "zhTW": "背景"
+          }
+        },
+        {
+          "key": "LAYER_LOW",
+          "texts": {
+            "enUS": "Low",
+            "frFR": "Basse",
+            "deDE": "Niedrig",
+            "esES": "Baja",
+            "itIT": "Basso",
+            "ptBR": "Baixa",
+            "ruRU": "Низкий",
+            "koKR": "낮음",
+            "zhCN": "低",
+            "zhTW": "低"
+          }
+        },
+        {
+          "key": "LAYER_MEDIUM",
+          "texts": {
+            "enUS": "Medium",
+            "frFR": "Moyenne",
+            "deDE": "Mittel",
+            "esES": "Media",
+            "itIT": "Medio",
+            "ptBR": "Média",
+            "ruRU": "Средний",
+            "koKR": "보통",
+            "zhCN": "中",
+            "zhTW": "中"
+          }
+        },
+        {
+          "key": "LAYER_HIGH",
+          "texts": {
+            "enUS": "High",
+            "frFR": "Haute",
+            "deDE": "Hoch",
+            "esES": "Alta",
+            "itIT": "Alto",
+            "ptBR": "Alta",
+            "ruRU": "Высокий",
+            "koKR": "높음",
+            "zhCN": "高",
+            "zhTW": "高"
+          }
+        },
+        {
+          "key": "LAYER_TOP",
+          "texts": {
+            "enUS": "On top",
+            "frFR": "Au premier plan",
+            "deDE": "Ganz oben",
+            "esES": "Encima de todo",
+            "itIT": "In primo piano",
+            "ptBR": "Na frente de tudo",
+            "ruRU": "Поверх всего",
+            "koKR": "맨 위",
+            "zhCN": "最上层",
+            "zhTW": "最上層"
+          }
+        },
+        {
+          "key": "MOUNT_NO_INSTANCE",
+          "texts": {
+            "enUS": "Not in dungeons and raids",
+            "frFR": "Pas dans les donjons et raids",
+            "deDE": "Nicht in Dungeons und Schlachtzügen",
+            "esES": "No en mazmorras ni bandas",
+            "itIT": "Non in spedizioni e incursioni",
+            "ptBR": "Não em masmorras e raides",
+            "ruRU": "Не в подземельях и рейдах",
+            "koKR": "던전과 공격대에서는 끄기",
+            "zhCN": "地下城和团队副本中不启用",
+            "zhTW": "地城和團隊副本中不啟用"
+          }
+        },
+        {
+          "key": "PRESENCE_SHARE",
+          "texts": {
+            "enUS": "%s (%d%%)",
+            "frFR": "%s (%d %%)",
+            "deDE": "%s (%d %%)",
+            "esES": "%s (%d %%)",
+            "itIT": "%s (%d%%)",
+            "ptBR": "%s (%d%%)",
+            "ruRU": "%s (%d%%)",
+            "koKR": "%s (%d%%)",
+            "zhCN": "%s（%d%%）",
+            "zhTW": "%s（%d%%）"
+          }
+        },
+        {
+          "key": "PRESENCE_RARE_ONLY",
+          "texts": {
+            "enUS": "Only rares and bosses",
+            "frFR": "Seulement des rares et des boss",
+            "deDE": "Nur seltene Gegner und Bosse",
+            "esES": "Solo raros y jefes",
+            "itIT": "Solo rari e boss",
+            "ptBR": "Só raros e chefes",
+            "ruRU": "Только редкие и боссы",
+            "koKR": "희귀 몬스터와 우두머리만",
+            "zhCN": "只有稀有怪和首领",
+            "zhTW": "只有稀有怪和首領"
+          }
+        },
+        {
+          "key": "NEARBY_SHARE",
+          "texts": {
+            "enUS": "Around you: %s (%d%%)",
+            "frFR": "Autour de vous : %s (%d %%)",
+            "deDE": "In Ihrer Nähe: %s (%d %%)",
+            "esES": "A tu alrededor: %s (%d %%)",
+            "itIT": "Intorno a te: %s (%d%%)",
+            "ptBR": "Ao seu redor: %s (%d%%)",
+            "ruRU": "Рядом с вами: %s (%d%%)",
+            "koKR": "주변: %s (%d%%)",
+            "zhCN": "你附近：%s（%d%%）",
+            "zhTW": "你附近：%s（%d%%）"
+          }
+        },
+        {
+          "key": "NOT_NEARBY",
+          "texts": {
+            "enUS": "None around you",
+            "frFR": "Aucun autour de vous",
+            "deDE": "Keine in Ihrer Nähe",
+            "esES": "Ninguno a tu alrededor",
+            "itIT": "Nessuno intorno a te",
+            "ptBR": "Nenhum ao seu redor",
+            "ruRU": "Рядом с вами нет",
+            "koKR": "주변에 없음",
+            "zhCN": "你附近没有",
+            "zhTW": "你附近沒有"
+          }
+        },
+        {
+          "key": "ZONE_SHARE",
+          "texts": {
+            "enUS": "Whole zone: %d%%",
+            "frFR": "Toute la zone : %d %%",
+            "deDE": "Ganze Zone: %d %%",
+            "esES": "Toda la zona: %d %%",
+            "itIT": "Tutta la zona: %d%%",
+            "ptBR": "Zona inteira: %d%%",
+            "ruRU": "Вся зона: %d%%",
+            "koKR": "지역 전체: %d%%",
+            "zhCN": "整个区域：%d%%",
+            "zhTW": "整個區域：%d%%"
+          }
+        },
+        {
+          "key": "WHERE_NEARBY",
+          "texts": {
+            "enUS": "Around you: %s",
+            "frFR": "Autour de vous : %s",
+            "deDE": "In Ihrer Nähe: %s",
+            "esES": "A tu alrededor: %s",
+            "itIT": "Intorno a te: %s",
+            "ptBR": "Ao seu redor: %s",
+            "ruRU": "Рядом с вами: %s",
+            "koKR": "주변: %s",
+            "zhCN": "你附近：%s",
+            "zhTW": "你附近：%s"
+          }
+        },
+        {
+          "key": "FAMILY_DINOSAUR",
+          "texts": {
+            "enUS": "Dinosaurs",
+            "frFR": "Dinosaures",
+            "deDE": "Dinosaurier",
+            "esES": "Dinosaurios",
+            "itIT": "Dinosauri",
+            "ptBR": "Dinossauros",
+            "ruRU": "Динозавры",
+            "koKR": "공룡",
+            "zhCN": "恐龙",
+            "zhTW": "恐龍"
+          }
+        },
+        {
+          "key": "FAMILY_PLANT",
+          "texts": {
+            "enUS": "Plants",
+            "frFR": "Plantes",
+            "deDE": "Pflanzen",
+            "esES": "Plantas",
+            "itIT": "Piante",
+            "ptBR": "Plantas",
+            "ruRU": "Растения",
+            "koKR": "식물",
+            "zhCN": "植物",
+            "zhTW": "植物"
+          }
+        },
+        {
+          "key": "FAMILY_AQUATIC",
+          "texts": {
+            "enUS": "Aquatic creatures",
+            "frFR": "Créatures aquatiques",
+            "deDE": "Wasserkreaturen",
+            "esES": "Criaturas acuáticas",
+            "itIT": "Creature acquatiche",
+            "ptBR": "Criaturas aquáticas",
+            "ruRU": "Водные существа",
+            "koKR": "수중 생물",
+            "zhCN": "水生生物",
+            "zhTW": "水生生物"
+          }
+        },
+        {
+          "key": "FAMILY_MURLOC",
+          "texts": {
+            "enUS": "Murlocs",
+            "frFR": "Murlocs",
+            "deDE": "Murlocs",
+            "esES": "Múrlocs",
+            "itIT": "Murloc",
+            "ptBR": "Murlocs",
+            "ruRU": "Мурлоки",
+            "koKR": "멀록",
+            "zhCN": "鱼人",
+            "zhTW": "魚人"
+          }
+        },
+        {
+          "key": "FAMILY_NAGA",
+          "texts": {
+            "enUS": "Naga",
+            "frFR": "Nagas",
+            "deDE": "Naga",
+            "esES": "Nagas",
+            "itIT": "Naga",
+            "ptBR": "Nagas",
+            "ruRU": "Наги",
+            "koKR": "나가",
+            "zhCN": "纳迦",
+            "zhTW": "納迦"
+          }
+        },
+        {
+          "key": "FAMILY_SATYR",
+          "texts": {
+            "enUS": "Satyrs",
+            "frFR": "Satyres",
+            "deDE": "Satyrn",
+            "esES": "Sátiros",
+            "itIT": "Satiri",
+            "ptBR": "Sátiros",
+            "ruRU": "Сатиры",
+            "koKR": "사티로스",
+            "zhCN": "萨特",
+            "zhTW": "薩特"
+          }
+        },
+        {
+          "key": "FAMILY_TROLL",
+          "texts": {
+            "enUS": "Trolls",
+            "frFR": "Trolls",
+            "deDE": "Trolle",
+            "esES": "Trols",
+            "itIT": "Troll",
+            "ptBR": "Trolls",
+            "ruRU": "Тролли",
+            "koKR": "트롤",
+            "zhCN": "巨魔",
+            "zhTW": "食人妖"
+          }
+        },
+        {
+          "key": "FAMILY_ORC",
+          "texts": {
+            "enUS": "Orcs",
+            "frFR": "Orcs",
+            "deDE": "Orcs",
+            "esES": "Orcos",
+            "itIT": "Orchi",
+            "ptBR": "Orcs",
+            "ruRU": "Орки",
+            "koKR": "오크",
+            "zhCN": "兽人",
+            "zhTW": "獸人"
+          }
+        },
+        {
+          "key": "FAMILY_OGRE",
+          "texts": {
+            "enUS": "Ogres",
+            "frFR": "Ogres",
+            "deDE": "Oger",
+            "esES": "Ogros",
+            "itIT": "Ogre",
+            "ptBR": "Ogros",
+            "ruRU": "Огры",
+            "koKR": "오우거",
+            "zhCN": "食人魔",
+            "zhTW": "巨魔"
+          }
+        },
+        {
+          "key": "FAMILY_GNOME",
+          "texts": {
+            "enUS": "Gnomes",
+            "frFR": "Gnomes",
+            "deDE": "Gnome",
+            "esES": "Gnomos",
+            "itIT": "Gnomi",
+            "ptBR": "Gnomos",
+            "ruRU": "Гномы",
+            "koKR": "노움",
+            "zhCN": "侏儒",
+            "zhTW": "地精"
+          }
+        },
+        {
+          "key": "FAMILY_DWARF",
+          "texts": {
+            "enUS": "Dwarves",
+            "frFR": "Nains",
+            "deDE": "Zwerge",
+            "esES": "Enanos",
+            "itIT": "Nani",
+            "ptBR": "Anões",
+            "ruRU": "Дворфы",
+            "koKR": "드워프",
+            "zhCN": "矮人",
+            "zhTW": "矮人"
+          }
+        },
+        {
+          "key": "FAMILY_FURBOLG",
+          "texts": {
+            "enUS": "Furbolgs",
+            "frFR": "Furbolgs",
+            "deDE": "Furbolgs",
+            "esES": "Fúrbolgs",
+            "itIT": "Furbolg",
+            "ptBR": "Furbolgs",
+            "ruRU": "Фурболги",
+            "koKR": "펄보그",
+            "zhCN": "熊怪",
+            "zhTW": "熊怪"
+          }
+        },
+        {
+          "key": "FAMILY_WOLF",
+          "texts": {
+            "enUS": "Wolves",
+            "frFR": "Loups",
+            "deDE": "Wölfe",
+            "esES": "Lobos",
+            "itIT": "Lupi",
+            "ptBR": "Lobos",
+            "ruRU": "Волки",
+            "koKR": "늑대",
+            "zhCN": "狼",
+            "zhTW": "狼"
+          }
+        },
+        {
+          "key": "FAMILY_WORGEN",
+          "texts": {
+            "enUS": "Worgen",
+            "frFR": "Worgens",
+            "deDE": "Worgen",
+            "esES": "Huargens",
+            "itIT": "Worgen",
+            "ptBR": "Worgens",
+            "ruRU": "Воргены",
+            "koKR": "늑대인간",
+            "zhCN": "狼人",
+            "zhTW": "狼人"
+          }
+        },
+        {
+          "key": "FAMILY_SWINE",
+          "texts": {
+            "enUS": "Swine",
+            "frFR": "Porcins",
+            "deDE": "Schweine",
+            "esES": "Porcinos",
+            "itIT": "Suini",
+            "ptBR": "Suínos",
+            "ruRU": "Свиньи",
+            "koKR": "돼지",
+            "zhCN": "猪",
+            "zhTW": "豬"
+          }
+        },
+        {
+          "key": "FAMILY_QIRAJI",
+          "texts": {
+            "enUS": "Qiraji",
+            "frFR": "Qiraji",
+            "deDE": "Qiraji",
+            "esES": "Qiraji",
+            "itIT": "Qiraji",
+            "ptBR": "Qiraji",
+            "ruRU": "Киражи",
+            "koKR": "퀴라지",
+            "zhCN": "其拉",
+            "zhTW": "其拉"
+          }
+        },
+        {
+          "key": "FAMILY_SILITHID",
+          "texts": {
+            "enUS": "Silithids",
+            "frFR": "Silithides",
+            "deDE": "Silithiden",
+            "esES": "Silítidos",
+            "itIT": "Silitidi",
+            "ptBR": "Silitídeos",
+            "ruRU": "Силитиды",
+            "koKR": "실리시드",
+            "zhCN": "异种虫",
+            "zhTW": "異種蟲"
+          }
+        },
+        {
+          "key": "FAMILY_EARTH_ELEMENTAL",
+          "texts": {
+            "enUS": "Earth elementals",
+            "frFR": "Élémentaires de terre",
+            "deDE": "Erdelementare",
+            "esES": "Elementales de tierra",
+            "itIT": "Elementali della terra",
+            "ptBR": "Elementais da terra",
+            "ruRU": "Элементали земли",
+            "koKR": "대지 정령",
+            "zhCN": "土元素",
+            "zhTW": "土元素"
+          }
+        },
+        {
+          "key": "FAMILY_FIRE_ELEMENTAL",
+          "texts": {
+            "enUS": "Fire elementals",
+            "frFR": "Élémentaires de feu",
+            "deDE": "Feuerelementare",
+            "esES": "Elementales de fuego",
+            "itIT": "Elementali del fuoco",
+            "ptBR": "Elementais do fogo",
+            "ruRU": "Элементали огня",
+            "koKR": "불의 정령",
+            "zhCN": "火元素",
+            "zhTW": "火元素"
+          }
+        },
+        {
+          "key": "FAMILY_MOUNTAIN_GIANT",
+          "texts": {
+            "enUS": "Mountain giants",
+            "frFR": "Géants des montagnes",
+            "deDE": "Berggiganten",
+            "esES": "Gigantes de montaña",
+            "itIT": "Giganti delle montagne",
+            "ptBR": "Gigantes da montanha",
+            "ruRU": "Горные великаны",
+            "koKR": "산악 거인",
+            "zhCN": "山岭巨人",
+            "zhTW": "山嶺巨人"
+          }
+        },
+        {
+          "key": "FAMILY_GOLEM",
+          "texts": {
+            "enUS": "Golems",
+            "frFR": "Golems",
+            "deDE": "Golems",
+            "esES": "Gólems",
+            "itIT": "Golem",
+            "ptBR": "Golens",
+            "ruRU": "Големы",
+            "koKR": "골렘",
+            "zhCN": "魔像",
+            "zhTW": "魔像"
+          }
+        },
+        {
+          "key": "FAMILY_TITANFORGED",
+          "texts": {
+            "enUS": "Titan-forged",
+            "frFR": "Forgés par les titans",
+            "deDE": "Titanengeschmiedete",
+            "esES": "Forjados por los titanes",
+            "itIT": "Forgiati dai titani",
+            "ptBR": "Forjados pelos titãs",
+            "ruRU": "Создания титанов",
+            "koKR": "티탄 피조물",
+            "zhCN": "泰坦造物",
+            "zhTW": "泰坦造物"
+          }
+        },
+        {
+          "key": "FAMILY_ITEMS",
+          "texts": {
+            "enUS": "Families",
+            "frFR": "Familles",
+            "deDE": "Familien",
+            "esES": "Familias",
+            "itIT": "Famiglie",
+            "ptBR": "Famílias",
+            "ruRU": "Семейства",
+            "koKR": "계열",
+            "zhCN": "族群",
+            "zhTW": "族群"
+          }
+        },
+        {
+          "key": "GRID_NONE_FAMILY",
+          "texts": {
+            "enUS": "You have none of the items against this family.",
+            "frFR": "Vous n'avez aucun des objets contre cette famille.",
+            "deDE": "Sie besitzen keinen der Gegenstände gegen diese Familie.",
+            "esES": "No tienes ninguno de los objetos contra esta familia.",
+            "itIT": "Non possiedi nessuno degli oggetti contro questa famiglia.",
+            "ptBR": "Você não tem nenhum dos itens contra esta família.",
+            "ruRU": "У вас нет предметов против этого семейства.",
+            "koKR": "이 계열에 대항하는 아이템이 없습니다.",
+            "zhCN": "你没有针对这个族群的物品。",
+            "zhTW": "你沒有針對這個族群的物品。"
+          }
+        },
+        {
+          "key": "WHERE_BIOMES",
+          "texts": {
+            "enUS": "Biomes of %s: %s",
+            "frFR": "Biomes de %s : %s",
+            "deDE": "Biome von %s: %s",
+            "esES": "Biomas de %s: %s",
+            "itIT": "Biomi di %s: %s",
+            "ptBR": "Biomas de %s: %s",
+            "ruRU": "Биомы (%s): %s",
+            "koKR": "%s의 생물 군계: %s",
+            "zhCN": "%s的生态区：%s",
+            "zhTW": "%s的生態區：%s"
+          }
+        },
+        {
+          "key": "SHOW_BIOME",
+          "texts": {
+            "enUS": "Show the biome window",
+            "frFR": "Afficher la fenêtre du biome",
+            "deDE": "Biomfenster anzeigen",
+            "esES": "Mostrar la ventana del bioma",
+            "itIT": "Mostra la finestra del bioma",
+            "ptBR": "Mostrar a janela do bioma",
+            "ruRU": "Показывать окно биома",
+            "koKR": "생물 군계 창 표시",
+            "zhCN": "显示生态区窗口",
+            "zhTW": "顯示生態區視窗"
+          }
+        },
+        {
+          "key": "SHOW_ZONE",
+          "texts": {
+            "enUS": "Show the zone name",
+            "frFR": "Afficher le nom de la zone",
+            "deDE": "Zonennamen anzeigen",
+            "esES": "Mostrar el nombre de la zona",
+            "itIT": "Mostra il nome della zona",
+            "ptBR": "Mostrar o nome da zona",
+            "ruRU": "Показывать название зоны",
+            "koKR": "지역 이름 표시",
+            "zhCN": "显示区域名称",
+            "zhTW": "顯示區域名稱"
+          }
+        },
+        {
+          "key": "SHOW_SUBZONE",
+          "texts": {
+            "enUS": "Show the subzone name",
+            "frFR": "Afficher le nom de la sous-zone",
+            "deDE": "Unterzonennamen anzeigen",
+            "esES": "Mostrar el nombre de la subzona",
+            "itIT": "Mostra il nome della sottozona",
+            "ptBR": "Mostrar o nome da subzona",
+            "ruRU": "Показывать название подзоны",
+            "koKR": "하위 지역 이름 표시",
+            "zhCN": "显示子区域名称",
+            "zhTW": "顯示子區域名稱"
+          }
+        },
+        {
+          "key": "SHOW_ITEMS",
+          "texts": {
+            "enUS": "Show the active items list",
+            "frFR": "Afficher la liste des objets actifs",
+            "deDE": "Liste der aktiven Gegenstände anzeigen",
+            "esES": "Mostrar la lista de objetos activos",
+            "itIT": "Mostra l'elenco degli oggetti attivi",
+            "ptBR": "Mostrar a lista de itens ativos",
+            "ruRU": "Показывать список активных предметов",
+            "koKR": "활성 아이템 목록 표시",
+            "zhCN": "显示生效物品列表",
+            "zhTW": "顯示生效物品清單"
+          }
+        },
+        {
+          "key": "LOCK_WINDOWS",
+          "texts": {
+            "enUS": "Lock the window",
+            "frFR": "Verrouiller la fenêtre",
+            "deDE": "Fenster sperren",
+            "esES": "Bloquear la ventana",
+            "itIT": "Blocca la finestra",
+            "ptBR": "Travar a janela",
+            "ruRU": "Закрепить окно",
+            "koKR": "창 잠금",
+            "zhCN": "锁定窗口",
+            "zhTW": "鎖定視窗"
+          }
+        },
+        {
+          "key": "CLICK_TO_LOCK",
+          "texts": {
+            "enUS": "Click to lock: the window can no longer be moved or resized.",
+            "frFR": "Cliquez pour verrouiller : la fenêtre ne peut plus être déplacée ni redimensionnée.",
+            "deDE": "Klicken zum Sperren: Das Fenster lässt sich nicht mehr verschieben oder in der Größe ändern.",
+            "esES": "Haz clic para bloquear: la ventana ya no se puede mover ni cambiar de tamaño.",
+            "itIT": "Clicca per bloccare: la finestra non può più essere spostata né ridimensionata.",
+            "ptBR": "Clique para travar: a janela não pode mais ser movida nem redimensionada.",
+            "ruRU": "Щёлкните, чтобы закрепить: окно больше нельзя перемещать и менять его размер.",
+            "koKR": "클릭하여 잠급니다: 창을 이동하거나 크기를 바꿀 수 없습니다.",
+            "zhCN": "点击锁定：窗口将无法移动或调整大小。",
+            "zhTW": "點擊鎖定：視窗將無法移動或調整大小。"
+          }
+        },
+        {
+          "key": "CLICK_TO_UNLOCK",
+          "texts": {
+            "enUS": "Click to unlock: you can move and resize the window.",
+            "frFR": "Cliquez pour déverrouiller : vous pouvez déplacer et redimensionner la fenêtre.",
+            "deDE": "Klicken zum Entsperren: Sie können das Fenster verschieben und seine Größe ändern.",
+            "esES": "Haz clic para desbloquear: puedes mover la ventana y cambiar su tamaño.",
+            "itIT": "Clicca per sbloccare: puoi spostare e ridimensionare la finestra.",
+            "ptBR": "Clique para destravar: você pode mover e redimensionar a janela.",
+            "ruRU": "Щёлкните, чтобы открепить: окно можно перемещать и менять его размер.",
+            "koKR": "클릭하여 잠금을 해제합니다: 창을 이동하고 크기를 바꿀 수 있습니다.",
+            "zhCN": "点击解锁：可以移动窗口并调整其大小。",
+            "zhTW": "點擊解鎖：可以移動視窗並調整其大小。"
+          }
+        },
+        {
+          "key": "OPTIONS_TIP",
+          "texts": {
+            "enUS": "Click to open the options.",
+            "frFR": "Cliquez pour ouvrir les options.",
+            "deDE": "Klicken, um die Optionen zu öffnen.",
+            "esES": "Haz clic para abrir las opciones.",
+            "itIT": "Clicca per aprire le opzioni.",
+            "ptBR": "Clique para abrir as opções.",
+            "ruRU": "Щёлкните, чтобы открыть настройки.",
+            "koKR": "클릭하여 설정을 엽니다.",
+            "zhCN": "点击打开设置。",
+            "zhTW": "點擊開啟設定。"
+          }
+        },
+        {
+          "key": "HIDE_ITEMS_TIP",
+          "texts": {
+            "enUS": "Click to hide the items.",
+            "frFR": "Cliquez pour masquer les objets.",
+            "deDE": "Klicken, um die Gegenstände auszublenden.",
+            "esES": "Haz clic para ocultar los objetos.",
+            "itIT": "Clicca per nascondere gli oggetti.",
+            "ptBR": "Clique para ocultar os itens.",
+            "ruRU": "Щёлкните, чтобы скрыть предметы.",
+            "koKR": "클릭하여 아이템을 숨깁니다.",
+            "zhCN": "点击隐藏物品。",
+            "zhTW": "點擊隱藏物品。"
+          }
+        },
+        {
+          "key": "SHOW_ITEMS_TIP",
+          "texts": {
+            "enUS": "Click to show the items.",
+            "frFR": "Cliquez pour afficher les objets.",
+            "deDE": "Klicken, um die Gegenstände anzuzeigen.",
+            "esES": "Haz clic para mostrar los objetos.",
+            "itIT": "Clicca per mostrare gli oggetti.",
+            "ptBR": "Clique para mostrar os itens.",
+            "ruRU": "Щёлкните, чтобы показать предметы.",
+            "koKR": "클릭하여 아이템을 표시합니다.",
+            "zhCN": "点击显示物品。",
+            "zhTW": "點擊顯示物品。"
+          }
+        },
+        {
+          "key": "NOT_IN_COMBAT",
+          "texts": {
+            "enUS": "Not possible in combat.",
+            "frFR": "Impossible en combat.",
+            "deDE": "Im Kampf nicht möglich.",
+            "esES": "No es posible en combate.",
+            "itIT": "Non possibile in combattimento.",
+            "ptBR": "Não é possível em combate.",
+            "ruRU": "Невозможно в бою.",
+            "koKR": "전투 중에는 할 수 없습니다.",
+            "zhCN": "战斗中无法进行。",
+            "zhTW": "戰鬥中無法進行。"
+          }
+        },
+        {
+          "key": "NOT_WHILE_DEAD",
+          "texts": {
+            "enUS": "Not possible while dead.",
+            "frFR": "Impossible quand vous êtes mort.",
+            "deDE": "Nicht möglich, solange Sie tot sind.",
+            "esES": "No es posible mientras estás muerto.",
+            "itIT": "Non possibile da morto.",
+            "ptBR": "Não é possível enquanto estiver morto.",
+            "ruRU": "Невозможно, пока вы мертвы.",
+            "koKR": "죽은 상태에서는 할 수 없습니다.",
+            "zhCN": "死亡状态下无法进行。",
+            "zhTW": "死亡狀態下無法進行。"
+          }
+        },
+        {
+          "key": "ACTIVE_HERE",
+          "texts": {
+            "enUS": "Active here (%s)",
+            "frFR": "Actif ici (%s)",
+            "deDE": "Hier aktiv (%s)",
+            "esES": "Activo aquí (%s)",
+            "itIT": "Attivo qui (%s)",
+            "ptBR": "Ativo aqui (%s)",
+            "ruRU": "Активен здесь (%s)",
+            "koKR": "여기서 활성 (%s)",
+            "zhCN": "此处生效（%s）",
+            "zhTW": "此處生效（%s）"
+          }
+        },
+        {
+          "key": "INACTIVE_HERE",
+          "texts": {
+            "enUS": "Inactive here",
+            "frFR": "Inactif ici",
+            "deDE": "Hier inaktiv",
+            "esES": "Inactivo aquí",
+            "itIT": "Inattivo qui",
+            "ptBR": "Inativo aqui",
+            "ruRU": "Неактивен здесь",
+            "koKR": "여기서 비활성",
+            "zhCN": "此处未生效",
+            "zhTW": "此處未生效"
+          }
+        },
+        {
+          "key": "INACTIVE_FOR",
+          "texts": {
+            "enUS": "Inactive here (%s)",
+            "frFR": "Inactif ici (%s)",
+            "deDE": "Hier inaktiv (%s)",
+            "esES": "Inactivo aquí (%s)",
+            "itIT": "Inattivo qui (%s)",
+            "ptBR": "Inativo aqui (%s)",
+            "ruRU": "Неактивен здесь (%s)",
+            "koKR": "여기서 비활성 (%s)",
+            "zhCN": "此处未生效（%s）",
+            "zhTW": "此處未生效（%s）"
+          }
+        },
+        {
+          "key": "SET_BONUS_BIOME",
+          "texts": {
+            "enUS": "Biome effect with %d pieces of the set",
+            "frFR": "Effet de biome avec %d pièces de l'ensemble",
+            "deDE": "Biomeffekt mit %d Teilen des Sets",
+            "esES": "Efecto de bioma con %d piezas del conjunto",
+            "itIT": "Effetto di bioma con %d pezzi del set",
+            "ptBR": "Efeito de bioma com %d peças do conjunto",
+            "ruRU": "Эффект биома при %d предметах комплекта",
+            "koKR": "세트 %d개 착용 시 생물 군계 효과",
+            "zhCN": "套装%d件时生效的生态区效果",
+            "zhTW": "套裝%d件時生效的生態區效果"
+          }
+        },
+        {
+          "key": "SECTION_EQUIPMENT",
+          "texts": {
+            "enUS": "Equipment",
+            "frFR": "Équipement",
+            "deDE": "Ausrüstung",
+            "esES": "Equipo",
+            "itIT": "Equipaggiamento",
+            "ptBR": "Equipamento",
+            "ruRU": "Экипировка",
+            "koKR": "장비",
+            "zhCN": "装备",
+            "zhTW": "裝備"
+          }
+        },
+        {
+          "key": "AUTO_EQUIP",
+          "texts": {
+            "enUS": "Automatic equipment",
+            "frFR": "Équipement automatique",
+            "deDE": "Automatische Ausrüstung",
+            "esES": "Equipo automático",
+            "itIT": "Equipaggiamento automatico",
+            "ptBR": "Equipamento automático",
+            "ruRU": "Автоэкипировка",
+            "koKR": "자동 장비",
+            "zhCN": "自动装备",
+            "zhTW": "自動裝備"
+          }
+        },
+        {
+          "key": "AUTO_TERRAIN",
+          "texts": {
+            "enUS": "Equip terrain items automatically",
+            "frFR": "Équiper les objets de terrain automatiquement",
+            "deDE": "Geländegegenstände automatisch anlegen",
+            "esES": "Equipar automáticamente los objetos de terreno",
+            "itIT": "Equipaggia automaticamente gli oggetti di terreno",
+            "ptBR": "Equipar itens de terreno automaticamente",
+            "ruRU": "Надевать предметы местности автоматически",
+            "koKR": "지형 아이템 자동 장착",
+            "zhCN": "自动装备地形物品",
+            "zhTW": "自動裝備地形物品"
+          }
+        },
+        {
+          "key": "LISTS_HINT",
+          "texts": {
+            "enUS": "Click the items to equip automatically. The window always shows all the ones you have.",
+            "frFR": "Cliquez les objets à équiper automatiquement. La fenêtre montre toujours tous ceux que vous avez.",
+            "deDE": "Klicken Sie die automatisch anzulegenden Gegenstände an. Das Fenster zeigt immer alle, die Sie besitzen.",
+            "esES": "Haz clic en los objetos que se equiparán automáticamente. La ventana siempre muestra todos los que tienes.",
+            "itIT": "Clicca gli oggetti da equipaggiare automaticamente. La finestra mostra sempre tutti quelli che possiedi.",
+            "ptBR": "Clique nos itens a equipar automaticamente. A janela sempre mostra todos os que você tem.",
+            "ruRU": "Щёлкните предметы, которые нужно надевать автоматически. Окно всегда показывает все ваши предметы.",
+            "koKR": "자동으로 장착할 아이템을 클릭하세요. 창에는 가진 아이템이 항상 모두 표시됩니다.",
+            "zhCN": "点击要自动装备的物品。窗口始终显示你拥有的所有相关物品。",
+            "zhTW": "點擊要自動裝備的物品。視窗總是顯示你擁有的所有相關物品。"
+          }
+        },
+        {
+          "key": "AUTO_PAUSED",
+          "texts": {
+            "enUS": "Automatic equipment is paused (button in the window)",
+            "frFR": "Équipement automatique en pause (bouton de la fenêtre)",
+            "deDE": "Automatische Ausrüstung pausiert (Knopf im Fenster)",
+            "esES": "Equipo automático en pausa (botón de la ventana)",
+            "itIT": "Equipaggiamento automatico in pausa (pulsante della finestra)",
+            "ptBR": "Equipamento automático pausado (botão da janela)",
+            "ruRU": "Автоэкипировка приостановлена (кнопка в окне)",
+            "koKR": "자동 장비 일시 정지됨 (창의 버튼)",
+            "zhCN": "自动装备已暂停（窗口中的按钮）",
+            "zhTW": "自動裝備已暫停（視窗中的按鈕）"
+          }
+        },
+        {
+          "key": "AUTO_EQUIP_TIP",
+          "texts": {
+            "enUS": "Pauses or resumes all automatic equipment: Terrains, Enemies, Zone, Water, Mount.",
+            "frFR": "Met en pause ou relance tout l'équipement automatique : Terrains, Ennemis, Zone, Eau, Monture.",
+            "deDE": "Pausiert oder startet die gesamte automatische Ausrüstung: Gelände, Feinde, Zone, Wasser, Reittier.",
+            "esES": "Pausa o reanuda todo el equipo automático: Terrenos, Enemigos, Zona, Agua, Montura.",
+            "itIT": "Mette in pausa o riprende tutto l'equipaggiamento automatico: Terreni, Nemici, Zona, Acqua, Cavalcatura.",
+            "ptBR": "Pausa ou retoma todo o equipamento automático: Terrenos, Inimigos, Zona, Água, Montaria.",
+            "ruRU": "Приостанавливает или возобновляет всю автоэкипировку: местность, враги, зона, вода, транспорт.",
+            "koKR": "모든 자동 장비를 일시 정지하거나 다시 시작합니다: 지형, 적, 지역, 물, 탈것.",
+            "zhCN": "暂停或恢复所有自动装备：地形、敌人、区域、水、坐骑。",
+            "zhTW": "暫停或恢復所有自動裝備：地形、敵人、區域、水、坐騎。"
+          }
+        },
+        {
+          "key": "LIST_OF",
+          "texts": {
+            "enUS": "List: %s",
+            "frFR": "Liste : %s",
+            "deDE": "Liste: %s",
+            "esES": "Lista: %s",
+            "itIT": "Lista: %s",
+            "ptBR": "Lista: %s",
+            "ruRU": "Список: %s",
+            "koKR": "목록: %s",
+            "zhCN": "列表：%s",
+            "zhTW": "清單：%s"
+          }
+        },
+        {
+          "key": "EQUIPPED",
+          "texts": {
+            "enUS": "Equipped: %s",
+            "frFR": "Équipé : %s",
+            "deDE": "Angelegt: %s",
+            "esES": "Equipado: %s",
+            "itIT": "Equipaggiato: %s",
+            "ptBR": "Equipado: %s",
+            "ruRU": "Надето: %s",
+            "koKR": "장착함: %s",
+            "zhCN": "已装备：%s",
+            "zhTW": "已裝備：%s"
+          }
+        },
+        {
+          "key": "EQUIP_AFTER_COMBAT",
+          "texts": {
+            "enUS": "Gear will be swapped after combat.",
+            "frFR": "L'équipement sera changé après le combat.",
+            "deDE": "Die Ausrüstung wird nach dem Kampf gewechselt.",
+            "esES": "El equipo se cambiará después del combate.",
+            "itIT": "L'equipaggiamento sarà cambiato dopo il combattimento.",
+            "ptBR": "O equipamento será trocado após o combate.",
+            "ruRU": "Экипировка сменится после боя.",
+            "koKR": "전투가 끝나면 장비를 교체합니다.",
+            "zhCN": "战斗结束后将更换装备。",
+            "zhTW": "戰鬥結束後將更換裝備。"
+          }
+        },
+        {
+          "key": "EQUIP_AFTER_DEATH",
+          "texts": {
+            "enUS": "Gear will be swapped once you are alive again.",
+            "frFR": "L'équipement sera changé quand vous serez de nouveau en vie.",
+            "deDE": "Die Ausrüstung wird gewechselt, sobald Sie wieder am Leben sind.",
+            "esES": "El equipo se cambiará cuando vuelvas a estar vivo.",
+            "itIT": "L'equipaggiamento sarà cambiato quando sarai di nuovo vivo.",
+            "ptBR": "O equipamento será trocado quando você estiver vivo novamente.",
+            "ruRU": "Экипировка сменится, когда вы оживёте.",
+            "koKR": "부활하면 장비를 교체합니다.",
+            "zhCN": "复活后将更换装备。",
+            "zhTW": "復活後將更換裝備。"
+          }
+        },
+        {
+          "key": "HELP_EQUIP",
+          "texts": {
+            "enUS": "equip the lists of the current biomes",
+            "frFR": "équipe les listes des biomes actuels",
+            "deDE": "legt die Listen der aktuellen Biome an",
+            "esES": "equipa las listas de los biomas actuales",
+            "itIT": "equipaggia le liste dei biomi attuali",
+            "ptBR": "equipa as listas dos biomas atuais",
+            "ruRU": "надеть списки текущих биомов",
+            "koKR": "현재 생물 군계의 목록 장착",
+            "zhCN": "装备当前生态区的列表",
+            "zhTW": "裝備目前生態區的清單"
+          }
+        },
+        {
+          "key": "SECTION_WINDOW",
+          "texts": {
+            "enUS": "Window",
+            "frFR": "Fenêtre",
+            "deDE": "Fenster",
+            "esES": "Ventana",
+            "itIT": "Finestra",
+            "ptBR": "Janela",
+            "ruRU": "Окно",
+            "koKR": "창",
+            "zhCN": "窗口",
+            "zhTW": "視窗"
+          }
+        },
+        {
+          "key": "ITEM_TOOLTIP_OPTION",
+          "texts": {
+            "enUS": "Item tooltips on hover in the window",
+            "frFR": "Infobulle des objets au survol dans la fenêtre",
+            "deDE": "Gegenstandstooltips beim Überfahren im Fenster",
+            "esES": "Descripción de los objetos al pasar el ratón en la ventana",
+            "itIT": "Tooltip degli oggetti al passaggio del mouse nella finestra",
+            "ptBR": "Dica dos itens ao passar o mouse na janela",
+            "ruRU": "Подсказки предметов при наведении в окне",
+            "koKR": "창에서 마우스를 올리면 아이템 툴팁 표시",
+            "zhCN": "在窗口中悬停时显示物品提示",
+            "zhTW": "在視窗中滑鼠停留時顯示物品提示"
+          }
+        },
+        {
+          "key": "DISPLAY_MODE",
+          "texts": {
+            "enUS": "Display",
+            "frFR": "Affichage",
+            "deDE": "Anzeige",
+            "esES": "Visualización",
+            "itIT": "Visualizzazione",
+            "ptBR": "Exibição",
+            "ruRU": "Вид",
+            "koKR": "표시 방식",
+            "zhCN": "显示方式",
+            "zhTW": "顯示方式"
+          }
+        },
+        {
+          "key": "MODE_SECTIONS",
+          "texts": {
+            "enUS": "Sections",
+            "frFR": "Sections",
+            "deDE": "Abschnitte",
+            "esES": "Secciones",
+            "itIT": "Sezioni",
+            "ptBR": "Seções",
+            "ruRU": "Разделы",
+            "koKR": "구역별",
+            "zhCN": "分区",
+            "zhTW": "分區"
+          }
+        },
+        {
+          "key": "MODE_COMPACT",
+          "texts": {
+            "enUS": "Compact",
+            "frFR": "Compact",
+            "deDE": "Kompakt",
+            "esES": "Compacta",
+            "itIT": "Compatta",
+            "ptBR": "Compacta",
+            "ruRU": "Компактный",
+            "koKR": "간단히",
+            "zhCN": "紧凑",
+            "zhTW": "緊湊"
+          }
+        },
+        {
+          "key": "MODE_DETAILED",
+          "texts": {
+            "enUS": "Detailed",
+            "frFR": "Détaillé",
+            "deDE": "Ausführlich",
+            "esES": "Detallada",
+            "itIT": "Dettagliata",
+            "ptBR": "Detalhada",
+            "ruRU": "Подробный",
+            "koKR": "자세히",
+            "zhCN": "详细",
+            "zhTW": "詳細"
+          }
+        },
+        {
+          "key": "MODE_HORIZONTAL",
+          "texts": {
+            "enUS": "Horizontal bar",
+            "frFR": "Barre horizontale",
+            "deDE": "Horizontale Leiste",
+            "esES": "Barra horizontal",
+            "itIT": "Barra orizzontale",
+            "ptBR": "Barra horizontal",
+            "ruRU": "Горизонтальная панель",
+            "koKR": "가로 막대",
+            "zhCN": "横向条",
+            "zhTW": "橫向條"
+          }
+        },
+        {
+          "key": "MODE_VERTICAL",
+          "texts": {
+            "enUS": "Vertical bar",
+            "frFR": "Barre verticale",
+            "deDE": "Vertikale Leiste",
+            "esES": "Barra vertical",
+            "itIT": "Barra verticale",
+            "ptBR": "Barra vertical",
+            "ruRU": "Вертикальная панель",
+            "koKR": "세로 막대",
+            "zhCN": "纵向条",
+            "zhTW": "縱向條"
+          }
+        },
+        {
+          "key": "ARROW_TIP",
+          "texts": {
+            "enUS": "Better here. Click one to put it on.",
+            "frFR": "Mieux ici. Cliquez sur un objet pour l'équiper.",
+            "deDE": "Hier besser. Klicken, um einen Gegenstand anzulegen.",
+            "esES": "Mejor aquí. Haz clic en uno para equiparlo.",
+            "itIT": "Meglio qui. Clicca su un oggetto per indossarlo.",
+            "ptBR": "Melhor aqui. Clique em um item para equipá-lo.",
+            "ruRU": "Здесь лучше. Щёлкните по предмету, чтобы надеть его.",
+            "koKR": "여기서 더 좋습니다. 클릭하면 착용합니다.",
+            "zhCN": "这里更好。点击物品即可装备。",
+            "zhTW": "這裡更好。點擊物品即可裝備。"
+          }
+        },
+        {
+          "key": "BACK_TIP",
+          "texts": {
+            "enUS": "To put back: the piece of your equipment set, or the one you wore before.",
+            "frFR": "À remettre : la pièce de votre ensemble d'équipement, ou celle que vous portiez avant.",
+            "deDE": "Wieder anlegen: das Teil Ihres Ausrüstungssets oder das zuvor getragene.",
+            "esES": "Para volver a poner: la pieza de tu conjunto de equipo, o la que llevabas antes.",
+            "itIT": "Da rimettere: il pezzo del tuo set di equipaggiamento, o quello che indossavi prima.",
+            "ptBR": "Para recolocar: a peça do seu conjunto de equipamento, ou a que você usava antes.",
+            "ruRU": "Вернуть: предмет из вашего комплекта экипировки или тот, что был надет раньше.",
+            "koKR": "되돌릴 장비: 장비 구성의 아이템 또는 이전에 착용하던 아이템입니다.",
+            "zhCN": "换回：装备方案中的物品，或之前穿戴的物品。",
+            "zhTW": "換回：套裝中的物品，或之前穿戴的物品。"
+          }
+        },
+        {
+          "key": "ICON_SIZE",
+          "texts": {
+            "enUS": "Icon size",
+            "frFR": "Taille des icônes",
+            "deDE": "Symbolgröße",
+            "esES": "Tamaño de los iconos",
+            "itIT": "Dimensione delle icone",
+            "ptBR": "Tamanho dos ícones",
+            "ruRU": "Размер значков",
+            "koKR": "아이콘 크기",
+            "zhCN": "图标大小",
+            "zhTW": "圖示大小"
+          }
+        },
+        {
+          "key": "GRID_EMPTY",
+          "texts": {
+            "enUS": "No item to show.",
+            "frFR": "Aucun objet à afficher.",
+            "deDE": "Keine Gegenstände.",
+            "esES": "Ningún objeto que mostrar.",
+            "itIT": "Nessun oggetto da mostrare.",
+            "ptBR": "Nenhum item para mostrar.",
+            "ruRU": "Нет предметов.",
+            "koKR": "표시할 아이템 없음",
+            "zhCN": "没有可显示的物品。",
+            "zhTW": "沒有可顯示的物品。"
+          }
+        },
+        {
+          "key": "MINIMAP_BUTTON",
+          "texts": {
+            "enUS": "Minimap button",
+            "frFR": "Bouton de la minicarte",
+            "deDE": "Minikarten-Button",
+            "esES": "Botón del minimapa",
+            "itIT": "Pulsante della minimappa",
+            "ptBR": "Botão do minimapa",
+            "ruRU": "Кнопка у миникарты",
+            "koKR": "미니맵 버튼",
+            "zhCN": "小地图按钮",
+            "zhTW": "小地圖按鈕"
+          }
+        },
+        {
+          "key": "ON",
+          "texts": {
+            "enUS": "On",
+            "frFR": "Activé",
+            "deDE": "An",
+            "esES": "Activado",
+            "itIT": "Attivo",
+            "ptBR": "Ativado",
+            "ruRU": "Вкл.",
+            "koKR": "켜짐",
+            "zhCN": "开启",
+            "zhTW": "開啟"
+          }
+        },
+        {
+          "key": "PAUSED",
+          "texts": {
+            "enUS": "Paused",
+            "frFR": "En pause",
+            "deDE": "Pausiert",
+            "esES": "En pausa",
+            "itIT": "In pausa",
+            "ptBR": "Pausado",
+            "ruRU": "Пауза",
+            "koKR": "일시 정지",
+            "zhCN": "已暂停",
+            "zhTW": "已暫停"
+          }
+        },
+        {
+          "key": "SECTION_DEFAULT",
+          "texts": {
+            "enUS": "Default gear",
+            "frFR": "Équipement par défaut",
+            "deDE": "Standardausrüstung",
+            "esES": "Equipo predeterminado",
+            "itIT": "Equipaggiamento predefinito",
+            "ptBR": "Equipamento padrão",
+            "ruRU": "Снаряжение по умолчанию",
+            "koKR": "기본 장비",
+            "zhCN": "默认装备",
+            "zhTW": "預設裝備"
+          }
+        },
+        {
+          "key": "DEFAULT_HINT",
+          "texts": {
+            "enUS": "The gear put back when a biome item stops being useful. Gold frame: the trinket and ring of the set that stay on next to a biome item (click to change).",
+            "frFR": "L'équipement remis quand un objet de biome ne sert plus. Cadre doré : le bijou et la bague de l'ensemble gardés à côté d'un objet de biome (clic pour changer).",
+            "deDE": "Die Ausrüstung, die wieder angelegt wird, wenn ein Biom-Gegenstand nicht mehr nützt. Goldrahmen: Schmuckstück und Ring des Sets, die neben einem Biom-Gegenstand bleiben (Klick zum Ändern).",
+            "esES": "El equipo que se vuelve a poner cuando un objeto de bioma deja de servir. Marco dorado: el abalorio y el anillo del conjunto que se quedan junto a un objeto de bioma (clic para cambiar).",
+            "itIT": "L'equipaggiamento rimesso quando un oggetto di bioma non serve più. Cornice dorata: il monile e l'anello del set che restano accanto a un oggetto di bioma (clic per cambiare).",
+            "ptBR": "O equipamento recolocado quando um item de bioma deixa de servir. Moldura dourada: o berloque e o anel do conjunto que ficam junto a um item de bioma (clique para mudar).",
+            "ruRU": "Снаряжение, которое возвращается, когда предмет биома больше не нужен. Золотая рамка: аксессуар и кольцо комплекта, которые остаются рядом с предметом биома (щелчок — изменить).",
+            "koKR": "생물 군계 아이템이 더 이상 쓸모없을 때 다시 착용할 장비입니다. 금색 테두리: 생물 군계 아이템과 함께 유지할 구성의 장신구와 반지(클릭하여 변경).",
+            "zhCN": "当生态区物品不再有用时换回的装备。金框：与生态区物品一起保留的方案饰品和戒指（点击更改）。",
+            "zhTW": "當生態區物品不再有用時換回的裝備。金框：與生態區物品一起保留的套裝飾品和戒指（點擊更改）。"
+          }
+        },
+        {
+          "key": "SAVE_GEAR",
+          "texts": {
+            "enUS": "New set...",
+            "frFR": "Nouvel ensemble...",
+            "deDE": "Neues Set...",
+            "esES": "Nuevo conjunto...",
+            "itIT": "Nuovo set...",
+            "ptBR": "Novo conjunto...",
+            "ruRU": "Новый комплект...",
+            "koKR": "새 구성...",
+            "zhCN": "新建方案...",
+            "zhTW": "新增套裝..."
+          }
+        },
+        {
+          "key": "SAVE_GEAR_TIP",
+          "texts": {
+            "enUS": "Opens the equipment manager of your character sheet to save what you wear as a new set, with the name and icon of your choice. The new set is then used for this specialization.",
+            "frFR": "Ouvre le gestionnaire d'équipement de la fiche de personnage pour enregistrer ce que vous portez dans un nouvel ensemble, avec le nom et l'icône de votre choix. Le nouvel ensemble sert ensuite pour cette spécialisation.",
+            "deDE": "Öffnet den Ausrüstungsmanager Ihres Charakterfensters, um Ihre aktuelle Ausrüstung als neues Set mit Namen und Symbol Ihrer Wahl zu speichern. Das neue Set wird dann für diese Spezialisierung verwendet.",
+            "esES": "Abre el gestor de equipo de la ficha de personaje para guardar lo que llevas puesto como un nuevo conjunto, con el nombre y el icono que elijas. El nuevo conjunto se usa después para esta especialización.",
+            "itIT": "Apre il gestore dell'equipaggiamento della scheda del personaggio per salvare ciò che indossi in un nuovo set, con il nome e l'icona che preferisci. Il nuovo set viene poi usato per questa specializzazione.",
+            "ptBR": "Abre o gerenciador de equipamento da ficha do personagem para salvar o que você está usando como um novo conjunto, com o nome e o ícone que quiser. O novo conjunto passa a ser usado para esta especialização.",
+            "ruRU": "Открывает менеджер экипировки окна персонажа, чтобы сохранить надетое снаряжение в новый комплект с выбранными вами названием и значком. Новый комплект затем используется для этой специализации.",
+            "koKR": "캐릭터 창의 장비 관리자를 열어 지금 착용한 장비를 원하는 이름과 아이콘으로 새 구성에 저장합니다. 새 구성은 이 전문화에 사용됩니다.",
+            "zhCN": "打开角色面板的装备管理器，将当前穿戴的装备保存为新的装备方案，名称和图标由你选择。新方案随后用于此专精。",
+            "zhTW": "開啟角色視窗的裝備管理員，將目前穿戴的裝備儲存為新的套裝，名稱和圖示由你選擇。新套裝隨後用於此專精。"
+          }
+        },
+        {
+          "key": "SET_LINKED",
+          "texts": {
+            "enUS": "Equipment set \"%s\" is now the default gear of specialization %d.",
+            "frFR": "L'ensemble « %s » est maintenant l'équipement par défaut de la spécialisation %d.",
+            "deDE": "Das Ausrüstungsset „%s“ ist jetzt die Standardausrüstung von Spezialisierung %d.",
+            "esES": "El conjunto de equipo «%s» es ahora el equipo por defecto de la especialización %d.",
+            "itIT": "Il set di equipaggiamento «%s» è ora l'equipaggiamento predefinito della specializzazione %d.",
+            "ptBR": "O conjunto de equipamento “%s” agora é o equipamento padrão da especialização %d.",
+            "ruRU": "Комплект «%s» теперь снаряжение по умолчанию для специализации %d.",
+            "koKR": "장비 구성 \"%s\"이(가) 이제 전문화 %d의 기본 장비입니다.",
+            "zhCN": "装备方案“%s”现在是专精%d的默认装备。",
+            "zhTW": "套裝「%s」現在是專精%d的預設裝備。"
+          }
+        },
+        {
+          "key": "NO_SET_WARN",
+          "texts": {
+            "enUS": "No set: the piece you wore before comes back",
+            "frFR": "Aucun ensemble : la pièce d'avant revient",
+            "deDE": "Kein Set: das vorher getragene Teil kommt zurück",
+            "esES": "Sin conjunto: vuelve la pieza de antes",
+            "itIT": "Nessun set: torna il pezzo di prima",
+            "ptBR": "Sem conjunto: a peça de antes volta",
+            "ruRU": "Нет комплекта: возвращается прежний предмет",
+            "koKR": "구성 없음: 이전 아이템이 돌아옵니다",
+            "zhCN": "无方案：换回之前的物品",
+            "zhTW": "無套裝：換回之前的物品"
+          }
+        },
+        {
+          "key": "CHOOSE_SET_TIP",
+          "texts": {
+            "enUS": "Click to choose the equipment set of this specialization, or to create a new one.",
+            "frFR": "Cliquez pour choisir l'ensemble d'équipement de cette spécialisation, ou en créer un nouveau.",
+            "deDE": "Klicken, um das Ausrüstungsset dieser Spezialisierung zu wählen oder ein neues zu erstellen.",
+            "esES": "Haz clic para elegir el conjunto de equipo de esta especialización o crear uno nuevo.",
+            "itIT": "Clicca per scegliere il set di equipaggiamento di questa specializzazione o crearne uno nuovo.",
+            "ptBR": "Clique para escolher o conjunto de equipamento desta especialização ou criar um novo.",
+            "ruRU": "Щёлкните, чтобы выбрать комплект экипировки для этой специализации или создать новый.",
+            "koKR": "클릭하여 이 전문화의 장비 구성을 선택하거나 새로 만듭니다.",
+            "zhCN": "点击选择此专精的装备方案，或新建一个。",
+            "zhTW": "點擊選擇此專精的套裝，或新增一個。"
+          }
+        },
+        {
+          "key": "SPEC_SET",
+          "texts": {
+            "enUS": "Specialization %d",
+            "frFR": "Spécialisation %d",
+            "deDE": "Spezialisierung %d",
+            "esES": "Especialización %d",
+            "itIT": "Specializzazione %d",
+            "ptBR": "Especialização %d",
+            "ruRU": "Специализация %d",
+            "koKR": "전문화 %d",
+            "zhCN": "专精 %d",
+            "zhTW": "專精 %d"
+          }
+        },
+        {
+          "key": "NO_SET",
+          "texts": {
+            "enUS": "None",
+            "frFR": "Aucun",
+            "deDE": "Keins",
+            "esES": "Ninguno",
+            "itIT": "Nessuno",
+            "ptBR": "Nenhum",
+            "ruRU": "Нет",
+            "koKR": "없음",
+            "zhCN": "无",
+            "zhTW": "無"
+          }
+        },
+        {
+          "key": "KEEP_TIP",
+          "texts": {
+            "enUS": "Gold frame: stays on next to a biome item. Click to choose it.",
+            "frFR": "Cadre doré : reste porté à côté d'un objet de biome. Cliquez pour le choisir.",
+            "deDE": "Goldrahmen: bleibt neben einem Biom-Gegenstand angelegt. Klicken, um es zu wählen.",
+            "esES": "Marco dorado: se queda junto a un objeto de bioma. Haz clic para elegirlo.",
+            "itIT": "Cornice dorata: resta indossato accanto a un oggetto di bioma. Clicca per sceglierlo.",
+            "ptBR": "Moldura dourada: fica equipado junto a um item de bioma. Clique para escolhê-lo.",
+            "ruRU": "Золотая рамка: остаётся надетым рядом с предметом биома. Щёлкните, чтобы выбрать.",
+            "koKR": "금색 테두리: 생물 군계 아이템과 함께 착용된 채로 유지됩니다. 클릭하여 선택합니다.",
+            "zhCN": "金框：与生态区物品一起保留穿戴。点击选择。",
+            "zhTW": "金框：與生態區物品一起保留穿戴。點擊選擇。"
+          }
+        },
+        {
+          "key": "DEFAULT_ITEMS",
+          "texts": {
+            "enUS": "Default",
+            "frFR": "Par défaut",
+            "deDE": "Standard",
+            "esES": "Predeterminado",
+            "itIT": "Predefinito",
+            "ptBR": "Padrão",
+            "ruRU": "По умолчанию",
+            "koKR": "기본",
+            "zhCN": "默认",
+            "zhTW": "預設"
+          }
+        },
+        {
+          "key": "TERRAIN_ITEMS",
+          "texts": {
+            "enUS": "Terrain",
+            "frFR": "Terrain",
+            "deDE": "Gelände",
+            "esES": "Terreno",
+            "itIT": "Terreno",
+            "ptBR": "Terreno",
+            "ruRU": "Местность",
+            "koKR": "지형",
+            "zhCN": "地形",
+            "zhTW": "地形"
+          }
+        },
+        {
+          "key": "SECTION_GENERAL",
+          "texts": {
+            "enUS": "General",
+            "frFR": "Général",
+            "deDE": "Allgemein",
+            "esES": "General",
+            "itIT": "Generale",
+            "ptBR": "Geral",
+            "ruRU": "Общие",
+            "koKR": "일반",
+            "zhCN": "常规",
+            "zhTW": "一般"
+          }
+        },
+        {
+          "key": "SECTION_PLACE",
+          "texts": {
+            "enUS": "Place",
+            "frFR": "Lieu",
+            "deDE": "Ort",
+            "esES": "Lugar",
+            "itIT": "Luogo",
+            "ptBR": "Local",
+            "ruRU": "Место",
+            "koKR": "장소",
+            "zhCN": "地点",
+            "zhTW": "地點"
+          }
+        },
+        {
+          "key": "SECTION_MONSTERS",
+          "texts": {
+            "enUS": "Monsters",
+            "frFR": "Monstres",
+            "deDE": "Monster",
+            "esES": "Monstruos",
+            "itIT": "Mostri",
+            "ptBR": "Monstros",
+            "ruRU": "Монстры",
+            "koKR": "몬스터",
+            "zhCN": "怪物",
+            "zhTW": "怪物"
+          }
+        },
+        {
+          "key": "SECTION_ITEMS",
+          "texts": {
+            "enUS": "Items",
+            "frFR": "Objets",
+            "deDE": "Gegenstände",
+            "esES": "Objetos",
+            "itIT": "Oggetti",
+            "ptBR": "Itens",
+            "ruRU": "Предметы",
+            "koKR": "아이템",
+            "zhCN": "物品",
+            "zhTW": "物品"
+          }
+        },
+        {
+          "key": "SECTION_STYLE",
+          "texts": {
+            "enUS": "Appearance",
+            "frFR": "Apparence",
+            "deDE": "Aussehen",
+            "esES": "Apariencia",
+            "itIT": "Aspetto",
+            "ptBR": "Aparência",
+            "ruRU": "Внешний вид",
+            "koKR": "모양",
+            "zhCN": "外观",
+            "zhTW": "外觀"
+          }
+        },
+        {
+          "key": "SECTION_LISTS",
+          "texts": {
+            "enUS": "Item lists",
+            "frFR": "Listes d'objets",
+            "deDE": "Gegenstandslisten",
+            "esES": "Listas de objetos",
+            "itIT": "Liste di oggetti",
+            "ptBR": "Listas de itens",
+            "ruRU": "Списки предметов",
+            "koKR": "아이템 목록",
+            "zhCN": "物品列表",
+            "zhTW": "物品清單"
+          }
+        },
+        {
+          "key": "CAT_TERRAIN",
+          "texts": {
+            "enUS": "Terrains",
+            "frFR": "Terrains",
+            "deDE": "Gelände",
+            "esES": "Terrenos",
+            "itIT": "Terreni",
+            "ptBR": "Terrenos",
+            "ruRU": "Местность",
+            "koKR": "지형",
+            "zhCN": "地形",
+            "zhTW": "地形"
+          }
+        },
+        {
+          "key": "CAT_ZONE",
+          "texts": {
+            "enUS": "Zone",
+            "frFR": "Zone",
+            "deDE": "Zone",
+            "esES": "Zona",
+            "itIT": "Zona",
+            "ptBR": "Zona",
+            "ruRU": "Зона",
+            "koKR": "지역",
+            "zhCN": "区域",
+            "zhTW": "區域"
+          }
+        },
+        {
+          "key": "CAT_WATER",
+          "texts": {
+            "enUS": "Water",
+            "frFR": "Eau",
+            "deDE": "Wasser",
+            "esES": "Agua",
+            "itIT": "Acqua",
+            "ptBR": "Água",
+            "ruRU": "Вода",
+            "koKR": "물",
+            "zhCN": "水中",
+            "zhTW": "水中"
+          }
+        },
+        {
+          "key": "CAT_MOUNT",
+          "texts": {
+            "enUS": "Mount",
+            "frFR": "Monture",
+            "deDE": "Reittier",
+            "esES": "Montura",
+            "itIT": "Cavalcatura",
+            "ptBR": "Montaria",
+            "ruRU": "Транспорт",
+            "koKR": "탈것",
+            "zhCN": "坐骑",
+            "zhTW": "坐騎"
+          }
+        },
+        {
+          "key": "AUTO_ZONE",
+          "texts": {
+            "enUS": "Equip zone items automatically",
+            "frFR": "Équiper les objets de zone automatiquement",
+            "deDE": "Zonengegenstände automatisch anlegen",
+            "esES": "Equipar automáticamente los objetos de zona",
+            "itIT": "Equipaggia automaticamente gli oggetti di zona",
+            "ptBR": "Equipar itens de zona automaticamente",
+            "ruRU": "Надевать предметы зоны автоматически",
+            "koKR": "지역 아이템 자동 장착",
+            "zhCN": "自动装备区域物品",
+            "zhTW": "自動裝備區域物品"
+          }
+        },
+        {
+          "key": "CAT_ENEMY",
+          "texts": {
+            "enUS": "Enemies",
+            "frFR": "Ennemis",
+            "deDE": "Feinde",
+            "esES": "Enemigos",
+            "itIT": "Nemici",
+            "ptBR": "Inimigos",
+            "ruRU": "Враги",
+            "koKR": "적",
+            "zhCN": "敌人",
+            "zhTW": "敵人"
+          }
+        },
+        {
+          "key": "AUTO_ENEMY",
+          "texts": {
+            "enUS": "Equip items against enemies automatically",
+            "frFR": "Équiper automatiquement contre les ennemis",
+            "deDE": "Gegenstände gegen Feinde automatisch anlegen",
+            "esES": "Equipar automáticamente contra los enemigos",
+            "itIT": "Equipaggia automaticamente contro i nemici",
+            "ptBR": "Equipar automaticamente contra os inimigos",
+            "ruRU": "Надевать предметы против врагов автоматически",
+            "koKR": "적 대상 아이템 자동 장착",
+            "zhCN": "自动装备克制敌人的物品",
+            "zhTW": "自動裝備克制敵人的物品"
+          }
+        },
+        {
+          "key": "GRID_NONE_ENEMY",
+          "texts": {
+            "enUS": "You have none of the items against this type.",
+            "frFR": "Vous n'avez aucun objet contre ce type.",
+            "deDE": "Sie besitzen keine Gegenstände gegen diesen Typ.",
+            "esES": "No tienes ningún objeto contra este tipo.",
+            "itIT": "Non possiedi nessun oggetto contro questo tipo.",
+            "ptBR": "Você não tem nenhum item contra este tipo.",
+            "ruRU": "У вас нет предметов против этого типа.",
+            "koKR": "이 유형에 대한 아이템이 없습니다.",
+            "zhCN": "你没有克制此类型的物品。",
+            "zhTW": "你沒有克制此類型的物品。"
+          }
+        },
+        {
+          "key": "AUTO_WATER",
+          "texts": {
+            "enUS": "Equip automatically in water",
+            "frFR": "Équiper automatiquement dans l'eau",
+            "deDE": "Im Wasser automatisch anlegen",
+            "esES": "Equipar automáticamente en el agua",
+            "itIT": "Equipaggia automaticamente in acqua",
+            "ptBR": "Equipar automaticamente na água",
+            "ruRU": "Надевать автоматически в воде",
+            "koKR": "물속에서 자동 장착",
+            "zhCN": "在水中自动装备",
+            "zhTW": "在水中自動裝備"
+          }
+        },
+        {
+          "key": "AUTO_MOUNT",
+          "texts": {
+            "enUS": "Equip automatically when mounted",
+            "frFR": "Équiper automatiquement en monture",
+            "deDE": "Auf dem Reittier automatisch anlegen",
+            "esES": "Equipar automáticamente en montura",
+            "itIT": "Equipaggia automaticamente in sella",
+            "ptBR": "Equipar automaticamente na montaria",
+            "ruRU": "Надевать автоматически верхом",
+            "koKR": "탈것 탑승 시 자동 장착",
+            "zhCN": "骑乘时自动装备",
+            "zhTW": "騎乘時自動裝備"
+          }
+        },
+        {
+          "key": "IGNORE_WATER",
+          "texts": {
+            "enUS": "Ignore water",
+            "frFR": "Ignorer l'eau",
+            "deDE": "Wasser ignorieren",
+            "esES": "Ignorar el agua",
+            "itIT": "Ignora l'acqua",
+            "ptBR": "Ignorar a água",
+            "ruRU": "Не учитывать воду",
+            "koKR": "물 무시",
+            "zhCN": "忽略水",
+            "zhTW": "忽略水"
+          }
+        },
+        {
+          "key": "WATER_DELAY",
+          "texts": {
+            "enUS": "Water detection delay",
+            "frFR": "Délai de détection de l'eau",
+            "deDE": "Verzögerung der Wassererkennung",
+            "esES": "Retraso de detección del agua",
+            "itIT": "Ritardo di rilevamento dell'acqua",
+            "ptBR": "Atraso de detecção da água",
+            "ruRU": "Задержка обнаружения воды",
+            "koKR": "물 감지 지연",
+            "zhCN": "水的检测延迟",
+            "zhTW": "水的偵測延遲"
+          }
+        },
+        {
+          "key": "RESET_WATER",
+          "texts": {
+            "enUS": "Restore defaults",
+            "frFR": "Valeurs par défaut",
+            "deDE": "Standardwerte",
+            "esES": "Valores predeterminados",
+            "itIT": "Valori predefiniti",
+            "ptBR": "Valores padrão",
+            "ruRU": "По умолчанию",
+            "koKR": "기본값으로",
+            "zhCN": "恢复默认",
+            "zhTW": "恢復預設"
+          }
+        },
+        {
+          "key": "SECONDS",
+          "texts": {
+            "enUS": "%s s",
+            "frFR": "%s s",
+            "deDE": "%s s",
+            "esES": "%s s",
+            "itIT": "%s s",
+            "ptBR": "%s s",
+            "ruRU": "%s с",
+            "koKR": "%s초",
+            "zhCN": "%s 秒",
+            "zhTW": "%s 秒"
+          }
+        },
+        {
+          "key": "PRIORITY",
+          "texts": {
+            "enUS": "Priority:",
+            "frFR": "Priorité :",
+            "deDE": "Priorität:",
+            "esES": "Prioridad:",
+            "itIT": "Priorità:",
+            "ptBR": "Prioridade:",
+            "ruRU": "Приоритет:",
+            "koKR": "우선순위:",
+            "zhCN": "优先级：",
+            "zhTW": "優先順序："
+          }
+        },
+        {
+          "key": "SECTION_REPORT",
+          "texts": {
+            "enUS": "Reports",
+            "frFR": "Signalements",
+            "deDE": "Meldungen",
+            "esES": "Informes",
+            "itIT": "Segnalazioni",
+            "ptBR": "Relatórios",
+            "ruRU": "Отчёты",
+            "koKR": "보고",
+            "zhCN": "报告",
+            "zhTW": "回報"
+          }
+        },
+        {
+          "key": "REPORT_UNKNOWN",
+          "texts": {
+            "enUS": "Note unknown places",
+            "frFR": "Noter les lieux inconnus",
+            "deDE": "Unbekannte Orte notieren",
+            "esES": "Anotar lugares desconocidos",
+            "itIT": "Annota i luoghi sconosciuti",
+            "ptBR": "Anotar locais desconhecidos",
+            "ruRU": "Записывать неизвестные места",
+            "koKR": "알 수 없는 장소 기록",
+            "zhCN": "记录未知地点",
+            "zhTW": "記錄未知地點"
+          }
+        },
+        {
+          "key": "REPORT_UNKNOWN_TIP",
+          "texts": {
+            "enUS": "When a place has no known biome, it is noted. Type /biome unknown to show the list and copy it.",
+            "frFR": "Quand un lieu n'a pas de biome connu, il est noté. Tapez /biome unknown pour afficher la liste et la copier.",
+            "deDE": "Hat ein Ort kein bekanntes Biom, wird er notiert. Gebt /biome unknown ein, um die Liste anzuzeigen und zu kopieren.",
+            "esES": "Cuando un lugar no tiene bioma conocido, se anota. Escribe /biome unknown para mostrar la lista y copiarla.",
+            "itIT": "Quando un luogo non ha un bioma noto, viene annotato. Digita /biome unknown per mostrare l'elenco e copiarlo.",
+            "ptBR": "Quando um local não tem bioma conhecido, ele é anotado. Digite /biome unknown para mostrar a lista e copiá-la.",
+            "ruRU": "Если у места нет известного биома, оно записывается. Введите /biome unknown, чтобы показать список и скопировать его.",
+            "koKR": "알려진 생물 군계가 없는 장소를 기록합니다. /biome unknown 을 입력하면 목록을 보고 복사할 수 있습니다.",
+            "zhCN": "当某地点没有已知生态区时将被记录。输入 /biome unknown 显示列表并复制。",
+            "zhTW": "當某地點沒有已知生態區時將被記錄。輸入 /biome unknown 顯示清單並複製。"
+          }
+        },
+        {
+          "key": "HELP_UNKNOWN",
+          "texts": {
+            "enUS": "show the unknown places to copy (clear: empty the list)",
+            "frFR": "affiche les lieux inconnus à copier (clear : vide la liste)",
+            "deDE": "zeigt die unbekannten Orte zum Kopieren (clear: Liste leeren)",
+            "esES": "muestra los lugares desconocidos para copiar (clear: vacía la lista)",
+            "itIT": "mostra i luoghi sconosciuti da copiare (clear: svuota l'elenco)",
+            "ptBR": "mostra os locais desconhecidos para copiar (clear: esvazia a lista)",
+            "ruRU": "показать неизвестные места для копирования (clear: очистить список)",
+            "koKR": "복사할 알 수 없는 장소 표시 (clear: 목록 비우기)",
+            "zhCN": "显示要复制的未知地点（clear：清空列表）",
+            "zhTW": "顯示要複製的未知地點（clear：清空清單）"
+          }
+        },
+        {
+          "key": "UNKNOWN_NOTED",
+          "texts": {
+            "enUS": "Unknown place noted: %s",
+            "frFR": "Lieu inconnu noté : %s",
+            "deDE": "Unbekannter Ort notiert: %s",
+            "esES": "Lugar desconocido anotado: %s",
+            "itIT": "Luogo sconosciuto annotato: %s",
+            "ptBR": "Local desconhecido anotado: %s",
+            "ruRU": "Записано неизвестное место: %s",
+            "koKR": "알 수 없는 장소 기록: %s",
+            "zhCN": "已记录未知地点：%s",
+            "zhTW": "已記錄未知地點：%s"
+          }
+        },
+        {
+          "key": "UNKNOWN_NONE",
+          "texts": {
+            "enUS": "No unknown place noted.",
+            "frFR": "Aucun lieu inconnu noté.",
+            "deDE": "Kein unbekannter Ort notiert.",
+            "esES": "Ningún lugar desconocido anotado.",
+            "itIT": "Nessun luogo sconosciuto annotato.",
+            "ptBR": "Nenhum local desconhecido anotado.",
+            "ruRU": "Неизвестных мест не записано.",
+            "koKR": "기록된 알 수 없는 장소가 없습니다.",
+            "zhCN": "没有记录未知地点。",
+            "zhTW": "沒有記錄未知地點。"
+          }
+        },
+        {
+          "key": "UNKNOWN_CLEARED",
+          "texts": {
+            "enUS": "Unknown places cleared.",
+            "frFR": "Lieux inconnus effacés.",
+            "deDE": "Unbekannte Orte gelöscht.",
+            "esES": "Lugares desconocidos borrados.",
+            "itIT": "Luoghi sconosciuti cancellati.",
+            "ptBR": "Locais desconhecidos apagados.",
+            "ruRU": "Список неизвестных мест очищен.",
+            "koKR": "알 수 없는 장소 목록을 비웠습니다.",
+            "zhCN": "已清空未知地点。",
+            "zhTW": "已清空未知地點。"
+          }
+        },
+        {
+          "key": "UNKNOWN_TITLE",
+          "texts": {
+            "enUS": "Unknown places",
+            "frFR": "Lieux inconnus",
+            "deDE": "Unbekannte Orte",
+            "esES": "Lugares desconocidos",
+            "itIT": "Luoghi sconosciuti",
+            "ptBR": "Locais desconhecidos",
+            "ruRU": "Неизвестные места",
+            "koKR": "알 수 없는 장소",
+            "zhCN": "未知地点",
+            "zhTW": "未知地點"
+          }
+        },
+        {
+          "key": "COPY_HINT",
+          "texts": {
+            "enUS": "Ctrl+C to copy",
+            "frFR": "Ctrl+C pour copier",
+            "deDE": "Strg+C zum Kopieren",
+            "esES": "Ctrl+C para copiar",
+            "itIT": "Ctrl+C per copiare",
+            "ptBR": "Ctrl+C para copiar",
+            "ruRU": "Ctrl+C — копировать",
+            "koKR": "Ctrl+C로 복사",
+            "zhCN": "按 Ctrl+C 复制",
+            "zhTW": "按 Ctrl+C 複製"
+          }
+        },
+        {
+          "key": "WHERE_MAP",
+          "texts": {
+            "enUS": "Map: %s",
+            "frFR": "Carte : %s",
+            "deDE": "Karte: %s",
+            "esES": "Mapa: %s",
+            "itIT": "Mappa: %s",
+            "ptBR": "Mapa: %s",
+            "ruRU": "Карта: %s",
+            "koKR": "지도: %s",
+            "zhCN": "地图：%s",
+            "zhTW": "地圖：%s"
+          }
+        },
+        {
+          "key": "SHOW_DEFAULT_ITEMS",
+          "texts": {
+            "enUS": "Show the \"Default\" section",
+            "frFR": "Afficher la section « Par défaut »",
+            "deDE": "Abschnitt „Standard“ anzeigen",
+            "esES": "Mostrar la sección «Predeterminado»",
+            "itIT": "Mostra la sezione «Predefinito»",
+            "ptBR": "Mostrar a seção “Padrão”",
+            "ruRU": "Показывать раздел «По умолчанию»",
+            "koKR": "'기본' 구역 표시",
+            "zhCN": "显示“默认”区域",
+            "zhTW": "顯示「預設」區域"
+          }
+        },
+        {
+          "key": "SHOW_MONSTER_TYPES",
+          "texts": {
+            "enUS": "Show monster types",
+            "frFR": "Afficher les types de monstres",
+            "deDE": "Monstertypen anzeigen",
+            "esES": "Mostrar los tipos de monstruo",
+            "itIT": "Mostra i tipi di mostri",
+            "ptBR": "Mostrar os tipos de monstro",
+            "ruRU": "Показывать типы монстров",
+            "koKR": "몬스터 유형 표시",
+            "zhCN": "显示怪物类型",
+            "zhTW": "顯示怪物類型"
+          }
+        },
+        {
+          "key": "SHOW_PRESENCE",
+          "texts": {
+            "enUS": "Show how common they are (dots)",
+            "frFR": "Afficher l'indice de présence (points)",
+            "deDE": "Häufigkeit anzeigen (Punkte)",
+            "esES": "Mostrar el índice de presencia (puntos)",
+            "itIT": "Mostra l'indice di presenza (punti)",
+            "ptBR": "Mostrar o índice de presença (pontos)",
+            "ruRU": "Показывать частоту (точки)",
+            "koKR": "출현 빈도 표시 (점)",
+            "zhCN": "显示出现程度（圆点）",
+            "zhTW": "顯示出現程度（圓點）"
+          }
+        },
+        {
+          "key": "TOP_MONSTER_TYPES",
+          "texts": {
+            "enUS": "Only the 3 most common types",
+            "frFR": "Seulement les 3 types les plus présents",
+            "deDE": "Nur die 3 häufigsten Typen",
+            "esES": "Solo los 3 tipos más presentes",
+            "itIT": "Solo i 3 tipi più presenti",
+            "ptBR": "Só os 3 tipos mais presentes",
+            "ruRU": "Только 3 самых частых типа",
+            "koKR": "가장 많은 3개 유형만",
+            "zhCN": "只显示最多的 3 种类型",
+            "zhTW": "只顯示最多的 3 種類型"
+          }
+        },
+        {
+          "key": "SHOW_MONSTER_ITEMS",
+          "texts": {
+            "enUS": "Show the \"Monsters\" section",
+            "frFR": "Afficher la section « Monstres »",
+            "deDE": "Abschnitt „Monster“ anzeigen",
+            "esES": "Mostrar la sección «Monstruos»",
+            "itIT": "Mostra la sezione «Mostri»",
+            "ptBR": "Mostrar a seção “Monstros”",
+            "ruRU": "Показывать раздел «Монстры»",
+            "koKR": "'몬스터' 구역 표시",
+            "zhCN": "显示“怪物”区域",
+            "zhTW": "顯示「怪物」區域"
+          }
+        },
+        {
+          "key": "SHOW_FAMILY_ITEMS",
+          "texts": {
+            "enUS": "Show the \"Families\" section",
+            "frFR": "Afficher la section « Familles »",
+            "deDE": "Abschnitt „Familien“ anzeigen",
+            "esES": "Mostrar la sección «Familias»",
+            "itIT": "Mostra la sezione «Famiglie»",
+            "ptBR": "Mostrar a seção “Famílias”",
+            "ruRU": "Показывать раздел «Семейства»",
+            "koKR": "'계열' 구역 표시",
+            "zhCN": "显示“族群”区域",
+            "zhTW": "顯示「族群」區域"
+          }
+        },
+        {
+          "key": "MONSTER_ITEMS",
+          "texts": {
+            "enUS": "Monsters",
+            "frFR": "Monstres",
+            "deDE": "Monster",
+            "esES": "Monstruos",
+            "itIT": "Mostri",
+            "ptBR": "Monstros",
+            "ruRU": "Монстры",
+            "koKR": "몬스터",
+            "zhCN": "怪物",
+            "zhTW": "怪物"
+          }
+        },
+        {
+          "key": "MONSTER_FILTER_ON",
+          "texts": {
+            "enUS": "Click: only items against this type",
+            "frFR": "Clic : seulement les objets contre ce type",
+            "deDE": "Klick: nur Gegenstände gegen diesen Typ",
+            "esES": "Clic: solo objetos contra este tipo",
+            "itIT": "Clic: solo oggetti contro questo tipo",
+            "ptBR": "Clique: só itens contra este tipo",
+            "ruRU": "Щелчок: только предметы против этого типа",
+            "koKR": "클릭: 이 유형에 대한 아이템만",
+            "zhCN": "点击：只显示克制此类型的物品",
+            "zhTW": "點擊：只顯示克制此類型的物品"
+          }
+        },
+        {
+          "key": "MONSTER_FILTER_OFF",
+          "texts": {
+            "enUS": "Click: items against all types",
+            "frFR": "Clic : objets contre tous les types",
+            "deDE": "Klick: Gegenstände gegen alle Typen",
+            "esES": "Clic: objetos contra todos los tipos",
+            "itIT": "Clic: oggetti contro tutti i tipi",
+            "ptBR": "Clique: itens contra todos os tipos",
+            "ruRU": "Щелчок: предметы против всех типов",
+            "koKR": "클릭: 모든 유형에 대한 아이템",
+            "zhCN": "点击：显示克制所有类型的物品",
+            "zhTW": "點擊：顯示克制所有類型的物品"
+          }
+        },
+        {
+          "key": "STRONG_AGAINST",
+          "texts": {
+            "enUS": "Strong against: %s",
+            "frFR": "Fort contre : %s",
+            "deDE": "Stark gegen: %s",
+            "esES": "Fuerte contra: %s",
+            "itIT": "Forte contro: %s",
+            "ptBR": "Forte contra: %s",
+            "ruRU": "Эффективно против: %s",
+            "koKR": "효과적인 대상: %s",
+            "zhCN": "克制：%s",
+            "zhTW": "克制：%s"
+          }
+        },
+        {
+          "key": "WHERE_MONSTERS",
+          "texts": {
+            "enUS": "Monster types: %s",
+            "frFR": "Types de monstres : %s",
+            "deDE": "Monstertypen: %s",
+            "esES": "Tipos de monstruo: %s",
+            "itIT": "Tipi di mostri: %s",
+            "ptBR": "Tipos de monstro: %s",
+            "ruRU": "Типы монстров: %s",
+            "koKR": "몬스터 유형: %s",
+            "zhCN": "怪物类型：%s",
+            "zhTW": "怪物類型：%s"
+          }
+        },
+        {
+          "key": "PRESENCE_HIGH",
+          "texts": {
+            "enUS": "Very common",
+            "frFR": "Très présent",
+            "deDE": "Sehr häufig",
+            "esES": "Muy presente",
+            "itIT": "Molto presente",
+            "ptBR": "Muito presente",
+            "ruRU": "Очень много",
+            "koKR": "매우 많음",
+            "zhCN": "非常多",
+            "zhTW": "非常多"
+          }
+        },
+        {
+          "key": "PRESENCE_MEDIUM",
+          "texts": {
+            "enUS": "Common",
+            "frFR": "Présent",
+            "deDE": "Häufig",
+            "esES": "Presente",
+            "itIT": "Presente",
+            "ptBR": "Presente",
+            "ruRU": "Много",
+            "koKR": "많음",
+            "zhCN": "较多",
+            "zhTW": "較多"
+          }
+        },
+        {
+          "key": "PRESENCE_LOW",
+          "texts": {
+            "enUS": "Uncommon",
+            "frFR": "Peu présent",
+            "deDE": "Selten",
+            "esES": "Poco presente",
+            "itIT": "Poco presente",
+            "ptBR": "Pouco presente",
+            "ruRU": "Мало",
+            "koKR": "적음",
+            "zhCN": "较少",
+            "zhTW": "較少"
+          }
+        },
+        {
+          "key": "CREATURE_BEAST",
+          "texts": {
+            "enUS": "Beast",
+            "frFR": "Bête",
+            "deDE": "Wildtier",
+            "esES": "Bestia",
+            "itIT": "Bestia",
+            "ptBR": "Fera",
+            "ruRU": "Животное",
+            "koKR": "야수",
+            "zhCN": "野兽",
+            "zhTW": "野獸"
+          }
+        },
+        {
+          "key": "CREATURE_DRAGONKIN",
+          "texts": {
+            "enUS": "Dragonkin",
+            "frFR": "Draconien",
+            "deDE": "Drachkin",
+            "esES": "Dragón",
+            "itIT": "Dragoide",
+            "ptBR": "Dracônico",
+            "ruRU": "Дракон",
+            "koKR": "용족",
+            "zhCN": "龙类",
+            "zhTW": "龍類"
+          }
+        },
+        {
+          "key": "CREATURE_DEMON",
+          "texts": {
+            "enUS": "Demon",
+            "frFR": "Démon",
+            "deDE": "Dämon",
+            "esES": "Demonio",
+            "itIT": "Demone",
+            "ptBR": "Demônio",
+            "ruRU": "Демон",
+            "koKR": "악마",
+            "zhCN": "恶魔",
+            "zhTW": "惡魔"
+          }
+        },
+        {
+          "key": "CREATURE_ELEMENTAL",
+          "texts": {
+            "enUS": "Elemental",
+            "frFR": "Élémentaire",
+            "deDE": "Elementar",
+            "esES": "Elemental",
+            "itIT": "Elementale",
+            "ptBR": "Elemental",
+            "ruRU": "Элементаль",
+            "koKR": "정령",
+            "zhCN": "元素生物",
+            "zhTW": "元素生物"
+          }
+        },
+        {
+          "key": "CREATURE_GIANT",
+          "texts": {
+            "enUS": "Giant",
+            "frFR": "Géant",
+            "deDE": "Riese",
+            "esES": "Gigante",
+            "itIT": "Gigante",
+            "ptBR": "Gigante",
+            "ruRU": "Великан",
+            "koKR": "거인",
+            "zhCN": "巨人",
+            "zhTW": "巨人"
+          }
+        },
+        {
+          "key": "CREATURE_UNDEAD",
+          "texts": {
+            "enUS": "Undead",
+            "frFR": "Mort-vivant",
+            "deDE": "Untoter",
+            "esES": "No-muerto",
+            "itIT": "Non Morto",
+            "ptBR": "Morto-vivo",
+            "ruRU": "Нежить",
+            "koKR": "언데드",
+            "zhCN": "亡灵",
+            "zhTW": "不死族"
+          }
+        },
+        {
+          "key": "CREATURE_HUMANOID",
+          "texts": {
+            "enUS": "Humanoid",
+            "frFR": "Humanoïde",
+            "deDE": "Humanoid",
+            "esES": "Humanoide",
+            "itIT": "Umanoide",
+            "ptBR": "Humanoide",
+            "ruRU": "Гуманоид",
+            "koKR": "인간형",
+            "zhCN": "人型生物",
+            "zhTW": "人型生物"
+          }
+        },
+        {
+          "key": "CREATURE_MECHANICAL",
+          "texts": {
+            "enUS": "Mechanical",
+            "frFR": "Mécanique",
+            "deDE": "Mechanisch",
+            "esES": "Mecánico",
+            "itIT": "Meccanico",
+            "ptBR": "Mecânico",
+            "ruRU": "Механизм",
+            "koKR": "기계",
+            "zhCN": "机械",
+            "zhTW": "機械"
+          }
+        },
+        {
+          "key": "CLICK_MODE",
+          "texts": {
+            "enUS": "Click on trinket or ring",
+            "frFR": "Clic sur bijou ou bague",
+            "deDE": "Klick auf Schmuckstück/Ring",
+            "esES": "Clic en abalorio o anillo",
+            "itIT": "Clic su monile o anello",
+            "ptBR": "Clique em berloque ou anel",
+            "ruRU": "Щелчок по аксессуару/кольцу",
+            "koKR": "장신구·반지 클릭",
+            "zhCN": "点击饰品或戒指",
+            "zhTW": "點擊飾品或戒指"
+          }
+        },
+        {
+          "key": "CLICK_BUTTONS",
+          "texts": {
+            "enUS": "Left = 1, right = 2",
+            "frFR": "Gauche = 1, droit = 2",
+            "deDE": "Links = 1, rechts = 2",
+            "esES": "Izq. = 1, der. = 2",
+            "itIT": "Sinistro = 1, destro = 2",
+            "ptBR": "Esquerdo = 1, direito = 2",
+            "ruRU": "ЛКМ = 1, ПКМ = 2",
+            "koKR": "왼쪽 = 1, 오른쪽 = 2",
+            "zhCN": "左键 = 1，右键 = 2",
+            "zhTW": "左鍵 = 1，右鍵 = 2"
+          }
+        },
+        {
+          "key": "CLICK_MENU",
+          "texts": {
+            "enUS": "Slot menu",
+            "frFR": "Menu des emplacements",
+            "deDE": "Platzmenü",
+            "esES": "Menú de ranuras",
+            "itIT": "Menu degli slot",
+            "ptBR": "Menu de espaços",
+            "ruRU": "Меню ячеек",
+            "koKR": "칸 메뉴",
+            "zhCN": "栏位菜单",
+            "zhTW": "欄位選單"
+          }
+        },
+        {
+          "key": "SLOT_N",
+          "texts": {
+            "enUS": "Slot %d",
+            "frFR": "Emplacement %d",
+            "deDE": "Platz %d",
+            "esES": "Ranura %d",
+            "itIT": "Slot %d",
+            "ptBR": "Espaço %d",
+            "ruRU": "Ячейка %d",
+            "koKR": "%d번 칸",
+            "zhCN": "栏位 %d",
+            "zhTW": "欄位 %d"
+          }
+        },
+        {
+          "key": "SHOW_MISSING",
+          "texts": {
+            "enUS": "Show the items you don't have",
+            "frFR": "Afficher les objets que vous n'avez pas",
+            "deDE": "Gegenstände anzeigen, die Sie nicht besitzen",
+            "esES": "Mostrar los objetos que no tienes",
+            "itIT": "Mostra gli oggetti che non possiedi",
+            "ptBR": "Mostrar os itens que você não tem",
+            "ruRU": "Показывать предметы, которых у вас нет",
+            "koKR": "보유하지 않은 아이템 표시",
+            "zhCN": "显示你没有的物品",
+            "zhTW": "顯示你沒有的物品"
+          }
+        },
+        {
+          "key": "GRID_NONE_OWNED",
+          "texts": {
+            "enUS": "You have none of this biome's items.",
+            "frFR": "Vous n'avez aucun objet de ce biome.",
+            "deDE": "Sie besitzen keine Gegenstände dieses Bioms.",
+            "esES": "No tienes ningún objeto de este bioma.",
+            "itIT": "Non possiedi nessun oggetto di questo bioma.",
+            "ptBR": "Você não tem nenhum item deste bioma.",
+            "ruRU": "У вас нет предметов этого биома.",
+            "koKR": "이 생물 군계의 아이템이 없습니다.",
+            "zhCN": "你没有此生态区的物品。",
+            "zhTW": "你沒有此生態區的物品。"
+          }
+        },
+        {
+          "key": "FONT",
+          "texts": {
+            "enUS": "Font",
+            "frFR": "Police",
+            "deDE": "Schriftart",
+            "esES": "Fuente",
+            "itIT": "Carattere",
+            "ptBR": "Fonte",
+            "ruRU": "Шрифт",
+            "koKR": "글꼴",
+            "zhCN": "字体",
+            "zhTW": "字型"
+          }
+        },
+        {
+          "key": "FONT_DEFAULT",
+          "texts": {
+            "enUS": "Game font",
+            "frFR": "Police du jeu",
+            "deDE": "Spielschrift",
+            "esES": "Fuente del juego",
+            "itIT": "Carattere del gioco",
+            "ptBR": "Fonte do jogo",
+            "ruRU": "Шрифт игры",
+            "koKR": "게임 글꼴",
+            "zhCN": "游戏字体",
+            "zhTW": "遊戲字型"
+          }
+        },
+        {
+          "key": "FONT_SIZE",
+          "texts": {
+            "enUS": "Font size",
+            "frFR": "Taille de la police",
+            "deDE": "Schriftgröße",
+            "esES": "Tamaño de fuente",
+            "itIT": "Dimensione del carattere",
+            "ptBR": "Tamanho da fonte",
+            "ruRU": "Размер шрифта",
+            "koKR": "글꼴 크기",
+            "zhCN": "字体大小",
+            "zhTW": "字型大小"
+          }
+        },
+        {
+          "key": "SCALE",
+          "texts": {
+            "enUS": "Scale",
+            "frFR": "Échelle",
+            "deDE": "Skalierung",
+            "esES": "Escala",
+            "itIT": "Scala",
+            "ptBR": "Escala",
+            "ruRU": "Масштаб",
+            "koKR": "크기 비율",
+            "zhCN": "缩放",
+            "zhTW": "縮放"
+          }
+        },
+        {
+          "key": "BG_TRANSPARENCY",
+          "texts": {
+            "enUS": "Background transparency",
+            "frFR": "Transparence du fond",
+            "deDE": "Hintergrundtransparenz",
+            "esES": "Transparencia del fondo",
+            "itIT": "Trasparenza dello sfondo",
+            "ptBR": "Transparência do fundo",
+            "ruRU": "Прозрачность фона",
+            "koKR": "배경 투명도",
+            "zhCN": "背景透明度",
+            "zhTW": "背景透明度"
+          }
+        },
+        {
+          "key": "BG_COLOR",
+          "texts": {
+            "enUS": "Background color",
+            "frFR": "Couleur du fond",
+            "deDE": "Hintergrundfarbe",
+            "esES": "Color del fondo",
+            "itIT": "Colore dello sfondo",
+            "ptBR": "Cor do fundo",
+            "ruRU": "Цвет фона",
+            "koKR": "배경 색상",
+            "zhCN": "背景颜色",
+            "zhTW": "背景顏色"
+          }
+        },
+        {
+          "key": "BORDER_COLOR",
+          "texts": {
+            "enUS": "Border color",
+            "frFR": "Couleur de la bordure",
+            "deDE": "Rahmenfarbe",
+            "esES": "Color del borde",
+            "itIT": "Colore del bordo",
+            "ptBR": "Cor da borda",
+            "ruRU": "Цвет рамки",
+            "koKR": "테두리 색상",
+            "zhCN": "边框颜色",
+            "zhTW": "邊框顏色"
+          }
+        },
+        {
+          "key": "COLOR_TIP",
+          "texts": {
+            "enUS": "Click to choose a color. Right-click: back to the default color.",
+            "frFR": "Cliquez pour choisir une couleur. Clic droit : couleur par défaut.",
+            "deDE": "Klicken, um eine Farbe zu wählen. Rechtsklick: Standardfarbe.",
+            "esES": "Haz clic para elegir un color. Clic derecho: color predeterminado.",
+            "itIT": "Clicca per scegliere un colore. Clic destro: colore predefinito.",
+            "ptBR": "Clique para escolher uma cor. Clique direito: cor padrão.",
+            "ruRU": "Щёлкните, чтобы выбрать цвет. Правый щелчок: цвет по умолчанию.",
+            "koKR": "클릭하여 색상을 고릅니다. 오른쪽 클릭: 기본 색상.",
+            "zhCN": "点击选择颜色。右键点击：恢复默认颜色。",
+            "zhTW": "點擊選擇顏色。右鍵點擊：恢復預設顏色。"
+          }
+        }
+      ]
+    }
+  ],
+  "esMX": { "ADD": "Agregar", "SCROLL_HINT": "(desplaza con la rueda del mouse)" }
+}

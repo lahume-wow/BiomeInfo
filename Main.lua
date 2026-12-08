@@ -3,52 +3,9 @@ local L = ns.L
 
 ns.SLASH_ALIASES = { "/biome" }
 
-ns.DEFAULTS.showBiome = true
-ns.DEFAULTS.showItems = true
-ns.DEFAULTS.showDefaultItems = true
-ns.DEFAULTS.showZone = true
-ns.DEFAULTS.showSubzone = true
-ns.DEFAULTS.displayMode = "SECTIONS"
-ns.DEFAULTS.showMonsterTypes = true
-ns.DEFAULTS.showPresence = true
-ns.DEFAULTS.topMonsterTypes = false
-ns.DEFAULTS.showMonsterItems = true
-ns.DEFAULTS.showFamilyItems = true
-ns.DEFAULTS.minimapButton = true
-ns.DEFAULTS.minimapAngle = 225
-ns.DEFAULTS.locked = false
-ns.DEFAULTS.itemTooltip = false
-ns.DEFAULTS.iconSize = 30
-ns.DEFAULTS.frameWidth = 220
-ns.DEFAULTS.font = "DEFAULT"
-ns.DEFAULTS.fontSize = 16
-ns.DEFAULTS.scale = 100
-ns.DEFAULTS.bgTransparency = 5
-ns.DEFAULTS.bgColor = "000000"
-ns.DEFAULTS.borderColor = "BF9E59"
-ns.DEFAULTS.frameStrata = "MEDIUM"
-ns.DEFAULTS.mountNoInstance = true
-ns.DEFAULTS.autoEquip = true
-ns.DEFAULTS.autoTerrain = true
-ns.DEFAULTS.gridShowMissing = true
-ns.DEFAULTS.autoMount = true
-ns.DEFAULTS.autoWater = false
-ns.DEFAULTS.ignoreWater = false
-ns.DEFAULTS.waterDelay = 1.5
-ns.DEFAULTS.reportUnknown = false
-ns.DEFAULTS.unknownPlaces = {}
-ns.DEFAULTS.autoZone = false
-ns.DEFAULTS.zoneList = {}
-ns.DEFAULTS.waterList = {}
-ns.DEFAULTS.mountList = {}
-ns.DEFAULTS.clickMode = "MENU"
-ns.DEFAULTS.characters = {}
-ns.DEFAULTS.bannerPos = { "TOPRIGHT", "TOPRIGHT", -230, -12 }
-ns.DEFAULTS.sets = {}
 for _, key in ipairs(ns.BIOME_ORDER) do ns.DEFAULTS.sets[key] = {} end
 for _, key in ipairs(ns.CREATURE_ORDER) do ns.DEFAULTS.sets[key] = {} end
 for _, key in ipairs(ns.FAMILY_ORDER) do ns.DEFAULTS.sets[key] = {} end
-ns.DEFAULTS.autoEnemy = false
 
 ns.Migrate(function(db)
   db.greetOnLogin = nil
@@ -61,7 +18,7 @@ ns.Migrate(function(db)
   if type(db.sets) == "table" then db.sets.DEFAULT = nil end
 end)
 
-local DISPLAY_MODES = { SECTIONS = true, COMPACT = true, DETAILED = true }
+local DISPLAY_MODES = { SECTIONS = true, COMPACT = true, DETAILED = true, HORIZONTAL = true, VERTICAL = true }
 
 ns.Migrate(function(db)
   if db.displayMode == nil and (db.itemNames ~= nil or db.showBiomeNames ~= nil) then

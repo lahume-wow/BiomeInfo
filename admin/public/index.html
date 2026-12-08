@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biome Ahead admin</title>
+<link rel="stylesheet" href="app.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <span class="brand">Biome Ahead admin</span>
+  <nav id="tabs">
+    <a href="#places">Places</a>
+    <a href="#items">Items</a>
+    <a href="#icons">Icons</a>
+    <a href="#settings">Settings</a>
+    <a href="#translations">Translations</a>
+    <a href="#imports">Imports</a>
+  </nav>
+  <span class="spacer"></span>
+  <span id="dirty" class="dirty"></span>
+  <button id="save" class="primary" title="Ctrl+S">Save</button>
+</header>
+<div id="report" class="report" hidden></div>
+<main id="view"><p class="muted">Loading…</p></main>
+</body>
+</html>

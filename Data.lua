@@ -242,7 +242,6 @@ ns.WATER_ITEMS = {
   [220835] = { "First Sergeant's Mail Sabatons" },
   [223077] = { "Sergeant Major's Mail Sabatons" },
   [19979]  = { "Hook of the Master Angler" },
-
   [10506]  = { "Deepdive Helmet" },
   [9452]   = { "Hydrocane" },
   [21526]  = { "Band of Icy Depths" },
@@ -293,6 +292,7 @@ ns.MONSTERS = {
   [15]    = { BEAST = 52, DRAGONKIN = 21, HUMANOID = 21, ELEMENTAL = 4, GIANT = 1 },
   [361]   = { BEAST = 29, HUMANOID = 26, ELEMENTAL = 23, DEMON = 22 },
   [357]   = { HUMANOID = 38, BEAST = 30, DRAGONKIN = 11, GIANT = 11, ELEMENTAL = 8, DEMON = 1 },
+  [493]   = { HUMANOID = 56, ELEMENTAL = 44 },
   [616]   = { HUMANOID = 48, BEAST = 26, DEMON = 14, UNDEAD = 8, ELEMENTAL = 4 },
   [215]   = { BEAST = 51, HUMANOID = 49, ELEMENTAL = 1 },
   [16651] = { BEAST = 41, HUMANOID = 35, ELEMENTAL = 14, UNDEAD = 11 },
@@ -302,9 +302,7 @@ ns.MONSTERS = {
   [141]   = { BEAST = 61, HUMANOID = 21, ELEMENTAL = 18 },
   [400]   = { BEAST = 61, HUMANOID = 30, ELEMENTAL = 9 },
   [490]   = { BEAST = 76, ELEMENTAL = 24 },
-  [493]   = { HUMANOID = 56, ELEMENTAL = 44 },
   [618]   = { BEAST = 45, HUMANOID = 27, DEMON = 11, DRAGONKIN = 8, GIANT = 4, UNDEAD = 4 },
-  [16593] = { BEAST = 86, HUMANOID = 12, ELEMENTAL = 3 },
 
   [16620] = { HUMANOID = 75, ELEMENTAL = 15, BEAST = 5, DRAGONKIN = 5 },
   [719]   = { HUMANOID = 53, BEAST = 24, ELEMENTAL = 18, DEMON = 4 },
@@ -338,6 +336,7 @@ ns.MONSTERS = {
   [1477]  = { DRAGONKIN = 32, UNDEAD = 28, HUMANOID = 16, BEAST = 10, DEMON = 8, ELEMENTAL = 6 },
   [1337]  = { HUMANOID = 62, BEAST = 13, ELEMENTAL = 13, MECHANICAL = 8, GIANT = 5 },
   [718]   = { BEAST = 56, HUMANOID = 33, ELEMENTAL = 11 },
+  [16593] = { BEAST = 86, HUMANOID = 12, ELEMENTAL = 3 },
   [1176]  = { HUMANOID = 71, UNDEAD = 16, BEAST = 13 },
   [1977]  = { BEAST = 47, HUMANOID = 39, UNDEAD = 8, DEMON = 6 },
 
@@ -348,6 +347,7 @@ ns.MONSTERS = {
 }
 
 ns.MONSTER_ITEMS = {
+  [287043] = { "Predaceous Band", BEAST },
   [1465]   = { "Tigerbane", BEAST },
   [3566]   = { "Raptorbane Armor", BEAST },
   [4771]   = { "Harvest Cloak", BEAST },
@@ -378,7 +378,6 @@ ns.MONSTER_ITEMS = {
   [286534] = { "Silithid Piercer", BEAST },
   [286613] = { "King Mosh's Tooth", BEAST },
   [287037] = { "Shaper's Robe", BEAST },
-  [287043] = { "Predaceous Band", BEAST },
   [287060] = { "Rezlak's Spare Knife", BEAST },
   [287064] = { "Beastculler's Knife", BEAST },
   [287071] = { "Goblin Switchblade", BEAST },
@@ -498,13 +497,13 @@ ns.MONSTER_ITEMS = {
 }
 
 local DINOSAUR, PLANT, AQUATIC, MURLOC, NAGA, SATYR = "DINOSAUR", "PLANT", "AQUATIC", "MURLOC", "NAGA", "SATYR"
-local TROLL, ORC, OGRE, GNOME, DWARF, FURBOLG = "TROLL", "ORC", "OGRE", "GNOME", "DWARF", "FURBOLG"
-local WOLF, WORGEN, SWINE, QIRAJI, SILITHID = "WOLF", "WORGEN", "SWINE", "QIRAJI", "SILITHID"
-local EARTH, FIRE, MOUNTAIN_GIANT, GOLEM, TITAN = "EARTH_ELEMENTAL", "FIRE_ELEMENTAL", "MOUNTAIN_GIANT", "GOLEM", "TITANFORGED"
+local TROLL, ORC, OGRE, GNOME, DWARF, FURBOLG, WOLF = "TROLL", "ORC", "OGRE", "GNOME", "DWARF", "FURBOLG", "WOLF"
+local WORGEN, SWINE, QIRAJI, SILITHID, EARTH = "WORGEN", "SWINE", "QIRAJI", "SILITHID", "EARTH_ELEMENTAL"
+local FIRE, MOUNTAIN_GIANT, GOLEM, TITAN = "FIRE_ELEMENTAL", "MOUNTAIN_GIANT", "GOLEM", "TITANFORGED"
 
 ns.FAMILY_ORDER = {
-  DINOSAUR, PLANT, AQUATIC, MURLOC, NAGA, SATYR, TROLL, ORC, OGRE, GNOME, DWARF, FURBOLG,
-  WOLF, WORGEN, SWINE, QIRAJI, SILITHID, EARTH, FIRE, MOUNTAIN_GIANT, GOLEM, TITAN,
+  DINOSAUR, PLANT, AQUATIC, MURLOC, NAGA, SATYR, TROLL, ORC, OGRE, GNOME, DWARF, FURBOLG, WOLF, WORGEN, SWINE, QIRAJI,
+  SILITHID, EARTH, FIRE, MOUNTAIN_GIANT, GOLEM, TITAN,
 }
 
 ns.FAMILIES = {
@@ -566,6 +565,7 @@ ns.FAMILY_ITEMS = {
   [22321]  = { "Heart of Wyrmthalak", ORC },
   [13198]  = { "Hurd Smasher", ORC, OGRE },
   [13965]  = { "Blackhand's Breadth", ORC, OGRE },
+
   [275009] = { "Emblem of Slamming", OGRE },
 
   [10645]  = { "Gnomish Death Ray", GNOME },
@@ -576,6 +576,7 @@ ns.FAMILY_ITEMS = {
   [269741] = { "Scented Runewood Brooch", FURBOLG },
 
   [267369] = { "Wolfsbane", WOLF, WORGEN },
+
   [273643] = { "Worgenbane Talisman", WORGEN },
 
   [10758]  = { "X'caliboar", SWINE },
@@ -584,12 +585,13 @@ ns.FAMILY_ITEMS = {
 
   [274641] = { "Theka's Last Breath", QIRAJI, SILITHID },
 
-  [6953]   = { "Verigan's Fist", FIRE, EARTH },
   [8708]   = { "Hammer of Expertise", EARTH, FIRE, MOUNTAIN_GIANT },
   [9418]   = { "Stoneslayer", EARTH, GOLEM, TITAN },
   [18388]  = { "Stoneshatter", EARTH, GOLEM, TITAN },
   [17733]  = { "Fist of Stone", EARTH, GOLEM, TITAN },
   [17943]  = { "Fist of Stone", EARTH, GOLEM, TITAN },
+
+  [6953]   = { "Verigan's Fist", FIRE, EARTH },
 }
 
 ns.FAMILY_ZONES = {

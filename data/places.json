@@ -1,0 +1,684 @@
+[
+  {
+    "id": 36,
+    "name": "Alterac Mountains",
+    "group": "Eastern Kingdoms",
+    "biomes": ["SNOWY", "MOUNTAIN"],
+    "types": { "HUMANOID": 64, "BEAST": 34, "ELEMENTAL": 1 },
+    "families": ["PLANT", "AQUATIC", "MURLOC", "OGRE", "FIRE_ELEMENTAL"]
+  },
+  {
+    "id": 45,
+    "name": "Arathi Highlands",
+    "group": "Eastern Kingdoms",
+    "biomes": ["FOREST", "MOUNTAIN"],
+    "types": { "HUMANOID": 51, "BEAST": 41, "ELEMENTAL": 7, "GIANT": 1 },
+    "families": ["DINOSAUR", "AQUATIC", "MURLOC", "NAGA", "TROLL", "OGRE", "DWARF", "EARTH_ELEMENTAL", "FIRE_ELEMENTAL"]
+  },
+  {
+    "id": 3,
+    "name": "Badlands",
+    "group": "Eastern Kingdoms",
+    "biomes": ["WASTELAND", "DESERT", "MOUNTAIN"],
+    "types": { "BEAST": 45, "HUMANOID": 34, "ELEMENTAL": 13, "DRAGONKIN": 8, "MECHANICAL": 1 },
+    "families": ["OGRE", "DWARF", "WOLF", "EARTH_ELEMENTAL", "GOLEM"]
+  },
+  {
+    "id": 25,
+    "name": "Blackrock Mountain",
+    "group": "Eastern Kingdoms",
+    "biomes": ["MOUNTAIN", "CITY"],
+    "families": ["DWARF"]
+  },
+  {
+    "id": 4,
+    "name": "Blasted Lands",
+    "group": "Eastern Kingdoms",
+    "biomes": ["WASTELAND", "DESERT"],
+    "types": { "DEMON": 54, "BEAST": 23, "HUMANOID": 23 },
+    "families": ["OGRE", "SWINE"]
+  },
+  {
+    "id": 46,
+    "name": "Burning Steppes",
+    "group": "Eastern Kingdoms",
+    "biomes": ["WASTELAND", "MOUNTAIN"],
+    "types": { "HUMANOID": 37, "DRAGONKIN": 27, "BEAST": 16, "ELEMENTAL": 14, "DEMON": 6 },
+    "families": ["ORC", "OGRE", "DWARF", "WOLF", "FIRE_ELEMENTAL", "GOLEM"]
+  },
+  {
+    "id": 41,
+    "name": "Deadwind Pass",
+    "group": "Eastern Kingdoms",
+    "biomes": ["WASTELAND", "MOUNTAIN", "HAUNTED"],
+    "types": { "UNDEAD": 77, "HUMANOID": 17, "BEAST": 7 },
+    "families": ["OGRE"]
+  },
+  {
+    "id": 1,
+    "name": "Dun Morogh",
+    "group": "Eastern Kingdoms",
+    "biomes": ["FOREST", "SNOWY", "MOUNTAIN"],
+    "types": { "BEAST": 59, "HUMANOID": 36, "ELEMENTAL": 5 },
+    "families": ["TROLL", "GNOME", "WOLF", "SWINE"]
+  },
+  {
+    "id": 10,
+    "name": "Duskwood",
+    "group": "Eastern Kingdoms",
+    "biomes": ["FOREST", "HAUNTED"],
+    "types": { "BEAST": 39, "UNDEAD": 28, "HUMANOID": 26, "DEMON": 5, "DRAGONKIN": 2, "ELEMENTAL": 1 },
+    "families": ["PLANT", "AQUATIC", "MURLOC", "OGRE", "WOLF", "WORGEN"]
+  },
+  {
+    "id": 139,
+    "name": "Eastern Plaguelands",
+    "group": "Eastern Kingdoms",
+    "biomes": ["FOREST", "WASTELAND", "HAUNTED"],
+    "types": { "UNDEAD": 44, "HUMANOID": 27, "BEAST": 15, "DEMON": 11, "ELEMENTAL": 4 },
+    "families": ["TROLL", "SWINE"]
+  },
+  {
+    "id": 12,
+    "name": "Elwynn Forest",
+    "group": "Eastern Kingdoms",
+    "biomes": ["FOREST"],
+    "types": { "HUMANOID": 71, "BEAST": 29 },
+    "families": ["AQUATIC", "MURLOC", "WOLF", "SWINE"]
+  },
+  {
+    "id": 267,
+    "name": "Hillsbrad Foothills",
+    "group": "Eastern Kingdoms",
+    "biomes": ["FOREST", "MOUNTAIN"],
+    "types": { "BEAST": 64, "HUMANOID": 33, "UNDEAD": 4 },
+    "families": ["AQUATIC", "MURLOC", "NAGA"]
+  },
+  {
+    "id": 47,
+    "name": "The Hinterlands",
+    "group": "Eastern Kingdoms",
+    "biomes": ["FOREST", "MOUNTAIN"],
+    "types": { "BEAST": 36, "HUMANOID": 34, "DRAGONKIN": 27, "DEMON": 3 },
+    "families": ["AQUATIC", "TROLL", "WOLF"]
+  },
+  { "id": 1537, "name": "Ironforge", "group": "Eastern Kingdoms", "biomes": ["UNDERGROUND", "CITY"] },
+  {
+    "id": 38,
+    "name": "Loch Modan",
+    "group": "Eastern Kingdoms",
+    "biomes": ["FOREST", "MOUNTAIN"],
+    "types": { "HUMANOID": 63, "BEAST": 37 },
+    "families": ["AQUATIC", "OGRE", "DWARF", "SWINE"]
+  },
+  {
+    "id": 44,
+    "name": "Redridge Mountains",
+    "group": "Eastern Kingdoms",
+    "biomes": ["FOREST", "MOUNTAIN"],
+    "types": { "HUMANOID": 73, "BEAST": 17, "DRAGONKIN": 9 },
+    "families": ["AQUATIC", "MURLOC", "ORC", "SWINE"]
+  },
+  {
+    "id": 16591,
+    "name": "Riverglades",
+    "group": "Eastern Kingdoms",
+    "biomes": ["FOREST", "MARSH"],
+    "types": { "HUMANOID": 63, "BEAST": 34, "DRAGONKIN": 2, "MECHANICAL": 1 },
+    "families": ["AQUATIC", "MURLOC", "OGRE", "WOLF", "SWINE"]
+  },
+  {
+    "id": 51,
+    "name": "Searing Gorge",
+    "group": "Eastern Kingdoms",
+    "biomes": ["WASTELAND", "MOUNTAIN"],
+    "types": { "HUMANOID": 36, "ELEMENTAL": 35, "BEAST": 19, "GIANT": 10, "MECHANICAL": 1 },
+    "families": ["DWARF", "WOLF", "FIRE_ELEMENTAL", "GOLEM"]
+  },
+  {
+    "id": 130,
+    "name": "Silverpine Forest",
+    "group": "Eastern Kingdoms",
+    "biomes": ["FOREST", "WASTELAND", "HAUNTED"],
+    "types": { "HUMANOID": 44, "BEAST": 31, "UNDEAD": 19, "ELEMENTAL": 7 },
+    "families": ["PLANT", "AQUATIC", "MURLOC", "WOLF", "WORGEN"]
+  },
+  { "id": 1519, "name": "Stormwind City", "group": "Eastern Kingdoms", "biomes": ["FOREST", "CITY"] },
+  {
+    "id": 33,
+    "name": "Stranglethorn Vale",
+    "group": "Eastern Kingdoms",
+    "biomes": ["FOREST", "MOUNTAIN"],
+    "types": { "HUMANOID": 48, "BEAST": 45, "UNDEAD": 3, "ELEMENTAL": 1, "GIANT": 1, "MECHANICAL": 1 },
+    "families": ["DINOSAUR", "PLANT", "AQUATIC", "MURLOC", "NAGA", "TROLL", "OGRE"]
+  },
+  {
+    "id": 8,
+    "name": "Swamp of Sorrows",
+    "group": "Eastern Kingdoms",
+    "biomes": ["FOREST", "MARSH", "HAUNTED"],
+    "types": { "BEAST": 44, "HUMANOID": 28, "DRAGONKIN": 19, "ELEMENTAL": 7, "DEMON": 2, "UNDEAD": 1 },
+    "families": ["PLANT", "AQUATIC", "MURLOC", "TROLL"]
+  },
+  {
+    "id": 85,
+    "name": "Tirisfal Glades",
+    "group": "Eastern Kingdoms",
+    "biomes": ["FOREST", "WASTELAND", "HAUNTED"],
+    "types": { "HUMANOID": 39, "UNDEAD": 28, "DEMON": 20, "BEAST": 13 },
+    "families": ["AQUATIC", "MURLOC", "WOLF"]
+  },
+  {
+    "id": 1497,
+    "name": "Undercity",
+    "group": "Eastern Kingdoms",
+    "biomes": ["WASTELAND", "HAUNTED", "UNDERGROUND", "CITY"]
+  },
+  {
+    "id": 28,
+    "name": "Western Plaguelands",
+    "group": "Eastern Kingdoms",
+    "biomes": ["FOREST", "WASTELAND", "HAUNTED"],
+    "types": { "UNDEAD": 48, "BEAST": 30, "HUMANOID": 18, "ELEMENTAL": 4 },
+    "families": ["WOLF"]
+  },
+  {
+    "id": 40,
+    "name": "Westfall",
+    "group": "Eastern Kingdoms",
+    "biomes": ["FOREST", "WASTELAND"],
+    "types": { "HUMANOID": 56, "BEAST": 18, "UNDEAD": 12, "MECHANICAL": 11, "DEMON": 2, "ELEMENTAL": 2 },
+    "families": ["AQUATIC", "MURLOC", "WOLF", "SWINE", "FIRE_ELEMENTAL", "GOLEM"]
+  },
+  {
+    "id": 11,
+    "name": "Wetlands",
+    "group": "Eastern Kingdoms",
+    "biomes": ["FOREST", "MARSH"],
+    "types": { "BEAST": 38, "HUMANOID": 33, "DRAGONKIN": 17, "ELEMENTAL": 9, "UNDEAD": 2, "DEMON": 1 },
+    "families": ["DINOSAUR", "PLANT", "AQUATIC", "MURLOC", "ORC", "DWARF"]
+  },
+  {
+    "id": 331,
+    "name": "Ashenvale",
+    "group": "Kalimdor",
+    "biomes": ["FOREST"],
+    "types": { "BEAST": 29, "HUMANOID": 28, "DEMON": 24, "ELEMENTAL": 11, "DRAGONKIN": 6, "UNDEAD": 2, "MECHANICAL": 1 },
+    "families": ["PLANT", "AQUATIC", "MURLOC", "NAGA", "SATYR", "FURBOLG", "WOLF", "EARTH_ELEMENTAL"]
+  },
+  {
+    "id": 16,
+    "name": "Azshara",
+    "group": "Kalimdor",
+    "biomes": ["FOREST", "MOUNTAIN"],
+    "types": { "HUMANOID": 52, "GIANT": 18, "BEAST": 14, "DEMON": 9, "DRAGONKIN": 4, "UNDEAD": 3 },
+    "families": ["AQUATIC", "NAGA", "SATYR", "FURBOLG", "MOUNTAIN_GIANT"]
+  },
+  {
+    "id": 17,
+    "name": "The Barrens",
+    "group": "Kalimdor",
+    "biomes": ["WASTELAND", "DESERT", "MOUNTAIN"],
+    "types": { "BEAST": 57, "HUMANOID": 44, "ELEMENTAL": 2 },
+    "families": ["DINOSAUR", "AQUATIC", "ORC", "WOLF", "SWINE", "SILITHID"]
+  },
+  {
+    "id": 148,
+    "name": "Darkshore",
+    "group": "Kalimdor",
+    "biomes": ["FOREST", "MARSH"],
+    "types": { "BEAST": 62, "HUMANOID": 33, "UNDEAD": 3, "DEMON": 1, "ELEMENTAL": 1 },
+    "families": ["AQUATIC", "MURLOC", "NAGA", "SATYR", "FURBOLG", "EARTH_ELEMENTAL"]
+  },
+  { "id": 1657, "name": "Darnassus", "group": "Kalimdor", "biomes": ["FOREST", "CITY"] },
+  {
+    "id": 405,
+    "name": "Desolace",
+    "group": "Kalimdor",
+    "biomes": ["WASTELAND", "DESERT"],
+    "types": { "HUMANOID": 51, "BEAST": 22, "DEMON": 18, "ELEMENTAL": 8, "GIANT": 1, "UNDEAD": 1 },
+    "families": ["DINOSAUR", "AQUATIC", "NAGA", "SATYR", "ORC", "EARTH_ELEMENTAL"]
+  },
+  {
+    "id": 14,
+    "name": "Durotar",
+    "group": "Kalimdor",
+    "biomes": ["WASTELAND", "DESERT"],
+    "types": { "BEAST": 67, "HUMANOID": 33, "DEMON": 1 },
+    "families": ["DINOSAUR", "AQUATIC", "NAGA", "TROLL", "ORC", "SWINE"]
+  },
+  {
+    "id": 15,
+    "name": "Dustwallow Marsh",
+    "group": "Kalimdor",
+    "biomes": ["FOREST", "MARSH"],
+    "types": { "BEAST": 52, "DRAGONKIN": 21, "HUMANOID": 21, "ELEMENTAL": 4, "GIANT": 1 },
+    "families": ["DINOSAUR", "PLANT", "AQUATIC", "MURLOC", "NAGA"]
+  },
+  {
+    "id": 361,
+    "name": "Felwood",
+    "group": "Kalimdor",
+    "biomes": ["FOREST", "WASTELAND", "HAUNTED"],
+    "types": { "BEAST": 29, "HUMANOID": 26, "ELEMENTAL": 23, "DEMON": 22 },
+    "families": ["PLANT", "SATYR", "FURBOLG", "WOLF"]
+  },
+  {
+    "id": 357,
+    "name": "Feralas",
+    "group": "Kalimdor",
+    "biomes": ["FOREST", "MARSH"],
+    "types": { "HUMANOID": 38, "BEAST": 30, "DRAGONKIN": 11, "GIANT": 11, "ELEMENTAL": 8, "DEMON": 1 },
+    "families": ["PLANT", "AQUATIC", "NAGA", "OGRE", "SILITHID", "EARTH_ELEMENTAL", "MOUNTAIN_GIANT"]
+  },
+  {
+    "id": 493,
+    "name": "Moonglade",
+    "group": "Kalimdor",
+    "biomes": ["FOREST"],
+    "types": { "HUMANOID": 56, "ELEMENTAL": 44 },
+    "families": ["FURBOLG"]
+  },
+  {
+    "id": 616,
+    "name": "Mount Hyjal",
+    "group": "Kalimdor",
+    "biomes": ["FOREST", "MOUNTAIN"],
+    "types": { "HUMANOID": 48, "BEAST": 26, "DEMON": 14, "UNDEAD": 8, "ELEMENTAL": 4 },
+    "families": ["PLANT", "FURBOLG"]
+  },
+  {
+    "id": 215,
+    "name": "Mulgore",
+    "group": "Kalimdor",
+    "biomes": ["FOREST", "MOUNTAIN"],
+    "types": { "BEAST": 51, "HUMANOID": 49, "ELEMENTAL": 1 },
+    "families": ["WOLF", "SWINE"]
+  },
+  { "id": 1637, "name": "Orgrimmar", "group": "Kalimdor", "biomes": ["WASTELAND", "DESERT", "CITY"] },
+  {
+    "id": 16651,
+    "name": "Shen'dralas",
+    "group": "Kalimdor",
+    "biomes": ["FOREST", "WASTELAND", "HAUNTED"],
+    "types": { "BEAST": 41, "HUMANOID": 35, "ELEMENTAL": 14, "UNDEAD": 11 },
+    "families": ["SWINE"]
+  },
+  {
+    "id": 1377,
+    "name": "Silithus",
+    "group": "Kalimdor",
+    "biomes": ["WASTELAND", "DESERT"],
+    "types": { "BEAST": 47, "HUMANOID": 28, "ELEMENTAL": 21, "UNDEAD": 3, "DEMON": 1, "GIANT": 1 },
+    "families": ["QIRAJI", "SILITHID", "EARTH_ELEMENTAL"]
+  },
+  {
+    "id": 406,
+    "name": "Stonetalon Mountains",
+    "group": "Kalimdor",
+    "biomes": ["FOREST", "MOUNTAIN"],
+    "types": { "HUMANOID": 42, "BEAST": 34, "ELEMENTAL": 15, "MECHANICAL": 5, "DRAGONKIN": 4 },
+    "families": ["PLANT", "EARTH_ELEMENTAL", "FIRE_ELEMENTAL"]
+  },
+  {
+    "id": 440,
+    "name": "Tanaris",
+    "group": "Kalimdor",
+    "biomes": ["WASTELAND", "DESERT"],
+    "types": { "BEAST": 47, "HUMANOID": 35, "ELEMENTAL": 13, "GIANT": 4, "DEMON": 2 },
+    "families": ["AQUATIC", "TROLL", "OGRE", "QIRAJI", "SILITHID", "EARTH_ELEMENTAL"]
+  },
+  {
+    "id": 141,
+    "name": "Teldrassil",
+    "group": "Kalimdor",
+    "biomes": ["FOREST"],
+    "types": { "BEAST": 61, "HUMANOID": 21, "ELEMENTAL": 18 },
+    "families": ["PLANT", "SATYR", "FURBOLG", "SWINE"]
+  },
+  {
+    "id": 400,
+    "name": "Thousand Needles",
+    "group": "Kalimdor",
+    "biomes": ["DESERT", "MOUNTAIN"],
+    "types": { "BEAST": 61, "HUMANOID": 30, "ELEMENTAL": 9 },
+    "families": ["SWINE", "QIRAJI", "SILITHID", "EARTH_ELEMENTAL"]
+  },
+  { "id": 1638, "name": "Thunder Bluff", "group": "Kalimdor", "biomes": ["MOUNTAIN", "CITY"] },
+  {
+    "id": 490,
+    "name": "Un'Goro Crater",
+    "group": "Kalimdor",
+    "biomes": ["FOREST", "MARSH"],
+    "types": { "BEAST": 76, "ELEMENTAL": 24 },
+    "families": ["DINOSAUR", "PLANT", "SILITHID", "EARTH_ELEMENTAL", "FIRE_ELEMENTAL"]
+  },
+  {
+    "id": 618,
+    "name": "Winterspring",
+    "group": "Kalimdor",
+    "biomes": ["FOREST", "SNOWY", "MOUNTAIN"],
+    "types": { "BEAST": 45, "HUMANOID": 27, "DEMON": 11, "DRAGONKIN": 8, "GIANT": 4, "UNDEAD": 4 },
+    "families": ["FURBOLG"]
+  },
+  {
+    "id": 3428,
+    "name": "Ahn'Qiraj",
+    "group": "Dungeons and raids",
+    "biomes": ["DESERT", "CITY"],
+    "families": ["QIRAJI", "SILITHID"]
+  },
+  {
+    "id": 16620,
+    "name": "Alcaz Prison",
+    "group": "Dungeons and raids",
+    "biomes": ["UNDERGROUND", "CITY"],
+    "types": { "HUMANOID": 75, "ELEMENTAL": 15, "BEAST": 5, "DRAGONKIN": 5 },
+    "families": ["AQUATIC", "NAGA", "FIRE_ELEMENTAL"]
+  },
+  {
+    "id": 719,
+    "name": "Blackfathom Deeps",
+    "group": "Dungeons and raids",
+    "biomes": ["CITY"],
+    "types": { "HUMANOID": 53, "BEAST": 24, "ELEMENTAL": 18, "DEMON": 4 },
+    "families": ["AQUATIC", "MURLOC", "NAGA", "SATYR"]
+  },
+  {
+    "id": 16554,
+    "name": "Blackmaw Hold",
+    "group": "Dungeons and raids",
+    "biomes": ["FOREST", "MOUNTAIN", "UNDERGROUND", "CITY"],
+    "types": { "DEMON": 30, "HUMANOID": 30, "BEAST": 21, "ELEMENTAL": 15, "UNDEAD": 3 },
+    "families": ["SATYR", "FURBOLG"]
+  },
+  {
+    "id": 1584,
+    "name": "Blackrock Depths",
+    "group": "Dungeons and raids",
+    "biomes": ["UNDERGROUND", "CITY"],
+    "types": { "HUMANOID": 63, "ELEMENTAL": 13, "BEAST": 10, "UNDEAD": 9, "DEMON": 3, "MECHANICAL": 1 },
+    "families": ["DWARF", "FIRE_ELEMENTAL", "GOLEM"]
+  },
+  {
+    "id": 1583,
+    "name": "Blackrock Spire",
+    "group": "Dungeons and raids",
+    "biomes": ["UNDERGROUND", "CITY"],
+    "types": { "HUMANOID": 63, "DRAGONKIN": 19, "BEAST": 13, "DEMON": 3, "UNDEAD": 3 },
+    "families": ["TROLL", "ORC", "OGRE", "WOLF"]
+  },
+  {
+    "id": 2677,
+    "name": "Blackwing Lair",
+    "group": "Dungeons and raids",
+    "biomes": ["UNDERGROUND", "CITY"],
+    "types": { "HUMANOID": 50, "DRAGONKIN": 40, "DEMON": 7, "UNDEAD": 3 },
+    "families": ["ORC"]
+  },
+  {
+    "id": 16544,
+    "name": "City of Dalaran",
+    "group": "Dungeons and raids",
+    "biomes": ["CITY"],
+    "types": { "HUMANOID": 41, "ELEMENTAL": 34, "UNDEAD": 16, "BEAST": 4, "DEMON": 2, "GIANT": 2, "MECHANICAL": 2 }
+  },
+  {
+    "id": 1581,
+    "name": "The Deadmines",
+    "group": "Dungeons and raids",
+    "biomes": ["UNDERGROUND", "CITY"],
+    "types": { "HUMANOID": 88, "MECHANICAL": 8, "BEAST": 4 },
+    "families": ["GOLEM"]
+  },
+  {
+    "id": 2557,
+    "name": "Dire Maul",
+    "group": "Dungeons and raids",
+    "biomes": ["FOREST", "HAUNTED", "CITY"],
+    "types": { "ELEMENTAL": 29, "DEMON": 26, "UNDEAD": 22, "HUMANOID": 16, "BEAST": 5, "DRAGONKIN": 1 },
+    "families": ["PLANT", "SATYR", "OGRE"]
+  },
+  {
+    "id": 16550,
+    "name": "The Drowned City",
+    "group": "Dungeons and raids",
+    "biomes": ["MARSH", "HAUNTED", "CITY"],
+    "types": { "UNDEAD": 39, "HUMANOID": 36, "BEAST": 15, "ELEMENTAL": 6, "MECHANICAL": 3 },
+    "families": ["AQUATIC", "MURLOC", "NAGA"]
+  },
+  {
+    "id": 16732,
+    "name": "Excavation Site: Wetlands",
+    "group": "Dungeons and raids",
+    "biomes": ["FOREST", "MARSH"],
+    "types": { "BEAST": 71, "ELEMENTAL": 14, "HUMANOID": 14 },
+    "families": ["AQUATIC", "ORC"]
+  },
+  {
+    "id": 721,
+    "name": "Gnomeregan",
+    "group": "Dungeons and raids",
+    "biomes": ["UNDERGROUND", "CITY"],
+    "types": { "MECHANICAL": 50, "HUMANOID": 32, "ELEMENTAL": 16, "BEAST": 3 },
+    "families": ["GNOME", "DWARF"]
+  },
+  {
+    "id": 16919,
+    "name": "The Hall of Thanes",
+    "group": "Dungeons and raids",
+    "biomes": ["HAUNTED", "UNDERGROUND", "CITY"],
+    "types": { "ELEMENTAL": 31, "HUMANOID": 31, "UNDEAD": 23, "BEAST": 8, "DEMON": 8 },
+    "families": ["DWARF", "FIRE_ELEMENTAL", "GOLEM"]
+  },
+  {
+    "id": 16842,
+    "name": "Krol'dok Stronghold",
+    "group": "Dungeons and raids",
+    "biomes": ["FOREST", "MOUNTAIN", "CITY"],
+    "types": { "HUMANOID": 86, "BEAST": 14 },
+    "families": ["ORC", "WOLF"]
+  },
+  {
+    "id": 2100,
+    "name": "Maraudon",
+    "group": "Dungeons and raids",
+    "biomes": ["MARSH", "HAUNTED", "UNDERGROUND"],
+    "types": { "ELEMENTAL": 37, "BEAST": 23, "DEMON": 20, "HUMANOID": 13, "GIANT": 7 },
+    "families": ["DINOSAUR", "PLANT", "SATYR", "EARTH_ELEMENTAL"]
+  },
+  {
+    "id": 2717,
+    "name": "Molten Core",
+    "group": "Dungeons and raids",
+    "biomes": ["UNDERGROUND"],
+    "types": { "ELEMENTAL": 42, "HUMANOID": 30, "BEAST": 21, "GIANT": 6 },
+    "families": ["FIRE_ELEMENTAL"]
+  },
+  {
+    "id": 3456,
+    "name": "Naxxramas",
+    "group": "Dungeons and raids",
+    "biomes": ["HAUNTED", "CITY"],
+    "types": { "UNDEAD": 69, "BEAST": 15, "HUMANOID": 14, "ELEMENTAL": 1 }
+  },
+  {
+    "id": 2159,
+    "name": "Onyxia's Lair",
+    "group": "Dungeons and raids",
+    "biomes": ["UNDERGROUND"],
+    "types": { "DRAGONKIN": 100 }
+  },
+  {
+    "id": 2437,
+    "name": "Ragefire Chasm",
+    "group": "Dungeons and raids",
+    "biomes": ["UNDERGROUND"],
+    "types": { "HUMANOID": 73, "BEAST": 9, "DEMON": 9, "ELEMENTAL": 9 },
+    "families": ["ORC", "FIRE_ELEMENTAL"]
+  },
+  {
+    "id": 722,
+    "name": "Razorfen Downs",
+    "group": "Dungeons and raids",
+    "biomes": ["WASTELAND", "HAUNTED", "CITY"],
+    "types": { "UNDEAD": 87, "HUMANOID": 13 },
+    "families": ["SWINE"]
+  },
+  {
+    "id": 491,
+    "name": "Razorfen Kraul",
+    "group": "Dungeons and raids",
+    "biomes": ["WASTELAND", "CITY"],
+    "types": { "HUMANOID": 69, "BEAST": 26, "ELEMENTAL": 5 },
+    "families": ["SWINE", "EARTH_ELEMENTAL"]
+  },
+  {
+    "id": 3429,
+    "name": "Ruins of Ahn'Qiraj",
+    "group": "Dungeons and raids",
+    "biomes": ["DESERT", "CITY"],
+    "types": { "ELEMENTAL": 67, "BEAST": 33 },
+    "families": ["QIRAJI", "SILITHID"]
+  },
+  {
+    "id": 16611,
+    "name": "Ruins of Lordaeron",
+    "group": "Dungeons and raids",
+    "biomes": ["WASTELAND", "HAUNTED", "CITY"],
+    "types": { "UNDEAD": 72, "BEAST": 25, "HUMANOID": 3 }
+  },
+  {
+    "id": 796,
+    "name": "Scarlet Monastery",
+    "group": "Dungeons and raids",
+    "biomes": ["HAUNTED", "CITY"],
+    "types": { "HUMANOID": 78, "UNDEAD": 19, "BEAST": 3 }
+  },
+  {
+    "id": 2057,
+    "name": "Scholomance",
+    "group": "Dungeons and raids",
+    "biomes": ["HAUNTED", "CITY"],
+    "types": { "UNDEAD": 73, "HUMANOID": 23, "DRAGONKIN": 2, "DEMON": 2 }
+  },
+  {
+    "id": 209,
+    "name": "Shadowfang Keep",
+    "group": "Dungeons and raids",
+    "biomes": ["FOREST", "HAUNTED", "CITY"],
+    "types": { "HUMANOID": 45, "UNDEAD": 31, "BEAST": 21, "DEMON": 3 },
+    "families": ["WOLF", "WORGEN"]
+  },
+  {
+    "id": 16667,
+    "name": "The Shaper's Terrace",
+    "group": "Dungeons and raids",
+    "biomes": ["FOREST", "MARSH"],
+    "types": { "BEAST": 72, "ELEMENTAL": 26, "GIANT": 2 },
+    "families": ["DINOSAUR", "PLANT", "EARTH_ELEMENTAL", "FIRE_ELEMENTAL"]
+  },
+  {
+    "id": 717,
+    "name": "The Stockade",
+    "group": "Dungeons and raids",
+    "biomes": ["UNDERGROUND", "CITY"],
+    "types": { "HUMANOID": 100 }
+  },
+  {
+    "id": 2017,
+    "name": "Stratholme",
+    "group": "Dungeons and raids",
+    "biomes": ["WASTELAND", "HAUNTED", "CITY"],
+    "types": { "UNDEAD": 65, "HUMANOID": 34, "BEAST": 2 }
+  },
+  {
+    "id": 16076,
+    "name": "Temple of Ahn'Qiraj",
+    "group": "Dungeons and raids",
+    "biomes": ["DESERT", "CITY"],
+    "families": ["QIRAJI", "SILITHID"]
+  },
+  {
+    "id": 1477,
+    "name": "The Temple of Atal'Hakkar",
+    "group": "Dungeons and raids",
+    "biomes": ["MARSH", "HAUNTED", "CITY"],
+    "types": { "DRAGONKIN": 32, "UNDEAD": 28, "HUMANOID": 16, "BEAST": 10, "DEMON": 8, "ELEMENTAL": 6 },
+    "families": ["TROLL"]
+  },
+  {
+    "id": 1337,
+    "name": "Uldaman",
+    "group": "Dungeons and raids",
+    "biomes": ["DESERT", "UNDERGROUND", "CITY"],
+    "types": { "HUMANOID": 62, "BEAST": 13, "ELEMENTAL": 13, "MECHANICAL": 8, "GIANT": 5 },
+    "families": ["DWARF", "EARTH_ELEMENTAL", "GOLEM", "TITANFORGED"]
+  },
+  {
+    "id": 718,
+    "name": "Wailing Caverns",
+    "group": "Dungeons and raids",
+    "biomes": ["MARSH", "UNDERGROUND"],
+    "types": { "BEAST": 56, "HUMANOID": 33, "ELEMENTAL": 11 },
+    "families": ["DINOSAUR", "PLANT"]
+  },
+  {
+    "id": 16593,
+    "name": "Zephras Isle",
+    "group": "Dungeons and raids",
+    "biomes": ["FOREST", "MOUNTAIN"],
+    "types": { "BEAST": 86, "HUMANOID": 12, "ELEMENTAL": 3 }
+  },
+  {
+    "id": 1176,
+    "name": "Zul'Farrak",
+    "group": "Dungeons and raids",
+    "biomes": ["WASTELAND", "DESERT", "HAUNTED", "CITY"],
+    "types": { "HUMANOID": 71, "UNDEAD": 16, "BEAST": 13 },
+    "families": ["TROLL"]
+  },
+  {
+    "id": 1977,
+    "name": "Zul'Gurub",
+    "group": "Dungeons and raids",
+    "biomes": ["FOREST", "HAUNTED", "CITY"],
+    "types": { "BEAST": 47, "HUMANOID": 39, "UNDEAD": 8, "DEMON": 6 },
+    "families": ["DINOSAUR", "TROLL"]
+  },
+  {
+    "id": 2597,
+    "name": "Alterac Valley",
+    "group": "Battlegrounds",
+    "biomes": ["FOREST", "SNOWY", "MOUNTAIN"],
+    "types": { "HUMANOID": 100 }
+  },
+  {
+    "id": 3358,
+    "name": "Arathi Basin",
+    "group": "Battlegrounds",
+    "biomes": ["FOREST", "MOUNTAIN"],
+    "types": { "HUMANOID": 100 }
+  },
+  {
+    "id": 16606,
+    "name": "Darkspear Islands",
+    "group": "Battlegrounds",
+    "biomes": ["FOREST"],
+    "types": { "HUMANOID": 100 }
+  },
+  {
+    "id": 3277,
+    "name": "Warsong Gulch",
+    "group": "Battlegrounds",
+    "biomes": ["FOREST", "CITY"],
+    "types": { "HUMANOID": 100 }
+  },
+  { "id": 35, "name": "Booty Bay", "parent": 33, "biomes": ["FOREST", "CITY"] },
+  { "id": 489, "name": "Thalanaar", "parent": 357, "biomes": ["FOREST"] },
+  { "id": 2255, "name": "Everlook", "parent": 618, "biomes": ["FOREST", "SNOWY", "MOUNTAIN", "CITY"] },
+  { "id": 976, "name": "Gadgetzan", "parent": 440, "biomes": ["WASTELAND", "DESERT", "CITY"] },
+  { "id": 3478, "name": "Gates of Ahn'Qiraj", "parent": 1377, "biomes": ["DESERT", "CITY"] },
+  { "id": "Dalaran", "name": "Dalaran", "parent": 16544, "biomes": ["CITY"] },
+  { "id": "Valanaar", "name": "Valanaar", "parent": 16593, "biomes": ["FOREST", "CITY"] }
+]

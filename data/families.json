@@ -1,0 +1,95 @@
+[
+  {
+    "key": "DINOSAUR",
+    "types": ["BEAST"],
+    "keywords": ["raptor", "devilsaur", "stegodon", "thunder lizard", "diemetradon", "pterrordax", "direhorn", "ravasaur", "tyrannosaur", "lashtail", "razormaw", "scytheclaw", "longneck", "thunderhead", "bloodtalon"]
+  },
+  {
+    "key": "PLANT",
+    "types": ["ELEMENTAL"],
+    "keywords": ["lasher", "treant", "bog beast", "bogling", "flower", "fungal", "mushroom", "myconid", "vine", "bloom", "thorn", "briar", "spore", "seedling", "bramble", "petal", "weed", "plant", "sapling", "flytrap", "shrub", "ancient", "gloomwood", "creeper"]
+  },
+  {
+    "key": "AQUATIC",
+    "types": ["BEAST", "HUMANOID"],
+    "keywords": ["crocolisk", "turtle", "thresher", "threshadon", "shark", "makrura", "crab", "crawler", "clam", "lobster", "snapjaw", "eel", "piranha", "squid", "kraken", "hydra", "snapper", "tortoise", "frenzy", "clacker", "murloc", "naga", "siren", "myrmidon", "tide"]
+  },
+  {
+    "key": "MURLOC",
+    "types": ["HUMANOID"],
+    "keywords": ["murloc", "mrgl", "bluegill", "vile fin", "saltscale", "greymist", "mudsnout", "gurgle", "muckdweller", "coastrunner", "tidecaller"]
+  },
+  {
+    "key": "NAGA",
+    "types": ["HUMANOID"],
+    "keywords": ["naga", "siren", "myrmidon", "sea witch", "spitelash", "slitherblade", "daggerspine", "wrathtail", "razortail", "serpent guard", "bloodscale", "stormscale", "brinescale", "strashaz", "hatecrest"]
+  },
+  {
+    "key": "SATYR",
+    "types": ["DEMON"],
+    "keywords": ["satyr", "jadefire", "xavian", "legashi", "hatefury", "shadowhoof", "felsworn", "felsong", "fallenroot", "putridus", "deth'ryll"]
+  },
+  {
+    "key": "TROLL",
+    "types": ["HUMANOID"],
+    "keywords": ["troll", "skullsplitter", "bloodscalp", "witherbark", "vilebranch", "shadowpine", "mossflayer", "darkspear", "smolderthorn", "zandalar", "hakkari", "amani", "frostmane", "gurubashi", "sandfury", "atal'ai", "voodoo", "hexed", "headhunter", "shadow hunter", "witch doctor", "axe thrower", "shatterspear"]
+  },
+  {
+    "key": "ORC",
+    "types": ["HUMANOID"],
+    "keywords": ["orc", "burning blade", "dragonmaw", "blackrock", "bleeding hollow", "warsong", "shadowmoon", "thunderlord", "searing blade", "krol'dok", "firebrand", "spirestone", "blackwing"]
+  },
+  {
+    "key": "OGRE",
+    "types": ["HUMANOID"],
+    "keywords": ["ogre", "mo'grosh", "boulderfist", "dunemaul", "gordunni", "mosh'ogg", "splinter fist", "crushridge", "dreadmaul", "stonemaul", "firegut", "gordok", "urok", "deadwind"]
+  },
+  { "key": "GNOME", "types": ["HUMANOID"], "keywords": ["gnome", "leper", "leprous", "gnomer", "irradiated"] },
+  {
+    "key": "DWARF",
+    "types": ["HUMANOID"],
+    "keywords": ["dwarf", "dark iron", "shadowforge", "anvilrage", "bael'dun", "thaurissan", "ironfoe", "wildhammer", "ironforge"]
+  },
+  {
+    "key": "FURBOLG",
+    "types": ["HUMANOID"],
+    "keywords": ["furbolg", "timbermaw", "deadwood", "foulweald", "winterfall", "thistlefur", "blackwood", "blackmaw", "gnarlpine"]
+  },
+  { "key": "WOLF", "types": ["BEAST"], "keywords": ["wolf", "worg", "coyote", "ghostpaw"] },
+  {
+    "key": "WORGEN",
+    "types": ["HUMANOID"],
+    "keywords": ["worgen", "moonrage", "bloodfang", "nightbane", "shadowfang", "wolfguard", "son of arugal", "lupine"]
+  },
+  {
+    "key": "SWINE",
+    "types": ["BEAST", "HUMANOID"],
+    "keywords": ["boar", "quilboar", "razormane", "bristleback", "death's head", "razorfen", "swine", "pig", "hog", "tusker", "goretusk"]
+  },
+  { "key": "QIRAJI", "types": ["HUMANOID"], "keywords": ["qiraji", "anubisath", "vek'"] },
+  {
+    "key": "SILITHID",
+    "types": ["BEAST"],
+    "keywords": ["silithid", "hive'", "centipaar", "vekniss", "zukk'ash", "gorishi"]
+  },
+  {
+    "key": "EARTH_ELEMENTAL",
+    "alias": "EARTH",
+    "types": ["ELEMENTAL"],
+    "keywords": ["rock", "stone", "earth", "boulder", "granite", "basalt", "rumbler", "rumbling", "tremor", "landslide", "slate", "geode", "shardling", "theradrim"]
+  },
+  {
+    "key": "FIRE_ELEMENTAL",
+    "alias": "FIRE",
+    "types": ["ELEMENTAL"],
+    "keywords": ["fire", "flame", "lava", "magma", "blaze", "ember", "inferno", "scorch", "cinder", "molten", "burning", "pyro", "smolder", "heat"]
+  },
+  { "key": "MOUNTAIN_GIANT", "types": ["GIANT"], "keywords": ["mountain giant", "cliff giant", "cliff", "mountain"] },
+  { "key": "GOLEM", "types": ["MECHANICAL"], "keywords": ["golem", "construct", "war reaver"] },
+  {
+    "key": "TITANFORGED",
+    "alias": "TITAN",
+    "types": ["MECHANICAL"],
+    "keywords": ["stone keeper", "earthen", "archaedas", "ironaya", "custodian", "warden", "obsidian sentinel", "titan", "stone steward"]
+  }
+]

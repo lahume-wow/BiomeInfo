@@ -10,3 +10,5 @@ ignore:
   - deploy.sh
   - README.md
   - CHANGELOG.md
+  - admin
+  - data
