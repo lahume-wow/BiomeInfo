@@ -14,11 +14,24 @@ end
 
 tests["lieu: une sous-zone remplace les biomes de sa zone"] = function()
   local env, ns = T.load()
+  env.WoW.SetPlace("Stranglethorn Vale", "Booty Bay")
+  T.eq(Biomes(ns), "FOREST,CITY")
+  T.eq(ns.Location().name, "Booty Bay")
+  env.WoW.SetPlace("Stranglethorn Vale", "Grom'gol Base Camp")
+  T.eq(Biomes(ns), "FOREST,MOUNTAIN")
+end
+
+tests["lieu: Gadgetzan et Long-guet gardent les biomes de leur zone, en plus de Ville"] = function()
+  local env, ns = T.load("enUS", { mountList = { 274648 } })
   env.WoW.SetPlace("Winterspring", "Everlook")
-  T.eq(Biomes(ns), "CITY")
+  T.eq(Biomes(ns), "FOREST,SNOWY,MOUNTAIN,CITY")
   T.eq(ns.Location().name, "Everlook")
-  env.WoW.SetPlace("Winterspring", "Frostfire Hot Springs")
-  T.eq(Biomes(ns), "FOREST,SNOWY,MOUNTAIN")
+  env.WoW.SetPlace("Tanaris", "Gadgetzan")
+  T.eq(Biomes(ns), "WASTELAND,DESERT,CITY")
+  T.eq(ns.Location().name, "Gadgetzan")
+  env.WoW.mounted = true
+  env.WoW.Fire("PLAYER_MOUNT_DISPLAY_CHANGED")
+  T.eq(ns.ActiveFor(274648), true, "la Rose du désert marche dans Gadgetzan")
 end
 
 tests["lieu: sous-zone du même nom dans une autre zone"] = function()
@@ -32,7 +45,7 @@ end
 tests["lieu: noms du client français"] = function()
   local env, ns = T.load("frFR")
   env.WoW.SetPlace("Berceau-de-l'Hiver", "Long-guet")
-  T.eq(Biomes(ns), "CITY")
+  T.eq(Biomes(ns), "FOREST,SNOWY,MOUNTAIN,CITY")
   T.eq(ns.Location().name, "Long-guet")
   env.WoW.SetPlace("Forêt d'Elwynn", "Comté-de-l'Or")
   T.eq(Biomes(ns), "FOREST")

@@ -107,7 +107,8 @@ tests["bandeau: client français"] = function()
   local b = ns.GetBanner()
   T.eq(b.title:GetText(), "Berceau-de-l'Hiver")
   T.eq(b.subzone:GetText(), "Long-guet")
-  T.eq(b.icons[1].label, "Place forte ou ville")
+  T.eq(b.icons[1].label, "Forêt et prairie")
+  T.eq(b.icons[4].label, "Place forte ou ville")
 end
 
 tests["fenêtre: le haut reste en place quand la hauteur change"] = function()

@@ -159,8 +159,8 @@ ns.ZONES = {
 ns.SUBZONES = {
   [35]         = { "Booty Bay", FOREST, CITY, zone = 33 },
   [489]        = { "Thalanaar", FOREST, zone = 357 },
-  [2255]       = { "Everlook", CITY, zone = 618 },
-  [976]        = { "Gadgetzan", CITY, zone = 440 },
+  [2255]       = { "Everlook", FOREST, SNOWY, MOUNTAIN, CITY, zone = 618 },
+  [976]        = { "Gadgetzan", WASTELAND, DESERT, CITY, zone = 440 },
   [3478]       = { "Gates of Ahn'Qiraj", DESERT, CITY, zone = 1377 },
   ["Dalaran"]  = { "Dalaran", CITY, zone = 16544 },
   ["Valanaar"] = { "Valanaar", FOREST, CITY, zone = 16593 },

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Fix: when an action takes you off your mount (skinning, gathering herbs, mining, opening a chest…), your usual
+  items now come back. The game refuses gear swaps during a cast; the swap now waits for the cast to end.
+- Gadgetzan and Everlook now keep the biomes of their zone on top of City: Desert items like The Desert Rose work
+  in Gadgetzan, Snowy items in Everlook.
+
 ## v1.3.11 - 2026-12-04
 
 - Monster types and families no longer show what you only meet by exception: world event monsters (the Qiraji
