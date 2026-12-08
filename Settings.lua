@@ -603,6 +603,84 @@ local function BuildCard(spec)
   end
 end
 
+local swatches = {}
+
+function ns.ColorSwatch(key) return swatches[key] end
+
+local function Hex(r, g, b)
+  local function Byte(v) return math.max(0, math.min(255, math.floor((tonumber(v) or 0) * 255 + 0.5))) end
+  return string.format("%02X%02X%02X", Byte(r), Byte(g), Byte(b))
+end
+
+local function ColorChanged()
+  ns.RefreshUI()
+  ns.RefreshOptions()
+end
+
+local function PickColor(key)
+  local picker = ColorPickerFrame
+  if type(picker) ~= "table" or not picker.GetColorRGB then return end
+  local old = ns.db[key]
+  local r, g, b = ns.ColorRGB(old, ns.DEFAULTS[key])
+  local function Apply()
+    ns.db[key] = Hex(picker:GetColorRGB())
+    ColorChanged()
+  end
+  local function Cancel()
+    ns.db[key] = old
+    ColorChanged()
+  end
+  if picker.SetupColorPickerAndShow then
+    picker:SetupColorPickerAndShow({ r = r, g = g, b = b, hasOpacity = false, swatchFunc = Apply, cancelFunc = Cancel })
+  else
+    picker.hasOpacity, picker.opacityFunc = false, nil
+    picker.func, picker.cancelFunc = Apply, Cancel
+    picker.previousValues = { r = r, g = g, b = b }
+    picker:SetColorRGB(r, g, b)
+    if ShowUIPanel then ShowUIPanel(picker) else picker:Show() end
+  end
+  if picker.Raise then picker:Raise() end
+end
+
+local function ColorRow(key, label)
+  return function(parent, y, x)
+    local fs = parent:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    fs:SetPoint("TOPLEFT", x + 20, y - 4)
+    fs:SetText(label)
+    local swatch = CreateFrame("Button", nil, parent, BackdropTemplateMixin and "BackdropTemplate" or nil)
+    swatch:SetSize(40, 16)
+    swatch:SetPoint("TOPLEFT", x + COLUMN - 175, y - 3)
+    if swatch.SetBackdrop then
+      swatch:SetBackdrop({ edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 8 })
+      swatch:SetBackdropBorderColor(0.6, 0.6, 0.6, 1)
+    end
+    swatch.color = swatch:CreateTexture(nil, "ARTWORK")
+    swatch.color:SetPoint("TOPLEFT", 3, -3)
+    swatch.color:SetPoint("BOTTOMRIGHT", -3, 3)
+    swatch.label = fs
+    swatch:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    swatch:SetScript("OnClick", function(_, button)
+      if button == "RightButton" then
+        ns.db[key] = ns.DEFAULTS[key]
+        ColorChanged()
+      else
+        PickColor(key)
+      end
+    end)
+    swatch:SetScript("OnEnter", function(self)
+      GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+      GameTooltip:SetText(label, 1, 1, 1)
+      GameTooltip:AddLine(L.COLOR_TIP, 0.6, 0.6, 0.6, true)
+      GameTooltip:Show()
+    end)
+    swatch:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    swatches[key] = swatch
+    return function()
+      swatch.color:SetColorTexture(ns.ColorRGB(ns.db[key], ns.DEFAULTS[key]))
+    end
+  end
+end
+
 ns.DefineOptions(function(o)
   local refresh = { onChange = function() ns.RefreshUI() end }
   local percent = function(v) return v .. "%" end
@@ -657,6 +735,8 @@ ns.DefineOptions(function(o)
   o:Slider("fontSize", L.FONT_SIZE, 8, 20, 1, refresh)
   o:Slider("scale", L.SCALE, 50, 200, 5, { onChange = refresh.onChange, format = percent })
   o:Slider("bgTransparency", L.BG_TRANSPARENCY, 0, 100, 5, { onChange = refresh.onChange, format = percent })
+  o:Custom(26, ColorRow("bgColor", L.BG_COLOR))
+  o:Custom(26, ColorRow("borderColor", L.BORDER_COLOR))
 
   o:Tab(L.SECTION_EQUIPMENT)
   o:Header(L.SECTION_LISTS)

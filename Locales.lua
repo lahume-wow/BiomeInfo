@@ -308,6 +308,9 @@ Add("enUS", {
   FONT_SIZE = "Font size",
   SCALE = "Scale",
   BG_TRANSPARENCY = "Background transparency",
+  BG_COLOR = "Background color",
+  BORDER_COLOR = "Border color",
+  COLOR_TIP = "Click to choose a color. Right-click: back to the default color.",
 })
 Add("frFR", {
   BIOME_FOREST = "Forêt et prairie",
@@ -479,6 +482,9 @@ Add("frFR", {
   FONT_SIZE = "Taille de la police",
   SCALE = "Échelle",
   BG_TRANSPARENCY = "Transparence du fond",
+  BG_COLOR = "Couleur du fond",
+  BORDER_COLOR = "Couleur de la bordure",
+  COLOR_TIP = "Cliquez pour choisir une couleur. Clic droit : couleur par défaut.",
 })
 Add("deDE", {
   BIOME_FOREST = "Wald und Grasland",
@@ -650,6 +656,9 @@ Add("deDE", {
   FONT_SIZE = "Schriftgröße",
   SCALE = "Skalierung",
   BG_TRANSPARENCY = "Hintergrundtransparenz",
+  BG_COLOR = "Hintergrundfarbe",
+  BORDER_COLOR = "Rahmenfarbe",
+  COLOR_TIP = "Klicken, um eine Farbe zu wählen. Rechtsklick: Standardfarbe.",
 })
 Add("esES", {
   BIOME_FOREST = "Bosque y pradera",
@@ -821,6 +830,9 @@ Add("esES", {
   FONT_SIZE = "Tamaño de fuente",
   SCALE = "Escala",
   BG_TRANSPARENCY = "Transparencia del fondo",
+  BG_COLOR = "Color del fondo",
+  BORDER_COLOR = "Color del borde",
+  COLOR_TIP = "Haz clic para elegir un color. Clic derecho: color predeterminado.",
 })
 Add("itIT", {
   BIOME_FOREST = "Foresta e prateria",
@@ -992,6 +1004,9 @@ Add("itIT", {
   FONT_SIZE = "Dimensione del carattere",
   SCALE = "Scala",
   BG_TRANSPARENCY = "Trasparenza dello sfondo",
+  BG_COLOR = "Colore dello sfondo",
+  BORDER_COLOR = "Colore del bordo",
+  COLOR_TIP = "Clicca per scegliere un colore. Clic destro: colore predefinito.",
 })
 Add("ptBR", {
   BIOME_FOREST = "Floresta e campo",
@@ -1163,6 +1178,9 @@ Add("ptBR", {
   FONT_SIZE = "Tamanho da fonte",
   SCALE = "Escala",
   BG_TRANSPARENCY = "Transparência do fundo",
+  BG_COLOR = "Cor do fundo",
+  BORDER_COLOR = "Cor da borda",
+  COLOR_TIP = "Clique para escolher uma cor. Clique direito: cor padrão.",
 })
 Add("ruRU", {
   BIOME_FOREST = "Леса и луга",
@@ -1334,6 +1352,9 @@ Add("ruRU", {
   FONT_SIZE = "Размер шрифта",
   SCALE = "Масштаб",
   BG_TRANSPARENCY = "Прозрачность фона",
+  BG_COLOR = "Цвет фона",
+  BORDER_COLOR = "Цвет рамки",
+  COLOR_TIP = "Щёлкните, чтобы выбрать цвет. Правый щелчок: цвет по умолчанию.",
 })
 Add("koKR", {
   BIOME_FOREST = "숲과 초원",
@@ -1505,6 +1526,9 @@ Add("koKR", {
   FONT_SIZE = "글꼴 크기",
   SCALE = "크기 비율",
   BG_TRANSPARENCY = "배경 투명도",
+  BG_COLOR = "배경 색상",
+  BORDER_COLOR = "테두리 색상",
+  COLOR_TIP = "클릭하여 색상을 고릅니다. 오른쪽 클릭: 기본 색상.",
 })
 Add("zhCN", {
   BIOME_FOREST = "森林与草原",
@@ -1676,6 +1700,9 @@ Add("zhCN", {
   FONT_SIZE = "字体大小",
   SCALE = "缩放",
   BG_TRANSPARENCY = "背景透明度",
+  BG_COLOR = "背景颜色",
+  BORDER_COLOR = "边框颜色",
+  COLOR_TIP = "点击选择颜色。右键点击：恢复默认颜色。",
 })
 Add("zhTW", {
   BIOME_FOREST = "森林與草原",
@@ -1847,6 +1874,9 @@ Add("zhTW", {
   FONT_SIZE = "字型大小",
   SCALE = "縮放",
   BG_TRANSPARENCY = "背景透明度",
+  BG_COLOR = "背景顏色",
+  BORDER_COLOR = "邊框顏色",
+  COLOR_TIP = "點擊選擇顏色。右鍵點擊：恢復預設顏色。",
 })
 
 LOCALES.enGB = LOCALES.enUS

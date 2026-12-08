@@ -6,6 +6,8 @@
   items now come back. The game refuses gear swaps during a cast; the swap now waits for the cast to end.
 - Gadgetzan and Everlook now keep the biomes of their zone on top of City: Desert items like The Desert Rose work
   in Gadgetzan, Snowy items in Everlook.
+- Choose the background color (black by default) and the border color of the window, in the options under
+  Appearance. Right-click a color to go back to the default one.
 
 ## v1.3.11 - 2026-12-04
 

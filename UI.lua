@@ -738,10 +738,7 @@ end
 
 local function Create()
   frame = CreateFrame("Frame", nil, UIParent, BACKDROP_TEMPLATE)
-  if frame.SetBackdrop then
-    frame:SetBackdrop(BACKDROP)
-    frame:SetBackdropBorderColor(0.75, 0.62, 0.35, 1)
-  end
+  if frame.SetBackdrop then frame:SetBackdrop(BACKDROP) end
   frame:SetSize(ns.db.frameWidth or ns.DEFAULTS.frameWidth, 40)
   frame:SetScale(ns.db.scale / 100)
   frame:SetFrameStrata(ns.db.frameStrata or "MEDIUM")
@@ -1284,13 +1281,23 @@ local function RefreshList(width)
   return -y + 6
 end
 
+function ns.ColorRGB(value, default)
+  if type(value) ~= "string" or not value:match("^%x%x%x%x%x%x$") then value = default end
+  return tonumber(value:sub(1, 2), 16) / 255, tonumber(value:sub(3, 4), 16) / 255, tonumber(value:sub(5, 6), 16) / 255
+end
+
 function ns.RefreshUI()
   if not frame or sizing then return end
   if monsterFilter and not Shown(ns.Location(), monsterFilter) then monsterFilter = nil end
   ApplyScale()
   frame:SetFrameStrata(ns.db.frameStrata or "MEDIUM")
   if frame.SetBackdropColor then
-    frame:SetBackdropColor(0.05, 0.05, 0.05, 1 - ns.db.bgTransparency / 100)
+    local r, g, b = ns.ColorRGB(ns.db.bgColor, ns.DEFAULTS.bgColor)
+    frame:SetBackdropColor(r, g, b, 1 - ns.db.bgTransparency / 100)
+  end
+  if frame.SetBackdropBorderColor then
+    local r, g, b = ns.ColorRGB(ns.db.borderColor, ns.DEFAULTS.borderColor)
+    frame:SetBackdropBorderColor(r, g, b, 1)
   end
   local width = math.max(MIN_WIDTH, ns.db.frameWidth or ns.DEFAULTS.frameWidth)
   local headerHeight = RefreshHeader(width)

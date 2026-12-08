@@ -404,7 +404,19 @@ function Widget:SetVertexColor(r, g, b, a) self._vertex = { r, g, b, a or 1 } en
 function Widget:GetVertexColor() return unpack(self._vertex or { 1, 1, 1, 1 }) end
 function Widget:GetAlpha() return self._alpha or 1 end
 function Widget:SetTexture(t) self._texture = t end
-function Widget:SetColorTexture() self._texture = "color" end
+function Widget:SetColorTexture(r, g, b, a)
+  self._texture = "color"
+  self._color = { r, g, b, a }
+end
+
+ColorPickerFrame = {
+  SetupColorPickerAndShow = function(self, info) self.info, self.rgb = info, nil end,
+  GetColorRGB = function(self)
+    if self.rgb then return self.rgb[1], self.rgb[2], self.rgb[3] end
+    return self.info.r, self.info.g, self.info.b
+  end,
+  Raise = function() end,
+}
 function Widget:SetTextColor(r, g, b) self._textColor = { r, g, b } end
 function Widget:GetTextColor() return unpack(self._textColor or { 1, 1, 1 }) end
 function Widget:SetBackdropBorderColor(r, g, b, a) self._borderColor = { r, g, b, a } end

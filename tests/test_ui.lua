@@ -111,6 +111,58 @@ tests["bandeau: client français"] = function()
   T.eq(b.icons[4].label, "Place forte ou ville")
 end
 
+local function Near(color, r, g, b)
+  return math.abs(color[1] - r) < 0.01 and math.abs(color[2] - g) < 0.01 and math.abs(color[3] - b) < 0.01
+end
+
+tests["fenêtre: couleurs du fond et de la bordure réglables"] = function()
+  local env, ns = Load()
+  T.eq(ns.db.bgColor, "000000", "fond noir par défaut")
+  T.eq(ns.db.borderColor, "BF9E59", "bordure dorée par défaut")
+  local f = ns.GetFrame()
+  T.ok(Near(f._backdropColor, 0, 0, 0))
+  T.eq(f._backdropColor[4], 0.95, "la transparence reste réglée à part")
+  T.ok(Near(f._borderColor, 0.75, 0.62, 0.35))
+
+  ns.ToggleOptions()
+  local bg, border = ns.ColorSwatch("bgColor"), ns.ColorSwatch("borderColor")
+  T.eq(bg.label:GetText(), "Background color")
+  T.eq(border.label:GetText(), "Border color")
+  T.ok(Near(bg.color._color, 0, 0, 0), "l'aperçu montre la couleur")
+  bg._scripts.OnEnter(bg)
+  T.eq(env.WoW.TooltipText(), "Background color\nClick to choose a color. Right-click: back to the default color.")
+
+  local picker = env.ColorPickerFrame
+  env.WoW.Click(bg)
+  T.eq(picker.info.hasOpacity, false)
+  T.ok(Near({ picker.info.r, picker.info.g, picker.info.b }, 0, 0, 0), "le sélecteur part de la couleur actuelle")
+  picker.rgb = { 0.2, 0.4, 0.6 }
+  picker.info.swatchFunc()
+  T.eq(ns.db.bgColor, "336699")
+  T.ok(Near(f._backdropColor, 0.2, 0.4, 0.6), "la fenêtre suit pendant le choix")
+  T.eq(f._backdropColor[4], 0.95)
+  T.ok(Near(bg.color._color, 0.2, 0.4, 0.6))
+  picker.info.cancelFunc()
+  T.eq(ns.db.bgColor, "000000", "annuler remet la couleur d'avant")
+  T.ok(Near(f._backdropColor, 0, 0, 0))
+
+  env.WoW.Click(border)
+  picker.rgb = { 1, 0, 0 }
+  picker.info.swatchFunc()
+  T.eq(ns.db.borderColor, "FF0000")
+  T.ok(Near(f._borderColor, 1, 0, 0))
+  env.WoW.Click(border, "RightButton")
+  T.eq(ns.db.borderColor, "BF9E59", "clic droit : couleur par défaut")
+  T.ok(Near(f._borderColor, 0.75, 0.62, 0.35))
+end
+
+tests["fenêtre: couleur enregistrée illisible, couleur par défaut"] = function()
+  local _, ns = Load("enUS", { bgColor = "rouge", borderColor = 12 })
+  local f = ns.GetFrame()
+  T.ok(Near(f._backdropColor, 0, 0, 0))
+  T.ok(Near(f._borderColor, 0.75, 0.62, 0.35))
+end
+
 tests["fenêtre: le haut reste en place quand la hauteur change"] = function()
   local env, ns = Load()
   local f = ns.GetFrame()
