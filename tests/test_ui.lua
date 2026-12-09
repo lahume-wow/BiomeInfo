@@ -1,7 +1,7 @@
 local T = ...
 local tests = {}
 
-local BASE = { displayMode = "SECTIONS", iconSize = 24, fontSize = 12, clickMode = "BUTTONS", itemTooltip = true }
+local BASE = { layout = "WINDOW", itemView = "ALL", iconSize = 24, fontSize = 12, clickMode = "BUTTONS", itemTooltip = true }
 
 local function Load(lang, saved)
   local settings = {}
@@ -16,20 +16,26 @@ local function Check(ns, key)
   end
 end
 
-local function Mode(env, ns, row)
+local function Choose(env, ns, key, row)
   if not ns.GetOptionsFrame() or not ns.GetOptionsFrame():IsShown() then ns.ToggleOptions() end
-  local dropdown = ns.GetOptionsFrame().dropdowns.displayMode
+  local dropdown = ns.GetOptionsFrame().dropdowns[key]
   env.WoW.Click(dropdown.button)
   env.WoW.Click(dropdown.rows[row])
+end
+
+local function ToggleNames(env, ns)
+  if not ns.GetOptionsFrame() or not ns.GetOptionsFrame():IsShown() then ns.ToggleOptions() end
+  env.WoW.Click(Check(ns, "showNames"))
 end
 
 tests["réglages par défaut"] = function()
   local _, ns = T.load()
   local db = ns.db
   T.eq(db.showBiome, true)
-  T.eq(db.showZone, true)
-  T.eq(db.showSubzone, true)
-  T.eq(db.displayMode, "SECTIONS")
+  T.eq(db.showPlace, true)
+  T.eq(db.layout, "WINDOW")
+  T.eq(db.itemView, "ALL")
+  T.eq(db.showNames, false)
   T.eq(db.showItems, true)
   T.eq(db.showDefaultItems, true)
   T.eq(db.locked, false)
@@ -67,26 +73,25 @@ tests["bandeau: zone, sous-zone et icônes des biomes"] = function()
   T.eq(b.subzone:GetText(), "")
 end
 
-tests["bandeau: nom de la zone et de la sous-zone selon les options"] = function()
+tests["bandeau: une case pour le nom du lieu, zone et sous-zone ensemble"] = function()
   local env, ns = Load()
   env.WoW.SetPlace("Stranglethorn Vale", "Booty Bay")
   local b = ns.GetBanner()
   local full = b:GetHeight()
   ns.ToggleOptions()
-  env.WoW.Click(Check(ns, "showSubzone"))
-  T.eq(ns.db.showSubzone, false)
-  T.ok(b.title:IsShown())
-  T.ok(not b.subzone:IsShown(), "sous-zone masquée")
-  local withoutSubzone = b:GetHeight()
-  T.ok(withoutSubzone < full, "le bandeau rétrécit")
-  env.WoW.Click(Check(ns, "showZone"))
-  T.ok(not b.title:IsShown(), "zone masquée")
-  T.ok(b:GetHeight() < withoutSubzone)
+  local place = Check(ns, "showPlace")
+  T.eq(place.label:GetText(), "Place name")
+  place._scripts.OnEnter(place)
+  T.contains(env.WoW.TooltipText(), "In the vertical bar, it shows when you hover a biome sign.")
+  env.WoW.Click(place)
+  T.eq(ns.db.showPlace, false)
+  T.ok(not b.title:IsShown() and not b.subzone:IsShown(), "zone et sous-zone masquées ensemble")
+  T.ok(b:GetHeight() < full, "le bandeau rétrécit")
   T.ok(b.icons[1]:IsShown(), "les icônes de biome restent")
   T.eq(b.icons[1]._point[3], -7, "les icônes remontent en haut")
-  env.WoW.Click(Check(ns, "showSubzone"))
-  T.ok(b.subzone:IsShown(), "sous-zone seule")
-  T.ok(not b.title:IsShown())
+  env.WoW.Click(place)
+  T.ok(b.title:IsShown() and b.subzone:IsShown())
+  T.eq(b:GetHeight(), full)
 end
 
 tests["bandeau: lieu inconnu"] = function()
@@ -273,8 +278,8 @@ tests["bandeau: noms des biomes, une ligne par biome"] = function()
   local b = ns.GetBanner()
   local height = b:GetHeight()
   T.ok(not b.icons[1].text:IsShown(), "par défaut : icônes seules")
-  Mode(env, ns, 3)
-  T.eq(ns.db.displayMode, "DETAILED")
+  ToggleNames(env, ns)
+  T.eq(ns.db.showNames, true)
   T.ok(b.icons[1].text:IsShown() and b.icons[2].text:IsShown())
   T.eq(b.icons[1].text:GetText(), "Forest and Grassland")
   T.eq(b.icons[2].text:GetText(), "Haunted")
@@ -285,7 +290,7 @@ tests["bandeau: noms des biomes, une ligne par biome"] = function()
   b.icons[2]:GetScript("OnEnter")(b.icons[2])
   T.eq(env.GameTooltip._lines[1], "avant", "pas d'infobulle avec les noms")
   T.contains(env.WoW.Texts(ns.GetFrame()), "Haunted")
-  Mode(env, ns, 1)
+  ToggleNames(env, ns)
   T.ok(not b.icons[1].text:IsShown())
   T.eq(b.icons[2]._point[3], b.icons[1]._point[3], "de nouveau sur une ligne")
   T.eq(b:GetHeight(), height)
@@ -433,60 +438,80 @@ tests["polices: anciennes valeurs converties"] = function()
   T.eq(ns.FontFile(), "Fonts\\MORPHEUS.TTF")
 end
 
-tests["liste: trois affichages, Détaillé, Sections et Compact"] = function()
-  local env, ns = Load("enUS", { displayMode = "DETAILED" })
+tests["liste: Tous, avec ou sans les noms"] = function()
+  local env, ns = Load("enUS", { showNames = true })
   for _, id in ipairs({ 19120, 287043, 270226 }) do env.WoW.Give(id) end
   env.WoW.Fire("BAG_UPDATE_DELAYED")
   local list, frame, banner = ns.GetItemsFrame(), ns.GetFrame(), ns.GetBanner()
-  local _, detailed = frame:GetSize()
+  local _, named = frame:GetSize()
   local function At(row) return row._points.TOPLEFT end
   T.ok(list.rows[1].text:IsShown())
-  T.ok(banner.icons[1].text:IsShown(), "Détaillé : les noms en haut aussi")
+  T.ok(banner.icons[1].text:IsShown(), "avec les noms : en haut aussi")
   T.ok(At(list.rows[2])[3] < At(list.rows[1])[3], "un objet par ligne")
   T.ok(list.sections.TERRAIN.label:IsShown())
 
-  ns.ToggleOptions()
-  local dropdown = ns.GetOptionsFrame().dropdowns.displayMode
-  T.eq(dropdown.label:GetText(), "Display")
-  T.eq(dropdown.button:GetText(), "Detailed")
-  env.WoW.Click(dropdown.button)
-  T.eq(dropdown.rows[1].text:GetText(), "Sections")
-  T.eq(dropdown.rows[2].text:GetText(), "Compact")
-  T.eq(dropdown.rows[3].text:GetText(), "Detailed")
-  env.WoW.Click(dropdown.rows[1])
-  T.eq(ns.db.displayMode, "SECTIONS")
-  T.ok(not list.rows[1].text:IsShown(), "Sections : pas de nom")
+  ToggleNames(env, ns)
+  T.eq(ns.db.showNames, false)
+  T.ok(not list.rows[1].text:IsShown(), "sans les noms")
   T.ok(not banner.icons[1].text:IsShown(), "ni en haut")
   T.ok(list.sections.TERRAIN.label:IsShown(), "les titres restent")
   T.eq(At(list.rows[3])[3], At(list.rows[1])[3], "les icônes se suivent sur une ligne")
-  local _, sections = frame:GetSize()
-  T.ok(sections < detailed, "la liste prend moins de place")
-
-  Mode(env, ns, 2)
-  T.eq(ns.db.displayMode, "COMPACT")
-  T.ok(not list.sections.TERRAIN.label:IsShown(), "Compact : plus de titres")
-  T.eq(At(list.rows[3])[3], At(list.rows[1])[3], "les deux bijoux sur la même ligne")
-  T.ok(At(list.rows[3])[2] > At(list.rows[1])[2])
-  T.ok(At(list.rows[2])[3] < At(list.rows[1])[3], "la bague sur la ligne suivante")
+  local _, icons = frame:GetSize()
+  T.ok(icons < named, "la liste prend moins de place")
   env.WoW.Click(list.rows[1])
   T.eq(env.WoW.equipped[13], 270226, "un clic sur l'icône équipe l'objet")
 end
 
-tests["liste: même marge à gauche avec ou sans les noms"] = function()
+tests["liste: la liste Objets, Aucun replie et le chevron revient au choix précédent"] = function()
   local env, ns = Load()
+  env.WoW.Give(19120)
+  env.WoW.Fire("BAG_UPDATE_DELAYED")
+  local list, chevron = ns.GetItemsFrame(), ns.GetBanner().list
+  ns.ToggleOptions()
+  local items = ns.GetOptionsFrame().dropdowns.itemView
+  T.eq(items.label:GetText(), "Items")
+  T.eq(items.button:GetText(), "All")
+  items.button._scripts.OnEnter(items.button)
+  T.contains(env.WoW.TooltipText(), "To change: only the better items here and the ones to put back.")
+  env.WoW.Click(items.button)
+  T.eq(items.rows[1].text:GetText(), "None")
+  T.eq(items.rows[2].text:GetText(), "To change")
+  T.eq(items.rows[3].text:GetText(), "All")
+  env.WoW.Click(items.rows[2])
+  T.eq(ns.db.itemView, "CHANGES")
+  T.ok(not list.sections.TERRAIN.label:IsShown(), "À changer : pas de titres")
+  Choose(env, ns, "itemView", 1)
+  T.eq(ns.db.showItems, false)
+  T.eq(ns.db.itemView, "CHANGES", "le choix précédent est gardé")
+  T.ok(not list:IsShown(), "Aucun : la liste est repliée")
+  T.eq(chevron.tex:GetTexture(), ns.EXPAND_ICON)
+  for _, key in ipairs({ "showMonsterItems", "showFamilyItems", "showDefaultItems" }) do
+    T.ok(not Check(ns, key):IsEnabled(), key .. " grisé sans objets")
+  end
+  env.WoW.Click(chevron)
+  T.eq(ns.db.showItems, true)
+  T.eq(items.button:GetText(), "To change", "le chevron revient à À changer")
+  T.ok(Check(ns, "showMonsterItems"):IsEnabled())
+  env.WoW.Click(chevron)
+  T.eq(items.button:GetText(), "None", "et la liste suit le chevron")
+end
+
+tests["liste: même marge à gauche avec ou sans les noms"] = function()
+  local env, ns = Load("enUS", { showNames = true })
   env.WoW.Give(19120)
   env.WoW.Fire("BAG_UPDATE_DELAYED")
   local row = ns.GetItemsFrame().rows[1]
   local function Left() return row._points.TOPLEFT[2] + row.border._points.LEFT[2] end
   local withNames = Left()
-  ns.db.displayMode = "SECTIONS"
+  T.ok(row.text:IsShown())
+  ns.db.showNames = false
   ns.RefreshUI()
   T.eq(Left(), withNames, "l'icône ne bouge pas")
   T.eq(withNames, 8)
 end
 
 local function Find(list, id)
-  local pools = { list.rows, list.defaultRows, list.wornRows }
+  local pools = { list.rows, list.defaultRows }
   for _, section in pairs(list.sections) do pools[#pools + 1] = section.rows end
   for _, pool in ipairs(pools) do
     for _, row in ipairs(pool) do
@@ -495,8 +520,14 @@ local function Find(list, id)
   end
 end
 
-tests["liste compacte: une ligne par pièce, portées puis remplaçants à la ligne après la flèche"] = function()
-  local env, ns = Load("enUS", { displayMode = "COMPACT", frameWidth = 160 })
+local function ShownGlyph(list, texture)
+  for _, glyph in ipairs(list.glyphs) do
+    if glyph:IsShown() and glyph.tex:GetTexture() == texture then return glyph end
+  end
+end
+
+tests["liste à changer: les meilleurs après la flèche, ceux à remettre après le retour"] = function()
+  local env, ns = Load("enUS", { itemView = "CHANGES", frameWidth = 120, autoEquip = false })
   env.WoW.Give(9999, 13)
   env.WoW.Give(9996, 14)
   env.WoW.Give(19120)
@@ -505,33 +536,82 @@ tests["liste compacte: une ligne par pièce, portées puis remplaçants à la li
   env.WoW.Fire("BAG_UPDATE_DELAYED")
   local list = ns.GetItemsFrame()
   local function At(row) return row._points.TOPLEFT end
-  local worn1, worn2 = Find(list, 9999), Find(list, 9996)
+  T.ok(not Find(list, 9999) and not Find(list, 9996), "rien de ce qui est porté")
+  T.ok(not list.sections.TERRAIN.label:IsShown(), "pas de titres")
   local first, second, cloak = Find(list, 270226), Find(list, 19120), Find(list, 279891)
-  T.ok(worn1 and worn2 and first and second and cloak)
-  T.ok(worn1.border:IsShown() and worn2.border:IsShown(), "les bijoux portés en doré")
-  T.ok(not first.border:IsShown())
-  T.eq(At(worn2)[3], At(worn1)[3])
-  T.ok(At(worn2)[2] > At(worn1)[2], "les bijoux portés d'abord")
-  local arrow
-  for _, glyph in ipairs(list.glyphs) do
-    if glyph:IsShown() and glyph.tex:GetTexture() == ns.ARROW_ICON then arrow = glyph end
-  end
-  T.ok(arrow, "une flèche après les pièces portées")
+  T.ok(first and second and cloak)
+  local arrow = ShownGlyph(list, ns.ARROW_ICON)
+  T.ok(arrow, "la flèche ouvre les meilleurs objets")
   arrow._scripts.OnEnter(arrow)
   T.eq(env.WoW.TooltipText(), "Better here. Click one to put it on.")
-  T.ok(arrow._points.LEFT[4] > At(worn2)[2])
-  T.eq(At(first)[3], At(worn1)[3], "le premier remplaçant sur la ligne des bijoux")
+  T.eq(arrow._points.LEFT[4], 8, "au début de la ligne")
   T.ok(At(first)[2] > arrow._points.LEFT[4])
-  T.ok(At(second)[3] < At(first)[3], "le suivant passe à la ligne")
-  T.eq(At(second)[2], At(first)[2], "aligné après la flèche")
-  T.ok(At(cloak)[3] < At(second)[3], "la cape sur sa propre ligne")
-  T.eq(At(cloak)[2], 8, "rien de porté au dos : pas de flèche")
+  T.eq(At(second)[3], At(first)[3], "les bijoux côte à côte")
+  T.ok(At(second)[2] > At(first)[2])
+  T.ok(At(cloak)[3] < At(first)[3], "la ligne trop longue continue en dessous")
+  T.eq(At(cloak)[2], At(first)[2], "alignée après la flèche")
   T.eq(first.reason:GetTexture(), ns.BIOMES.FOREST.icon, "le panneau de la forêt : pourquoi l'objet sert ici")
-  T.ok(first.reason:IsShown())
-  T.ok(not worn1.reason:IsShown(), "pas de panneau sur une pièce sans rapport avec l'endroit")
-  local calls = #env.WoW.equipCalls
-  env.WoW.Click(worn1, "RightButton")
-  T.eq(#env.WoW.equipCalls, calls, "une pièce portée sans rapport ne bouge pas au clic")
+  T.ok(first.reason:IsShown() and not first.border:IsShown())
+  T.ok(not ShownGlyph(list, ns.BACK_ICON), "rien à remettre")
+
+  env.WoW.Click(first)
+  T.eq(env.WoW.equipped[13], 270226)
+  T.ok(not Find(list, 270226), "équipé : il quitte la liste")
+  local back, old = ShownGlyph(list, ns.BACK_ICON), Find(list, 9999)
+  T.ok(back and old, "l'ancien bijou à remettre")
+  back._scripts.OnEnter(back)
+  T.contains(env.WoW.TooltipText(), "To put back")
+  T.eq(back._points.LEFT[4], 8)
+  T.ok(At(old)[3] < At(Find(list, 279891))[3], "sur sa propre ligne, après les meilleurs")
+  T.ok(At(old)[2] > back._points.LEFT[4])
+
+  ns.db.showNames = true
+  ns.RefreshUI()
+  local rune, ursoc = Find(list, 19120), Find(list, 279891)
+  T.ok(rune.text:IsShown())
+  T.contains(rune.text:GetText(), "Rune of the Guard Captain")
+  T.ok(At(ursoc)[3] < At(rune)[3], "avec les noms : un objet par ligne")
+  T.eq(At(ursoc)[2], At(rune)[2])
+end
+
+tests["liste à changer: tout est en place, la partie objets est vide"] = function()
+  local env, ns = Load("enUS", { itemView = "CHANGES" })
+  env.WoW.Give(19120, 13)
+  env.WoW.Fire("BAG_UPDATE_DELAYED")
+  local f, h, list = ns.GetFrame(), ns.GetBanner(), ns.GetItemsFrame()
+  T.ok(not Find(list, 19120))
+  T.ok(not ShownGlyph(list, ns.ARROW_ICON) and not ShownGlyph(list, ns.BACK_ICON))
+  T.eq(f:GetHeight(), math.ceil(h:GetHeight()), "la fenêtre se réduit au haut")
+end
+
+tests["réglages: les anciens affichages retrouvent leur forme et leurs objets"] = function()
+  local cases = {
+    SECTIONS = { "WINDOW", "ALL", false },
+    DETAILED = { "WINDOW", "ALL", true },
+    COMPACT = { "WINDOW", "CHANGES", false },
+    HORIZONTAL = { "HORIZONTAL", "CHANGES", false },
+    VERTICAL = { "VERTICAL", "CHANGES", false },
+  }
+  for old, new in pairs(cases) do
+    local _, ns = T.load("enUS", { displayMode = old })
+    T.eq(ns.db.layout, new[1], old)
+    T.eq(ns.db.itemView, new[2], old)
+    T.eq(ns.db.showNames, new[3], old)
+    T.eq(ns.db.displayMode, nil)
+  end
+  local _, bogus = T.load("enUS", { displayMode = "BOGUS", layout = "SIDEWAYS", itemView = "SOME" })
+  T.eq(bogus.db.layout, "WINDOW", "valeurs inconnues : réglages par défaut")
+  T.eq(bogus.db.itemView, "ALL")
+  local _, hidden = T.load("enUS", { showZone = false, showSubzone = false })
+  T.eq(hidden.db.showPlace, false, "zone et sous-zone masquées : le lieu aussi")
+  T.eq(hidden.db.showZone, nil)
+  T.eq(hidden.db.showSubzone, nil)
+  local _, half = T.load("enUS", { showZone = false, showSubzone = true })
+  T.eq(half.db.showPlace, true)
+  local _, names = T.load("enUS", { itemNames = true })
+  T.eq(names.db.showNames, true, "les très anciennes cases des noms aussi")
+  local _, kept = T.load("enUS", { layout = "VERTICAL", itemView = "CHANGES", displayMode = "SECTIONS" })
+  T.eq(kept.db.layout, "VERTICAL", "un réglage déjà migré ne bouge plus")
 end
 
 
@@ -661,7 +741,7 @@ tests["fenêtre: taille des icônes réglable, biomes et objets"] = function()
   T.ok(b:GetHeight() > 40 + 7, "la ligne du biome suit la taille de l'icône")
   T.eq(row.icon:GetWidth(), 40, "l'icône de l'objet suit aussi")
   T.eq(row:GetHeight(), 44, "la ligne de l'objet aussi")
-  ns.db.displayMode = "SECTIONS"
+  ns.db.showNames = false
   ns.RefreshUI()
   T.eq(row:GetWidth(), 44, "en mode icônes aussi")
   ns.GetOptionsFrame().sliders.iconSize:SetValue(17)
@@ -674,7 +754,7 @@ tests["fenêtre: ancienne position de la liste retirée"] = function()
 end
 
 tests["liste: objets actifs des sacs et équipés"] = function()
-  local env, ns = Load("enUS", { displayMode = "DETAILED" })
+  local env, ns = Load("enUS", { showNames = true })
   env.WoW.Give(19120)
   env.WoW.Give(12930)
   env.WoW.Give(11302)
@@ -709,7 +789,7 @@ tests["liste: infobulle des objets selon l'option"] = function()
 end
 
 tests["liste: suit le changement de lieu"] = function()
-  local env, ns = Load("enUS", { displayMode = "DETAILED" })
+  local env, ns = Load("enUS", { showNames = true })
   env.WoW.Give(19120)
   env.WoW.Give(11302)
   env.WoW.SetPlace("Durotar", "Razor Hill")
@@ -1102,13 +1182,13 @@ tests["langues: seuls l'anglais et la langue du jeu restent en mémoire"] = func
   T.ok(fr.LOCALES.enUS and fr.LOCALES.frFR)
   T.eq(fr.LOCALES.deDE, nil)
   T.eq(fr.LOCALES.esMX, nil)
-  T.eq(fr.L.SHOW_ZONE, fr.LOCALES.frFR.SHOW_ZONE)
+  T.eq(fr.L.SHOW_PLACE, fr.LOCALES.frFR.SHOW_PLACE)
   local _, mx = T.load("esMX")
   T.ok(mx.LOCALES.esES and mx.LOCALES.esMX, "le mexicain s'appuie sur l'espagnol")
   T.eq(mx.L.ADD, "Agregar")
-  T.eq(mx.L.SHOW_ZONE, mx.LOCALES.esES.SHOW_ZONE)
+  T.eq(mx.L.SHOW_PLACE, mx.LOCALES.esES.SHOW_PLACE)
   local _, en = T.load("enGB")
-  T.eq(en.L.SHOW_ZONE, en.LOCALES.enUS.SHOW_ZONE)
+  T.eq(en.L.SHOW_PLACE, en.LOCALES.enUS.SHOW_PLACE)
   T.eq(en.L.NO_SUCH_KEY, "NO_SUCH_KEY")
 end
 
@@ -1141,12 +1221,6 @@ end
 local function X(w) return w._points.TOPLEFT[2] end
 local function Y(w) return w._points.TOPLEFT[3] end
 
-local function ShownGlyph(list, texture)
-  for _, glyph in ipairs(list.glyphs) do
-    if glyph:IsShown() and glyph.tex:GetTexture() == texture then return glyph end
-  end
-end
-
 local function ShownRules(banner)
   local found = {}
   for _, rule in ipairs(banner.rules) do
@@ -1161,7 +1235,7 @@ local function Hover(f, over)
 end
 
 tests["barre horizontale: lieu, biomes, types puis objets, sur une ligne"] = function()
-  local env, ns = Load("enUS", { displayMode = "HORIZONTAL", autoEquip = false })
+  local env, ns = Load("enUS", { layout = "HORIZONTAL", itemView = "CHANGES", autoEquip = false })
   env.WoW.Give(9999, 13)
   env.WoW.Give(19120)
   env.WoW.Give(270226)
@@ -1195,7 +1269,7 @@ tests["barre horizontale: lieu, biomes, types puis objets, sur une ligne"] = fun
 end
 
 tests["barre: boutons et cadenas au bout, au survol"] = function()
-  local env, ns = Load("enUS", { displayMode = "HORIZONTAL" })
+  local env, ns = Load("enUS", { layout = "HORIZONTAL", itemView = "CHANGES" })
   local f, h = ns.GetFrame(), ns.GetBanner()
   local width, height = f:GetSize()
   local anchor = f._points.TOPLEFT
@@ -1218,7 +1292,7 @@ tests["barre: boutons et cadenas au bout, au survol"] = function()
 end
 
 tests["barre: les familles d'un type s'insèrent juste après lui"] = function()
-  local env, ns = Load("enUS", { displayMode = "HORIZONTAL" })
+  local env, ns = Load("enUS", { layout = "HORIZONTAL", itemView = "CHANGES" })
   env.WoW.SetPlace("Un'Goro Crater", "")
   local h = ns.GetBanner()
   local beast, following = h.monsterIcons[1], h.monsterIcons[2]
@@ -1239,7 +1313,7 @@ tests["barre: les familles d'un type s'insèrent juste après lui"] = function()
 end
 
 tests["barre verticale: une colonne, le lieu dans l'infobulle des biomes"] = function()
-  local env, ns = Load("enUS", { displayMode = "VERTICAL", autoEquip = false })
+  local env, ns = Load("enUS", { layout = "VERTICAL", itemView = "CHANGES", autoEquip = false })
   env.WoW.Give(270226)
   env.WoW.Fire("BAG_UPDATE_DELAYED")
   local f, h, list = ns.GetFrame(), ns.GetBanner(), ns.GetItemsFrame()
@@ -1260,17 +1334,49 @@ tests["barre verticale: une colonne, le lieu dans l'infobulle des biomes"] = fun
   T.eq(f:GetWidth(), width)
 end
 
-tests["barre: choix d'affichage, retour à la fenêtre, réglage gardé"] = function()
-  local env, ns = Load("enUS", { displayMode = "HORIZONTAL" })
+tests["barre: Tous, une catégorie par bloc, les objets portés en doré"] = function()
+  local env, ns = Load("enUS", { layout = "HORIZONTAL", itemView = "ALL", autoEquip = false })
+  env.WoW.Give(9999, 13)
+  env.WoW.Give(19120)
+  env.WoW.Give(270226)
+  env.WoW.Fire("BAG_UPDATE_DELAYED")
+  local h, list = ns.GetBanner(), ns.GetItemsFrame()
+  env.WoW.Click(Find(list, 19120))
+  T.eq(env.WoW.equipped[13], 19120)
+  local worn, other, old = Find(list, 19120), Find(list, 270226), Find(list, 9999)
+  T.ok(worn and other and old, "porté, à porter et à remettre, tous dans la barre")
+  T.ok(worn.border:IsShown(), "l'objet porté en doré")
+  T.ok(not other.border:IsShown())
+  T.eq(worn.reason:GetTexture(), ns.BIOMES.FOREST.icon, "le panneau du coin remplace le titre de la catégorie")
+  T.ok(not ShownGlyph(list, ns.ARROW_ICON), "pas de flèche : tout est montré")
+  local backArrow = ShownGlyph(list, ns.BACK_ICON)
+  T.ok(backArrow and X(backArrow) > X(other) and X(old) > X(backArrow), "les objets à remettre à la fin")
+  local rules = ShownRules(h)
+  T.eq(#rules, 4, "lieu, biomes, monstres, Terrain, objets à remettre")
+  T.ok(X(rules[3]) < X(worn) and X(rules[4]) > X(other))
+  T.eq(Y(worn), Y(other), "sur la même ligne")
+end
+
+tests["barre: liste Forme, noms grisés en barre, retour à la fenêtre"] = function()
+  local env, ns = Load("enUS", { layout = "HORIZONTAL", itemView = "CHANGES" })
   local f, h = ns.GetFrame(), ns.GetBanner()
   ns.ToggleOptions()
-  local dropdown = ns.GetOptionsFrame().dropdowns.displayMode
+  local dropdown = ns.GetOptionsFrame().dropdowns.layout
+  T.eq(dropdown.label:GetText(), "Layout")
   T.eq(dropdown.button:GetText(), "Horizontal bar")
+  local names = Check(ns, "showNames")
+  T.ok(not names:IsEnabled(), "pas de noms en barre")
+  names._scripts.OnEnter(names)
+  T.contains(env.WoW.TooltipText(), "Window only")
+  env.WoW.Click(names)
+  T.eq(ns.db.showNames, false, "une case grisée ne change pas")
   env.WoW.Click(dropdown.button)
-  T.eq(dropdown.rows[4].text:GetText(), "Horizontal bar")
-  T.eq(dropdown.rows[5].text:GetText(), "Vertical bar")
-  env.WoW.Click(dropdown.rows[2])
-  T.eq(ns.db.displayMode, "COMPACT")
+  T.eq(dropdown.rows[1].text:GetText(), "Window")
+  T.eq(dropdown.rows[2].text:GetText(), "Horizontal bar")
+  T.eq(dropdown.rows[3].text:GetText(), "Vertical bar")
+  env.WoW.Click(dropdown.rows[1])
+  T.eq(ns.db.layout, "WINDOW")
+  T.ok(names:IsEnabled(), "en fenêtre : les noms se choisissent")
   T.ok(h.gear:IsShown() and h.auto:IsShown() and h.list:IsShown(), "boutons en haut, toujours visibles")
   T.eq(h.gear._points.TOPRIGHT[2], -5)
   T.ok(f.grip:IsShown(), "la poignée revient")
@@ -1278,12 +1384,16 @@ tests["barre: choix d'affichage, retour à la fenêtre, réglage gardé"] = func
   T.ok(not h.title._points.LEFT)
   T.eq(#ShownRules(h), 0)
   T.eq(f:GetWidth(), 220)
-  Mode(env, ns, 5)
-  T.eq(ns.db.displayMode, "VERTICAL")
-  local _, kept = T.load("enUS", { displayMode = "VERTICAL" })
-  T.eq(kept.db.displayMode, "VERTICAL")
-  local _, reset = T.load("enUS", { displayMode = "BOGUS" })
-  T.eq(reset.db.displayMode, "SECTIONS", "valeur inconnue : réglage par défaut")
+  Choose(env, ns, "layout", 3)
+  T.eq(ns.db.layout, "VERTICAL")
+  T.ok(not names:IsEnabled())
+end
+
+tests["barre verticale: sans le nom du lieu, l'infobulle n'a que le biome"] = function()
+  local env, ns = Load("enUS", { layout = "VERTICAL", showPlace = false })
+  local biome = ns.GetBanner().icons[1]
+  biome._scripts.OnEnter(biome)
+  T.eq(env.WoW.TooltipText(), biome.label)
 end
 
 return tests

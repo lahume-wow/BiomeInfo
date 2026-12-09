@@ -8,10 +8,18 @@
   in Gadgetzan, Snowy items in Everlook.
 - Choose the background color (black by default) and the border color of the window, in the options under
   Appearance. Right-click a color to go back to the default one.
-- Two new displays, under Items > Display: Horizontal bar and Vertical bar. Everything on one line: the place name
-  (in the tooltip of the biome signs for the vertical bar), biome signs, monster types, then only the items worth
-  switching to, and after them the items to put back. Click a monster type and its families show up right after it.
-  The bar grows with its content; the buttons and the padlock show at its end when the mouse is over it.
+- Clearer display options in the Window tab, in two parts that no longer get in each other's way:
+  - Display: the layout (Window, Horizontal bar or Vertical bar) and "Show names next to the icons" (window only).
+  - What to show, the same in every layout: the place name (zone and subzone in one box), the monster types, and
+    the items: None, To change (only the better items here and the ones to put back) or All (every active item, by
+    category). The chevron of the window still folds and unfolds them.
+  - An option that does not apply right now is grayed out, and the item filters no longer talk about sections.
+  - Your display carries over: Sections becomes Window with All, Detailed adds the names, Compact becomes To change.
+    The slot-by-slot Compact list is gone.
+- New Horizontal and Vertical bars: everything on one line, the place name (in the tooltip of the biome signs for
+  the vertical bar), biome signs, monster types, then the items. Click a monster type and its families show up
+  right after it. The bar grows with its content; the buttons and the padlock show at its end when the mouse is
+  over it.
 - Lighter and faster: only English and your game language stay in memory, the monster map of a zone is dropped
   when you leave it, the window reads your bags once per update instead of seven times, and nothing is computed
   while the window is hidden. About 20% less memory after login, and memory no longer grows as you travel.

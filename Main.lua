@@ -18,13 +18,26 @@ ns.Migrate(function(db)
   if type(db.sets) == "table" then db.sets.DEFAULT = nil end
 end)
 
-local DISPLAY_MODES = { SECTIONS = true, COMPACT = true, DETAILED = true, HORIZONTAL = true, VERTICAL = true }
+local DISPLAY_MODES = {
+  SECTIONS = { "WINDOW", "ALL", false },
+  DETAILED = { "WINDOW", "ALL", true },
+  COMPACT = { "WINDOW", "CHANGES", false },
+  HORIZONTAL = { "HORIZONTAL", "CHANGES", false },
+  VERTICAL = { "VERTICAL", "CHANGES", false },
+}
+local LAYOUTS = { WINDOW = true, HORIZONTAL = true, VERTICAL = true }
+local ITEM_VIEWS = { CHANGES = true, ALL = true }
 
 ns.Migrate(function(db)
   if db.displayMode == nil and (db.itemNames ~= nil or db.showBiomeNames ~= nil) then
     db.displayMode = (db.itemNames or db.showBiomeNames) and "DETAILED" or "COMPACT"
   end
-  if not DISPLAY_MODES[db.displayMode] then db.displayMode = nil end
+  local old = DISPLAY_MODES[db.displayMode]
+  if old and db.layout == nil then db.layout, db.itemView, db.showNames = old[1], old[2], old[3] end
+  if db.showPlace == nil and db.showZone == false and db.showSubzone == false then db.showPlace = false end
+  if not LAYOUTS[db.layout] then db.layout = nil end
+  if not ITEM_VIEWS[db.itemView] then db.itemView = nil end
+  db.displayMode, db.showZone, db.showSubzone = nil, nil, nil
   db.itemNames, db.showBiomeNames, db.showFamilies = nil, nil, nil
 end)
 

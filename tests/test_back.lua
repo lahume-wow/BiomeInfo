@@ -19,7 +19,7 @@ local function Row(pool, id)
 end
 
 tests["par défaut: le collier d'avant revient en un clic"] = function()
-  local env, ns = T.load("enUS", { displayMode = "SECTIONS" })
+  local env, ns = T.load("enUS")
   env.WoW.Give(PENDANT, 2)
   env.WoW.Give(AMULET)
   env.WoW.SetPlace("Duskwood", "Darkshire")

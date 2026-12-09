@@ -423,6 +423,10 @@ ColorPickerFrame = {
   Raise = function() end,
 }
 function Widget:SetTextColor(r, g, b) self._textColor = { r, g, b } end
+function Widget:SetEnabled(on) self._disabled = not on end
+function Widget:Enable() self._disabled = nil end
+function Widget:Disable() self._disabled = true end
+function Widget:IsEnabled() return not self._disabled end
 function Widget:GetTextColor() return unpack(self._textColor or { 1, 1, 1 }) end
 function Widget:SetBackdropBorderColor(r, g, b, a) self._borderColor = { r, g, b, a } end
 function Widget:GetBackdropBorderColor() return unpack(self._borderColor or { 1, 1, 1, 1 }) end
@@ -556,6 +560,7 @@ function WoW.Slash(line)
 end
 
 function WoW.Click(w, mouseButton)
+  if w._disabled then return end
   if w._kind == "CheckButton" then w._checked = not w._checked end
   assert(w._scripts.OnClick, "ce widget n'a pas de script OnClick")
   w._scripts.OnClick(w, mouseButton or "LeftButton")

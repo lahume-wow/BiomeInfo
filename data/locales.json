@@ -985,51 +985,6 @@
           }
         },
         {
-          "key": "SHOW_ZONE",
-          "texts": {
-            "enUS": "Show the zone name",
-            "frFR": "Afficher le nom de la zone",
-            "deDE": "Zonennamen anzeigen",
-            "esES": "Mostrar el nombre de la zona",
-            "itIT": "Mostra il nome della zona",
-            "ptBR": "Mostrar o nome da zona",
-            "ruRU": "Показывать название зоны",
-            "koKR": "지역 이름 표시",
-            "zhCN": "显示区域名称",
-            "zhTW": "顯示區域名稱"
-          }
-        },
-        {
-          "key": "SHOW_SUBZONE",
-          "texts": {
-            "enUS": "Show the subzone name",
-            "frFR": "Afficher le nom de la sous-zone",
-            "deDE": "Unterzonennamen anzeigen",
-            "esES": "Mostrar el nombre de la subzona",
-            "itIT": "Mostra il nome della sottozona",
-            "ptBR": "Mostrar o nome da subzona",
-            "ruRU": "Показывать название подзоны",
-            "koKR": "하위 지역 이름 표시",
-            "zhCN": "显示子区域名称",
-            "zhTW": "顯示子區域名稱"
-          }
-        },
-        {
-          "key": "SHOW_ITEMS",
-          "texts": {
-            "enUS": "Show the active items list",
-            "frFR": "Afficher la liste des objets actifs",
-            "deDE": "Liste der aktiven Gegenstände anzeigen",
-            "esES": "Mostrar la lista de objetos activos",
-            "itIT": "Mostra l'elenco degli oggetti attivi",
-            "ptBR": "Mostrar a lista de itens ativos",
-            "ruRU": "Показывать список активных предметов",
-            "koKR": "활성 아이템 목록 표시",
-            "zhCN": "显示生效物品列表",
-            "zhTW": "顯示生效物品清單"
-          }
-        },
-        {
           "key": "LOCK_WINDOWS",
           "texts": {
             "enUS": "Lock the window",
@@ -1405,66 +1360,6 @@
           }
         },
         {
-          "key": "DISPLAY_MODE",
-          "texts": {
-            "enUS": "Display",
-            "frFR": "Affichage",
-            "deDE": "Anzeige",
-            "esES": "Visualización",
-            "itIT": "Visualizzazione",
-            "ptBR": "Exibição",
-            "ruRU": "Вид",
-            "koKR": "표시 방식",
-            "zhCN": "显示方式",
-            "zhTW": "顯示方式"
-          }
-        },
-        {
-          "key": "MODE_SECTIONS",
-          "texts": {
-            "enUS": "Sections",
-            "frFR": "Sections",
-            "deDE": "Abschnitte",
-            "esES": "Secciones",
-            "itIT": "Sezioni",
-            "ptBR": "Seções",
-            "ruRU": "Разделы",
-            "koKR": "구역별",
-            "zhCN": "分区",
-            "zhTW": "分區"
-          }
-        },
-        {
-          "key": "MODE_COMPACT",
-          "texts": {
-            "enUS": "Compact",
-            "frFR": "Compact",
-            "deDE": "Kompakt",
-            "esES": "Compacta",
-            "itIT": "Compatta",
-            "ptBR": "Compacta",
-            "ruRU": "Компактный",
-            "koKR": "간단히",
-            "zhCN": "紧凑",
-            "zhTW": "緊湊"
-          }
-        },
-        {
-          "key": "MODE_DETAILED",
-          "texts": {
-            "enUS": "Detailed",
-            "frFR": "Détaillé",
-            "deDE": "Ausführlich",
-            "esES": "Detallada",
-            "itIT": "Dettagliata",
-            "ptBR": "Detalhada",
-            "ruRU": "Подробный",
-            "koKR": "자세히",
-            "zhCN": "详细",
-            "zhTW": "詳細"
-          }
-        },
-        {
           "key": "MODE_HORIZONTAL",
           "texts": {
             "enUS": "Horizontal bar",
@@ -1492,6 +1387,216 @@
             "koKR": "세로 막대",
             "zhCN": "纵向条",
             "zhTW": "縱向條"
+          }
+        },
+        {
+          "key": "SECTION_DISPLAY",
+          "texts": {
+            "enUS": "Display",
+            "frFR": "Affichage",
+            "deDE": "Darstellung",
+            "esES": "Presentación",
+            "itIT": "Visualizzazione",
+            "ptBR": "Exibição",
+            "ruRU": "Отображение",
+            "koKR": "표시",
+            "zhCN": "显示",
+            "zhTW": "顯示"
+          }
+        },
+        {
+          "key": "LAYOUT",
+          "texts": {
+            "enUS": "Layout",
+            "frFR": "Forme",
+            "deDE": "Form",
+            "esES": "Forma",
+            "itIT": "Forma",
+            "ptBR": "Formato",
+            "ruRU": "Вид",
+            "koKR": "형태",
+            "zhCN": "样式",
+            "zhTW": "樣式"
+          }
+        },
+        {
+          "key": "LAYOUT_WINDOW",
+          "texts": {
+            "enUS": "Window",
+            "frFR": "Fenêtre",
+            "deDE": "Fenster",
+            "esES": "Ventana",
+            "itIT": "Finestra",
+            "ptBR": "Janela",
+            "ruRU": "Окно",
+            "koKR": "창",
+            "zhCN": "窗口",
+            "zhTW": "視窗"
+          }
+        },
+        {
+          "key": "SHOW_NAMES",
+          "texts": {
+            "enUS": "Show names next to the icons",
+            "frFR": "Afficher les noms à côté des icônes",
+            "deDE": "Namen neben den Symbolen anzeigen",
+            "esES": "Mostrar los nombres junto a los iconos",
+            "itIT": "Mostra i nomi accanto alle icone",
+            "ptBR": "Mostrar os nomes ao lado dos ícones",
+            "ruRU": "Показывать названия рядом со значками",
+            "koKR": "아이콘 옆에 이름 표시",
+            "zhCN": "在图标旁显示名称",
+            "zhTW": "在圖示旁顯示名稱"
+          }
+        },
+        {
+          "key": "SHOW_NAMES_TIP",
+          "texts": {
+            "enUS": "Window only: one line per biome, monster type and item, with its name.",
+            "frFR": "Fenêtre seulement : une ligne par biome, type de monstre et objet, avec son nom.",
+            "deDE": "Nur im Fenster: eine Zeile pro Biom, Monstertyp und Gegenstand, mit Namen.",
+            "esES": "Solo en ventana: una línea por bioma, tipo de monstruo y objeto, con su nombre.",
+            "itIT": "Solo nella finestra: una riga per bioma, tipo di mostro e oggetto, con il suo nome.",
+            "ptBR": "Só na janela: uma linha por bioma, tipo de monstro e item, com o nome.",
+            "ruRU": "Только в окне: по строке на биом, тип монстров и предмет, с названием.",
+            "koKR": "창 형태에서만: 생물 군계, 몬스터 유형, 아이템마다 이름과 함께 한 줄씩 표시합니다.",
+            "zhCN": "仅限窗口：每个生态区、怪物类型和物品各占一行并显示名称。",
+            "zhTW": "僅限視窗：每個生態區、怪物類型和物品各佔一行並顯示名稱。"
+          }
+        },
+        {
+          "key": "SECTION_CONTENT",
+          "texts": {
+            "enUS": "What to show",
+            "frFR": "Contenu",
+            "deDE": "Inhalt",
+            "esES": "Contenido",
+            "itIT": "Contenuto",
+            "ptBR": "Conteúdo",
+            "ruRU": "Содержимое",
+            "koKR": "내용",
+            "zhCN": "内容",
+            "zhTW": "內容"
+          }
+        },
+        {
+          "key": "SHOW_PLACE",
+          "texts": {
+            "enUS": "Place name",
+            "frFR": "Nom du lieu",
+            "deDE": "Name des Ortes",
+            "esES": "Nombre del lugar",
+            "itIT": "Nome del luogo",
+            "ptBR": "Nome do local",
+            "ruRU": "Название места",
+            "koKR": "장소 이름",
+            "zhCN": "地点名称",
+            "zhTW": "地點名稱"
+          }
+        },
+        {
+          "key": "SHOW_PLACE_TIP",
+          "texts": {
+            "enUS": "The zone, then the subzone. In the vertical bar, it shows when you hover a biome sign.",
+            "frFR": "La zone, puis la sous-zone. En barre verticale, il s'affiche au survol d'un panneau de biome.",
+            "deDE": "Die Zone, dann die Unterzone. In der vertikalen Leiste erscheint er beim Überfahren eines Biomschilds.",
+            "esES": "La zona y luego la subzona. En la barra vertical, aparece al pasar el ratón sobre un cartel de bioma.",
+            "itIT": "La zona, poi la sottozona. Nella barra verticale appare passando sopra un cartello di bioma.",
+            "ptBR": "A zona e depois a subzona. Na barra vertical, aparece ao passar o mouse sobre uma placa de bioma.",
+            "ruRU": "Зона, затем подзона. В вертикальной панели — при наведении на знак биома.",
+            "koKR": "지역, 그다음 세부 지역입니다. 세로 막대에서는 생물 군계 표지에 마우스를 올리면 표시됩니다.",
+            "zhCN": "先显示区域，再显示子区域。在纵向条中，悬停在生态区标志上时显示。",
+            "zhTW": "先顯示區域，再顯示子區域。在縱向條中，滑鼠移到生態區標誌上時顯示。"
+          }
+        },
+        {
+          "key": "ITEMS_SHOWN",
+          "texts": {
+            "enUS": "Items",
+            "frFR": "Objets",
+            "deDE": "Gegenstände",
+            "esES": "Objetos",
+            "itIT": "Oggetti",
+            "ptBR": "Itens",
+            "ruRU": "Предметы",
+            "koKR": "아이템",
+            "zhCN": "物品",
+            "zhTW": "物品"
+          }
+        },
+        {
+          "key": "ITEMS_SHOWN_TIP",
+          "texts": {
+            "enUS": "To change: only the better items here and the ones to put back. All: every active item, by category.",
+            "frFR": "À changer : seulement les meilleurs objets ici et ceux à remettre. Tous : tous les objets actifs, par catégorie.",
+            "deDE": "Zu wechseln: nur die hier besseren Gegenstände und die wieder anzulegenden. Alle: alle aktiven Gegenstände, nach Kategorie.",
+            "esES": "Para cambiar: solo los objetos mejores aquí y los que hay que volver a poner. Todos: todos los objetos activos, por categoría.",
+            "itIT": "Da cambiare: solo gli oggetti migliori qui e quelli da rimettere. Tutti: tutti gli oggetti attivi, per categoria.",
+            "ptBR": "Para trocar: só os itens melhores aqui e os que devem ser recolocados. Todos: todos os itens ativos, por categoria.",
+            "ruRU": "К замене: только лучшие здесь предметы и те, что нужно вернуть. Все: все активные предметы по категориям.",
+            "koKR": "교체할 것: 여기서 더 좋은 아이템과 되돌릴 아이템만. 모두: 활성 아이템 전부를 분류별로.",
+            "zhCN": "需更换：仅显示此处更好的物品和需换回的物品。全部：所有生效物品，按类别排列。",
+            "zhTW": "需更換：僅顯示此處更好的物品和需換回的物品。全部：所有生效物品，按類別排列。"
+          }
+        },
+        {
+          "key": "ITEMS_NONE",
+          "texts": {
+            "enUS": "None",
+            "frFR": "Aucun",
+            "deDE": "Keine",
+            "esES": "Ninguno",
+            "itIT": "Nessuno",
+            "ptBR": "Nenhum",
+            "ruRU": "Нет",
+            "koKR": "없음",
+            "zhCN": "无",
+            "zhTW": "無"
+          }
+        },
+        {
+          "key": "ITEMS_CHANGES",
+          "texts": {
+            "enUS": "To change",
+            "frFR": "À changer",
+            "deDE": "Zu wechseln",
+            "esES": "Para cambiar",
+            "itIT": "Da cambiare",
+            "ptBR": "Para trocar",
+            "ruRU": "К замене",
+            "koKR": "교체할 것",
+            "zhCN": "需更换",
+            "zhTW": "需更換"
+          }
+        },
+        {
+          "key": "ITEMS_ALL",
+          "texts": {
+            "enUS": "All",
+            "frFR": "Tous",
+            "deDE": "Alle",
+            "esES": "Todos",
+            "itIT": "Tutti",
+            "ptBR": "Todos",
+            "ruRU": "Все",
+            "koKR": "모두",
+            "zhCN": "全部",
+            "zhTW": "全部"
+          }
+        },
+        {
+          "key": "SECTION_CLICKS",
+          "texts": {
+            "enUS": "Item clicks and tooltips",
+            "frFR": "Clics et infobulles des objets",
+            "deDE": "Klicks und Tooltips der Gegenstände",
+            "esES": "Clics y descripciones de objetos",
+            "itIT": "Clic e descrizioni degli oggetti",
+            "ptBR": "Cliques e dicas dos itens",
+            "ruRU": "Щелчки и подсказки предметов",
+            "koKR": "아이템 클릭 및 툴팁",
+            "zhCN": "物品点击与提示",
+            "zhTW": "物品點擊與提示"
           }
         },
         {
@@ -1792,36 +1897,6 @@
             "koKR": "일반",
             "zhCN": "常规",
             "zhTW": "一般"
-          }
-        },
-        {
-          "key": "SECTION_PLACE",
-          "texts": {
-            "enUS": "Place",
-            "frFR": "Lieu",
-            "deDE": "Ort",
-            "esES": "Lugar",
-            "itIT": "Luogo",
-            "ptBR": "Local",
-            "ruRU": "Место",
-            "koKR": "장소",
-            "zhCN": "地点",
-            "zhTW": "地點"
-          }
-        },
-        {
-          "key": "SECTION_MONSTERS",
-          "texts": {
-            "enUS": "Monsters",
-            "frFR": "Monstres",
-            "deDE": "Monster",
-            "esES": "Monstruos",
-            "itIT": "Mostri",
-            "ptBR": "Monstros",
-            "ruRU": "Монстры",
-            "koKR": "몬스터",
-            "zhCN": "怪物",
-            "zhTW": "怪物"
           }
         },
         {
@@ -2247,16 +2322,16 @@
         {
           "key": "SHOW_DEFAULT_ITEMS",
           "texts": {
-            "enUS": "Show the \"Default\" section",
-            "frFR": "Afficher la section « Par défaut »",
-            "deDE": "Abschnitt „Standard“ anzeigen",
-            "esES": "Mostrar la sección «Predeterminado»",
-            "itIT": "Mostra la sezione «Predefinito»",
-            "ptBR": "Mostrar a seção “Padrão”",
-            "ruRU": "Показывать раздел «По умолчанию»",
-            "koKR": "'기본' 구역 표시",
-            "zhCN": "显示“默认”区域",
-            "zhTW": "顯示「預設」區域"
+            "enUS": "Gear to put back",
+            "frFR": "Équipement à remettre",
+            "deDE": "Wieder anzulegende Ausrüstung",
+            "esES": "Equipo para volver a poner",
+            "itIT": "Equipaggiamento da rimettere",
+            "ptBR": "Equipamento para recolocar",
+            "ruRU": "Снаряжение, которое нужно вернуть",
+            "koKR": "되돌릴 장비",
+            "zhCN": "需换回的装备",
+            "zhTW": "需換回的裝備"
           }
         },
         {
@@ -2307,31 +2382,31 @@
         {
           "key": "SHOW_MONSTER_ITEMS",
           "texts": {
-            "enUS": "Show the \"Monsters\" section",
-            "frFR": "Afficher la section « Monstres »",
-            "deDE": "Abschnitt „Monster“ anzeigen",
-            "esES": "Mostrar la sección «Monstruos»",
-            "itIT": "Mostra la sezione «Mostri»",
-            "ptBR": "Mostrar a seção “Monstros”",
-            "ruRU": "Показывать раздел «Монстры»",
-            "koKR": "'몬스터' 구역 표시",
-            "zhCN": "显示“怪物”区域",
-            "zhTW": "顯示「怪物」區域"
+            "enUS": "Against monster types",
+            "frFR": "Contre les types de monstres",
+            "deDE": "Gegen Monstertypen",
+            "esES": "Contra tipos de monstruo",
+            "itIT": "Contro i tipi di mostri",
+            "ptBR": "Contra tipos de monstro",
+            "ruRU": "Против типов монстров",
+            "koKR": "몬스터 유형 대상",
+            "zhCN": "针对怪物类型",
+            "zhTW": "針對怪物類型"
           }
         },
         {
           "key": "SHOW_FAMILY_ITEMS",
           "texts": {
-            "enUS": "Show the \"Families\" section",
-            "frFR": "Afficher la section « Familles »",
-            "deDE": "Abschnitt „Familien“ anzeigen",
-            "esES": "Mostrar la sección «Familias»",
-            "itIT": "Mostra la sezione «Famiglie»",
-            "ptBR": "Mostrar a seção “Famílias”",
-            "ruRU": "Показывать раздел «Семейства»",
-            "koKR": "'계열' 구역 표시",
-            "zhCN": "显示“族群”区域",
-            "zhTW": "顯示「族群」區域"
+            "enUS": "Against families",
+            "frFR": "Contre les familles",
+            "deDE": "Gegen Familien",
+            "esES": "Contra familias",
+            "itIT": "Contro le famiglie",
+            "ptBR": "Contra famílias",
+            "ruRU": "Против семейств",
+            "koKR": "계열 대상",
+            "zhCN": "针对族群",
+            "zhTW": "針對族群"
           }
         },
         {

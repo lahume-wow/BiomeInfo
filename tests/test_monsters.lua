@@ -177,7 +177,7 @@ tests["fenêtre: rangée des types qui passe à la ligne"] = function()
 end
 
 tests["fenêtre: types avec leur nom, une ligne chacun"] = function()
-  local env, ns = T.load("enUS", { displayMode = "DETAILED" })
+  local env, ns = T.load("enUS", { showNames = true })
   env.WoW.SetPlace("Duskwood", "Darkshire")
   local h = ns.GetBanner()
   local first, second = h.monsterIcons[1], h.monsterIcons[2]
@@ -192,7 +192,7 @@ tests["fenêtre: types avec leur nom, une ligne chacun"] = function()
 end
 
 tests["fenêtre: section Monstres et filtre par type, avec les noms"] = function()
-  local env, ns = T.load("enUS", { displayMode = "DETAILED" })
+  local env, ns = T.load("enUS", { showNames = true })
   env.WoW.Give(SEAL)
   env.WoW.Give(MARK)
   env.WoW.Give(TIGERBANE)
@@ -380,32 +380,42 @@ tests["options: indice de présence et 3 types, sous les types de monstres"] = f
   T.ok(presence._point[3] < types._point[3] and top._point[3] < presence._point[3], "juste en dessous")
   env.WoW.Click(top)
   T.eq(ns.db.topMonsterTypes, true)
+  env.WoW.Click(types)
+  T.eq(ns.db.showMonsterTypes, false)
+  T.ok(not presence:IsEnabled() and not top:IsEnabled(), "grisées quand les types sont masqués")
+  T.eq(select(1, presence.label:GetTextColor()), 0.5)
+  env.WoW.Click(top)
+  T.eq(ns.db.topMonsterTypes, true, "une case grisée ne change pas")
+  env.WoW.Click(types)
+  T.ok(presence:IsEnabled() and top:IsEnabled())
+  T.eq(select(1, presence.label:GetTextColor()), 1)
 end
 
 tests["options: onglet Fenêtre rangé par thème"] = function()
   local env, ns = T.load("frFR")
   ns.ToggleOptions()
-  local text = env.WoW.Texts(ns.GetOptionsFrame().tabs[1].page)
+  local f = ns.GetOptionsFrame()
+  local text = env.WoW.Texts(f.tabs[1].page)
   local last = 0
-  for _, title in ipairs({ "Général", "Lieu", "Monstres", "Signalements", "Objets", "Apparence" }) do
+  for _, title in ipairs({ "Général", "Affichage", "Contenu", "Signalements", "Clics et infobulles des objets",
+    "Apparence" }) do
     local at = text:find("\n" .. title .. "\n", 1, true) or (text:sub(1, #title + 1) == title .. "\n" and 1)
     T.ok(at and at > last, "titre « " .. title .. " » à sa place")
     last = at or last
   end
-  local y = {}
-  for _, key in ipairs({ "showBiome", "showZone", "showMonsterTypes", "reportUnknown" }) do
-    y[key] = OptionCheck(ns, key)._point[3]
+  local function Y(key) return OptionCheck(ns, key)._point[3] end
+  local function X(key) return OptionCheck(ns, key)._point[2] end
+  local order = { "showBiome", "showNames", "showPlace", "showMonsterTypes", "showPresence", "topMonsterTypes",
+    "showMonsterItems", "showFamilyItems", "showDefaultItems", "reportUnknown" }
+  for i = 2, #order do T.ok(Y(order[i]) < Y(order[i - 1]), order[i] .. " sous " .. order[i - 1]) end
+  local layout, items = f.dropdowns.layout, f.dropdowns.itemView
+  T.ok(layout.label._point[3] < Y("chatMessages") and layout.label._point[3] > Y("showNames"), "la forme avant les noms")
+  T.ok(items.label._point[3] < Y("topMonsterTypes") and items.label._point[3] > Y("showMonsterItems"),
+    "la liste des objets au-dessus de ses filtres")
+  for _, key in ipairs({ "showMonsterItems", "showFamilyItems", "showDefaultItems" }) do
+    T.eq(X(key), X("showPlace") + 20, key .. " en retrait sous Objets")
   end
-  T.ok(y.showBiome > y.showZone and y.showZone > y.showMonsterTypes and y.showMonsterTypes > y.reportUnknown,
-    "Général, Lieu, Monstres, Signalements dans la colonne de gauche")
-  T.ok(OptionCheck(ns, "showItems")._point[2] > OptionCheck(ns, "showBiome")._point[2], "Objets à droite")
-  local below = OptionCheck(ns, "showItems")._point[3]
-  for _, key in ipairs({ "showMonsterItems", "showFamilyItems", "showDefaultItems", "itemTooltip" }) do
-    local cb = OptionCheck(ns, key)
-    T.eq(cb._point[2], OptionCheck(ns, "showItems")._point[2] + 20, key .. " sous la liste des objets")
-    T.ok(cb._point[3] < below, key .. " dans l'ordre")
-    below = cb._point[3]
-  end
+  T.ok(X("itemTooltip") > X("showBiome"), "les clics dans la colonne de droite")
 end
 
 tests["fenêtre: sans l'indice de présence"] = function()
@@ -417,7 +427,7 @@ tests["fenêtre: sans l'indice de présence"] = function()
   T.eq(icons[7]._points.TOPLEFT[3], icons[1]._points.TOPLEFT[3] - (ns.db.iconSize + 4), "pas de place pour les points")
   icons[1]._scripts.OnEnter(icons[1])
   T.contains(env.WoW.TooltipText(), "Very common", "le niveau reste dans l'infobulle")
-  ns.db.displayMode = "DETAILED"
+  ns.db.showNames = true
   ns.RefreshUI()
   T.eq(icons[1].text._points.LEFT[4], 6, "le nom juste après l'icône")
 end
@@ -452,7 +462,7 @@ tests["options: types et section Monstres cochés par défaut"] = function()
   local labels = {}
   for _, cb in ipairs(ns.GetOptionsFrame().checks) do labels[cb.key] = cb.label and cb.label:GetText() end
   T.eq(labels.showMonsterTypes, "Show monster types")
-  T.eq(labels.showMonsterItems, 'Show the "Monsters" section')
+  T.eq(labels.showMonsterItems, "Against monster types")
 end
 
 return tests

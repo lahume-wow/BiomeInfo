@@ -49,7 +49,7 @@ local EMPTY_SLOT = {
 
 local frame, header, list, grip, lock, slotMenu
 local monsterFilter
-local rows, defaultRows, wornRows = {}, {}, {}
+local rows, defaultRows = {}, {}
 local sizing = false
 
 local probe
@@ -339,26 +339,30 @@ local function ToggleList()
 end
 
 local function BarMode()
-  local mode = ns.db.displayMode
-  return mode == "HORIZONTAL" or mode == "VERTICAL", mode == "VERTICAL"
+  local layout = ns.db.layout
+  return layout == "HORIZONTAL" or layout == "VERTICAL", layout == "VERTICAL"
+end
+
+local function Names()
+  return ns.db.showNames and ns.db.layout == "WINDOW"
 end
 
 local function TipAnchor()
-  return ns.db.displayMode == "VERTICAL" and "ANCHOR_RIGHT" or "ANCHOR_TOP"
+  return ns.db.layout == "VERTICAL" and "ANCHOR_RIGHT" or "ANCHOR_TOP"
 end
 
 local function IconTooltip(icon)
-  if not icon.label or ns.db.displayMode == "DETAILED" then return end
+  if not icon.label or Names() then return end
   GameTooltip:SetOwner(icon, TipAnchor())
   local first = true
   local function Line(text, r, g, b)
     if first then GameTooltip:SetText(text, r, g, b) else GameTooltip:AddLine(text, r, g, b) end
     first = false
   end
-  if ns.db.displayMode == "VERTICAL" then
+  if ns.db.layout == "VERTICAL" and ns.db.showPlace then
     local zone, subzone = ns.PlaceLines(ns.Location())
-    if ns.db.showZone then Line(zone, 1, 0.82, 0) end
-    if ns.db.showSubzone and subzone ~= "" then Line(subzone, 0.82, 0.82, 0.82) end
+    Line(zone, 1, 0.82, 0)
+    if subzone ~= "" then Line(subzone, 0.82, 0.82, 0.82) end
   end
   Line(icon.label, 1, 1, 1)
   GameTooltip:Show()
@@ -532,7 +536,7 @@ local function CreateHeader()
     icon:SetScript("OnDragStart", StartMove)
     icon:SetScript("OnDragStop", StopMove)
     icon:SetScript("OnEnter", function(self)
-      if not self.label or ns.db.displayMode == "DETAILED" then return end
+      if not self.label or Names() then return end
       GameTooltip:SetOwner(self, TipAnchor())
       GameTooltip:SetText(self.label, 1, 1, 1)
       GameTooltip:Show()
@@ -826,7 +830,6 @@ local function Create()
   list.defaultLabel, list.defaultRule = SectionTitle(L.DEFAULT_ITEMS)
   list.rows = rows
   list.defaultRows = defaultRows
-  list.wornRows = wornRows
   list.glyphs = {}
 
   grip = CreateGrip()
@@ -860,7 +863,7 @@ local function PlaceTexts(loc)
   header.subzone:SetText(subzone)
   header.title:ClearAllPoints()
   header.subzone:ClearAllPoints()
-  return ns.db.showZone, ns.db.showSubzone and subzone ~= ""
+  return ns.db.showPlace, ns.db.showPlace and subzone ~= ""
 end
 
 local function BiomeKeys(loc)
@@ -947,7 +950,7 @@ local function RefreshHeader(width)
   end
   if showZone or showSubzone then y = y - 3 end
 
-  local names = ns.db.displayMode == "DETAILED"
+  local names = Names()
   local line = names and math.max(iconSize, size + 2) or iconSize
   local keys = BiomeKeys(loc)
   local count = 0
@@ -1045,7 +1048,7 @@ end
 
 local function ListLayout(width, count)
   local _, _, rowHeight, cell = Sizes()
-  if ns.db.displayMode == "DETAILED" or count == 0 then
+  if Names() or count == 0 then
     return 1, rowHeight, true, rowHeight
   end
   local step = cell + 4
@@ -1099,7 +1102,6 @@ local function Fill(pool, items, width, top, kind)
 end
 
 local GROUP = { [11] = 11, [12] = 11, [13] = 13, [14] = 13, [16] = 16, [17] = 16 }
-local GROUP_SLOTS = { [11] = { 11, 12 }, [13] = { 13, 14 }, [16] = { 16, 17 } }
 local GROUP_ORDER = { [13] = 1, [11] = 2 }
 
 local function GroupOf(slot)
@@ -1181,7 +1183,6 @@ local function SlotGroups(items, loc, scan)
         local entry = { item = item, pool = list.sections[key].rows, index = i, kind = HELD[key], seq = seq,
           reason = ReasonIcon(key, item.id, loc) }
         local group = Group(groupKey)
-        group.useful = true
         if item.equipped and GroupOf(item.equipped) == groupKey then
           group.worn[item.equipped] = group.worn[item.equipped] or entry
         else
@@ -1214,17 +1215,36 @@ local function SlotGroups(items, loc, scan)
   return groups, order
 end
 
-local function ShowEntry(entry, used, x, top)
-  local _, _, _, cell = Sizes()
+local function Changes(items, loc, scan)
+  local groups, order = SlotGroups(items, loc, scan)
+  local better, back = {}, {}
+  for _, key in ipairs(order) do
+    for _, entry in ipairs(groups[key].offered) do better[#better + 1] = entry end
+    for _, entry in ipairs(groups[key].back) do back[#back + 1] = entry end
+  end
+  return { { better, ns.ARROW_ICON, L.ARROW_TIP }, { back, ns.BACK_ICON, L.BACK_TIP } }
+end
+
+local function ShowEntry(entry, used, x, top, named)
+  local _, small, rowHeight, cell = Sizes()
   local row = Row(entry.pool, entry.index)
   used[row] = true
   row:ClearAllPoints()
-  row:SetSize(cell, cell)
   row:SetPoint("TOPLEFT", x, top)
-  row.border:SetPoint("LEFT", 0, 0)
+  if named then
+    row:SetHeight(rowHeight)
+    row:SetPoint("RIGHT", -6, 0)
+    row.border:SetPoint("LEFT", 2, 0)
+    ApplyFont(row.text, small)
+    row.text:SetText(entry.item.label)
+    row.text:Show()
+  else
+    row:SetSize(cell, cell)
+    row.border:SetPoint("LEFT", 0, 0)
+    row.text:Hide()
+  end
   row.border:SetSize(cell, cell)
   row.icon:SetSize(cell - 4, cell - 4)
-  row.text:Hide()
   row.item, row.kind, row.plain = entry.item, entry.kind, entry.plain
   row.icon:SetTexture(entry.item.icon)
   row.border:SetShown(entry.worn == true)
@@ -1240,7 +1260,7 @@ local function ShowEntry(entry, used, x, top)
 end
 
 local function HideUnused(used, glyphCount)
-  local pools = { wornRows, defaultRows }
+  local pools = { defaultRows }
   for _, section in pairs(list.sections) do pools[#pools + 1] = section.rows end
   for _, pool in ipairs(pools) do
     for _, row in ipairs(pool) do
@@ -1266,68 +1286,38 @@ local function GlyphSize(cell)
   return math.floor(cell * 0.6 + 0.5)
 end
 
-local function SlotList(items, width, scan)
-  local _, _, _, cell = Sizes()
+local function ChangeList(items, width, scan)
+  local _, _, rowHeight, cell = Sizes()
+  local named = Names()
   local step = cell + 4
   local glyphSize = GlyphSize(cell)
-  local groups, order = SlotGroups(items, ns.Location(), scan)
-  local used, plain, glyphCount = {}, 0, 0
-  local y = -2
-  local shownAny = false
-  for _, key in ipairs(order) do
-    local group = groups[key]
-    if group.useful or #group.back > 0 then
-      shownAny = true
-      local x, top, wrap = 8, y, 8
-      local function Fits(size)
-        return x + size <= width - 8 or x <= wrap
-      end
-      local function Put(entry)
-        if not Fits(cell) then x, top = wrap, top - step end
-        ShowEntry(entry, used, x, top)
-        x = x + step
-      end
-      local function Mark(texture, tip)
-        if not Fits(glyphSize + 4 + cell) then x, top = wrap, top - step end
-        glyphCount = glyphCount + 1
-        local glyph = Glyph(glyphCount, texture, tip)
-        glyph:SetSize(glyphSize, glyphSize)
-        glyph:ClearAllPoints()
-        glyph:SetPoint("LEFT", list, "TOPLEFT", x, top - cell / 2)
-        glyph:Show()
-        x = x + glyphSize + 4
-      end
-      for _, slot in ipairs(GROUP_SLOTS[key] or { key }) do
-        local entry = group.worn[slot]
-        if not entry then
-          local id = ns.WornItem(slot)
-          if id then
-            plain = plain + 1
-            local item = { id = id, equipped = slot }
-            item.name, item.icon, item.label = ns.ItemDisplay(id)
-            entry = { item = item, pool = wornRows, index = plain, plain = true }
-          end
-        end
-        if entry then
-          entry.worn = true
-          Put(entry)
+  local start = 8 + glyphSize + 4
+  local used, glyphCount, y = {}, 0, -2
+  for _, set in ipairs(Changes(items, ns.Location(), scan)) do
+    local entries = set[1]
+    if #entries > 0 then
+      glyphCount = glyphCount + 1
+      local glyph = Glyph(glyphCount, set[2], set[3])
+      glyph:SetSize(glyphSize, glyphSize)
+      glyph:ClearAllPoints()
+      glyph:SetPoint("LEFT", list, "TOPLEFT", 8, y - (named and rowHeight or cell) / 2)
+      glyph:Show()
+      local x, top = start, y
+      for _, entry in ipairs(entries) do
+        if named then
+          ShowEntry(entry, used, start - 2, top, true)
+          top = top - rowHeight
+        else
+          if x > start and x + cell > width - 8 then x, top = start, top - step end
+          ShowEntry(entry, used, x, top)
+          x = x + step
         end
       end
-      if #group.offered > 0 then
-        if x > 8 then Mark(ns.ARROW_ICON, L.ARROW_TIP) end
-        wrap = x
-        for _, entry in ipairs(group.offered) do Put(entry) end
-      end
-      if #group.back > 0 then
-        Mark(ns.BACK_ICON, L.BACK_TIP)
-        if #group.offered == 0 then wrap = x end
-        for _, entry in ipairs(group.back) do Put(entry) end
-      end
-      y = top - step
+      y = named and top - 4 or top - step
     end
   end
   HideUnused(used, glyphCount)
-  if not shownAny then return 0 end
+  if glyphCount == 0 then return 0 end
   return -y + 2
 end
 
@@ -1347,15 +1337,11 @@ end
 
 local function RefreshList(width)
   local items, scan = ns.SectionItems()
-  if ns.db.displayMode == "COMPACT" then
+  if ns.db.itemView == "CHANGES" then
     HideTitles()
-    return SlotList(items, width, scan)
+    return ChangeList(items, width, scan)
   end
   for i = 1, #list.glyphs do list.glyphs[i]:Hide() end
-  for _, row in ipairs(wornRows) do
-    row.item = nil
-    row:Hide()
-  end
   local y, any, offered = -2, false, {}
   for _, key in ipairs(SECTIONS) do
     local section, found = list.sections[key], items[key]
@@ -1491,22 +1477,42 @@ local function RefreshBar(vertical)
   HideTitles()
   if ns.db.showItems then
     local items, scan = ns.SectionItems()
-    local groups, order = SlotGroups(items, loc, scan)
-    local better, back = {}, {}
-    for _, key in ipairs(order) do
-      for _, entry in ipairs(groups[key].offered) do better[#better + 1] = entry end
-      for _, entry in ipairs(groups[key].back) do back[#back + 1] = entry end
-    end
     local glyphSize = GlyphSize(cell)
-    for _, set in ipairs({ { better, ns.ARROW_ICON, L.ARROW_TIP }, { back, ns.BACK_ICON, L.BACK_TIP } }) do
-      if #set[1] > 0 then
+    local function Mark(texture, tip)
+      glyphCount = glyphCount + 1
+      local glyph = Glyph(glyphCount, texture, tip)
+      glyph:SetSize(glyphSize, glyphSize)
+      At(glyph, glyphSize, glyphSize)
+      glyph:Show()
+    end
+    local function Put(entry)
+      At(ShowEntry(entry, used, 0, 0), cell, cell)
+    end
+    if ns.db.itemView == "CHANGES" then
+      for _, set in ipairs(Changes(items, loc, scan)) do
+        if #set[1] > 0 then
+          Block()
+          Mark(set[2], set[3])
+          for _, entry in ipairs(set[1]) do Put(entry) end
+        end
+      end
+    else
+      local offered = {}
+      for _, key in ipairs(SECTIONS) do
+        if #items[key] > 0 then Block() end
+        for i, item in ipairs(items[key]) do
+          offered[#offered + 1] = item
+          Put({ item = item, pool = list.sections[key].rows, index = i, kind = HELD[key], worn = item.equipped ~= nil,
+            reason = ReasonIcon(key, item.id, loc) })
+        end
+      end
+      local defaults = ns.db.showDefaultItems and ns.DefaultItems(offered, scan) or {}
+      if #defaults > 0 then
         Block()
-        glyphCount = glyphCount + 1
-        local glyph = Glyph(glyphCount, set[2], set[3])
-        glyph:SetSize(glyphSize, glyphSize)
-        At(glyph, glyphSize, glyphSize)
-        glyph:Show()
-        for _, entry in ipairs(set[1]) do At(ShowEntry(entry, used, 0, 0), cell, cell) end
+        Mark(ns.BACK_ICON, L.BACK_TIP)
+        for i, item in ipairs(defaults) do
+          Put({ item = item, pool = defaultRows, index = i, worn = item.equipped ~= nil })
+        end
       end
     end
   end
@@ -1596,7 +1602,7 @@ ns.On("PLAYER_EQUIPMENT_CHANGED", RefreshIfListShown)
 
 ns.On("BAG_UPDATE_COOLDOWN", function()
   if not list then return end
-  local pools = { defaultRows, wornRows }
+  local pools = { defaultRows }
   for _, section in pairs(list.sections) do pools[#pools + 1] = section.rows end
   for _, pool in ipairs(pools) do
     for _, row in ipairs(pool) do

@@ -2,7 +2,7 @@ local T = ...
 local tests = {}
 
 tests["fenêtre: anneau de recharge sur les objets à effet Utiliser"] = function()
-  local env, ns = T.load("enUS", { displayMode = "DETAILED" })
+  local env, ns = T.load("enUS", { showNames = true })
   env.WoW.cooldowns[270226] = { 100, 300 }
   env.WoW.cooldowns[19120] = { 100, 1 }
   env.WoW.Give(270226, 13)

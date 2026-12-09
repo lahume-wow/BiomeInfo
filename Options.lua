@@ -395,6 +395,11 @@ function Panel:Dropdown(key, label, choices, opts)
   local function Refresh()
     local choice = menu.Selected()
     button:SetText(choice and choice.text or "")
+    if opts.enabled then
+      local on = opts.enabled() and true or false
+      button:SetEnabled(on)
+      if on then fs:SetTextColor(1, 1, 1) else fs:SetTextColor(0.5, 0.5, 0.5) end
+    end
   end
   menu = ns.AttachMenu(button, choices, {
     rows = opts.rows,
@@ -404,8 +409,18 @@ function Panel:Dropdown(key, label, choices, opts)
     onChange = function(v)
       Refresh()
       if opts.onChange then opts.onChange(v) end
+      RefreshAll()
     end,
   })
+  if opts.tooltip then
+    button:SetScript("OnEnter", function(btn)
+      GameTooltip:SetOwner(btn, "ANCHOR_RIGHT")
+      GameTooltip:SetText(label, 1, 1, 1)
+      GameTooltip:AddLine(opts.tooltip, nil, nil, nil, true)
+      GameTooltip:Show()
+    end)
+    button:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  end
 
   refreshers[#refreshers + 1] = Refresh
   local widget = { label = fs, button = button, menu = menu.menu, rows = menu.rows, Refresh = Refresh, Open = menu.Open }
@@ -442,7 +457,14 @@ function Panel:Checkbox(key, label, tooltip, opts)
     end)
     cb:SetScript("OnLeave", function() GameTooltip:Hide() end)
   end
-  refreshers[#refreshers + 1] = function() cb:SetChecked(get() and true or false) end
+  refreshers[#refreshers + 1] = function()
+    cb:SetChecked(get() and true or false)
+    if opts.enabled then
+      local on = opts.enabled() and true or false
+      cb:SetEnabled(on)
+      if on then fs:SetTextColor(1, 1, 1) else fs:SetTextColor(0.5, 0.5, 0.5) end
+    end
+  end
   self.f.checks[#self.f.checks + 1] = cb
   self.y = self.y - 24
   return cb

@@ -1,31 +1,39 @@
 [
   { "key": "showBiome", "value": true, "section": "General", "label": "SHOW_BIOME" },
-  { "key": "showItems", "value": true, "section": "Items", "label": "SHOW_ITEMS" },
-  { "key": "showDefaultItems", "value": true, "section": "Items", "label": "SHOW_DEFAULT_ITEMS" },
-  { "key": "showZone", "value": true, "section": "Place", "label": "SHOW_ZONE" },
-  { "key": "showSubzone", "value": true, "section": "Place", "label": "SHOW_SUBZONE" },
   {
-    "key": "displayMode",
-    "value": "SECTIONS",
-    "section": "Items",
-    "label": "DISPLAY_MODE",
+    "key": "layout",
+    "value": "WINDOW",
+    "section": "Display",
+    "label": "LAYOUT",
     "choices": [
-      { "value": "SECTIONS", "label": "MODE_SECTIONS" },
-      { "value": "COMPACT", "label": "MODE_COMPACT" },
-      { "value": "DETAILED", "label": "MODE_DETAILED" },
+      { "value": "WINDOW", "label": "LAYOUT_WINDOW" },
       { "value": "HORIZONTAL", "label": "MODE_HORIZONTAL" },
       { "value": "VERTICAL", "label": "MODE_VERTICAL" }
     ]
   },
-  { "key": "showMonsterTypes", "value": true, "section": "Monsters", "label": "SHOW_MONSTER_TYPES" },
-  { "key": "showPresence", "value": true, "section": "Monsters", "label": "SHOW_PRESENCE" },
-  { "key": "topMonsterTypes", "value": false, "section": "Monsters", "label": "TOP_MONSTER_TYPES" },
-  { "key": "showMonsterItems", "value": true, "section": "Items", "label": "SHOW_MONSTER_ITEMS" },
-  { "key": "showFamilyItems", "value": true, "section": "Items", "label": "SHOW_FAMILY_ITEMS" },
+  { "key": "showNames", "value": false, "section": "Display", "label": "SHOW_NAMES" },
+  { "key": "showPlace", "value": true, "section": "Content", "label": "SHOW_PLACE" },
+  {
+    "key": "itemView",
+    "value": "ALL",
+    "section": "Content",
+    "label": "ITEMS_SHOWN",
+    "choices": [
+      { "value": "CHANGES", "label": "ITEMS_CHANGES" },
+      { "value": "ALL", "label": "ITEMS_ALL" }
+    ]
+  },
+  { "key": "showItems", "value": true, "section": "Content", "label": "ITEMS_SHOWN" },
+  { "key": "showDefaultItems", "value": true, "section": "Content", "label": "SHOW_DEFAULT_ITEMS" },
+  { "key": "showMonsterTypes", "value": true, "section": "Content", "label": "SHOW_MONSTER_TYPES" },
+  { "key": "showPresence", "value": true, "section": "Content", "label": "SHOW_PRESENCE" },
+  { "key": "topMonsterTypes", "value": false, "section": "Content", "label": "TOP_MONSTER_TYPES" },
+  { "key": "showMonsterItems", "value": true, "section": "Content", "label": "SHOW_MONSTER_ITEMS" },
+  { "key": "showFamilyItems", "value": true, "section": "Content", "label": "SHOW_FAMILY_ITEMS" },
   { "key": "minimapButton", "value": true, "section": "General", "label": "MINIMAP_BUTTON" },
   { "key": "minimapAngle", "value": 225, "section": "Internal" },
   { "key": "locked", "value": false, "section": "General", "label": "LOCK_WINDOWS" },
-  { "key": "itemTooltip", "value": false, "section": "Items", "label": "ITEM_TOOLTIP_OPTION" },
+  { "key": "itemTooltip", "value": false, "section": "Item clicks", "label": "ITEM_TOOLTIP_OPTION" },
   { "key": "iconSize", "value": 30, "section": "Appearance", "label": "ICON_SIZE", "min": 16, "max": 48, "step": 2 },
   { "key": "frameWidth", "value": 220, "section": "Internal" },
   {
@@ -120,7 +128,7 @@
   {
     "key": "clickMode",
     "value": "MENU",
-    "section": "Items",
+    "section": "Item clicks",
     "label": "CLICK_MODE",
     "choices": [
       { "value": "BUTTONS", "label": "CLICK_BUTTONS" },

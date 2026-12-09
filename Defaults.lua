@@ -1,11 +1,12 @@
 local _, ns = ...
 
 ns.DEFAULTS.showBiome = true
+ns.DEFAULTS.layout = "WINDOW"
+ns.DEFAULTS.showNames = false
+ns.DEFAULTS.showPlace = true
+ns.DEFAULTS.itemView = "ALL"
 ns.DEFAULTS.showItems = true
 ns.DEFAULTS.showDefaultItems = true
-ns.DEFAULTS.showZone = true
-ns.DEFAULTS.showSubzone = true
-ns.DEFAULTS.displayMode = "SECTIONS"
 ns.DEFAULTS.showMonsterTypes = true
 ns.DEFAULTS.showPresence = true
 ns.DEFAULTS.topMonsterTypes = false

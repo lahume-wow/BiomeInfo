@@ -80,7 +80,7 @@ tests["familles: infobulle"] = function()
 end
 
 tests["familles: section Familles de la fenêtre"] = function()
-  local env, ns = T.load("enUS", { displayMode = "DETAILED" })
+  local env, ns = T.load("enUS", { showNames = true })
   env.WoW.Give(EYEBALL)
   env.WoW.Give(TIGERBANE)
   env.WoW.Give(XCALIBOAR)
@@ -113,7 +113,7 @@ tests["familles: section Familles de la fenêtre"] = function()
   ns.ToggleOptions()
   for _, cb in ipairs(ns.GetOptionsFrame().checks) do
     if cb.key == "showFamilyItems" then
-      T.eq(cb.label:GetText(), 'Show the "Families" section')
+      T.eq(cb.label:GetText(), "Against families")
       env.WoW.Click(cb)
     end
   end
@@ -189,9 +189,9 @@ tests["familles: un clic sur un type montre ses familles sur la ligne du dessous
   env.WoW.Click(h.monsterIcons[2])
   T.eq(Shown(), "", "second clic : plus de filtre, plus de familles")
   T.eq(h:GetHeight(), height)
-  ns.db.displayMode = "DETAILED"
+  ns.db.showNames = true
   env.WoW.Click(h.monsterIcons[1])
-  T.ok(first.text:IsShown(), "Détaillé : avec leur nom")
+  T.ok(first.text:IsShown(), "avec les noms : avec leur nom")
   T.eq(first.text:GetText(), "Dinosaurs")
   T.ok(h.familyIcons[2]._points.LEFT[5] < first._points.LEFT[5], "une par ligne")
 end
