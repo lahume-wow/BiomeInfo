@@ -391,24 +391,42 @@ tests["options: indice de présence et 3 types, sous les types de monstres"] = f
   T.eq(select(1, presence.label:GetTextColor()), 1)
 end
 
-tests["options: onglet Fenêtre rangé par thème"] = function()
-  local env, ns = T.load("frFR")
-  ns.ToggleOptions()
-  local f = ns.GetOptionsFrame()
-  local text = env.WoW.Texts(f.tabs[1].page)
-  local last = 0
-  T.ok(not text:find("\nAffichage\n", 1, true), "la forme est partie dans l'onglet Disposition")
-  T.eq(f.dropdowns.layout, nil)
-  for _, title in ipairs({ "Général", "Contenu", "Signalements", "Clics et infobulles des objets", "Apparence" }) do
+local function Titles(env, page, titles)
+  local text, last = env.WoW.Texts(page), 0
+  for _, title in ipairs(titles) do
     local at = text:find("\n" .. title .. "\n", 1, true) or (text:sub(1, #title + 1) == title .. "\n" and 1)
     T.ok(at and at > last, "titre « " .. title .. " » à sa place")
     last = at or last
   end
+  return text
+end
+
+tests["options: onglets Général et Affichage rangés par thème"] = function()
+  local env, ns = T.load("frFR")
+  ns.ToggleOptions()
+  local f = ns.GetOptionsFrame()
+  T.eq(f.tabs[1].button.text:GetText(), "Général")
+  T.eq(f.tabs[2].button.text:GetText(), "Affichage")
+  local general = Titles(env, f.tabs[1].page, { "Signalements", "Clics et infobulles des objets" })
+  T.ok(not general:find("\nContenu\n", 1, true) and not general:find("\nApparence\n", 1, true),
+    "contenu et apparence ont quitté l'onglet Général")
+  ns.SelectOptionsTab(2)
+  Titles(env, f.tabs[2].page, { "Forme", "Grandit vers", "Sens de lecture", "Contenu", "Aperçu de votre écran", "Apparence" })
   local function Y(key) return OptionCheck(ns, key)._point[3] end
   local function X(key) return OptionCheck(ns, key)._point[2] end
-  local order = { "showBiome", "showNames", "showPlace", "showMonsterTypes", "showPresence", "topMonsterTypes",
-    "showMonsterItems", "showFamilyItems", "showDefaultItems", "reportUnknown" }
-  for i = 2, #order do T.ok(Y(order[i]) < Y(order[i - 1]), order[i] .. " sous " .. order[i - 1]) end
+  local function Page(key) return OptionCheck(ns, key):GetParent() end
+  for _, key in ipairs({ "showBiome", "locked", "minimapButton", "chatMessages", "noticePlacing", "reportUnknown",
+    "itemTooltip" }) do
+    T.ok(Page(key) == f.tabs[1].page, key .. " dans l'onglet Général")
+  end
+  T.ok(Y("reportUnknown") < Y("noticePlacing"))
+  local order = { "showNames", "showPlace", "showMonsterTypes", "showPresence", "topMonsterTypes",
+    "showMonsterItems", "showFamilyItems", "showDefaultItems" }
+  for i, key in ipairs(order) do
+    T.ok(Page(key) == f.tabs[2].page, key .. " dans l'onglet Affichage")
+    if i > 1 then T.ok(Y(key) < Y(order[i - 1]), key .. " sous " .. order[i - 1]) end
+  end
+  T.ok(Y("showNames") < ns.GetLayoutTab().reading.label._point[3], "le contenu sous les vignettes")
   local items = f.dropdowns.itemView
   T.ok(items.label._point[3] < Y("topMonsterTypes") and items.label._point[3] > Y("showMonsterItems"),
     "la liste des objets au-dessus de ses filtres")

@@ -1,10 +1,10 @@
 {
   "version": "1.4.0",
   "slides": [
-    { "id": "LAYOUT", "scene": "layout", "tab": "LAYOUT", "focus": "grow" },
-    { "id": "BARS", "scene": "doubleBar", "tab": "LAYOUT", "focus": "shape" },
-    { "id": "ITEMS", "scene": "items", "tab": "WINDOW", "focus": "itemView" },
+    { "id": "LAYOUT", "scene": "layout", "tab": "DISPLAY", "focus": "grow" },
+    { "id": "BARS", "scene": "doubleBar", "tab": "DISPLAY", "focus": "shape" },
+    { "id": "ITEMS", "scene": "items", "tab": "DISPLAY", "focus": "itemView" },
     { "id": "QUEUE", "scene": "queue" },
-    { "id": "COLORS", "scene": "colors", "tab": "WINDOW" }
+    { "id": "COLORS", "scene": "colors", "tab": "DISPLAY" }
   ]
 }

@@ -350,8 +350,7 @@ local function Preview(parent, y, x)
   return Refresh
 end
 
-function ns.BuildLayoutTab(o)
-  o:Tab(L.TAB_LAYOUT)
+function ns.BuildLayoutTiles(o)
   o:Custom(ROW_H, TileRow("shape", L.SHAPE, L.SHAPE_TIP, Shapes,
     function() return ns.db.layout end,
     function(value) ns.db.layout = value end))
@@ -363,7 +362,9 @@ function ns.BuildLayoutTab(o)
     function(value) ns.db.readingOrder = value end,
     Bar))
   o:Custom(40, Caption)
-  o:Column()
+end
+
+function ns.BuildLayoutPreview(o)
   o:Custom(18 + math.floor(PREVIEW_W * 9 / 16) + 22, Preview)
 end
 

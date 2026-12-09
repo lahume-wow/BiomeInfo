@@ -1420,21 +1420,6 @@
           }
         },
         {
-          "key": "SECTION_WINDOW",
-          "texts": {
-            "enUS": "Window",
-            "frFR": "Fenêtre",
-            "deDE": "Fenster",
-            "esES": "Ventana",
-            "itIT": "Finestra",
-            "ptBR": "Janela",
-            "ruRU": "Окно",
-            "koKR": "창",
-            "zhCN": "窗口",
-            "zhTW": "視窗"
-          }
-        },
-        {
           "key": "ITEM_TOOLTIP_OPTION",
           "texts": {
             "enUS": "Item tooltips on hover in the window",
@@ -1510,18 +1495,18 @@
           }
         },
         {
-          "key": "TAB_LAYOUT",
+          "key": "TAB_DISPLAY",
           "texts": {
-            "enUS": "Layout",
-            "frFR": "Disposition",
-            "deDE": "Anordnung",
-            "esES": "Disposición",
-            "itIT": "Disposizione",
-            "ptBR": "Disposição",
-            "ruRU": "Расположение",
-            "koKR": "배치",
-            "zhCN": "布局",
-            "zhTW": "佈局"
+            "enUS": "Display",
+            "frFR": "Affichage",
+            "deDE": "Darstellung",
+            "esES": "Presentación",
+            "itIT": "Visualizzazione",
+            "ptBR": "Exibição",
+            "ruRU": "Отображение",
+            "koKR": "표시",
+            "zhCN": "显示",
+            "zhTW": "顯示"
           }
         },
         {
@@ -3437,16 +3422,16 @@
         {
           "key": "NEWS_LAYOUT_TEXT",
           "texts": {
-            "enUS": "New Layout tab: choose which way the window grows, or let it guess from where it sits.",
-            "frFR": "Nouvel onglet Disposition : choisissez de quel côté la fenêtre grandit, ou laissez-la deviner selon sa place.",
-            "deDE": "Neuer Reiter Anordnung: Wählen Sie, in welche Richtung das Fenster wächst, oder lassen Sie es nach seiner Lage entscheiden.",
-            "esES": "Nueva pestaña Disposición: elige hacia dónde crece la ventana, o deja que lo deduzca según su sitio.",
-            "itIT": "Nuova scheda Disposizione: scegli verso dove cresce la finestra, o lascia che lo deduca dalla sua posizione.",
-            "ptBR": "Nova aba Disposição: escolha para onde a janela cresce, ou deixe que ela deduza pela posição.",
-            "ruRU": "Новая вкладка «Расположение»: выберите, куда растёт окно, или пусть оно решит по своему месту.",
-            "koKR": "새 배치 탭: 창이 늘어날 방향을 고르거나, 위치에 따라 정하게 두세요.",
-            "zhCN": "新的布局选项卡：选择窗口的扩展方向，或让它根据位置自动决定。",
-            "zhTW": "新的佈局分頁：選擇視窗的擴展方向，或讓它依位置自動決定。"
+            "enUS": "New Display tab: choose which way the window grows, or let it guess from where it sits.",
+            "frFR": "Nouvel onglet Affichage : choisissez de quel côté la fenêtre grandit, ou laissez-la deviner selon sa place.",
+            "deDE": "Neuer Reiter Darstellung: Wählen Sie, in welche Richtung das Fenster wächst, oder lassen Sie es nach seiner Lage entscheiden.",
+            "esES": "Nueva pestaña Presentación: elige hacia dónde crece la ventana, o deja que lo deduzca según su sitio.",
+            "itIT": "Nuova scheda Visualizzazione: scegli verso dove cresce la finestra, o lascia che lo deduca dalla sua posizione.",
+            "ptBR": "Nova aba Exibição: escolha para onde a janela cresce, ou deixe que ela deduza pela posição.",
+            "ruRU": "Новая вкладка «Отображение»: выберите, куда растёт окно, или пусть оно решит по своему месту.",
+            "koKR": "새 표시 탭: 창이 늘어날 방향을 고르거나, 위치에 따라 정하게 두세요.",
+            "zhCN": "新的显示选项卡：选择窗口的扩展方向，或让它根据位置自动决定。",
+            "zhTW": "新的顯示分頁：選擇視窗的擴展方向，或讓它依位置自動決定。"
           }
         },
         {

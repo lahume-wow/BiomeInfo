@@ -5,7 +5,7 @@
   {
     "key": "layout",
     "value": "WINDOW",
-    "section": "Layout",
+    "section": "Display",
     "label": "SHAPE",
     "choices": [
       { "value": "WINDOW", "label": "LAYOUT_WINDOW" },
@@ -17,7 +17,7 @@
   {
     "key": "growX",
     "value": "AUTO",
-    "section": "Layout",
+    "section": "Display",
     "label": "GROW",
     "hint": "horizontal and double bars",
     "choices": [
@@ -30,7 +30,7 @@
   {
     "key": "growY",
     "value": "AUTO",
-    "section": "Layout",
+    "section": "Display",
     "label": "GROW",
     "hint": "window and vertical bar",
     "choices": [
@@ -43,7 +43,7 @@
   {
     "key": "readingOrder",
     "value": "AUTO",
-    "section": "Layout",
+    "section": "Display",
     "label": "READING",
     "hint": "bars only: normal is left to right or top to bottom",
     "choices": [

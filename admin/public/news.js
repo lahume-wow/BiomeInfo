@@ -8,8 +8,8 @@ const SCENES = [
   ['colors', 'Colors: the window changes colors'],
   ['sign', 'Sign: one big icon that bobs (pick it below)'],
 ];
-const TABS = [['', 'No button'], ['WINDOW', 'Window tab'], ['LAYOUT', 'Layout tab'], ['EQUIPMENT', 'Equipment tab']];
-const ROWS = [['shape', 'Layout: Shape tiles'], ['grow', 'Layout: Grows tiles'], ['reading', 'Layout: Reading order tiles']];
+const TABS = [['', 'No button'], ['GENERAL', 'General tab'], ['DISPLAY', 'Display tab'], ['EQUIPMENT', 'Equipment tab']];
+const ROWS = [['shape', 'Display: Shape tiles'], ['grow', 'Display: Grows tiles'], ['reading', 'Display: Reading order tiles']];
 const WINDOW_ICONS = ['Logo', 'Gear', 'Lock', 'Unlock', 'Arrow', 'Back', 'AutoEquip', 'Water', 'Mount', 'Collapse', 'Expand'];
 const TITLE_MAX = 28;
 const TEXT_MAX = 90;

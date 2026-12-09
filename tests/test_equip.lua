@@ -410,26 +410,27 @@ tests["options: la grille et les ensembles prennent la hauteur de leur contenu"]
   T.eq(Y(spec2), before)
 end
 
-tests["options: onglets Fenêtre, Disposition et Équipement, deux colonnes chacun"] = function()
+tests["options: onglets Général, Affichage, Équipement et Nouveautés, deux colonnes chacun"] = function()
   local env, ns = Load()
   ns.ToggleOptions()
   local f = ns.GetOptionsFrame()
   T.eq(f:GetWidth(), 760)
   T.eq(#f.tabs, 4)
-  T.eq(f.tabs[1].button.text:GetText(), "Window")
-  T.eq(f.tabs[2].button.text:GetText(), "Layout")
+  T.eq(f.tabs[1].button.text:GetText(), "General")
+  T.eq(f.tabs[2].button.text:GetText(), "Display")
   T.eq(f.tabs[3].button.text:GetText(), "Equipment")
   T.eq(f.tabs[4].button.text:GetText(), "What's new")
   local equipment = f.tabs[3].page
   T.eq(f.setButtons[1]:GetParent(), equipment)
   T.eq(f.setButtons[1]._point[2], 18, "listes à gauche")
   T.ok(select(4, f.cards[1].card:GetPoint(1)) > 380, "équipement par défaut à droite")
-  T.ok(not f.setButtons[1]:IsVisible(), "onglet Fenêtre affiché d'abord")
+  T.ok(not f.setButtons[1]:IsVisible(), "onglet Général affiché d'abord")
   env.WoW.Click(f.tabs[3].button)
   T.ok(f.setButtons[1]:IsVisible())
-  local style
-  for _, slider in pairs(f.sliders) do style = slider end
-  T.ok(style._point[2] > 380, "réglages d'apparence à droite de l'onglet Fenêtre")
+  for key, slider in pairs(f.sliders) do
+    T.ok(slider._point[2] > 380, key .. " : apparence dans la colonne de droite")
+    T.ok(slider:GetParent() == f.tabs[2].page, key .. " : dans l'onglet Affichage")
+  end
 end
 
 tests["options: catégories Terrains, Ennemis, Zone, Eau, Monture"] = function()

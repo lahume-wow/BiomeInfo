@@ -53,14 +53,14 @@ tests["nouveautés: Essayer ouvre le bon onglet et fait clignoter le réglage"] 
   local f, news = Open(ns)
   local index
   for i, slide in ipairs(ns.NEWS.slides) do
-    if slide.tab == "LAYOUT" and slide.focus == "grow" then index = i end
+    if slide.tab == "DISPLAY" and slide.focus == "grow" then index = i end
   end
   T.ok(index, "la diapositive de la disposition")
   news.Show(index)
   T.ok(news.try:IsShown())
   T.eq(news.try:GetText(), "Try it")
   env.WoW.Click(news.try)
-  T.ok(f.tabs[2].page:IsShown(), "l'onglet Disposition est ouvert")
+  T.ok(f.tabs[2].page:IsShown(), "l'onglet Affichage est ouvert")
   local row = ns.GetLayoutTab().grow
   local flasher
   for _, frame in ipairs(env.WoW.frames) do

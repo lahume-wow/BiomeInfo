@@ -11,13 +11,15 @@
   in Gadgetzan, Snowy items in Everlook.
 - Choose the background color (black by default) and the border color of the window, in the options under
   Appearance. Right-click a color to go back to the default one.
-- Clearer display options. The Window tab now says what to show, the same in every shape: names next to the icons
-  (window only), the place name (zone and subzone in one box), the monster types, and the items: None, To change
-  (only the better items here and the ones to put back) or All (every active item, by category). The chevron of
-  the window still folds and unfolds them. An option that does not apply right now is grayed out, and the item
-  filters no longer talk about sections. Your display carries over: Sections becomes Window with All, Detailed adds
-  the names, Compact becomes To change. The slot-by-slot Compact list is gone.
-- New Layout tab, with drawn tiles and a preview of your screen:
+- The options are sorted anew. General: what the addon does (window shown, lock, minimap button, messages, item
+  clicks and tooltips, reports). Display: everything about how the window looks, with a preview of your screen.
+- Clearer display options. What to show is the same in every shape: names next to the icons (window only), the
+  place name (zone and subzone in one box), the monster types, and the items: None, To change (only the better
+  items here and the ones to put back) or All (every active item, by category). The chevron of the window still
+  folds and unfolds them. An option that does not apply right now is grayed out, and the item filters no longer
+  talk about sections. Your display carries over: Sections becomes Window with All, Detailed adds the names,
+  Compact becomes To change. The slot-by-slot Compact list is gone.
+- In the Display tab, drawn tiles and a preview of your screen:
   - Shape: Window, Horizontal bar, Double bar or Vertical bar. The double bar puts the place, biome signs and monster
     types on one line and the items on a second line, on the free side: below when the top is fixed, above when the
     bottom is. With no item to show, it is a single line.

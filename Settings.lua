@@ -686,8 +686,7 @@ ns.DefineOptions(function(o)
   local percent = function(v) return v .. "%" end
   local typeSub = { onChange = refresh.onChange, indent = 20, enabled = function() return ns.db.showMonsterTypes end }
   local itemSub = { onChange = refresh.onChange, indent = 20, enabled = function() return ns.db.showItems end }
-  o:Tab(L.SECTION_WINDOW)
-  o:Header(L.SECTION_GENERAL)
+  o:Tab(L.SECTION_GENERAL)
   o:Checkbox("showBiome", L.SHOW_BIOME, nil, refresh)
   o:Checkbox("locked", L.LOCK_WINDOWS, nil, refresh)
   o:Checkbox("minimapButton", L.MINIMAP_BUTTON, nil, { onChange = function() ns.RefreshMinimap() end })
@@ -696,6 +695,21 @@ ns.DefineOptions(function(o)
     get = function() return ns.PlacingNotice() end,
     set = function(on) ns.PlaceNotice(on) end,
   })
+  o:Header(L.SECTION_REPORT)
+  o:Checkbox("reportUnknown", L.REPORT_UNKNOWN, L.REPORT_UNKNOWN_TIP, {
+    onChange = function(on) if on then ns.NoteUnknownPlace() end end,
+  })
+
+  o:Column()
+  o:Header(L.SECTION_CLICKS)
+  o:Checkbox("itemTooltip", L.ITEM_TOOLTIP_OPTION)
+  o:Dropdown("clickMode", L.CLICK_MODE, {
+    { value = "BUTTONS", text = L.CLICK_BUTTONS },
+    { value = "MENU", text = L.CLICK_MENU },
+  })
+
+  o:Tab(L.TAB_DISPLAY)
+  ns.BuildLayoutTiles(o)
   o:Header(L.SECTION_CONTENT)
   o:Checkbox("showNames", L.SHOW_NAMES, L.SHOW_NAMES_TIP, {
     onChange = refresh.onChange,
@@ -721,18 +735,9 @@ ns.DefineOptions(function(o)
   o:Checkbox("showMonsterItems", L.SHOW_MONSTER_ITEMS, nil, itemSub)
   o:Checkbox("showFamilyItems", L.SHOW_FAMILY_ITEMS, nil, itemSub)
   o:Checkbox("showDefaultItems", L.SHOW_DEFAULT_ITEMS, nil, itemSub)
-  o:Header(L.SECTION_REPORT)
-  o:Checkbox("reportUnknown", L.REPORT_UNKNOWN, L.REPORT_UNKNOWN_TIP, {
-    onChange = function(on) if on then ns.NoteUnknownPlace() end end,
-  })
 
   o:Column()
-  o:Header(L.SECTION_CLICKS)
-  o:Checkbox("itemTooltip", L.ITEM_TOOLTIP_OPTION)
-  o:Dropdown("clickMode", L.CLICK_MODE, {
-    { value = "BUTTONS", text = L.CLICK_BUTTONS },
-    { value = "MENU", text = L.CLICK_MENU },
-  })
+  ns.BuildLayoutPreview(o)
   o:Header(L.SECTION_STYLE)
   o:Dropdown("frameStrata", L.WINDOW_LAYER, {
     { value = "BACKGROUND", text = L.LAYER_BACKGROUND },
@@ -751,8 +756,6 @@ ns.DefineOptions(function(o)
   o:Slider("bgTransparency", L.BG_TRANSPARENCY, 0, 100, 5, { onChange = refresh.onChange, format = percent })
   o:Custom(26, ColorRow("bgColor", L.BG_COLOR))
   o:Custom(26, ColorRow("borderColor", L.BORDER_COLOR))
-
-  ns.BuildLayoutTab(o)
 
   o:Tab(L.SECTION_EQUIPMENT)
   o:Header(L.SECTION_LISTS)

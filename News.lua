@@ -4,7 +4,7 @@ local L = ns.L
 local WIDTH, HEIGHT = 700, 318
 local STAGE_W, STAGE_H = 300, 120
 local SLIDE_TIME = 0.25
-local TAB_INDEX = { WINDOW = 1, LAYOUT = 2, EQUIPMENT = 3 }
+local TAB_INDEX = { GENERAL = 1, DISPLAY = 2, EQUIPMENT = 3 }
 local GOLD = { 0.75, 0.62, 0.35 }
 local GRAY = { 0.45, 0.45, 0.45 }
 local RED = { 0.89, 0.29, 0.29 }
