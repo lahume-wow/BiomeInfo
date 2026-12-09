@@ -2,8 +2,9 @@ local _, ns = ...
 local L = ns.L
 
 local LEFT = 18
-local TILE_W, TILE_H, TILE_GAP = 82, 58, 6
-local ROW_H = 18 + TILE_H + 14
+local TILE_W, TILE_H, TILE_GAP = 82, 54, 6
+local SMALL_W = 64
+local ROW_H = 18 + TILE_H + 8
 local PREVIEW_W = 342
 local GOLD = { 0.75, 0.62, 0.35 }
 local GRAY = { 0.35, 0.35, 0.35 }
@@ -65,7 +66,7 @@ local function Tile(parent, width)
   Backdrop(b, GRAY)
   b.art = CreateFrame("Frame", nil, b)
   b.art:SetSize(40, 24)
-  b.art:SetPoint("TOP", 0, -7)
+  b.art:SetPoint("TOP", 0, -4)
   b.box = Box(b.art)
   b.box2 = Box(b.art)
   b.arrows = { b.art:CreateTexture(nil, "ARTWORK"), b.art:CreateTexture(nil, "ARTWORK") }
@@ -86,7 +87,7 @@ local function Tile(parent, width)
   b.check:SetPoint("TOPRIGHT", -2, -2)
   b.check:Hide()
   b.label = b:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-  b.label:SetPoint("BOTTOM", 0, 5)
+  b.label:SetPoint("BOTTOM", 0, 3)
   b.label:SetWidth(width - 6)
   pcall(b.label.SetMaxLines, b.label, 2)
   return b
@@ -566,7 +567,7 @@ function ns.BuildLayoutTiles(o)
 end
 
 function ns.BuildContentTiles(o)
-  o:Custom(ROW_H, ToggleRow("show", L.TILE_SHOW, ShowToggles(), 76))
+  o:Custom(ROW_H, ToggleRow("show", L.TILE_SHOW, ShowToggles(), SMALL_W))
   o:Custom(ROW_H, TileRow("items", L.ITEMS_SHOWN, L.ITEMS_SHOWN_TIP, ItemChoices,
     function() return ns.db.showItems and ns.db.itemView or "NONE" end,
     function(value)

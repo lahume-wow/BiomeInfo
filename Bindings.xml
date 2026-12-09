@@ -1,0 +1,6 @@
+<Bindings>
+  <Binding name="BIOMEINFO_SWAP" header="BIOMEINFO" category="ADDONS">SlashCmdList.BIOMEINFO("swap")</Binding>
+  <Binding name="BIOMEINFO_EQUIP" category="ADDONS">SlashCmdList.BIOMEINFO("equip")</Binding>
+  <Binding name="BIOMEINFO_AUTO" category="ADDONS">SlashCmdList.BIOMEINFO("auto")</Binding>
+  <Binding name="BIOMEINFO_TOGGLE" category="ADDONS">SlashCmdList.BIOMEINFO("toggle")</Binding>
+</Bindings>

@@ -1,5 +1,10 @@
 local _, ns = ...
 local L = ns.L
+local P = ns.Position
+local Place, Reanchor, FixedSides, Even, BarLength = P.Place, P.Reanchor, P.FixedSides, P.Even, P.BarLength
+local HoldStart, ApplyScale, Draggable = P.HoldStart, P.ApplyScale, P.Draggable
+local W = {}
+ns.Widgets = W
 
 local BACKDROP_TEMPLATE = BackdropTemplateMixin and "BackdropTemplate" or nil
 local BACKDROP = {
@@ -103,138 +108,6 @@ local function Sizes()
   local small = math.max(8, size - 2)
   local cell = ns.db.iconSize + 4
   return size, small, math.max(cell, small + 10), cell
-end
-
-local GROW_X = { RIGHT = 0, CENTER = 1, LEFT = 2 }
-local GROW_Y = { DOWN = 0, CENTER = 1, UP = 2 }
-local H_POINT = { [0] = "LEFT", [1] = "", [2] = "RIGHT" }
-local V_POINT = { [0] = "TOP", [1] = "", [2] = "BOTTOM" }
-
-local function PointName(hx, vy)
-  local name = V_POINT[vy] .. H_POINT[hx]
-  return name == "" and "CENTER" or name
-end
-
-local function PointSides(name)
-  local hx = name:find("LEFT") and 0 or (name:find("RIGHT") and 2 or 1)
-  local vy = name:find("TOP") and 0 or (name:find("BOTTOM") and 2 or 1)
-  return hx, vy
-end
-
-local function Third(value, size)
-  if value < size / 3 then return 0 end
-  if value > size * 2 / 3 then return 2 end
-  return 1
-end
-
-local function Rect()
-  local left, bottom = frame:GetLeft(), frame:GetBottom()
-  if not (left and bottom) then return nil end
-  return left, bottom, frame:GetWidth() or 0, frame:GetHeight() or 0
-end
-
-local function ScreenSize()
-  local scale = frame:GetScale() or 1
-  return (UIParent:GetWidth() or 0) / scale, (UIParent:GetHeight() or 0) / scale
-end
-
-local function Sides(left, bottom, width, height)
-  local screenWidth, screenHeight = ScreenSize()
-  local fromLeft, fromTop = left + width / 2, screenHeight - (bottom + height / 2)
-  if ns.db.layout == "HORIZONTAL" or ns.db.layout == "DOUBLE" then
-    return GROW_X[ns.db.growX] or Third(fromLeft, screenWidth), fromTop < screenHeight / 2 and 0 or 2
-  end
-  return fromLeft < screenWidth / 2 and 0 or 2, GROW_Y[ns.db.growY] or Third(fromTop, screenHeight)
-end
-
-local function Place()
-  local pos = ns.db.bannerPos
-  frame:ClearAllPoints()
-  frame:SetPoint(pos[1], UIParent, pos[2], pos[3], pos[4])
-end
-
-local function Round(v)
-  return math.floor(v + 0.5)
-end
-
-local function Anchor(left, bottom, width, height, hx, vy)
-  ns.db.bannerPos = { PointName(hx, vy), "BOTTOMLEFT", Round(left + width * hx / 2), Round(bottom + height * (1 - vy / 2)) }
-  Place()
-end
-
-local function FixedSides()
-  return PointSides(ns.db.bannerPos[1])
-end
-
-local function Even(size, centered)
-  size = math.ceil(size)
-  if centered and size % 2 == 1 then size = size + 1 end
-  return size
-end
-
-local function BarLength(bar, over)
-  if over then return math.ceil(bar.hoverLength) end
-  local hx, vy = FixedSides()
-  return Even(bar.length, (bar.vertical and vy or hx) == 1)
-end
-
-local function BaseRect()
-  local left, bottom, width, height = Rect()
-  if not left then return nil end
-  local bar = frame.bar
-  if bar and frame.hover then
-    local extra = BarLength(bar, true) - BarLength(bar, false)
-    if extra > 0 then
-      if bar.vertical then
-        height = height - extra
-        if not bar.reversed then bottom = bottom + extra end
-      else
-        width = width - extra
-        if bar.reversed then left = left + extra end
-      end
-    end
-  end
-  return left, bottom, width, height
-end
-
-local function Reanchor()
-  local left, bottom, width, height = BaseRect()
-  if not left then return false end
-  local before = ns.db.bannerPos[1]
-  Anchor(left, bottom, width, height, Sides(left, bottom, width, height))
-  return ns.db.bannerPos[1] ~= before
-end
-
-local function ApplyScale()
-  local new = ns.db.scale / 100
-  local old = frame:GetScale() or 1
-  if math.abs(new - old) < 0.001 then return end
-  local pos = ns.db.bannerPos
-  frame:SetScale(new)
-  if pos[2] == "BOTTOMLEFT" then
-    ns.db.bannerPos = { pos[1], pos[2], pos[3] * old / new, pos[4] * old / new }
-  end
-  Place()
-end
-
-local function StartMove()
-  if ns.db.locked then return end
-  frame.moving = true
-  frame:StartMoving()
-end
-
-local function StopMove()
-  if not frame.moving then return end
-  frame:StopMovingOrSizing()
-  frame.moving = nil
-  Reanchor()
-  if ns.RefreshUI then ns.RefreshUI() end
-end
-
-local function Draggable(widget)
-  widget:RegisterForDrag("LeftButton")
-  widget:SetScript("OnDragStart", StartMove)
-  widget:SetScript("OnDragStop", StopMove)
 end
 
 local function Collect(accept, owned)
@@ -881,29 +754,6 @@ local function TrayButtons()
   return { header.list, header.auto, header.gear }
 end
 
-local function FixedRect(bar)
-  local pos = ns.db.bannerPos
-  if pos[2] ~= "BOTTOMLEFT" then return Rect() end
-  local fx, fy = PointSides(pos[1])
-  local length = BarLength(bar, false)
-  local width = bar.vertical and bar.thick or length
-  local height = bar.vertical and length or bar.thick
-  return pos[3] - width * fx / 2, pos[4] - height * (1 - fy / 2), width, height
-end
-
-local function HoldStart(bar)
-  local left, bottom, width, height = FixedRect(bar)
-  if not left then return end
-  local hx, vy = 0, 0
-  if bar.vertical then
-    vy = bar.reversed and 2 or 0
-  else
-    hx = bar.reversed and 2 or 0
-  end
-  frame:ClearAllPoints()
-  frame:SetPoint(PointName(hx, vy), UIParent, "BOTTOMLEFT", left + width * hx / 2, bottom + height * (1 - vy / 2))
-end
-
 local function ApplyHover()
   local over = frame.hover == true
   lock:SetShown(over)
@@ -920,6 +770,45 @@ local function ApplyHover()
   if not over then Place() end
 end
 
+local function FadeTarget()
+  if not ns.db.fadeOut or frame.hover or frame.moving or (slotMenu and slotMenu:IsShown()) then return 1 end
+  return math.max(0, math.min(100, tonumber(ns.db.fadeAlpha) or 0)) / 100
+end
+
+local function Fade(elapsed)
+  local target = FadeTarget()
+  local alpha = frame:GetAlpha() or 1
+  if math.abs(alpha - target) < 0.01 then
+    if alpha ~= target then frame:SetAlpha(target) end
+    return
+  end
+  local step = (elapsed or 0) * 5
+  if alpha < target then
+    frame:SetAlpha(math.min(target, alpha + step))
+  else
+    frame:SetAlpha(math.max(target, alpha - step))
+  end
+end
+
+local inCombat = false
+
+local function Secret(v)
+  return issecretvalue and issecretvalue(v)
+end
+
+local function Concealed()
+  if ns.db.hideInCombat and inCombat then return true end
+  if ns.db.hideInInstances and IsInInstance then
+    local ok, inside, kind = pcall(IsInInstance)
+    if ok and not Secret(inside) and not Secret(kind) and inside and (kind == "party" or kind == "raid") then
+      return true
+    end
+  end
+  return false
+end
+
+ns.WindowConcealed = Concealed
+
 local function SnapToPixels(f)
   for _, region in ipairs({ f:GetRegions() }) do
     if region.SetSnapToPixelGrid then
@@ -931,6 +820,7 @@ end
 
 local function Create()
   frame = CreateFrame("Frame", nil, UIParent, BACKDROP_TEMPLATE)
+  P.Attach(frame)
   if frame.SetBackdrop then
     frame:SetBackdrop(BACKDROP)
     SnapToPixels(frame)
@@ -969,13 +859,15 @@ local function Create()
   frame.lock = lock
   frame:SetScript("OnUpdate", function(self, elapsed)
     self.hoverWait = (self.hoverWait or 0) + elapsed
-    if self.hoverWait < 0.1 then return end
-    self.hoverWait = 0
-    local over = self:IsMouseOver() == true
-    if over ~= (self.hover == true) then
-      self.hover = over
-      ApplyHover()
+    if self.hoverWait >= 0.1 then
+      self.hoverWait = 0
+      local over = self:IsMouseOver() == true
+      if over ~= (self.hover == true) then
+        self.hover = over
+        ApplyHover()
+      end
     end
+    Fade(elapsed)
   end)
 
   Place()
@@ -1313,7 +1205,7 @@ local function SlotGroups(items, loc, scan)
       local groupKey = ItemGroup(item)
       if groupKey then
         seq = seq + 1
-        local entry = { item = item, pool = list.sections[key].rows, index = i, kind = HELD[key], seq = seq,
+        local entry = { item = item, section = key, index = i, kind = HELD[key], seq = seq,
           reason = ReasonIcon(key, item.id, loc) }
         local group = Group(groupKey)
         if item.equipped and GroupOf(item.equipped) == groupKey then
@@ -1328,7 +1220,7 @@ local function SlotGroups(items, loc, scan)
   for i, item in ipairs(defaults) do
     local groupKey = ItemGroup(item)
     if groupKey then
-      local entry = { item = item, pool = defaultRows, index = i }
+      local entry = { item = item, section = "DEFAULT", index = i }
       if item.equipped and GroupOf(item.equipped) == groupKey then
         local group = groups[groupKey]
         if group and not group.worn[item.equipped] then group.worn[item.equipped] = entry end
@@ -1348,6 +1240,8 @@ local function SlotGroups(items, loc, scan)
   return groups, order
 end
 
+ns.SlotGroups = SlotGroups
+
 local function Changes(items, loc, scan)
   local groups, order = SlotGroups(items, loc, scan)
   local better, back = {}, {}
@@ -1360,7 +1254,8 @@ end
 
 local function ShowEntry(entry, used, x, top, named)
   local _, small, rowHeight, cell = Sizes()
-  local row = Row(entry.pool, entry.index)
+  local pool = entry.section == "DEFAULT" and defaultRows or list.sections[entry.section].rows
+  local row = Row(pool, entry.index)
   used[row] = true
   row:ClearAllPoints()
   row:SetPoint("TOPLEFT", x, top)
@@ -1498,10 +1393,6 @@ local function RefreshList(width)
   return -y + 6
 end
 
-local PAD, GAP = 6, 4
-local LOCK = 14
-local LOCK_SIDE, LOCK_TOP, LOCK_BOTTOM = 3, 1, 2
-
 local function ButtonStates()
   header.list.tex:SetTexture(ns.db.showItems and ns.COLLAPSE_ICON or ns.EXPAND_ICON)
   header.auto:SetAlpha(ns.db.autoEquip and 1 or 0.45)
@@ -1526,194 +1417,6 @@ local function DockButtons()
   lock:SetPoint(corner, sign * (ns.db.locked and 3 or 19), 3)
 end
 
-local function Rule(i)
-  local rules = header.rules
-  if not rules[i] then
-    rules[i] = header:CreateTexture(nil, "ARTWORK")
-    rules[i]:SetColorTexture(0.75, 0.62, 0.35, 0.5)
-  end
-  return rules[i]
-end
-
-local function Reversed(vertical)
-  local order = ns.db.readingOrder
-  if order == "NORMAL" then return false end
-  if order == "REVERSED" then return true end
-  local hx, vy = FixedSides()
-  if vertical then return vy == 2 end
-  return hx == 2
-end
-
-local ROW_GAP = 4
-
-local function BarItems(loc)
-  local ops = {}
-  if not ns.db.showItems then return ops end
-  local items, scan = ns.SectionItems()
-  if ns.db.itemView == "CHANGES" then
-    for _, set in ipairs(Changes(items, loc, scan)) do
-      if #set[1] > 0 then
-        ops[#ops + 1] = { block = true }
-        ops[#ops + 1] = { texture = set[2], tip = set[3] }
-        for _, entry in ipairs(set[1]) do ops[#ops + 1] = { entry = entry } end
-      end
-    end
-    return ops
-  end
-  local offered = {}
-  for _, key in ipairs(SECTIONS) do
-    if #items[key] > 0 then ops[#ops + 1] = { block = true } end
-    for i, item in ipairs(items[key]) do
-      offered[#offered + 1] = item
-      ops[#ops + 1] = { entry = { item = item, pool = list.sections[key].rows, index = i, kind = HELD[key],
-        worn = item.equipped ~= nil, reason = ReasonIcon(key, item.id, loc) } }
-    end
-  end
-  local defaults = ns.db.showDefaultItems and ns.DefaultItems(offered, scan) or {}
-  if #defaults > 0 then
-    ops[#ops + 1] = { block = true }
-    ops[#ops + 1] = { texture = ns.BACK_ICON, tip = L.BACK_TIP }
-    for i, item in ipairs(defaults) do
-      ops[#ops + 1] = { entry = { item = item, pool = defaultRows, index = i, worn = item.equipped ~= nil } }
-    end
-  end
-  return ops
-end
-
-local function RefreshBar(vertical)
-  local loc = ns.Location()
-  local iconSize = ns.db.iconSize
-  local size, small, _, cell = Sizes()
-  local below = ns.db.showPresence and DotSize(iconSize) + 2 or 0
-  local line = math.max(cell, iconSize)
-  local mid = line / 2
-  local overhang = vertical and 0 or math.max(0, mid + iconSize / 2 + below - line)
-  local ruleCount, glyphCount, used = 0, 0, {}
-  local reversed = Reversed(vertical)
-  HideTitles()
-  local ops = BarItems(loc)
-  local split = ns.db.layout == "DOUBLE" and #ops > 0
-  local ends = PAD + math.floor(overhang + 0.5)
-  local headerRow = { base = 0, overhang = overhang, thick = line + 2 * overhang, pos = ends, any = false }
-  local itemsRow = headerRow
-  if split then
-    itemsRow = { base = 0, overhang = 0, thick = line, pos = ends, any = false }
-    local _, vy = FixedSides()
-    if vy == 2 then
-      headerRow.base = itemsRow.thick + ROW_GAP
-    else
-      itemsRow.base = headerRow.thick + ROW_GAP
-    end
-  end
-  local row = headerRow
-
-  local function Put(widget, main, cross, offset)
-    widget:ClearAllPoints()
-    if vertical and reversed then
-      widget:SetPoint("BOTTOMLEFT", cross, main + (offset or 0))
-    elseif vertical then
-      widget:SetPoint("TOPLEFT", cross, -main)
-    elseif reversed then
-      widget:SetPoint("TOPRIGHT", -main, -cross)
-    else
-      widget:SetPoint("TOPLEFT", main, -cross)
-    end
-  end
-  local function At(widget, length, crossSize, size)
-    Put(widget, row.pos, row.base + PAD + row.overhang + math.floor(mid - crossSize / 2 + 0.5), length - (size or length))
-    row.pos = row.pos + length + GAP
-  end
-  local function Block()
-    if row.any then
-      ruleCount = ruleCount + 1
-      local rule = Rule(ruleCount)
-      if vertical then
-        rule:SetSize(row.thick, 1)
-      else
-        rule:SetSize(1, row.thick)
-      end
-      Put(rule, row.pos + 2, row.base + PAD)
-      rule:Show()
-      row.pos = row.pos + 9
-    end
-    row.any = true
-  end
-
-  local showZone, showSubzone = PlaceTexts(loc)
-  showZone, showSubzone = showZone and not vertical, showSubzone and not vertical
-  header.title:SetShown(showZone)
-  header.subzone:SetShown(showSubzone)
-  if showZone or showSubzone then Block() end
-  if showZone then At(header.title, math.ceil(header.title:GetStringWidth() or 0) + 2, size) end
-  if showSubzone then At(header.subzone, math.ceil(header.subzone:GetStringWidth() or 0), small) end
-
-  Block()
-  local keys = BiomeKeys(loc)
-  for i = 1, MAX_ICONS do
-    local key, icon = keys[i], header.icons[i]
-    if key ~= nil then
-      BiomeIcon(icon, key, iconSize, false)
-      At(icon, iconSize, iconSize)
-    else
-      HideIcon(icon)
-    end
-  end
-
-  local view = ns.MonsterView(loc)
-  local monsters = ns.db.showMonsterTypes and ns.ShownMonsterTypes(loc) or {}
-  local families = monsterFilter and ns.FamiliesAt(loc, monsterFilter) or {}
-  local placed = 0
-  if #monsters > 0 then Block() end
-  for i, icon in ipairs(header.monsterIcons) do
-    local key = monsters[i]
-    if key then
-      MonsterIcon(icon, key, view, iconSize, false)
-      icon:SetHitRectInsets(0, 0, 0, -below)
-      At(icon, vertical and iconSize + below or iconSize, iconSize, iconSize)
-      if key == monsterFilter then
-        for f, family in ipairs(families) do
-          FamilyIcon(header.familyIcons[f], family, iconSize, false)
-          At(header.familyIcons[f], iconSize, iconSize)
-          placed = f
-        end
-      end
-    else
-      HideIcon(icon)
-    end
-  end
-  for f = placed + 1, #header.familyIcons do HideIcon(header.familyIcons[f]) end
-
-  row = itemsRow
-  local glyphSize = GlyphSize(cell)
-  for _, op in ipairs(ops) do
-    if op.block then
-      Block()
-    elseif op.texture then
-      glyphCount = glyphCount + 1
-      local glyph = Glyph(glyphCount, op.texture, op.tip)
-      glyph:SetSize(glyphSize, glyphSize)
-      At(glyph, glyphSize, glyphSize)
-      glyph:Show()
-    else
-      At(ShowEntry(op.entry, used, 0, 0), cell, cell)
-    end
-  end
-  HideUnused(used, glyphCount)
-  for i = ruleCount + 1, #header.rules do header.rules[i]:Hide() end
-
-  local length = headerRow.pos - GAP + ends
-  if split then length = math.max(length, itemsRow.pos - GAP + ends) end
-  row = headerRow
-  row.pos = row.pos + 2
-  for _, button in ipairs(TrayButtons()) do At(button, BUTTON, BUTTON) end
-  At(lock, LOCK, LOCK)
-  ButtonStates()
-  local empty = vertical and (reversed and LOCK_TOP or LOCK_BOTTOM) or LOCK_SIDE
-  local thick = headerRow.thick + (split and ROW_GAP + itemsRow.thick or 0)
-  return { vertical = vertical, reversed = reversed, length = length,
-    hoverLength = math.max(length, row.pos - GAP + ends - empty), thick = math.ceil(thick + 2 * PAD) }
-end
-
 function ns.ColorRGB(value, default)
   if type(value) ~= "string" or not value:match("^%x%x%x%x%x%x$") then value = default end
   return tonumber(value:sub(1, 2), 16) / 255, tonumber(value:sub(3, 4), 16) / 255, tonumber(value:sub(5, 6), 16) / 255
@@ -1721,7 +1424,7 @@ end
 
 function ns.RefreshUI()
   if not frame or sizing then return end
-  if not ns.db.showBiome then
+  if not ns.db.showBiome or Concealed() then
     frame:Hide()
     return
   end
@@ -1743,7 +1446,7 @@ function ns.RefreshUI()
   if bar then
     header:SetAllPoints(frame)
     list:SetAllPoints(frame)
-    frame.bar = RefreshBar(vertical)
+    frame.bar = W.RefreshBar(vertical)
     grip:Hide()
   else
     frame.bar = nil
@@ -1773,61 +1476,50 @@ function ns.RefreshUI()
   end
 end
 
-function ns.ReanchorWindow()
-  if frame and Reanchor() then ns.RefreshUI() end
-end
-
-function ns.FixedPoint()
-  local hx, vy = FixedSides()
-  return hx, vy, ns.db.bannerPos[1]
-end
-
-function ns.ReadingReversed()
-  local bar, vertical = BarMode()
-  return bar and Reversed(vertical) or false
-end
-
-function ns.PlaceWindowAt(x, y)
-  if not frame then return end
-  local left, bottom, width, height = Rect()
-  if not left then return end
-  local hx, vy = Sides(x - width / 2, y - height / 2, width, height)
-  Anchor(x - width * hx / 2, y - height * (1 - vy / 2), width, height, hx, vy)
-  ns.RefreshUI()
-end
-
-function ns.MoveWindow(left, bottom)
-  if not frame then return end
-  local _, _, width, height = BaseRect()
-  if not width then return end
-  local hx, vy = FixedSides()
-  ns.db.bannerPos = { ns.db.bannerPos[1], "BOTTOMLEFT", Round(left + width * hx / 2), Round(bottom + height * (1 - vy / 2)) }
-  Place()
-end
-
-function ns.WindowRect()
-  if not frame then return nil end
-  local left, bottom, width, height = BaseRect()
-  if not left then return nil end
-  local screenWidth, screenHeight = ScreenSize()
-  return left, bottom, width, height, screenWidth, screenHeight
-end
-
 function ns.GetFrame() return frame end
 function ns.GetBanner() return header end
 function ns.GetItemsFrame() return list end
 function ns.GetSlotMenu() return slotMenu end
 
+W.SECTIONS, W.HELD, W.BUTTON, W.MAX_ICONS = SECTIONS, HELD, BUTTON, MAX_ICONS
+W.Sizes, W.DotSize, W.BarMode, W.TrayButtons, W.ButtonStates = Sizes, DotSize, BarMode, TrayButtons, ButtonStates
+W.BiomeKeys, W.BiomeIcon, W.MonsterIcon, W.FamilyIcon, W.HideIcon = BiomeKeys, BiomeIcon, MonsterIcon, FamilyIcon, HideIcon
+W.HideTitles, W.PlaceTexts, W.Glyph, W.GlyphSize = HideTitles, PlaceTexts, Glyph, GlyphSize
+W.ShowEntry, W.HideUnused, W.Changes, W.ReasonIcon = ShowEntry, HideUnused, Changes, ReasonIcon
+
 ns.OnLogin(function()
+  local ok, locked = pcall(InCombatLockdown)
+  inCombat = ok and not Secret(locked) and locked == true
   Create()
   ns.RefreshUI()
 end)
 
-ns.OnPlaceChange(function() ns.RefreshUI() end)
-ns.OnStateChange(function() ns.RefreshUI() end)
+ns.On("PLAYER_REGEN_DISABLED", function()
+  inCombat = true
+  if ns.db.hideInCombat then ns.RefreshUI() end
+end)
+ns.On("PLAYER_REGEN_ENABLED", function()
+  inCombat = false
+  if ns.db.hideInCombat then ns.RefreshUI() end
+end)
+
+local refreshQueued = false
+
+function ns.RequestRefresh()
+  if refreshQueued then return end
+  if not (C_Timer and C_Timer.After) then return ns.RefreshUI() end
+  refreshQueued = true
+  C_Timer.After(0, function()
+    refreshQueued = false
+    ns.RefreshUI()
+  end)
+end
+
+ns.OnPlaceChange(function() ns.RequestRefresh() end)
+ns.OnStateChange(function() ns.RequestRefresh() end)
 
 local function RefreshIfListShown()
-  if frame and frame:IsShown() and ns.db.showItems then ns.RefreshUI() end
+  if frame and frame:IsShown() and ns.db.showItems then ns.RequestRefresh() end
 end
 ns.On("BAG_UPDATE_DELAYED", RefreshIfListShown)
 ns.On("PLAYER_EQUIPMENT_CHANGED", RefreshIfListShown)

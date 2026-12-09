@@ -1420,6 +1420,306 @@
           }
         },
         {
+          "key": "HELP_LOCK",
+          "texts": {
+            "enUS": "lock or unlock the window",
+            "frFR": "verrouille ou déverrouille la fenêtre",
+            "deDE": "sperrt oder entsperrt das Fenster",
+            "esES": "bloquea o desbloquea la ventana",
+            "itIT": "blocca o sblocca la finestra",
+            "ptBR": "trava ou destrava a janela",
+            "ruRU": "закрепляет или открепляет окно",
+            "koKR": "창을 잠그거나 잠금 해제합니다",
+            "zhCN": "锁定或解锁窗口",
+            "zhTW": "鎖定或解鎖視窗"
+          }
+        },
+        {
+          "key": "HELP_SHOW",
+          "texts": {
+            "enUS": "show the window",
+            "frFR": "affiche la fenêtre",
+            "deDE": "zeigt das Fenster",
+            "esES": "muestra la ventana",
+            "itIT": "mostra la finestra",
+            "ptBR": "mostra a janela",
+            "ruRU": "показывает окно",
+            "koKR": "창을 표시합니다",
+            "zhCN": "显示窗口",
+            "zhTW": "顯示視窗"
+          }
+        },
+        {
+          "key": "HELP_HIDE",
+          "texts": {
+            "enUS": "hide the window",
+            "frFR": "cache la fenêtre",
+            "deDE": "blendet das Fenster aus",
+            "esES": "oculta la ventana",
+            "itIT": "nasconde la finestra",
+            "ptBR": "oculta a janela",
+            "ruRU": "скрывает окно",
+            "koKR": "창을 숨깁니다",
+            "zhCN": "隐藏窗口",
+            "zhTW": "隱藏視窗"
+          }
+        },
+        {
+          "key": "HELP_TOGGLE",
+          "texts": {
+            "enUS": "show or hide the window",
+            "frFR": "affiche ou cache la fenêtre",
+            "deDE": "zeigt oder versteckt das Fenster",
+            "esES": "muestra u oculta la ventana",
+            "itIT": "mostra o nasconde la finestra",
+            "ptBR": "mostra ou oculta a janela",
+            "ruRU": "показывает или скрывает окно",
+            "koKR": "창을 표시하거나 숨깁니다",
+            "zhCN": "显示或隐藏窗口",
+            "zhTW": "顯示或隱藏視窗"
+          }
+        },
+        {
+          "key": "HELP_RESET",
+          "texts": {
+            "enUS": "put the window back in its default place",
+            "frFR": "remet la fenêtre à sa place par défaut",
+            "deDE": "setzt das Fenster an seinen Standardplatz zurück",
+            "esES": "devuelve la ventana a su lugar por defecto",
+            "itIT": "riporta la finestra al suo posto predefinito",
+            "ptBR": "devolve a janela ao lugar padrão",
+            "ruRU": "возвращает окно на место по умолчанию",
+            "koKR": "창을 기본 위치로 되돌립니다",
+            "zhCN": "将窗口移回默认位置",
+            "zhTW": "將視窗移回預設位置"
+          }
+        },
+        {
+          "key": "HELP_AUTO",
+          "texts": {
+            "enUS": "turn automatic equipment on or off",
+            "frFR": "active ou coupe l'équipement automatique",
+            "deDE": "schaltet die automatische Ausrüstung ein oder aus",
+            "esES": "activa o desactiva el equipo automático",
+            "itIT": "attiva o disattiva l'equipaggiamento automatico",
+            "ptBR": "liga ou desliga o equipamento automático",
+            "ruRU": "включает или выключает автоматическую экипировку",
+            "koKR": "자동 장비를 켜거나 끕니다",
+            "zhCN": "开启或关闭自动换装",
+            "zhTW": "開啟或關閉自動換裝"
+          }
+        },
+        {
+          "key": "WINDOW_LOCKED",
+          "texts": {
+            "enUS": "Window locked.",
+            "frFR": "Fenêtre verrouillée.",
+            "deDE": "Fenster gesperrt.",
+            "esES": "Ventana bloqueada.",
+            "itIT": "Finestra bloccata.",
+            "ptBR": "Janela travada.",
+            "ruRU": "Окно закреплено.",
+            "koKR": "창이 잠겼습니다.",
+            "zhCN": "窗口已锁定。",
+            "zhTW": "視窗已鎖定。"
+          }
+        },
+        {
+          "key": "WINDOW_UNLOCKED",
+          "texts": {
+            "enUS": "Window unlocked: drag it from anywhere to move it.",
+            "frFR": "Fenêtre déverrouillée : elle se déplace en la tirant de n'importe où.",
+            "deDE": "Fenster entsperrt: Ziehen Sie es an einer beliebigen Stelle, um es zu verschieben.",
+            "esES": "Ventana desbloqueada: arrástrala desde cualquier punto para moverla.",
+            "itIT": "Finestra sbloccata: trascinala da qualsiasi punto per spostarla.",
+            "ptBR": "Janela destravada: arraste-a de qualquer ponto para movê-la.",
+            "ruRU": "Окно откреплено: перетащите его за любое место.",
+            "koKR": "창 잠금 해제: 아무 곳이나 끌어서 옮길 수 있습니다.",
+            "zhCN": "窗口已解锁：可从任意位置拖动。",
+            "zhTW": "視窗已解鎖：可從任意位置拖曳。"
+          }
+        },
+        {
+          "key": "WINDOW_SHOWN",
+          "texts": {
+            "enUS": "Window shown.",
+            "frFR": "Fenêtre affichée.",
+            "deDE": "Fenster angezeigt.",
+            "esES": "Ventana visible.",
+            "itIT": "Finestra visibile.",
+            "ptBR": "Janela exibida.",
+            "ruRU": "Окно показано.",
+            "koKR": "창을 표시했습니다.",
+            "zhCN": "窗口已显示。",
+            "zhTW": "視窗已顯示。"
+          }
+        },
+        {
+          "key": "WINDOW_HIDDEN",
+          "texts": {
+            "enUS": "Window hidden: /biome show brings it back.",
+            "frFR": "Fenêtre cachée : /biome show la fait revenir.",
+            "deDE": "Fenster ausgeblendet: /biome show holt es zurück.",
+            "esES": "Ventana oculta: /biome show la recupera.",
+            "itIT": "Finestra nascosta: /biome show la riporta.",
+            "ptBR": "Janela oculta: /biome show a traz de volta.",
+            "ruRU": "Окно скрыто: /biome show вернёт его.",
+            "koKR": "창을 숨겼습니다: /biome show로 다시 표시합니다.",
+            "zhCN": "窗口已隐藏：输入 /biome show 恢复。",
+            "zhTW": "視窗已隱藏：輸入 /biome show 恢復。"
+          }
+        },
+        {
+          "key": "WINDOW_CONCEALED",
+          "texts": {
+            "enUS": "The window stays hidden for now: the options hide it in combat or in dungeons.",
+            "frFR": "La fenêtre reste cachée pour l'instant : les options la masquent en combat ou en donjon.",
+            "deDE": "Das Fenster bleibt vorerst ausgeblendet: Die Optionen verbergen es im Kampf oder in Dungeons.",
+            "esES": "La ventana sigue oculta por ahora: las opciones la ocultan en combate o en mazmorras.",
+            "itIT": "La finestra resta nascosta per ora: le opzioni la nascondono in combattimento o nelle spedizioni.",
+            "ptBR": "A janela continua oculta por enquanto: as opções a ocultam em combate ou em masmorras.",
+            "ruRU": "Окно пока скрыто: настройки скрывают его в бою или в подземельях.",
+            "koKR": "지금은 창이 숨겨져 있습니다: 옵션에서 전투 중이나 던전에서 숨기도록 설정했습니다.",
+            "zhCN": "窗口暂时保持隐藏：选项设置为在战斗或地下城中隐藏。",
+            "zhTW": "視窗暫時保持隱藏：選項設定為在戰鬥或地城中隱藏。"
+          }
+        },
+        {
+          "key": "WINDOW_RESET",
+          "texts": {
+            "enUS": "Window back in its default place.",
+            "frFR": "Fenêtre remise à sa place par défaut.",
+            "deDE": "Fenster an seinen Standardplatz zurückgesetzt.",
+            "esES": "Ventana devuelta a su lugar por defecto.",
+            "itIT": "Finestra riportata al suo posto predefinito.",
+            "ptBR": "Janela devolvida ao lugar padrão.",
+            "ruRU": "Окно возвращено на место по умолчанию.",
+            "koKR": "창을 기본 위치로 되돌렸습니다.",
+            "zhCN": "窗口已移回默认位置。",
+            "zhTW": "視窗已移回預設位置。"
+          }
+        },
+        {
+          "key": "AUTO_NOW_ON",
+          "texts": {
+            "enUS": "Automatic equipment on.",
+            "frFR": "Équipement automatique activé.",
+            "deDE": "Automatische Ausrüstung eingeschaltet.",
+            "esES": "Equipo automático activado.",
+            "itIT": "Equipaggiamento automatico attivato.",
+            "ptBR": "Equipamento automático ligado.",
+            "ruRU": "Автоматическая экипировка включена.",
+            "koKR": "자동 장비가 켜졌습니다.",
+            "zhCN": "自动换装已开启。",
+            "zhTW": "自動換裝已開啟。"
+          }
+        },
+        {
+          "key": "AUTO_NOW_OFF",
+          "texts": {
+            "enUS": "Automatic equipment paused.",
+            "frFR": "Équipement automatique en pause.",
+            "deDE": "Automatische Ausrüstung pausiert.",
+            "esES": "Equipo automático en pausa.",
+            "itIT": "Equipaggiamento automatico in pausa.",
+            "ptBR": "Equipamento automático em pausa.",
+            "ruRU": "Автоматическая экипировка приостановлена.",
+            "koKR": "자동 장비가 일시 중지되었습니다.",
+            "zhCN": "自动换装已暂停。",
+            "zhTW": "自動換裝已暫停。"
+          }
+        },
+        {
+          "key": "HELP_SWAP",
+          "texts": {
+            "enUS": "equip all the items suggested here",
+            "frFR": "équipe tous les objets proposés ici",
+            "deDE": "legt alle hier vorgeschlagenen Gegenstände an",
+            "esES": "equipa todos los objetos sugeridos aquí",
+            "itIT": "equipaggia tutti gli oggetti suggeriti qui",
+            "ptBR": "equipa todos os itens sugeridos aqui",
+            "ruRU": "надевает все предложенные здесь предметы",
+            "koKR": "여기서 제안된 아이템을 모두 장착합니다",
+            "zhCN": "装备此处建议的所有物品",
+            "zhTW": "裝備此處建議的所有物品"
+          }
+        },
+        {
+          "key": "NOTHING_TO_SWAP",
+          "texts": {
+            "enUS": "Nothing to change here.",
+            "frFR": "Rien à changer ici.",
+            "deDE": "Hier gibt es nichts zu wechseln.",
+            "esES": "Nada que cambiar aquí.",
+            "itIT": "Niente da cambiare qui.",
+            "ptBR": "Nada para trocar aqui.",
+            "ruRU": "Здесь нечего менять.",
+            "koKR": "여기서는 바꿀 것이 없습니다.",
+            "zhCN": "这里没有需要更换的物品。",
+            "zhTW": "這裡沒有需要更換的物品。"
+          }
+        },
+        {
+          "key": "BINDING_SWAP",
+          "texts": {
+            "enUS": "Equip the suggested items",
+            "frFR": "Équiper les objets proposés",
+            "deDE": "Vorgeschlagene Gegenstände anlegen",
+            "esES": "Equipar los objetos sugeridos",
+            "itIT": "Equipaggia gli oggetti suggeriti",
+            "ptBR": "Equipar os itens sugeridos",
+            "ruRU": "Надеть предложенные предметы",
+            "koKR": "제안된 아이템 장착",
+            "zhCN": "装备建议的物品",
+            "zhTW": "裝備建議的物品"
+          }
+        },
+        {
+          "key": "BINDING_EQUIP",
+          "texts": {
+            "enUS": "Equip the lists of this place",
+            "frFR": "Équiper les listes du lieu",
+            "deDE": "Listen dieses Ortes anlegen",
+            "esES": "Equipar las listas de este lugar",
+            "itIT": "Equipaggia le liste di questo luogo",
+            "ptBR": "Equipar as listas deste local",
+            "ruRU": "Надеть списки этого места",
+            "koKR": "이 장소의 목록 장착",
+            "zhCN": "装备此地的列表",
+            "zhTW": "裝備此地的清單"
+          }
+        },
+        {
+          "key": "BINDING_AUTO",
+          "texts": {
+            "enUS": "Turn automatic equipment on or off",
+            "frFR": "Activer ou couper l'équipement automatique",
+            "deDE": "Automatische Ausrüstung ein- oder ausschalten",
+            "esES": "Activar o desactivar el equipo automático",
+            "itIT": "Attiva o disattiva l'equipaggiamento automatico",
+            "ptBR": "Ligar ou desligar o equipamento automático",
+            "ruRU": "Включить или выключить автоматическую экипировку",
+            "koKR": "자동 장비 켜기/끄기",
+            "zhCN": "开启或关闭自动换装",
+            "zhTW": "開啟或關閉自動換裝"
+          }
+        },
+        {
+          "key": "BINDING_TOGGLE",
+          "texts": {
+            "enUS": "Show or hide the window",
+            "frFR": "Afficher ou cacher la fenêtre",
+            "deDE": "Fenster zeigen oder verstecken",
+            "esES": "Mostrar u ocultar la ventana",
+            "itIT": "Mostra o nascondi la finestra",
+            "ptBR": "Mostrar ou ocultar a janela",
+            "ruRU": "Показать или скрыть окно",
+            "koKR": "창 표시/숨기기",
+            "zhCN": "显示或隐藏窗口",
+            "zhTW": "顯示或隱藏視窗"
+          }
+        },
+        {
           "key": "ITEM_TOOLTIP_OPTION",
           "texts": {
             "enUS": "Item tooltips on hover in the window",
@@ -3310,6 +3610,96 @@
           }
         },
         {
+          "key": "SECTION_VISIBILITY",
+          "texts": {
+            "enUS": "Visibility",
+            "frFR": "Visibilité",
+            "deDE": "Sichtbarkeit",
+            "esES": "Visibilidad",
+            "itIT": "Visibilità",
+            "ptBR": "Visibilidade",
+            "ruRU": "Видимость",
+            "koKR": "표시 여부",
+            "zhCN": "可见性",
+            "zhTW": "可見性"
+          }
+        },
+        {
+          "key": "HIDE_IN_COMBAT",
+          "texts": {
+            "enUS": "Hide in combat",
+            "frFR": "Masquer en combat",
+            "deDE": "Im Kampf ausblenden",
+            "esES": "Ocultar en combate",
+            "itIT": "Nascondi in combattimento",
+            "ptBR": "Ocultar em combate",
+            "ruRU": "Скрывать в бою",
+            "koKR": "전투 중 숨기기",
+            "zhCN": "战斗中隐藏",
+            "zhTW": "戰鬥中隱藏"
+          }
+        },
+        {
+          "key": "HIDE_IN_INSTANCES",
+          "texts": {
+            "enUS": "Hide in dungeons and raids",
+            "frFR": "Masquer en donjon et en raid",
+            "deDE": "In Dungeons und Schlachtzügen ausblenden",
+            "esES": "Ocultar en mazmorras y bandas",
+            "itIT": "Nascondi nelle spedizioni e nelle incursioni",
+            "ptBR": "Ocultar em masmorras e raides",
+            "ruRU": "Скрывать в подземельях и рейдах",
+            "koKR": "던전과 공격대에서 숨기기",
+            "zhCN": "在地下城和团队副本中隐藏",
+            "zhTW": "在地城和團隊副本中隱藏"
+          }
+        },
+        {
+          "key": "FADE_OUT",
+          "texts": {
+            "enUS": "Fade when the mouse is away",
+            "frFR": "Estomper hors du survol",
+            "deDE": "Ohne Mauszeiger verblassen",
+            "esES": "Atenuar sin el ratón encima",
+            "itIT": "Sfuma senza il mouse sopra",
+            "ptBR": "Esmaecer sem o mouse em cima",
+            "ruRU": "Приглушать без наведения мыши",
+            "koKR": "마우스가 없으면 흐리게",
+            "zhCN": "鼠标移开时淡出",
+            "zhTW": "滑鼠移開時淡出"
+          }
+        },
+        {
+          "key": "FADE_OUT_TIP",
+          "texts": {
+            "enUS": "The window fades when the mouse is not over it, and comes back as soon as you hover it.",
+            "frFR": "La fenêtre s'estompe quand la souris n'est pas dessus, et revient dès qu'on la survole.",
+            "deDE": "Das Fenster verblasst, wenn die Maus nicht darüber ist, und kehrt zurück, sobald Sie darüberfahren.",
+            "esES": "La ventana se atenúa cuando el ratón no está encima y vuelve en cuanto pasas por encima.",
+            "itIT": "La finestra sfuma quando il mouse non è sopra e ritorna appena ci passi sopra.",
+            "ptBR": "A janela esmaece quando o mouse não está sobre ela e volta assim que você passa o mouse.",
+            "ruRU": "Окно тускнеет, когда мышь не над ним, и возвращается при наведении.",
+            "koKR": "마우스가 창 위에 없으면 흐려지고, 마우스를 올리면 다시 나타납니다.",
+            "zhCN": "鼠标不在窗口上时窗口会淡出，鼠标移上去即恢复。",
+            "zhTW": "滑鼠不在視窗上時視窗會淡出，滑鼠移上去即恢復。"
+          }
+        },
+        {
+          "key": "FADE_ALPHA",
+          "texts": {
+            "enUS": "Opacity when faded",
+            "frFR": "Opacité estompée",
+            "deDE": "Deckkraft verblasst",
+            "esES": "Opacidad atenuada",
+            "itIT": "Opacità sfumata",
+            "ptBR": "Opacidade esmaecida",
+            "ruRU": "Непрозрачность",
+            "koKR": "흐릴 때 불투명도",
+            "zhCN": "淡出时不透明度",
+            "zhTW": "淡出時不透明度"
+          }
+        },
+        {
           "key": "SLOT_N",
           "texts": {
             "enUS": "Slot %d",
@@ -3702,6 +4092,66 @@
             "koKR": "창의 배경색과 테두리색을 고르세요.",
             "zhCN": "选择窗口的背景色和边框色。",
             "zhTW": "選擇視窗的背景色和邊框色。"
+          }
+        },
+        {
+          "key": "NEWS_VISIBILITY_TITLE",
+          "texts": {
+            "enUS": "Out of the way",
+            "frFR": "Discrète",
+            "deDE": "Dezent",
+            "esES": "Discreta",
+            "itIT": "Discreta",
+            "ptBR": "Discreta",
+            "ruRU": "Не мешает",
+            "koKR": "방해하지 않게",
+            "zhCN": "不碍事",
+            "zhTW": "不礙事"
+          }
+        },
+        {
+          "key": "NEWS_VISIBILITY_TEXT",
+          "texts": {
+            "enUS": "Hide it in combat or in dungeons, or let it fade until your mouse comes by.",
+            "frFR": "Cachez-la en combat ou en donjon, ou laissez-la s'estomper jusqu'au passage de la souris.",
+            "deDE": "Blenden Sie es im Kampf oder in Dungeons aus, oder lassen Sie es bis zur Maus verblassen.",
+            "esES": "Ocúltala en combate o en mazmorras, o deja que se atenúe hasta que pase el ratón.",
+            "itIT": "Nascondila in combattimento o nelle spedizioni, o lasciala sfumare finché non passa il mouse.",
+            "ptBR": "Oculte-a em combate ou em masmorras, ou deixe-a esmaecer até o mouse passar.",
+            "ruRU": "Скрывайте окно в бою или в подземельях, или пусть тускнеет до наведения мыши.",
+            "koKR": "전투나 던전에서 숨기거나, 마우스를 올릴 때까지 흐리게 둘 수 있습니다.",
+            "zhCN": "可在战斗或地下城中隐藏，或让它淡出直到鼠标经过。",
+            "zhTW": "可在戰鬥或地城中隱藏，或讓它淡出直到滑鼠經過。"
+          }
+        },
+        {
+          "key": "NEWS_BINDINGS_TITLE",
+          "texts": {
+            "enUS": "One button",
+            "frFR": "Un seul bouton",
+            "deDE": "Eine Taste",
+            "esES": "Un solo botón",
+            "itIT": "Un solo tasto",
+            "ptBR": "Um só botão",
+            "ruRU": "Одна кнопка",
+            "koKR": "버튼 하나로",
+            "zhCN": "一键搞定",
+            "zhTW": "一鍵搞定"
+          }
+        },
+        {
+          "key": "NEWS_BINDINGS_TEXT",
+          "texts": {
+            "enUS": "Key bindings, under Biome Ahead: equip the suggested items in one press, even on a gamepad.",
+            "frFR": "Raccourcis, sous Biome Ahead : équipez les objets proposés d'un appui, même à la manette.",
+            "deDE": "Tastenbelegung unter Biome Ahead: vorgeschlagene Gegenstände mit einem Druck anlegen, auch per Gamepad.",
+            "esES": "Atajos, en Biome Ahead: equipa los objetos sugeridos de una pulsación, incluso con mando.",
+            "itIT": "Tasti rapidi, sotto Biome Ahead: equipaggia gli oggetti suggeriti con una pressione, anche col controller.",
+            "ptBR": "Atalhos, em Biome Ahead: equipe os itens sugeridos com um toque, até no controle.",
+            "ruRU": "Назначения клавиш, раздел Biome Ahead: надеть предложенное одним нажатием, даже с геймпада.",
+            "koKR": "단축키, Biome Ahead 항목: 제안된 아이템을 한 번에 장착, 게임패드로도 가능합니다.",
+            "zhCN": "按键设置中的 Biome Ahead：一键装备建议的物品，手柄也可以。",
+            "zhTW": "按鍵設定中的 Biome Ahead：一鍵裝備建議的物品，手把也可以。"
           }
         }
       ]

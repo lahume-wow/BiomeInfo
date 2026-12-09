@@ -23,13 +23,6 @@ local function Check(ns, key)
   end
 end
 
-local function Choose(env, ns, key, row)
-  if not ns.GetOptionsFrame() or not ns.GetOptionsFrame():IsShown() then ns.ToggleOptions() end
-  local dropdown = ns.GetOptionsFrame().dropdowns[key]
-  env.WoW.Click(dropdown.button)
-  env.WoW.Click(dropdown.rows[row])
-end
-
 local function ToggleNames(env, ns)
   if not ns.GetOptionsFrame() or not ns.GetOptionsFrame():IsShown() then ns.ToggleOptions() end
   env.WoW.Click(Check(ns, "showNames"))
@@ -650,6 +643,62 @@ tests["fenêtre: masquée par l'option"] = function()
   T.ok(not ns2.GetFrame():IsShown())
 end
 
+tests["visibilité: masquée en combat, puis de retour"] = function()
+  local env, ns = Load("enUS", { hideInCombat = true })
+  local f = ns.GetFrame()
+  T.ok(f:IsShown())
+  env.WoW.inCombat = true
+  env.WoW.Fire("PLAYER_REGEN_DISABLED")
+  T.ok(not f:IsShown(), "cachée pendant le combat")
+  ns.RefreshUI()
+  T.ok(not f:IsShown(), "un redessin pendant le combat ne la fait pas revenir")
+  env.WoW.inCombat = false
+  env.WoW.Fire("PLAYER_REGEN_ENABLED")
+  T.ok(f:IsShown(), "de retour après le combat")
+  ns.db.hideInCombat = false
+  env.WoW.Fire("PLAYER_REGEN_DISABLED")
+  T.ok(f:IsShown(), "sans l'option, elle reste")
+end
+
+tests["visibilité: masquée en donjon, visible dehors"] = function()
+  local env, ns = Load("enUS", { hideInInstances = true })
+  local f = ns.GetFrame()
+  env.WoW.SetPlace("The Deadmines", nil, "The Deadmines", 36)
+  T.ok(not f:IsShown(), "cachée dans un donjon")
+  env.WoW.SetPlace("Elwynn Forest", "Goldshire")
+  T.ok(f:IsShown(), "visible dehors")
+end
+
+tests["visibilité: estompée sans la souris, nette au survol"] = function()
+  local _, ns = Load("enUS", { fadeOut = true, fadeAlpha = 20 })
+  local f = ns.GetFrame()
+  for _ = 1, 20 do f._scripts.OnUpdate(f, 0.05) end
+  T.eq(f:GetAlpha(), 0.2, "estompée")
+  f._mouseOver = true
+  for _ = 1, 10 do f._scripts.OnUpdate(f, 0.05) end
+  T.eq(f:GetAlpha(), 1, "au survol, elle revient")
+  f._mouseOver = false
+  ns.db.fadeOut = false
+  for _ = 1, 10 do f._scripts.OnUpdate(f, 0.05) end
+  T.eq(f:GetAlpha(), 1, "sans l'option, toujours nette")
+end
+
+tests["visibilité: options dans l'onglet Général, grisées sans fenêtre"] = function()
+  local env, ns = Load("enUS")
+  ns.ToggleOptions()
+  local f = ns.GetOptionsFrame()
+  local combat, fade = Check(ns, "hideInCombat"), Check(ns, "fadeOut")
+  T.ok(combat and Check(ns, "hideInInstances") and fade)
+  T.ok(combat:GetParent() == f.tabs[1].page, "dans l'onglet Général")
+  T.ok(combat._point[2] > Check(ns, "showBiome")._point[2], "dans la colonne de droite")
+  local slider = f.sliders.fadeAlpha
+  T.ok(not slider:IsEnabled(), "opacité grisée sans « Estomper »")
+  env.WoW.Click(fade)
+  T.ok(ns.db.fadeOut and slider:IsEnabled())
+  env.WoW.Click(Check(ns, "showBiome"))
+  T.ok(not combat:IsEnabled() and not fade:IsEnabled() and not slider:IsEnabled(), "tout grisé sans la fenêtre")
+end
+
 tests["fenêtre: une seule, la liste se replie sous le bandeau"] = function()
   local env, ns = Load()
   env.WoW.Give(19120)
@@ -1253,6 +1302,93 @@ tests["file d'attente: les armes se changent tout de suite en combat"] = functio
   T.eq(ns.QueuedSlot(2042), nil, "rien en attente")
 end
 
+tests["swap: équipe d'un coup ce que propose la liste À changer"] = function()
+  local env, ns = Load("enUS", { itemView = "CHANGES", autoEquip = false })
+  env.WoW.Give(9999, 13)
+  env.WoW.Give(9996, 14)
+  env.WoW.Give(19120)
+  env.WoW.Give(270226)
+  env.WoW.Give(279891)
+  env.WoW.Fire("BAG_UPDATE_DELAYED")
+  env.WoW.Slash("/biome swap")
+  T.eq(env.WoW.equipped[13], 270226, "le premier bijou proposé, comme un clic")
+  T.eq(env.WoW.equipped[14], 19120, "le second dans l'autre emplacement")
+  T.eq(env.WoW.equipped[15], 279891, "la cape")
+  T.ok(not ShownGlyph(ns.GetItemsFrame(), ns.ARROW_ICON), "plus rien de meilleur à proposer")
+  env.WoW.ClearChat()
+  env.WoW.Slash("/biome swap")
+  T.eq(env.WoW.equipped[13], 270226, "un second appui ne remet pas les anciens")
+  T.eq(env.WoW.equipped[14], 19120)
+  T.contains(env.WoW.Chat(), "Nothing to change here.")
+end
+
+tests["swap: ne remplace pas un bijou qui sert ici"] = function()
+  local env = Load("enUS", { itemView = "CHANGES", autoEquip = false })
+  env.WoW.Give(19120, 13)
+  env.WoW.Give(9996, 14)
+  env.WoW.Give(270226)
+  env.WoW.Fire("BAG_UPDATE_DELAYED")
+  env.WoW.Slash("/biome swap")
+  T.eq(env.WoW.equipped[13], 19120, "le bijou actif reste")
+  T.eq(env.WoW.equipped[14], 270226, "le nouveau prend l'autre emplacement")
+end
+
+tests["swap: remet les objets à remettre là où rien d'utile n'est porté"] = function()
+  local env, ns = Load("enUS", { autoEquip = false })
+  env.WoW.Give(9992)
+  env.WoW.Give(9999)
+  env.WoW.Give(19120, 13)
+  ns.SlotGroups = function()
+    return {
+      [13] = { worn = { [13] = { section = "TERRAIN" } }, offered = {}, back = { { item = { id = 9999, backSlot = 13 } } } },
+      [2] = { worn = { [2] = { section = "DEFAULT" } }, offered = {}, back = { { item = { id = 9992, backSlot = 2 } } } },
+    }, { 13, 2 }
+  end
+  env.WoW.Slash("/biome swap")
+  T.eq(env.WoW.equipped[13], 19120, "un objet utile ici n'est pas remplacé")
+  T.eq(env.WoW.equipped[2], 9992, "le collier est remis")
+end
+
+tests["swap: en combat, les bijoux attendent et les armes changent tout de suite"] = function()
+  local env, ns = Load("enUS", { autoEquip = false })
+  env.WoW.Give(19120)
+  env.WoW.Fire("BAG_UPDATE_DELAYED")
+  env.WoW.inCombat = true
+  env.WoW.Slash("/biome swap")
+  T.eq(env.WoW.equipped[13], nil, "le bijou attend la fin du combat")
+  T.eq(ns.QueuedSlot(19120), 13)
+  env.WoW.inCombat = false
+  env.WoW.Fire("PLAYER_REGEN_ENABLED")
+  T.eq(env.WoW.equipped[13], 19120, "équipé après le combat")
+  env.WoW.Give(2042)
+  env.WoW.SetPlace("Westfall", "Sentinel Hill")
+  env.WoW.inCombat = true
+  env.WoW.Slash("/biome swap")
+  T.eq(env.WoW.equipped[16], 2042, "le bâton tout de suite")
+end
+
+tests["raccourcis: chaque action du menu des raccourcis lance sa commande"] = function()
+  local env = Load("enUS", { autoEquip = true })
+  local file = assert(io.open("Bindings.xml", "rb"))
+  local xml = file:read("*a")
+  file:close()
+  T.eq(env.BINDING_HEADER_BIOMEINFO, "Biome Ahead")
+  T.ok(xml:find('header="BIOMEINFO"', 1, true), "sous l'en-tête Biome Ahead")
+  local count = 0
+  for name, body in xml:gmatch('<Binding name="([%w_]+)"[^>]*>(.-)</Binding>') do
+    count = count + 1
+    local label = env["BINDING_NAME_" .. name]
+    T.ok(type(label) == "string" and label ~= "", name .. " a son texte")
+    T.ok(body:match('^SlashCmdList%.BIOMEINFO%("%w+"%)$'), name .. " lance une commande")
+    env.WoW.ClearChat()
+    local run = assert(loadstring(body))
+    setfenv(run, env)
+    env.WoW.Frame(run)
+    T.ok(not env.WoW.Chat():find("Unknown command", 1, true), name .. " : commande connue")
+  end
+  T.eq(count, 4)
+end
+
 tests["file d'attente: mort, puis en vie ; pendant un sort, à la fin du sort"] = function()
   local env, ns = Load()
   env.WoW.Give(19120)
@@ -1326,6 +1462,28 @@ tests["langues: seuls l'anglais et la langue du jeu restent en mémoire"] = func
   T.eq(en.L.NO_SUCH_KEY, "NO_SUCH_KEY")
 end
 
+tests["redessins: un seul par image, même avec l'équipement automatique"] = function()
+  local env, ns = Load("enUS", { autoEquip = true, sets = { FOREST = { 19120, 270226 }, HAUNTED = { 11302 } } })
+  for _, id in ipairs({ 19120, 270226, 11302 }) do env.WoW.Give(id) end
+  env.WoW.Fire("BAG_UPDATE_DELAYED")
+  local calls = 0
+  local refresh = ns.RefreshUI
+  ns.RefreshUI = function(...)
+    calls = calls + 1
+    return refresh(...)
+  end
+  env.WoW.SetPlace("Duskwood", "Darkshire")
+  T.eq(calls, 1, "changement de zone et objets équipés : un seul redessin")
+  T.ok(Find(ns.GetItemsFrame(), 11302), "la fenêtre montre bien le résultat final")
+  calls = 0
+  env.WoW.Frame(function()
+    env.WoW.Fire("PLAYER_EQUIPMENT_CHANGED", 13)
+    env.WoW.Fire("PLAYER_EQUIPMENT_CHANGED", 14)
+    env.WoW.Fire("BAG_UPDATE_DELAYED")
+  end)
+  T.eq(calls, 1, "trois événements de la même image : un seul redessin")
+end
+
 tests["noms d'objets: la fenêtre ne se refait que si un nom manquait"] = function()
   local env, ns = Load()
   env.WoW.Give(19120)
@@ -1350,513 +1508,6 @@ tests["noms d'objets: la fenêtre ne se refait que si un nom manquait"] = functi
   env.WoW.Fire("GET_ITEM_INFO_RECEIVED", 19120)
   env.WoW.RunTimers()
   T.eq(calls, 1, "plus rien en attente")
-end
-
-local function X(w) return w._points.TOPLEFT[2] end
-local function Y(w) return w._points.TOPLEFT[3] end
-
-local function ShownRules(banner)
-  local found = {}
-  for _, rule in ipairs(banner.rules) do
-    if rule:IsShown() then found[#found + 1] = rule end
-  end
-  return found
-end
-
-local function Hover(f, over)
-  f._mouseOver = over
-  f._scripts.OnUpdate(f, 0.2)
-end
-
-tests["barre horizontale: lieu, biomes, types puis objets, sur une ligne"] = function()
-  local env, ns = Load("enUS", { layout = "HORIZONTAL", itemView = "CHANGES", autoEquip = false })
-  env.WoW.Give(9999, 13)
-  env.WoW.Give(19120)
-  env.WoW.Give(270226)
-  env.WoW.Fire("BAG_UPDATE_DELAYED")
-  local f, h, list = ns.GetFrame(), ns.GetBanner(), ns.GetItemsFrame()
-  T.ok(not Find(list, 9999), "rien de ce qui est porté")
-  env.WoW.Click(Find(list, 19120))
-  T.eq(env.WoW.equipped[13], 19120)
-  T.ok(not Find(list, 19120), "équipé : il quitte la barre")
-  local biome, beast = h.icons[1], h.monsterIcons[1]
-  local better, back = Find(list, 270226), Find(list, 9999)
-  local arrow, backArrow = ShownGlyph(list, ns.ARROW_ICON), ShownGlyph(list, ns.BACK_ICON)
-  T.ok(biome:IsShown() and beast:IsShown() and better and back and arrow and backArrow)
-  T.eq(h.title:GetText(), "Elwynn Forest")
-  T.ok(h.title:IsShown() and h.subzone:IsShown())
-  T.eq(X(h.title), math.min(-Y(biome), -Y(better)), "le nom au début, aussi loin du bord que le haut des icônes")
-  T.ok(X(h.title) > 6, "les points de présence comptent aussi au bout de la barre")
-  local order = { h.title, h.subzone, biome, beast, arrow, better, backArrow, back }
-  for i = 2, #order do T.ok(X(order[i]) > X(order[i - 1]), "de gauche à droite (" .. i .. ")") end
-  local function Middle(w) return Y(w) - w:GetHeight() / 2 end
-  for _, w in ipairs({ beast, arrow, better, back }) do
-    T.ok(math.abs(Middle(w) - Middle(biome)) <= 1, "centrés sur la même ligne")
-  end
-  local rules = ShownRules(h)
-  T.eq(#rules, 4, "un séparateur entre lieu, biomes, monstres, meilleurs objets et objets à remettre")
-  T.ok(X(rules[4]) > X(better) and X(rules[4]) < X(backArrow), "les objets à remettre à part")
-  T.ok(f:GetHeight() < 2 * better:GetHeight(), "une seule ligne")
-  T.eq(f:GetWidth(), X(back) + back:GetWidth() + X(h.title), "la longueur suit le contenu, même marge aux deux bouts")
-  T.ok(not f.grip:IsShown(), "pas de poignée")
-  env.WoW.Click(back)
-  T.eq(env.WoW.equipped[13], 9999, "un clic remet l'objet")
-end
-
-tests["barre horizontale: la ligne des icônes au milieu, avec ou sans les points"] = function()
-  local env, ns = Load("enUS", { layout = "HORIZONTAL", itemView = "CHANGES", autoEquip = false })
-  env.WoW.Give(270226)
-  env.WoW.Fire("BAG_UPDATE_DELAYED")
-  local f, h = ns.GetFrame(), ns.GetBanner()
-  local biome, beast, item = h.icons[1], h.monsterIcons[1], Find(ns.GetItemsFrame(), 270226)
-  local function Gaps(w)
-    local top = -Y(w)
-    return top, f:GetHeight() - top - w:GetHeight()
-  end
-  T.ok(beast.dots[1]:IsShown(), "les points de présence sous les types")
-  local top, bottom = Gaps(biome)
-  T.eq(top, bottom, "autant d'espace au-dessus qu'en dessous des icônes")
-  local itemTop, itemBottom = Gaps(item)
-  T.eq(itemTop, itemBottom, "pareil pour les objets")
-  T.eq(Y(beast), Y(biome), "toutes les icônes sur la même ligne")
-  local height = f:GetHeight()
-  ns.db.showPresence = false
-  ns.RefreshUI()
-  top, bottom = Gaps(biome)
-  T.eq(top, bottom, "sans les points aussi")
-  T.ok(f:GetHeight() < height, "et la barre est plus fine")
-end
-
-tests["barre: boutons et cadenas au bout, au survol"] = function()
-  local env, ns = Load("enUS", { layout = "HORIZONTAL", itemView = "CHANGES" })
-  local f, h = ns.GetFrame(), ns.GetBanner()
-  local width, height = f:GetSize()
-  local left = f:GetLeft()
-  local tray = { h.list, h.auto, h.gear, f.lock }
-  for _, b in ipairs(tray) do T.ok(not b:IsShown(), "cachés") end
-  Hover(f, true)
-  for _, b in ipairs(tray) do T.ok(b:IsShown(), "visibles au survol") end
-  T.ok(X(h.list) >= width - 6, "au bout de la barre")
-  for i = 2, #tray do T.ok(X(tray[i]) > X(tray[i - 1])) end
-  T.ok(f:GetWidth() > width, "la barre s'allonge")
-  T.eq(f:GetHeight(), height)
-  T.eq(f:GetLeft(), left, "le début ne bouge pas")
-  Hover(f, false)
-  for _, b in ipairs(tray) do T.ok(not b:IsShown(), "cachés quand la souris s'en va") end
-  T.eq(f:GetWidth(), width)
-  T.eq(f:GetLeft(), left)
-  Hover(f, true)
-  env.WoW.Click(h.list)
-  T.eq(ns.db.showItems, false)
-  T.ok(h.gear:IsShown(), "toujours là après un clic")
-end
-
-tests["barre: les familles d'un type s'insèrent juste après lui"] = function()
-  local env, ns = Load("enUS", { layout = "HORIZONTAL", itemView = "CHANGES" })
-  env.WoW.SetPlace("Un'Goro Crater", "")
-  local h = ns.GetBanner()
-  local beast, following = h.monsterIcons[1], h.monsterIcons[2]
-  local before = X(following)
-  T.ok(not h.familyIcons[1]:IsShown())
-  env.WoW.Click(beast)
-  T.eq(ns.MonsterFilter(), "BEAST")
-  local dinosaur, silithid = h.familyIcons[1], h.familyIcons[2]
-  T.eq(dinosaur.key, "DINOSAUR")
-  T.eq(silithid.key, "SILITHID")
-  T.ok(X(beast) < X(dinosaur) and X(dinosaur) < X(silithid) and X(silithid) < X(following))
-  T.eq(Y(dinosaur), Y(beast), "sur la même ligne")
-  T.eq(dinosaur:GetWidth(), beast:GetWidth(), "à la même taille")
-  T.eq(X(following) - before, 2 * (24 + 4), "les types suivants se décalent")
-  env.WoW.Click(beast)
-  T.ok(not dinosaur:IsShown())
-  T.eq(X(following), before)
-end
-
-tests["barre verticale: une colonne, le lieu dans l'infobulle des biomes"] = function()
-  local env, ns = Load("enUS", { layout = "VERTICAL", itemView = "CHANGES", autoEquip = false })
-  env.WoW.Give(270226)
-  env.WoW.Fire("BAG_UPDATE_DELAYED")
-  local f, h, list = ns.GetFrame(), ns.GetBanner(), ns.GetItemsFrame()
-  local biome, beast, item = h.icons[1], h.monsterIcons[1], Find(list, 270226)
-  T.ok(item)
-  T.ok(not h.title:IsShown() and not h.subzone:IsShown(), "pas de nom dans la barre")
-  T.ok(Y(beast) < Y(biome) and Y(item) < Y(beast), "de haut en bas")
-  local function Center(w) return X(w) + w:GetWidth() / 2 end
-  for _, w in ipairs({ beast, item }) do T.ok(math.abs(Center(w) - Center(biome)) <= 1, "dans la même colonne") end
-  local width, height = f:GetSize()
-  T.ok(width < 2 * item:GetWidth(), "la largeur d'une icône")
-  T.ok(height > width)
-  biome._scripts.OnEnter(biome)
-  T.eq(env.WoW.TooltipText(), "Elwynn Forest\nGoldshire\n" .. biome.label)
-  Hover(f, true)
-  T.ok(Y(h.list) < Y(item), "les boutons en bas")
-  T.ok(f:GetHeight() > height, "la barre s'allonge vers le bas")
-  T.eq(f:GetWidth(), width)
-end
-
-tests["barre: Tous, une catégorie par bloc, les objets portés en doré"] = function()
-  local env, ns = Load("enUS", { layout = "HORIZONTAL", itemView = "ALL", autoEquip = false })
-  env.WoW.Give(9999, 13)
-  env.WoW.Give(19120)
-  env.WoW.Give(270226)
-  env.WoW.Fire("BAG_UPDATE_DELAYED")
-  local h, list = ns.GetBanner(), ns.GetItemsFrame()
-  env.WoW.Click(Find(list, 19120))
-  T.eq(env.WoW.equipped[13], 19120)
-  local worn, other, old = Find(list, 19120), Find(list, 270226), Find(list, 9999)
-  T.ok(worn and other and old, "porté, à porter et à remettre, tous dans la barre")
-  T.ok(worn.border:IsShown(), "l'objet porté en doré")
-  T.ok(not other.border:IsShown())
-  T.eq(worn.reason:GetTexture(), ns.BIOMES.FOREST.icon, "le panneau du coin remplace le titre de la catégorie")
-  T.ok(not ShownGlyph(list, ns.ARROW_ICON), "pas de flèche : tout est montré")
-  local backArrow = ShownGlyph(list, ns.BACK_ICON)
-  T.ok(backArrow and X(backArrow) > X(other) and X(old) > X(backArrow), "les objets à remettre à la fin")
-  local rules = ShownRules(h)
-  T.eq(#rules, 4, "lieu, biomes, monstres, Terrain, objets à remettre")
-  T.ok(X(rules[3]) < X(worn) and X(rules[4]) > X(other))
-  T.eq(Y(worn), Y(other), "sur la même ligne")
-end
-
-tests["barre: vignettes de forme, noms grisés en barre, retour à la fenêtre"] = function()
-  local env, ns = Load("enUS", { layout = "HORIZONTAL", itemView = "CHANGES" })
-  local f, h = ns.GetFrame(), ns.GetBanner()
-  ns.ToggleOptions()
-  local shape = ns.GetLayoutTab().shape
-  T.eq(shape.label:GetText(), "Shape")
-  T.eq(shape[1].label:GetText(), "Window")
-  T.eq(shape[2].label:GetText(), "Horizontal bar")
-  T.eq(shape[3].label:GetText(), "Double bar")
-  T.eq(shape[4].label:GetText(), "Vertical bar")
-  T.ok(shape[2].selected and not shape[1].selected, "la forme actuelle a le liseré")
-  local names = Check(ns, "showNames")
-  T.ok(not names:IsEnabled(), "pas de noms en barre")
-  names._scripts.OnEnter(names)
-  T.contains(env.WoW.TooltipText(), "Window only")
-  env.WoW.Click(names)
-  T.eq(ns.db.showNames, false, "une case grisée ne change pas")
-  env.WoW.Click(shape[1])
-  T.eq(ns.db.layout, "WINDOW")
-  T.ok(shape[1].selected)
-  T.ok(names:IsEnabled(), "en fenêtre : les noms se choisissent")
-  T.ok(h.gear:IsShown() and h.auto:IsShown() and h.list:IsShown(), "boutons en haut, toujours visibles")
-  T.eq(h.gear._points.TOPRIGHT[2], -5)
-  T.ok(f.grip:IsShown(), "la poignée revient")
-  T.eq(X(h.title), 8, "le nom reprend sa place en haut")
-  T.ok(not h.title._points.LEFT)
-  T.eq(#ShownRules(h), 0)
-  T.eq(f:GetWidth(), 220)
-  env.WoW.Click(shape[4])
-  T.eq(ns.db.layout, "VERTICAL")
-  T.ok(not names:IsEnabled())
-end
-
-local function Right(f) return f:GetLeft() + f:GetWidth() end
-
-tests["disposition: en automatique, le point fixe suit le tiers de l'écran"] = function()
-  local cases = {
-    { "HORIZONTAL", { "TOPLEFT", "BOTTOMLEFT", 100, 1068 }, "TOPLEFT" },
-    { "HORIZONTAL", { "TOP", "BOTTOMLEFT", 960, 1068 }, "TOP" },
-    { "HORIZONTAL", { "TOPRIGHT", "BOTTOMLEFT", 1900, 1068 }, "TOPRIGHT" },
-    { "HORIZONTAL", { "BOTTOMRIGHT", "BOTTOMLEFT", 1900, 20 }, "BOTTOMRIGHT" },
-    { "WINDOW", { "TOPLEFT", "BOTTOMLEFT", 100, 1068 }, "TOPLEFT" },
-    { "WINDOW", { "LEFT", "BOTTOMLEFT", 100, 540 }, "LEFT" },
-    { "WINDOW", { "BOTTOMRIGHT", "BOTTOMLEFT", 1900, 20 }, "BOTTOMRIGHT" },
-    { "VERTICAL", { "BOTTOMLEFT", "BOTTOMLEFT", 100, 20 }, "BOTTOMLEFT" },
-  }
-  for _, case in ipairs(cases) do
-    local _, ns = Load("enUS", { layout = case[1], itemView = "CHANGES", bannerPos = case[2] })
-    T.eq(ns.db.bannerPos[1], case[3], case[1] .. " " .. case[2][1])
-  end
-  local _, ns = Load("enUS", { layout = "HORIZONTAL", bannerPos = { "TOPLEFT", "BOTTOMLEFT", 100, 1068 } })
-  T.eq(ns.GetFrame():GetLeft(), 100, "la fenêtre ne bouge pas au recalcul")
-  T.eq(ns.GetFrame():GetTop(), 1068)
-end
-
-tests["disposition: barre forcée vers la gauche, lue de droite à gauche"] = function()
-  local env, ns = Load("enUS", { layout = "HORIZONTAL", itemView = "CHANGES", growX = "LEFT", autoEquip = false })
-  local f, h, list = ns.GetFrame(), ns.GetBanner(), ns.GetItemsFrame()
-  T.eq(ns.db.bannerPos[1], "TOPRIGHT", "le bord droit devient fixe")
-  T.eq(f:GetLeft(), 100, "sans bouger la barre")
-  local right = Right(f)
-  T.ok(ns.ReadingReversed())
-  T.eq(h.title._points.TOPRIGHT[2], -10, "le nom du lieu contre le bord fixe")
-  T.ok(not h.title._points.TOPLEFT)
-  env.WoW.Give(270226)
-  env.WoW.Fire("BAG_UPDATE_DELAYED")
-  T.eq(Right(f), right, "un objet en plus : le bord droit reste")
-  T.ok(f:GetLeft() < 100, "la barre s'allonge à gauche")
-  local item = Find(list, 270226)
-  local function From(w) return -w._points.TOPRIGHT[2] end
-  T.ok(From(item) > From(h.monsterIcons[1]) and From(h.monsterIcons[1]) > From(h.icons[1]),
-    "de droite à gauche : biomes, types, objets")
-  local itemLeft = Right(f) - From(item) - item:GetWidth()
-  Hover(f, true)
-  T.ok(From(h.list) > From(item), "les boutons au bout de lecture, à gauche")
-  T.eq(Right(f), right, "au survol, les icônes ne bougent pas")
-  T.eq(Right(f) - From(item) - item:GetWidth(), itemLeft)
-  Hover(f, false)
-  T.eq(Right(f), right)
-end
-
-tests["disposition: sens forcé de gauche à droite malgré un bord droit fixe"] = function()
-  local _, ns = Load("enUS", { layout = "HORIZONTAL", itemView = "CHANGES", growX = "LEFT", readingOrder = "NORMAL" })
-  local h = ns.GetBanner()
-  T.eq(ns.db.bannerPos[1], "TOPRIGHT")
-  T.ok(not ns.ReadingReversed())
-  T.eq(h.title._points.TOPLEFT[2], 10, "le nom du lieu reste à gauche")
-end
-
-tests["disposition: barre verticale vers le haut, lue de bas en haut"] = function()
-  local _, ns = Load("enUS", { layout = "VERTICAL", itemView = "CHANGES", growY = "UP" })
-  local h = ns.GetBanner()
-  T.eq(ns.db.bannerPos[1], "BOTTOMLEFT")
-  T.ok(ns.ReadingReversed())
-  local biome, beast = h.icons[1], h.monsterIcons[1]
-  T.ok(biome._points.BOTTOMLEFT and beast._points.BOTTOMLEFT, "ancrés par le bas")
-  T.ok(beast._points.BOTTOMLEFT[3] > biome._points.BOTTOMLEFT[3], "les types au-dessus des biomes")
-  local rule = ShownRules(h)[1]
-  T.eq(beast._points.BOTTOMLEFT[3], rule._points.BOTTOMLEFT[3] + 7 + 6, "chaque type posé au-dessus de ses points")
-end
-
-tests["disposition: barre centrée, elle grandit des deux côtés sans bouger au survol"] = function()
-  local env, ns = Load("enUS", { layout = "HORIZONTAL", itemView = "CHANGES", growX = "CENTER", autoEquip = false })
-  local f = ns.GetFrame()
-  T.eq(ns.db.bannerPos[1], "TOP")
-  T.ok(not ns.ReadingReversed(), "centrée : lecture normale")
-  local center = f:GetLeft() + f:GetWidth() / 2
-  env.WoW.Give(270226)
-  env.WoW.Fire("BAG_UPDATE_DELAYED")
-  T.eq(f:GetLeft() + f:GetWidth() / 2, center, "le centre reste en place")
-  local left = f:GetLeft()
-  Hover(f, true)
-  T.eq(f:GetLeft(), left, "au survol, les boutons s'ajoutent à droite sans décaler les icônes")
-  Hover(f, false)
-  T.eq(f:GetLeft() + f:GetWidth() / 2, center)
-end
-
-tests["disposition: l'onglet, ses vignettes et sa phrase"] = function()
-  local env, ns = Load()
-  local f = ns.GetFrame()
-  ns.ToggleOptions()
-  local tab = ns.GetLayoutTab()
-  local function Labels(row)
-    local labels = {}
-    for _, b in ipairs(row) do if b:IsShown() then labels[#labels + 1] = b.label:GetText() end end
-    return table.concat(labels, ",")
-  end
-  T.eq(tab.grow.label:GetText(), "Grows")
-  T.eq(Labels(tab.grow), "Auto,Down,Up,Both ways", "fenêtre : vers le bas ou le haut")
-  T.eq(Labels(tab.reading), "Auto,Left to right,Right to left")
-  T.ok(not tab.reading[2]:IsEnabled(), "pas de sens de lecture en fenêtre")
-  env.WoW.Click(tab.reading[3])
-  T.eq(ns.db.readingOrder, "AUTO", "vignette grisée : rien ne change")
-  T.eq(tab.caption:GetText(), "Fixed point: top edge, from where the window sits on screen.")
-  tab.grow[1]._scripts.OnEnter(tab.grow[1])
-  T.contains(env.WoW.TooltipText(), "near an edge of the screen, it grows away from it")
-  local left, top = f:GetLeft(), f:GetTop()
-  env.WoW.Click(tab.grow[3])
-  T.eq(ns.db.growY, "UP")
-  T.eq(ns.db.bannerPos[1], "BOTTOMLEFT", "vers le haut : le bas devient fixe")
-  T.eq(f:GetLeft(), left, "la fenêtre ne bouge pas")
-  T.eq(f:GetTop(), top)
-  T.ok(tab.grow[3].selected)
-  T.eq(tab.caption:GetText(), "Fixed point: bottom edge.")
-  env.WoW.Click(tab.shape[2])
-  T.eq(Labels(tab.grow), "Auto,Right,Left,Both ways", "barre horizontale : vers la droite ou la gauche")
-  T.ok(tab.grow[1].selected, "la barre a son propre réglage, en automatique")
-  T.ok(tab.reading[2]:IsEnabled())
-  env.WoW.Click(tab.grow[3])
-  T.eq(ns.db.growX, "LEFT")
-  T.eq(tab.caption:GetText(), "Fixed point: right edge. Reversed reading.")
-  env.WoW.Click(tab.shape[3])
-  T.eq(ns.db.layout, "DOUBLE")
-  T.eq(Labels(tab.grow), "Auto,Right,Left,Both ways", "barre double : comme la barre horizontale")
-  env.WoW.Click(tab.shape[4])
-  T.eq(Labels(tab.reading), "Auto,Top to bottom,Bottom to top")
-end
-
-tests["disposition: l'aperçu montre la fenêtre et son point fixe, un clic la déplace"] = function()
-  local _, ns = Load()
-  local f = ns.GetFrame()
-  ns.ToggleOptions()
-  local screen = ns.GetLayoutTab().preview
-  ns.RefreshOptions()
-  T.eq(screen:GetHeight(), math.floor(342 * 1080 / 1920 + 0.5), "aux proportions de l'écran")
-  local k = 342 / 1920
-  local fill = screen.fill._points.TOPLEFT
-  T.ok(math.abs(fill[4] - 100 * k) < 0.01, "la fenêtre à sa place")
-  T.ok(math.abs(screen.fill:GetWidth() - f:GetWidth() * k) < 0.01, "et à sa taille")
-  local dot = screen.dot._points.CENTER
-  T.ok(math.abs(dot[4] - fill[4]) < 0.01 and math.abs(dot[5] - fill[5]) < 0.01, "pastille sur le coin haut-gauche fixe")
-  T.ok(screen.thirds[1]:IsShown(), "les tiers en automatique")
-  T.ok(screen.arrows[1]:IsShown(), "une flèche vers le bas")
-  screen.PlaceAt(0.9, 0.1)
-  T.eq(ns.db.bannerPos[1], "BOTTOMRIGHT", "posée en bas à droite : point fixe en bas à droite")
-  T.eq(Right(f), 1728, "le point fixe arrive sous la souris")
-  T.eq(f:GetBottom(), 108)
-  ns.db.growY = "DOWN"
-  ns.ReanchorWindow()
-  ns.RefreshOptions()
-  T.ok(not screen.thirds[1]:IsShown(), "réglage choisi : plus de tiers")
-end
-
-local function FromBottom(f, w) return f:GetHeight() + Y(w) - w:GetHeight() end
-
-tests["barre double: lieu, biomes et types sur une ligne, objets sur l'autre"] = function()
-  local env, ns = Load("enUS", { layout = "DOUBLE", itemView = "CHANGES", autoEquip = false })
-  local f, h, list = ns.GetFrame(), ns.GetBanner(), ns.GetItemsFrame()
-  local oneLine = f:GetHeight()
-  T.eq(ns.db.bannerPos[1], "TOPLEFT")
-  env.WoW.Give(270226)
-  env.WoW.Give(19120)
-  env.WoW.Fire("BAG_UPDATE_DELAYED")
-  local biome, beast, item = h.icons[1], h.monsterIcons[1], Find(list, 270226)
-  local arrow = ShownGlyph(list, ns.ARROW_ICON)
-  T.eq(Y(beast), Y(biome), "lieu, biomes et types sur la première ligne")
-  T.ok(Y(item) < Y(biome) - biome:GetHeight(), "les objets sur la ligne du dessous")
-  T.eq(X(arrow), X(h.title), "la ligne des objets commence au bord, sans séparateur devant")
-  T.ok(f:GetHeight() > oneLine, "la barre gagne une ligne")
-  T.eq(f:GetTop(), 1068, "le haut fixe ne bouge pas")
-  T.eq(#ShownRules(h), 2, "séparateurs : lieu | biomes | types, rien entre les deux lignes")
-  local itemsEnd = X(Find(list, 19120)) + item:GetWidth()
-  T.ok(f:GetWidth() >= itemsEnd + 6, "la largeur suit la ligne la plus longue")
-  Hover(f, true)
-  T.ok(math.abs((Y(h.list) - h.list:GetHeight() / 2) - (Y(biome) - biome:GetHeight() / 2)) <= 1,
-    "les boutons au bout de la ligne du lieu")
-  T.ok(X(h.list) > X(beast))
-  Hover(f, false)
-  ns.db.showItems = false
-  ns.RefreshUI()
-  T.eq(f:GetHeight(), oneLine, "sans objets : une seule ligne")
-end
-
-tests["barre double: posée en bas, les objets au-dessus de la ligne du lieu"] = function()
-  local env, ns = Load("enUS", { layout = "DOUBLE", itemView = "CHANGES", autoEquip = false,
-    bannerPos = { "BOTTOMLEFT", "BOTTOMLEFT", 100, 20 } })
-  local f, h, list = ns.GetFrame(), ns.GetBanner(), ns.GetItemsFrame()
-  T.eq(ns.db.bannerPos[1], "BOTTOMLEFT")
-  local biome = h.icons[1]
-  local before = FromBottom(f, biome)
-  env.WoW.Give(270226)
-  env.WoW.Fire("BAG_UPDATE_DELAYED")
-  local item = Find(list, 270226)
-  T.eq(f:GetBottom(), 20, "le bas fixe ne bouge pas")
-  T.eq(FromBottom(f, biome), before, "la ligne du lieu reste contre le bord fixe")
-  T.ok(Y(item) > Y(biome), "les objets au-dessus")
-end
-
-tests["barre double: lue de droite à gauche quand le bord droit est fixe"] = function()
-  local env, ns = Load("enUS", { layout = "DOUBLE", itemView = "CHANGES", growX = "LEFT", autoEquip = false })
-  env.WoW.Give(270226)
-  env.WoW.Fire("BAG_UPDATE_DELAYED")
-  local item = Find(ns.GetItemsFrame(), 270226)
-  T.ok(ns.ReadingReversed())
-  T.ok(item._points.TOPRIGHT and ns.GetBanner().icons[1]._points.TOPRIGHT, "les deux lignes partent de la droite")
-  local _, kept = T.load("enUS", { layout = "DOUBLE" })
-  T.eq(kept.db.layout, "DOUBLE", "réglage gardé au chargement")
-end
-
-tests["disposition: on fait glisser la fenêtre dans l'aperçu"] = function()
-  local _, ns = Load()
-  local f = ns.GetFrame()
-  ns.ToggleOptions()
-  local screen = ns.GetLayoutTab().preview
-  ns.RefreshOptions()
-  local function Near(a, b) return math.abs(a - b) <= 1 end
-  local handle = screen.handle
-  T.ok(handle:GetWidth() >= screen.fill:GetWidth() and handle:GetHeight() >= 12, "une poignée sur la fenêtre de l'aperçu")
-  T.ok(handle._scripts.OnMouseDown and handle._scripts.OnMouseUp)
-  local w, h = f:GetWidth(), f:GetHeight()
-  local cx, cy = (100 + w / 2) / 1920, (1068 - h / 2) / 1080
-  local anchor = ns.db.bannerPos[1]
-  local dot = screen.dot._points.CENTER[4]
-  screen.StartDrag(cx, cy)
-  screen.DragTo(cx + 0.0005, cy)
-  screen.StopDrag()
-  T.eq(f:GetLeft(), 100, "un simple clic ne déplace rien")
-  T.eq(screen.dot._points.CENTER[4], dot, "et la pastille ne bouge pas")
-  screen.StartDrag(cx, cy)
-  screen.DragTo(cx + 0.5, cy - 0.5)
-  T.ok(Near(f:GetLeft(), 1060) and Near(f:GetTop(), 528), "la vraie fenêtre suit la souris")
-  T.eq(ns.db.bannerPos[1], anchor, "pendant le glisser, le point fixe reste le même")
-  T.ok(Near(screen.fill._points.TOPLEFT[4], 1060 * 342 / 1920), "l'aperçu aussi")
-  screen.StopDrag()
-  T.ok(Near(f:GetLeft(), 1060) and Near(f:GetTop(), 528), "lâchée : elle reste là")
-  T.eq(ns.db.bannerPos[1], "RIGHT", "le point fixe est recalculé pour ce nouvel endroit")
-  T.eq(screen.grab, nil)
-  screen.StartDrag(cx + 0.5, cy - 0.5)
-  screen.DragTo(1.5, -1)
-  T.ok(Near(f:GetLeft() + f:GetWidth(), 1920) and Near(f:GetBottom(), 0), "elle ne sort pas de l'écran")
-  screen.StopDrag()
-  T.eq(ns.db.bannerPos[1], "BOTTOMRIGHT")
-end
-
-tests["déplacement: d'un tiers à l'autre, sans retour en arrière ni décalage"] = function()
-  local env, ns = Load("enUS", { layout = "HORIZONTAL", itemView = "CHANGES",
-    bannerPos = { "TOPRIGHT", "BOTTOMLEFT", 1900, 1068 } })
-  local f = ns.GetFrame()
-  T.eq(ns.db.bannerPos[1], "TOPRIGHT")
-  T.ok(ns.ReadingReversed())
-  local base = f:GetWidth()
-  Hover(f, true)
-  local extra = f:GetWidth() - base
-  T.ok(extra > 0, "au survol, les boutons à gauche")
-  f._scripts.OnDragStart(f)
-  f:ClearAllPoints()
-  f:SetPoint("TOPLEFT", env.UIParent, "BOTTOMLEFT", 100, 1068)
-  ns.RefreshUI()
-  T.eq(f:GetLeft(), 100, "une mise à jour pendant le déplacement ne la ramène pas en arrière")
-  f._scripts.OnDragStop(f)
-  T.eq(ns.db.bannerPos[1], "TOPLEFT", "posée à gauche : le bord gauche devient fixe")
-  T.ok(not ns.ReadingReversed(), "et la lecture repart de la gauche")
-  Hover(f, false)
-  T.eq(f:GetLeft(), 100 + extra, "les icônes restent où on les a lâchées, sans la place des boutons")
-  T.eq(f:GetWidth(), base)
-end
-
-tests["barre survolée: même marge avant la première icône et après le cadenas"] = function()
-  for _, case in ipairs({
-    { "HORIZONTAL", "LEFT", "TOPLEFT", 2, 3 },
-    { "HORIZONTAL", "RIGHT", "TOPRIGHT", 2, 3 },
-    { "VERTICAL", "TOP", "TOPLEFT", 3, 2 },
-    { "VERTICAL", "BOTTOM", "BOTTOMLEFT", 3, 1 },
-  }) do
-    local layout, side, point, axis, empty = case[1], case[2], case[3], case[4], case[5]
-    local x = side == "RIGHT" and 1900 or 100
-    local y = side == "BOTTOM" and 20 or 1068
-    local env, ns = Load("enUS", { layout = layout, itemView = "CHANGES", autoEquip = false,
-      bannerPos = { point, "BOTTOMLEFT", x, y } })
-    env.WoW.Give(19120)
-    env.WoW.Fire("BAG_UPDATE_DELAYED")
-    local f = ns.GetFrame()
-    Hover(f, true)
-    local h = ns.GetBanner()
-    local lock, first = f.lock, layout == "VERTICAL" and h.icons[1] or h.title
-    local at = lock._points[next(lock._points)]
-    local start = first._points[next(first._points)]
-    local length = layout == "VERTICAL" and f:GetHeight() or f:GetWidth()
-    local lead = math.abs(start[axis])
-    T.eq(lead, layout == "VERTICAL" and 6 or 10, layout .. " " .. side .. " : la marge du début")
-    T.eq(math.abs(at[axis]) + 14 - empty + lead, length, layout .. " " .. side .. " : la même après le cadenas")
-  end
-end
-
-tests["barre centrée: largeur paire, bords sur des pixels entiers"] = function()
-  local env, ns = Load("enUS", { layout = "HORIZONTAL", itemView = "CHANGES", growX = "CENTER", autoEquip = false })
-  local f = ns.GetFrame()
-  for _, id in ipairs({ 270226, 19120, 279891 }) do
-    env.WoW.Give(id)
-    env.WoW.Fire("BAG_UPDATE_DELAYED")
-    T.eq(f:GetWidth() % 2, 0, "largeur paire")
-    T.eq(f:GetLeft() % 1, 0, "bord gauche sur un pixel entier")
-  end
-end
-
-tests["barre verticale: sans le nom du lieu, l'infobulle n'a que le biome"] = function()
-  local env, ns = Load("enUS", { layout = "VERTICAL", showPlace = false })
-  local biome = ns.GetBanner().icons[1]
-  biome._scripts.OnEnter(biome)
-  T.eq(env.WoW.TooltipText(), biome.label)
 end
 
 return tests

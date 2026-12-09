@@ -93,8 +93,8 @@ function draw() {
     if (!s) { s = { name: d.section, list: [] }; sections.push(s); }
     s.list.push(d);
   }
-  const ORDER = ['General', 'Reports', 'Item clicks', 'Display', 'Content', 'Appearance', 'Automatic equipment', 'Item lists',
-    'Internal'];
+  const ORDER = ['General', 'Reports', 'Item clicks', 'Visibility', 'Display', 'Appearance', 'Content', 'Automatic equipment',
+    'Item lists', 'Internal'];
   const rank = name => (ORDER.includes(name) ? ORDER.indexOf(name) : ORDER.length - 1);
   sections.sort((a, b) => rank(a.name) - rank(b.name));
   root.replaceChildren(

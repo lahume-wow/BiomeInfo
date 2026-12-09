@@ -240,6 +240,13 @@ function Panel:Slider(key, label, minValue, maxValue, step, opts)
   refreshers[#refreshers + 1] = function()
     slider:SetValue(ns.db[key])
     slider.valueText:SetText(format(ns.db[key]))
+    if opts.enabled then
+      local on = opts.enabled() and true or false
+      slider:SetEnabled(on)
+      local shade = on and 1 or 0.5
+      fs:SetTextColor(shade, shade, shade)
+      slider.valueText:SetTextColor(shade, shade, shade)
+    end
   end
   slider.label = fs
   self.f.sliders[key] = slider

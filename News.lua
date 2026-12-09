@@ -19,6 +19,8 @@ local ITEM_ICONS = {
 local COMBAT_ICON = "Interface\\Icons\\Ability_DualWield"
 local QUEUED_ICON = "Interface\\Icons\\INV_Misc_PocketWatch_01"
 local READY_ICON = "Interface\\RaidFrame\\ReadyCheck-Ready"
+local CURSOR_ICON = "Interface\\CURSOR\\Point"
+local FADED = 0.25
 
 local news = {}
 
@@ -221,6 +223,43 @@ function SCENES.colors(stage)
     fill:SetColorTexture(r, g, b, 0.9)
     r, g, b = Mix(borders[i], borders[j])
     for _, edge in ipairs(edges) do edge:SetColorTexture(r, g, b, 1) end
+  end
+end
+
+local function FadeAlpha(p)
+  if p < 2.4 then return FADED end
+  if p < 2.7 then return FADED + (1 - FADED) * Ease((p - 2.4) / 0.3) end
+  if p < 4.4 then return 1 end
+  return 1 - (1 - FADED) * Ease((p - 4.4) / 0.6)
+end
+
+local function CursorSpot(p, from, to)
+  local m = 0
+  if p >= 1.2 and p < 2.4 then m = Ease((p - 1.2) / 1.2) end
+  if p >= 2.4 and p < 3.6 then m = 1 end
+  if p >= 3.6 then m = 1 - Ease((p - 3.6) / 0.8) end
+  return from[1] + (to[1] - from[1]) * m, from[2] + (to[2] - from[2]) * m
+end
+
+function SCENES.fade(stage)
+  local x, y, w, h = 56, 44, 176, 32
+  local back = Color(stage, { 0, 0, 0 }, 0.85, "BACKGROUND")
+  At(stage, back, x, y, w, h)
+  local frame = Box(stage, GOLD)
+  local icons = {}
+  for i, icon in ipairs({ ns.BIOMES.FOREST.icon, ns.CREATURES.BEAST.icon, ITEM_ICONS[1], ITEM_ICONS[2], ITEM_ICONS[6] }) do
+    icons[i] = Tex(stage, icon)
+    At(stage, icons[i], x + 8 + (i - 1) * 24 + (i > 2 and 12 or 0), y + 6, 20, 20)
+  end
+  local cursor = Tex(stage, CURSOR_ICON, "OVERLAY")
+  return function(t)
+    local p = t % 5
+    local alpha = FadeAlpha(p)
+    back:SetAlpha(alpha)
+    frame(x, y, w, h, alpha)
+    for _, icon in ipairs(icons) do icon:SetAlpha(alpha) end
+    local cx, cy = CursorSpot(p, { STAGE_W - 30, STAGE_H - 24 }, { x + w * 0.62, y + h * 0.55 })
+    At(stage, cursor, cx, cy, 20, 20)
   end
 end
 

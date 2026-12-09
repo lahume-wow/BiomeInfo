@@ -85,6 +85,20 @@
       { "value": "MENU", "label": "CLICK_MENU" }
     ]
   },
+  { "key": "hideInCombat", "value": false, "section": "Visibility", "label": "HIDE_IN_COMBAT" },
+  { "key": "hideInInstances", "value": false, "section": "Visibility", "label": "HIDE_IN_INSTANCES" },
+  { "key": "fadeOut", "value": false, "section": "Visibility", "label": "FADE_OUT" },
+  {
+    "key": "fadeAlpha",
+    "value": 25,
+    "section": "Visibility",
+    "label": "FADE_ALPHA",
+    "min": 0,
+    "max": 100,
+    "step": 5,
+    "unit": "%",
+    "sub": true
+  },
   {
     "key": "frameStrata",
     "value": "MEDIUM",

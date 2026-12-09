@@ -5,6 +5,8 @@
     { "id": "BARS", "scene": "doubleBar", "tab": "DISPLAY", "focus": "shape" },
     { "id": "ITEMS", "scene": "items", "tab": "DISPLAY", "focus": "items" },
     { "id": "QUEUE", "scene": "queue" },
-    { "id": "COLORS", "scene": "colors", "tab": "DISPLAY" }
+    { "id": "COLORS", "scene": "colors", "tab": "DISPLAY" },
+    { "id": "VISIBILITY", "scene": "fade", "tab": "GENERAL", "focus": "fadeOut" },
+    { "id": "BINDINGS", "scene": "sign", "icon": "AutoEquip" }
   ]
 }

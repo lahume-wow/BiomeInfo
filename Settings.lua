@@ -41,7 +41,7 @@ local function SetName(key)
   return (ns.BIOMES[key] or ns.CREATURES[key] or ns.FAMILIES[key]).name
 end
 
-local function SetIcon(key)
+local function ListIcon(key)
   return (ns.BIOMES[key] or ns.CREATURES[key]).icon
 end
 
@@ -201,7 +201,7 @@ local function BuildSelector(parent, y, x)
     for i, key in ipairs(keys) do
       local b = Square(parent, CELL)
       b:SetPoint("TOPLEFT", left + (i - 1) * (CELL + GAP), top)
-      b.icon:SetTexture(SetIcon(key))
+      b.icon:SetTexture(ListIcon(key))
       b.key = key
       b:SetScript("OnClick", function()
         onClick(key)
@@ -705,14 +705,19 @@ ns.DefineOptions(function(o)
     { value = "BUTTONS", text = L.CLICK_BUTTONS },
     { value = "MENU", text = L.CLICK_MENU },
   })
+  o:Header(L.SECTION_VISIBILITY)
+  local shown = function() return ns.db.showBiome end
+  local visible = { onChange = refresh.onChange, enabled = shown }
+  o:Checkbox("hideInCombat", L.HIDE_IN_COMBAT, nil, visible)
+  o:Checkbox("hideInInstances", L.HIDE_IN_INSTANCES, nil, visible)
+  o:Checkbox("fadeOut", L.FADE_OUT, L.FADE_OUT_TIP, visible)
+  o:Slider("fadeAlpha", L.FADE_ALPHA, 0, 100, 5, {
+    format = percent,
+    enabled = function() return ns.db.showBiome and ns.db.fadeOut end,
+  })
 
   o:Tab(L.TAB_DISPLAY)
   ns.BuildLayoutTiles(o)
-  o:Header(L.SECTION_CONTENT)
-  ns.BuildContentTiles(o)
-
-  o:Column()
-  ns.BuildLayoutPreview(o)
   o:Header(L.SECTION_STYLE)
   o:Dropdown("frameStrata", L.WINDOW_LAYER, {
     { value = "BACKGROUND", text = L.LAYER_BACKGROUND },
@@ -731,6 +736,11 @@ ns.DefineOptions(function(o)
   o:Slider("bgTransparency", L.BG_TRANSPARENCY, 0, 100, 5, { onChange = refresh.onChange, format = percent })
   o:Custom(26, ColorRow("bgColor", L.BG_COLOR))
   o:Custom(26, ColorRow("borderColor", L.BORDER_COLOR))
+
+  o:Column()
+  ns.BuildLayoutPreview(o)
+  o:Header(L.SECTION_CONTENT)
+  ns.BuildContentTiles(o)
 
   o:Tab(L.SECTION_EQUIPMENT)
   o:Header(L.SECTION_LISTS)

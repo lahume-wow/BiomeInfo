@@ -421,8 +421,8 @@ tests["options: onglets Général et Affichage rangés par thème"] = function()
   T.ok(not general:find("\nContenu\n", 1, true) and not general:find("\nApparence\n", 1, true),
     "contenu et apparence ont quitté l'onglet Général")
   ns.SelectOptionsTab(2)
-  Titles(env, f.tabs[2].page, { "Forme", "Grandit vers", "Sens de lecture", "Contenu", "Afficher", "Objets",
-    "Montrer aussi", "Aperçu de votre écran", "Apparence" })
+  Titles(env, f.tabs[2].page, { "Forme", "Grandit vers", "Sens de lecture", "Apparence", "Aperçu de votre écran",
+    "Contenu", "Afficher", "Objets", "Montrer aussi" })
   local function Y(key) return OptionCheck(ns, key)._point[3] end
   local function X(key) return OptionCheck(ns, key)._point[2] end
   local function Page(key) return OptionCheck(ns, key):GetParent() end
@@ -443,10 +443,28 @@ tests["options: onglets Général et Affichage rangés par thème"] = function()
     end
   end
   local tab = ns.GetLayoutTab()
-  T.ok(Y("showNames") < tab.reading.label._point[3], "le contenu sous les vignettes")
+  local preview = tab.preview
+  T.ok(Y("showNames") < preview._point[3] - preview:GetHeight(), "le contenu sous l'aperçu")
+  T.ok(X("showNames") >= preview._point[2] - 1, "dans la colonne de l'aperçu")
+  T.ok(f.sliders.scale._point[3] < tab.reading[1]._point[3], "l'apparence sous les vignettes de disposition")
+  T.ok(f.sliders.scale._point[2] < preview._point[2], "dans la colonne de gauche")
   T.ok(tab.items[1]._point[3] < Y("topMonsterTypes") and tab.items[1]._point[3] > Y("showMonsterItems"),
     "les objets entre l'affichage et leurs filtres")
-  T.ok(X("topMonsterTypes") + OptionCheck(ns, "topMonsterTypes"):GetWidth() <= 440, "cinq vignettes dans la colonne")
+  for _, key in ipairs({ "shape", "grow", "reading" }) do
+    for _, b in ipairs(tab[key]) do
+      if b:IsShown() then
+        T.ok(b._point[2] + b:GetWidth() <= preview._point[2] - 18, key .. " : rien ne déborde sur la colonne de l'aperçu")
+      end
+    end
+  end
+  for _, key in ipairs({ "show", "items", "extra" }) do
+    for _, b in ipairs(tab[key]) do
+      if b:IsShown() then
+        T.ok(b._point[2] + b:GetWidth() <= f:GetWidth() - 18, key .. " : rien ne déborde à droite")
+      end
+    end
+  end
+  T.ok(f:GetHeight() <= 600, "l'onglet tient sur un petit écran : " .. f:GetHeight())
   T.ok(X("itemTooltip") > X("showBiome"), "les clics dans la colonne de droite")
 end
 

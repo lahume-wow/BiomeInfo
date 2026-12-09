@@ -31,21 +31,49 @@ C_AddOns = {
   GetAddOnMetadata = function(_, field) return WoW.metadata[field] end,
 }
 WoW.tickers = {}
+WoW.nextFrame = {}
+WoW.depth = 0
 C_Timer = {
-  After = function(_, fn) WoW.timers[#WoW.timers + 1] = fn end,
+  After = function(delay, fn)
+    if (delay or 0) <= 0 then
+      WoW.nextFrame[#WoW.nextFrame + 1] = fn
+    else
+      WoW.timers[#WoW.timers + 1] = fn
+    end
+  end,
   NewTicker = function(interval, fn)
     WoW.tickers[#WoW.tickers + 1] = { interval = interval, fn = fn }
   end,
 }
+function WoW.EndFrame()
+  for _ = 1, 10 do
+    local pending = WoW.nextFrame
+    if #pending == 0 then return end
+    WoW.nextFrame = {}
+    for _, fn in ipairs(pending) do fn() end
+  end
+end
+function WoW.Frame(fn, ...)
+  WoW.depth = WoW.depth + 1
+  local results = { pcall(fn, ...) }
+  WoW.depth = WoW.depth - 1
+  if not results[1] then error(results[2], 0) end
+  if WoW.depth == 0 then WoW.EndFrame() end
+  return unpack(results, 2)
+end
 function WoW.RunTimers()
+  WoW.EndFrame()
   local pending = WoW.timers
   WoW.timers = {}
   for _, fn in ipairs(pending) do fn() end
+  WoW.EndFrame()
 end
 function WoW.Tick(seconds)
-  for _, ticker in ipairs(WoW.tickers) do
-    for _ = 1, math.floor((seconds or ticker.interval) / ticker.interval + 0.5) do ticker.fn() end
-  end
+  WoW.Frame(function()
+    for _, ticker in ipairs(WoW.tickers) do
+      for _ = 1, math.floor((seconds or ticker.interval) / ticker.interval + 0.5) do ticker.fn() end
+    end
+  end)
 end
 
 WoW.swimming, WoW.mounted = false, false
@@ -509,6 +537,9 @@ Minimap = New("Frame", "Minimap", UIParent)
 Minimap._w, Minimap._h = 140, 140
 function Minimap:GetCenter() return 1800, 900 end
 function Minimap:GetEffectiveScale() return 1 end
+AddonCompartmentFrame = New("Frame", "AddonCompartmentFrame", UIParent)
+AddonCompartmentFrame.registered = {}
+function AddonCompartmentFrame:RegisterAddon(info) self.registered[#self.registered + 1] = info end
 WoW.cursor = { 0, 0 }
 function GetCursorPosition() return WoW.cursor[1], WoW.cursor[2] end
 GameTooltip = New("GameTooltip", "GameTooltip")
@@ -542,10 +573,12 @@ function WoW.TooltipText(tip)
 end
 
 function WoW.Fire(event, ...)
-  for _, f in ipairs(WoW.frames) do
-    local unit = f._units and f._units[event]
-    if f._events[event] and f._scripts.OnEvent and (not unit or unit == ...) then f._scripts.OnEvent(f, event, ...) end
-  end
+  return WoW.Frame(function(...)
+    for _, f in ipairs(WoW.frames) do
+      local unit = f._units and f._units[event]
+      if f._events[event] and f._scripts.OnEvent and (not unit or unit == ...) then f._scripts.OnEvent(f, event, ...) end
+    end
+  end, ...)
 end
 
 function WoW.Slash(line)
@@ -553,7 +586,7 @@ function WoW.Slash(line)
   for key, fn in pairs(SlashCmdList) do
     for i = 1, 9 do
       local s = _G["SLASH_" .. key .. i]
-      if s and s:lower() == cmd:lower() then return fn(rest) end
+      if s and s:lower() == cmd:lower() then return WoW.Frame(fn, rest) end
     end
   end
   error("commande inconnue dans le test : " .. tostring(cmd))
@@ -563,11 +596,11 @@ function WoW.Click(w, mouseButton)
   if w._disabled then return end
   if w._kind == "CheckButton" then w._checked = not w._checked end
   assert(w._scripts.OnClick, "ce widget n'a pas de script OnClick")
-  w._scripts.OnClick(w, mouseButton or "LeftButton")
+  WoW.Frame(w._scripts.OnClick, w, mouseButton or "LeftButton")
 end
 
 function WoW.Type(editBox, text)
   editBox._text = text
   assert(editBox._scripts.OnEnterPressed, "cette zone n'a pas de script OnEnterPressed")
-  editBox._scripts.OnEnterPressed(editBox)
+  WoW.Frame(editBox._scripts.OnEnterPressed, editBox)
 end

@@ -117,6 +117,23 @@ tests["options: sélecteur à flèches et format du curseur"] = function()
   T.eq(f.sliders.size.valueText:GetText(), "100%")
 end
 
+tests["options: curseur grisé tant que sa case est décochée"] = function()
+  local env, ns = T.load()
+  ns.DefineOptions(function(o)
+    o:Checkbox("chatMessages", "x")
+    o:Slider("size", "Size", 10, 20, 2, { enabled = function() return ns.db.chatMessages end })
+  end)
+  ns.db.chatMessages, ns.db.size = false, 12
+  ns.ToggleOptions()
+  local f = ns.GetOptionsFrame()
+  local slider = f.sliders.size
+  T.ok(not slider:IsEnabled(), "curseur inactif")
+  T.eq(select(1, slider.label:GetTextColor()), 0.5, "libellé gris")
+  env.WoW.Click(f.checks[1])
+  T.ok(slider:IsEnabled(), "la case cochée le réactive")
+  T.eq(select(1, slider.label:GetTextColor()), 1)
+end
+
 tests["options: liste déroulante"] = function()
   local env, ns = T.load()
   local changed, previewed = nil, 0

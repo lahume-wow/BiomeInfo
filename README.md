@@ -21,8 +21,15 @@ changes.
 - `/biome` or `/biomeinfo`: open the options (or click the minimap button)
 - `/biome where`: show the current zone, subzone, biomes and monster types
 - `/biome equip`: equip the lists of the current biomes
+- `/biome swap`: equip all the items suggested here
+- `/biome auto`: turn automatic equipment on or off
+- `/biome lock`: lock or unlock the window
+- `/biome show`, `/biome hide`, `/biome toggle`: show or hide the window
+- `/biome reset`: put the window back in its default place
 - `/biome unknown`: show the places with no known biome, to copy (when the option is on)
 - `/biome help`: list the commands
+
+The main actions are also in the game's Key Bindings, under Biome Ahead, ready for a key or a gamepad button.
 
 ## Install
 

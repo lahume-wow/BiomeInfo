@@ -812,6 +812,45 @@ function ns.EquipBack(id, slot)
   if offhand then ns.EquipItem(offhand, 17) end
 end
 
+local function Useful(group, slot)
+  local worn = group.worn[slot]
+  return worn ~= nil and worn.section ~= "DEFAULT"
+end
+
+local function FreeSlot(item, group, taken)
+  local slots = ns.PairedSlots(item.id) or { (ns.ItemSlots(item.id) or {})[1] }
+  for _, slot in ipairs(slots) do
+    if not taken[slot] and not Useful(group, slot) then return slot end
+  end
+end
+
+function ns.EquipSuggestions()
+  local items, scan = ns.SectionItems()
+  local groups, order = ns.SlotGroups(items, ns.Location(), scan)
+  local taken, count = {}, 0
+  for _, key in ipairs(order) do
+    local group = groups[key]
+    for _, entry in ipairs(group.offered) do
+      local slot = FreeSlot(entry.item, group, taken)
+      if slot then
+        taken[slot] = true
+        count = count + 1
+        ns.EquipFromWindow(entry.item, slot, entry.kind)
+      end
+    end
+    for _, entry in ipairs(group.back) do
+      local slot = entry.item.backSlot
+      if slot and not taken[slot] and not Useful(group, slot) and entry.item.equipped ~= slot then
+        taken[slot] = true
+        count = count + 1
+        ns.EquipBack(entry.item.id, slot)
+      end
+    end
+  end
+  if count == 0 then ns.Print(L.NOTHING_TO_SWAP) end
+  return count
+end
+
 ns.On("PLAYER_EQUIPMENT_CHANGED", function(slot)
   local previous = ns.db and type(slot) == "number" and ns.Character().previous
   local worn = previous and ns.WornItem(slot)
@@ -892,7 +931,7 @@ local function Flush()
   end
   if #done > 0 then
     Notify(L.EQUIPPED:format(table.concat(done, ", ")))
-    if ns.RefreshUI then ns.RefreshUI() end
+    if ns.RequestRefresh then ns.RequestRefresh() end
   end
 end
 
@@ -918,7 +957,7 @@ end
 ns.OnStateChange(function() ns.EquipSets(false) end)
 
 local function Refresh()
-  ns.RefreshUI()
+  ns.RequestRefresh()
   ns.RefreshOptions()
 end
 

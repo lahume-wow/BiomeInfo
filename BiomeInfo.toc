@@ -28,7 +28,9 @@ Nearby.lua
 State.lua
 Notice.lua
 Equip.lua
+Position.lua
 UI.lua
+Bar.lua
 Layout.lua
 NewsData.lua
 News.lua

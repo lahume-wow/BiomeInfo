@@ -428,8 +428,14 @@ tests["options: onglets Général, Affichage, Équipement et Nouveautés, deux c
   env.WoW.Click(f.tabs[3].button)
   T.ok(f.setButtons[1]:IsVisible())
   for key, slider in pairs(f.sliders) do
-    T.ok(slider._point[2] > 380, key .. " : apparence dans la colonne de droite")
-    T.ok(slider:GetParent() == f.tabs[2].page, key .. " : dans l'onglet Affichage")
+    local general = key == "fadeAlpha"
+    local tab = general and 1 or 2
+    T.ok(slider:GetParent() == f.tabs[tab].page, key .. " : dans l'onglet " .. f.tabs[tab].button.text:GetText())
+    if general then
+      T.ok(slider._point[2] > 380, key .. " : visibilité dans la colonne de droite")
+    else
+      T.ok(slider._point[2] < 380, key .. " : apparence dans la colonne de gauche, sous la disposition")
+    end
   end
 end
 

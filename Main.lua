@@ -104,3 +104,45 @@ ns.RegisterCommand("where", function()
 end, L.HELP_WHERE)
 
 ns.RegisterCommand("equip", function() ns.EquipSets(true) end, L.HELP_EQUIP)
+
+ns.RegisterCommand("swap", function() ns.EquipSuggestions() end, L.HELP_SWAP)
+
+_G["BINDING_HEADER_BIOMEINFO"] = ns.title
+_G["BINDING_NAME_BIOMEINFO_SWAP"] = L.BINDING_SWAP
+_G["BINDING_NAME_BIOMEINFO_EQUIP"] = L.BINDING_EQUIP
+_G["BINDING_NAME_BIOMEINFO_AUTO"] = L.BINDING_AUTO
+_G["BINDING_NAME_BIOMEINFO_TOGGLE"] = L.BINDING_TOGGLE
+
+ns.RegisterCommand("auto", function()
+  ns.SetAutoEquip(not ns.db.autoEquip)
+  ns.Print(ns.db.autoEquip and L.AUTO_NOW_ON or L.AUTO_NOW_OFF)
+end, L.HELP_AUTO)
+
+ns.RegisterCommand("lock", function()
+  ns.db.locked = not ns.db.locked
+  ns.RefreshUI()
+  ns.RefreshOptions()
+  ns.Print(ns.db.locked and L.WINDOW_LOCKED or L.WINDOW_UNLOCKED)
+end, L.HELP_LOCK)
+
+local function ShowWindow(on)
+  ns.db.showBiome = on
+  ns.RefreshUI()
+  ns.RefreshOptions()
+  if not on then
+    ns.Print(L.WINDOW_HIDDEN)
+  elseif ns.WindowConcealed() then
+    ns.Print(L.WINDOW_CONCEALED)
+  else
+    ns.Print(L.WINDOW_SHOWN)
+  end
+end
+
+ns.RegisterCommand("show", function() ShowWindow(true) end, L.HELP_SHOW)
+ns.RegisterCommand("hide", function() ShowWindow(false) end, L.HELP_HIDE)
+ns.RegisterCommand("toggle", function() ShowWindow(not ns.db.showBiome) end, L.HELP_TOGGLE)
+
+ns.RegisterCommand("reset", function()
+  ns.ResetWindowPosition()
+  ns.Print(L.WINDOW_RESET)
+end, L.HELP_RESET)

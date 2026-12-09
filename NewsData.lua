@@ -13,5 +13,7 @@ ns.NEWS = {
     { id = "ITEMS", scene = "items", tab = "DISPLAY", focus = "items", title = L.NEWS_ITEMS_TITLE, text = L.NEWS_ITEMS_TEXT },
     { id = "QUEUE", scene = "queue", title = L.NEWS_QUEUE_TITLE, text = L.NEWS_QUEUE_TEXT },
     { id = "COLORS", scene = "colors", tab = "DISPLAY", title = L.NEWS_COLORS_TITLE, text = L.NEWS_COLORS_TEXT },
+    { id = "VISIBILITY", scene = "fade", tab = "GENERAL", focus = "fadeOut", title = L.NEWS_VISIBILITY_TITLE, text = L.NEWS_VISIBILITY_TEXT },
+    { id = "BINDINGS", scene = "sign", icon = Media("AutoEquip"), title = L.NEWS_BINDINGS_TITLE, text = L.NEWS_BINDINGS_TEXT },
   },
 }

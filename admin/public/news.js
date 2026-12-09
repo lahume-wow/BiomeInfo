@@ -6,6 +6,7 @@ const SCENES = [
   ['items', 'Items: All, then To change'],
   ['queue', 'Queue: combat, the item waits, then goes on'],
   ['colors', 'Colors: the window changes colors'],
+  ['fade', 'Fade: a bar fades, the mouse brings it back'],
   ['sign', 'Sign: one big icon that bobs (pick it below)'],
 ];
 const TABS = [['', 'No button'], ['GENERAL', 'General tab'], ['DISPLAY', 'Display tab'], ['EQUIPMENT', 'Equipment tab']];

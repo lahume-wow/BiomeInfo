@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- Key bindings, in the game's Key Bindings under Biome Ahead, so you can put them on a key or a gamepad button:
+  equip all the suggested items in one press (what the To change list offers, without replacing an item that works
+  here, and putting back the ones to put back), equip the lists of this place, turn automatic equipment on or off,
+  show or hide the window.
+- New commands: `/biome swap`, `/biome auto`, `/biome lock`, `/biome show`, `/biome hide`, `/biome toggle` and
+  `/biome reset` (puts the window back in its default place).
+- Visibility, in the General tab: hide the window in combat, hide it in dungeons and raids, or let it fade while
+  the mouse is away (opacity to choose) and come back as soon as you hover it.
+- Biome Ahead in the addon menu next to the minimap, when the game has it: a click opens the options.
+- The window redraws once when you change zone, even when gear is swapped at the same time (it used to redraw up to
+  five times and read your bags six times).
 - A What's new tab in the options shows the new features of this version as short animated slides, with a Try it
   button that opens the matching option. The tab glows until you open it, and a message on screen tells you once
   after an update.
@@ -31,8 +42,9 @@
     put while items come and go at the other end. Or force it.
   - The preview shows where the window is and its fixed point; drag the window in it, or click to move it there.
   - The resize grip and the padlock sit in the free corner, and the buttons of the bars at the end of reading.
-  - Content: tiles too. Show names, place, monster types, their presence dots or only the top 3; items None, To
-    change or All; and also the items against types, against families and the ones to put back.
+  - Content, under the preview: tiles too. Show names, place, monster types, their presence dots or only the top 3;
+    items None, To change or All; and also the items against types, against families and the ones to put back.
+  - Appearance sits under the layout tiles, so the tab fits small screens.
 - Fix: a window moved to another part of the screen no longer jumps back or shifts a few pixels, and the fixed point
   shown in the preview no longer moves when you click the window there.
 - Fix: the bars have the same margin on both ends as above and below the icons, and their borders the same thickness

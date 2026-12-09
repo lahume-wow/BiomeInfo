@@ -3,7 +3,7 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const DATA_FILES = ['biomes', 'creatures', 'families', 'places', 'items', 'grid', 'exclusions', 'defaults', 'locales', 'news'];
-const NEWS_SCENES = ['layout', 'doubleBar', 'items', 'queue', 'colors', 'sign'];
+const NEWS_SCENES = ['layout', 'doubleBar', 'items', 'queue', 'colors', 'fade', 'sign'];
 const NEWS_TABS = ['GENERAL', 'DISPLAY', 'EQUIPMENT'];
 const WIDTH = 120;
 

@@ -66,4 +66,22 @@ end
 
 function ns.GetMinimapButton() return button end
 
-ns.OnLogin(function() ns.RefreshMinimap() end)
+local function AddonMenu()
+  local menu = AddonCompartmentFrame
+  if not (menu and menu.RegisterAddon) then return end
+  pcall(menu.RegisterAddon, menu, {
+    text = ns.title,
+    icon = ns.LOGO_ICON,
+    notCheckable = true,
+    func = function() ns.ToggleOptions() end,
+    funcOnEnter = function(owner)
+      if type(owner) == "table" then pcall(Tooltip, owner) end
+    end,
+    funcOnLeave = function() GameTooltip:Hide() end,
+  })
+end
+
+ns.OnLogin(function()
+  ns.RefreshMinimap()
+  AddonMenu()
+end)
