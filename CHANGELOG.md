@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Smoother play: the window no longer redraws for gear it does not show, like swapping to another weapon, which
+  caused a small hitch. A macro or an equipment set that changes several pieces now redraws it once, when the swap
+  is done.
+- Walking around no longer redraws the window at each square of the monster map, only when the monster types
+  around you or their dots change.
+- Each redraw asks the game less: item slots are remembered, fonts and the window layer are only set when they
+  change, and item cooldowns are not updated while the window is hidden.
+
 ## v1.4.0 - 2026-12-09
 
 - Key bindings, in the game's Key Bindings under Biome Ahead, so you can put them on a key or a gamepad button:
@@ -14,12 +22,7 @@
   the mouse is away (opacity to choose) and come back as soon as you hover it.
 - Biome Ahead in the addon menu next to the minimap, when the game has it: a click opens the options.
 - The window redraws once when you change zone, even when gear is swapped at the same time (it used to redraw up to
-  five times and read your bags six times). A macro or an equipment set that changes several pieces no longer
-  makes the window jump at each piece: it waits for the swap to settle and redraws once. Gear that the window does
-  not show, like swapping to another weapon, no longer redraws it at all (that redraw caused a small hitch). Walking around no
-  longer redraws the window at each square of the monster map, only when the monster types around you or their
-  dots change. Each redraw also asks the game less: item slots are remembered, fonts and the window layer are only set when they
-  change, and the item cooldowns are not updated while the window is hidden.
+  five times and read your bags six times).
 - A What's new tab in the options shows the new features of this version as short animated slides, with a Try it
   button that opens the matching option. The tab glows until you open it, and a message on screen tells you once
   after an update.
