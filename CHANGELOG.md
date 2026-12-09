@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v1.4.1 - 2026-12-09
+
 - Smoother play: the window no longer redraws for gear it does not show, like swapping to another weapon, which
   caused a small hitch. A macro or an equipment set that changes several pieces now redraws it once, when the swap
   is done.
