@@ -567,7 +567,7 @@ function ns.BuildLayoutTiles(o)
 end
 
 function ns.BuildContentTiles(o)
-  o:Custom(ROW_H, ToggleRow("show", L.TILE_SHOW, ShowToggles(), SMALL_W))
+  o:Custom(ROW_H, ToggleRow("show", L.SECTION_CONTENT, ShowToggles(), SMALL_W))
   o:Custom(ROW_H, TileRow("items", L.ITEMS_SHOWN, L.ITEMS_SHOWN_TIP, ItemChoices,
     function() return ns.db.showItems and ns.db.itemView or "NONE" end,
     function(value)

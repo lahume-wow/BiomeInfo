@@ -421,8 +421,11 @@ tests["options: onglets Général et Affichage rangés par thème"] = function()
   T.ok(not general:find("\nContenu\n", 1, true) and not general:find("\nApparence\n", 1, true),
     "contenu et apparence ont quitté l'onglet Général")
   ns.SelectOptionsTab(2)
-  Titles(env, f.tabs[2].page, { "Forme", "Grandit vers", "Sens de lecture", "Apparence", "Aperçu de votre écran",
-    "Contenu", "Afficher", "Objets", "Montrer aussi" })
+  local display = Titles(env, f.tabs[2].page, { "Forme", "Grandit vers", "Sens de lecture", "Apparence",
+    "Aperçu de votre écran", "Contenu", "Objets", "Montrer aussi" })
+  local _, contents = display:gsub("\nContenu\n", "")
+  T.eq(contents, 1, "un seul titre Contenu, sur la rangée des vignettes")
+  T.eq(ns.GetLayoutTab().show.label:GetText(), "Contenu")
   local function Y(key) return OptionCheck(ns, key)._point[3] end
   local function X(key) return OptionCheck(ns, key)._point[2] end
   local function Page(key) return OptionCheck(ns, key):GetParent() end

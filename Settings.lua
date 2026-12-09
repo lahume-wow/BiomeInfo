@@ -739,7 +739,7 @@ ns.DefineOptions(function(o)
 
   o:Column()
   ns.BuildLayoutPreview(o)
-  o:Header(L.SECTION_CONTENT)
+  o:Space(10)
   ns.BuildContentTiles(o)
 
   o:Tab(L.SECTION_EQUIPMENT)

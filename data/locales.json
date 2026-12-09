@@ -2245,21 +2245,6 @@
           }
         },
         {
-          "key": "TILE_SHOW",
-          "texts": {
-            "enUS": "Show",
-            "frFR": "Afficher",
-            "deDE": "Anzeigen",
-            "esES": "Mostrar",
-            "itIT": "Mostra",
-            "ptBR": "Mostrar",
-            "ruRU": "Показывать",
-            "koKR": "표시",
-            "zhCN": "显示",
-            "zhTW": "顯示"
-          }
-        },
-        {
           "key": "TILE_NAMES",
           "texts": {
             "enUS": "Names",
