@@ -1492,7 +1492,57 @@ tests["redessins: un seul par image, même avec l'équipement automatique"] = fu
     env.WoW.Fire("PLAYER_EQUIPMENT_CHANGED", 14)
     env.WoW.Fire("BAG_UPDATE_DELAYED")
   end)
-  T.eq(calls, 1, "trois événements de la même image : un seul redessin")
+  T.eq(calls, 0, "rien n'a bougé : pas de redessin")
+  env.WoW.Frame(function()
+    env.WoW.Equip(19120, 14)
+    env.WoW.Fire("BAG_UPDATE_DELAYED")
+  end)
+  T.eq(calls, 1, "un objet de l'addon change de place : un seul redessin")
+end
+
+tests["redessins: un objet à remettre déplacé dans les sacs suit"] = function()
+  local env, ns = Load("enUS", { itemView = "CHANGES", autoEquip = false })
+  env.WoW.Give(9999, 13)
+  env.WoW.Give(19120)
+  env.WoW.Fire("BAG_UPDATE_DELAYED")
+  local list = ns.GetItemsFrame()
+  env.WoW.Click(Find(list, 19120))
+  local back = Find(list, 9999)
+  T.ok(back and back.item.backSlot == 13, "l'ancien bijou est à remettre")
+  local W = env.WoW
+  for bag = 0, 4 do
+    for s = 1, 16 do
+      if W.bags[bag][s] == 9999 then W.bags[bag][s] = nil end
+    end
+  end
+  W.bags[3][9] = 9999
+  W.Fire("BAG_UPDATE_DELAYED")
+  back = Find(list, 9999)
+  T.ok(back.item.bag == 3 and back.item.slot == 9, "rangé ailleurs : la fenêtre suit, son infobulle aussi")
+end
+
+tests["redessins: changer d'arme sans rapport avec l'addon ne redessine rien"] = function()
+  local env, ns = Load("enUS", { itemView = "CHANGES", autoEquip = false })
+  env.WoW.Give(9994, 16)
+  env.WoW.Give(9997)
+  env.WoW.Give(19120)
+  env.WoW.Fire("BAG_UPDATE_DELAYED")
+  local calls = 0
+  local refresh = ns.RefreshUI
+  ns.RefreshUI = function(...)
+    calls = calls + 1
+    return refresh(...)
+  end
+  env.WoW.Equip(9997, 17)
+  env.WoW.Equip(9994, 17)
+  T.eq(env.WoW.equipped[17], 9994)
+  T.eq(calls, 0, "épée et bouclier sans rapport avec l'addon : la fenêtre ne bouge pas")
+  env.WoW.Give(2042)
+  env.WoW.SetPlace("Westfall", "Sentinel Hill")
+  calls = 0
+  env.WoW.Equip(2042, 16)
+  T.eq(calls, 1, "le bâton de Marche de l'Ouest, lui, compte ici : un redessin")
+  T.ok(not Find(ns.GetItemsFrame(), 2042), "porté : il quitte la liste des objets à changer")
 end
 
 tests["redessins: une macro qui change trois pièces, un seul redessin à la fin"] = function()

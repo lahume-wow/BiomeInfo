@@ -99,8 +99,11 @@ function ns.FontFile(value)
 end
 
 local function ApplyFont(fontString, size)
-  local ok, result = pcall(fontString.SetFont, fontString, ns.FontFile(), size, "")
+  local file = ns.FontFile()
+  if fontString.appliedFont == file and fontString.appliedSize == size then return end
+  local ok, result = pcall(fontString.SetFont, fontString, file, size, "")
   if not ok or result == false then pcall(fontString.SetFont, fontString, DefaultFont(), size, "") end
+  fontString.appliedFont, fontString.appliedSize = file, size
 end
 
 local function Sizes()
@@ -172,11 +175,54 @@ local function Relevant(scan)
   return kept
 end
 
+local SLOT_FAMILY = { [11] = { 11, 12 }, [12] = { 11, 12 }, [13] = { 13, 14 }, [14] = { 13, 14 },
+  [16] = { 16, 17 }, [17] = { 16, 17 } }
+local lastSignature, lastScan, lastOwned
+local displayed = {}
+
+local function Signature(scan, owned)
+  local relevant, parts, watched = {}, {}, {}
+  for _, found in ipairs(owned) do relevant[found] = true end
+  for _, found in ipairs(scan) do
+    if relevant[found] or displayed[found.id] then
+      parts[#parts + 1] = found.id .. "@" .. (found.equipped or (found.bag .. "/" .. found.slot))
+      for _, slot in ipairs(ns.ItemSlots(found.id) or {}) do
+        for _, s in ipairs(SLOT_FAMILY[slot] or { slot }) do watched[s] = true end
+      end
+    end
+  end
+  for slot = 1, 19 do
+    if watched[slot] then parts[#parts + 1] = slot .. "=" .. tostring(ns.WornItem(slot) or 0) end
+  end
+  return table.concat(parts, ";")
+end
+
+local function RememberShown()
+  displayed = {}
+  for _, section in pairs(list.sections) do
+    for _, row in ipairs(section.rows) do
+      if row:IsShown() and row.item then displayed[row.item.id] = true end
+    end
+  end
+  for _, row in ipairs(defaultRows) do
+    if row:IsShown() and row.item then displayed[row.item.id] = true end
+  end
+  if lastScan then lastSignature = Signature(lastScan, lastOwned) end
+  lastScan, lastOwned = nil, nil
+end
+
+function ns.ItemsChanged()
+  if lastSignature == nil then return true end
+  local scan = ns.ScanItems()
+  return Signature(scan, Relevant(scan)) ~= lastSignature
+end
+
 function ns.SectionItems(loc)
   loc = loc or ns.Location()
   local seen = {}
   local scan = ns.ScanItems()
   local owned = Relevant(scan)
+  lastScan, lastOwned = scan, owned
   local function Pick(accept, order)
     local items = Collect(function(id) return not seen[id] and accept(id) end, owned)
     for _, item in ipairs(items) do seen[item.id] = true end
@@ -1466,7 +1512,8 @@ function ns.RefreshUI()
   end
   if monsterFilter and not Shown(ns.Location(), monsterFilter) then monsterFilter = nil end
   ApplyScale()
-  frame:SetFrameStrata(ns.db.frameStrata or "MEDIUM")
+  local strata = ns.db.frameStrata or "MEDIUM"
+  if frame:GetFrameStrata() ~= strata then frame:SetFrameStrata(strata) end
   if frame.SetBackdropColor then
     local r, g, b = ns.ColorRGB(ns.db.bgColor, ns.DEFAULTS.bgColor)
     frame:SetBackdropColor(r, g, b, 1 - ns.db.bgTransparency / 100)
@@ -1504,6 +1551,7 @@ function ns.RefreshUI()
     frame:SetSize(math.ceil(width), Even(height, vy == 1))
   end
   list:SetShown(ns.db.showItems)
+  RememberShown()
   ApplyHover()
   frame:Show()
   if not frame.anchored then
@@ -1563,7 +1611,7 @@ local function Settle()
     return
   end
   settling = false
-  ns.RefreshUI()
+  if ns.ItemsChanged() then ns.RefreshUI() end
 end
 
 local function RefreshWhenSettled()
