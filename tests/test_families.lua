@@ -111,10 +111,12 @@ tests["familles: section Familles de la fenêtre"] = function()
   env.WoW.SetPlace("Un'Goro Crater", "")
   T.eq(ns.db.showFamilyItems, true, "affichée par défaut")
   ns.ToggleOptions()
-  for _, cb in ipairs(ns.GetOptionsFrame().checks) do
-    if cb.key == "showFamilyItems" then
-      T.eq(cb.label:GetText(), "Against families")
-      env.WoW.Click(cb)
+  for _, b in ipairs(ns.GetLayoutTab().extra) do
+    if b.key == "showFamilyItems" then
+      T.eq(b.label:GetText(), "Vs families")
+      b._scripts.OnEnter(b)
+      T.contains(env.WoW.TooltipText(), "Against families")
+      env.WoW.Click(b)
     end
   end
   T.eq(ns.db.showFamilyItems, false)

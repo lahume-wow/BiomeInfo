@@ -15,6 +15,12 @@ local function Check(ns, key)
   for _, cb in ipairs(ns.GetOptionsFrame().checks) do
     if cb.key == key then return cb end
   end
+  local tab = ns.GetLayoutTab()
+  for _, row in ipairs({ tab.show, tab.extra }) do
+    for _, b in ipairs(row) do
+      if b.key == key then return b end
+    end
+  end
 end
 
 local function Choose(env, ns, key, row)
@@ -81,11 +87,14 @@ tests["bandeau: une case pour le nom du lieu, zone et sous-zone ensemble"] = fun
   local full = b:GetHeight()
   ns.ToggleOptions()
   local place = Check(ns, "showPlace")
-  T.eq(place.label:GetText(), "Place name")
+  T.eq(place.label:GetText(), "Place")
+  T.ok(place.selected and place.check:IsShown(), "vignette cochée")
   place._scripts.OnEnter(place)
+  T.contains(env.WoW.TooltipText(), "Place name")
   T.contains(env.WoW.TooltipText(), "In the vertical bar, it shows when you hover a biome sign.")
   env.WoW.Click(place)
   T.eq(ns.db.showPlace, false)
+  T.ok(not place.selected and not place.check:IsShown(), "vignette décochée")
   T.ok(not b.title:IsShown() and not b.subzone:IsShown(), "zone et sous-zone masquées ensemble")
   T.ok(b:GetHeight() < full, "le bandeau rétrécit")
   T.ok(b.icons[1]:IsShown(), "les icônes de biome restent")
@@ -479,19 +488,24 @@ tests["liste: la liste Objets, Aucun replie et le chevron revient au choix préc
   env.WoW.Fire("BAG_UPDATE_DELAYED")
   local list, chevron = ns.GetItemsFrame(), ns.GetBanner().list
   ns.ToggleOptions()
-  local items = ns.GetOptionsFrame().dropdowns.itemView
+  local items = ns.GetLayoutTab().items
+  local function Selected()
+    for _, b in ipairs(items) do
+      if b.selected then return b.value end
+    end
+  end
   T.eq(items.label:GetText(), "Items")
-  T.eq(items.button:GetText(), "All")
-  items.button._scripts.OnEnter(items.button)
+  T.eq(Selected(), "ALL")
+  items[1]._scripts.OnEnter(items[1])
   T.contains(env.WoW.TooltipText(), "To change: only the better items here and the ones to put back.")
-  env.WoW.Click(items.button)
-  T.eq(items.rows[1].text:GetText(), "None")
-  T.eq(items.rows[2].text:GetText(), "To change")
-  T.eq(items.rows[3].text:GetText(), "All")
-  env.WoW.Click(items.rows[2])
+  T.eq(items[1].label:GetText(), "None")
+  T.eq(items[2].label:GetText(), "To change")
+  T.eq(items[3].label:GetText(), "All")
+  T.ok(not items[4]:IsShown(), "trois vignettes")
+  env.WoW.Click(items[2])
   T.eq(ns.db.itemView, "CHANGES")
   T.ok(not list.sections.TERRAIN.label:IsShown(), "À changer : pas de titres")
-  Choose(env, ns, "itemView", 1)
+  env.WoW.Click(items[1])
   T.eq(ns.db.showItems, false)
   T.eq(ns.db.itemView, "CHANGES", "le choix précédent est gardé")
   T.ok(not list:IsShown(), "Aucun : la liste est repliée")
@@ -501,10 +515,10 @@ tests["liste: la liste Objets, Aucun replie et le chevron revient au choix préc
   end
   env.WoW.Click(chevron)
   T.eq(ns.db.showItems, true)
-  T.eq(items.button:GetText(), "To change", "le chevron revient à À changer")
+  T.eq(Selected(), "CHANGES", "le chevron revient à À changer")
   T.ok(Check(ns, "showMonsterItems"):IsEnabled())
   env.WoW.Click(chevron)
-  T.eq(items.button:GetText(), "None", "et la liste suit le chevron")
+  T.eq(Selected(), "NONE", "et la liste suit le chevron")
 end
 
 tests["liste: même marge à gauche avec ou sans les noms"] = function()
@@ -1747,15 +1761,23 @@ tests["disposition: on fait glisser la fenêtre dans l'aperçu"] = function()
   ns.ToggleOptions()
   local screen = ns.GetLayoutTab().preview
   ns.RefreshOptions()
-  local function Near(a, b) return math.abs(a - b) < 0.01 end
+  local function Near(a, b) return math.abs(a - b) <= 1 end
   local handle = screen.handle
   T.ok(handle:GetWidth() >= screen.fill:GetWidth() and handle:GetHeight() >= 12, "une poignée sur la fenêtre de l'aperçu")
   T.ok(handle._scripts.OnMouseDown and handle._scripts.OnMouseUp)
   local w, h = f:GetWidth(), f:GetHeight()
   local cx, cy = (100 + w / 2) / 1920, (1068 - h / 2) / 1080
+  local anchor = ns.db.bannerPos[1]
+  local dot = screen.dot._points.CENTER[4]
+  screen.StartDrag(cx, cy)
+  screen.DragTo(cx + 0.0005, cy)
+  screen.StopDrag()
+  T.eq(f:GetLeft(), 100, "un simple clic ne déplace rien")
+  T.eq(screen.dot._points.CENTER[4], dot, "et la pastille ne bouge pas")
   screen.StartDrag(cx, cy)
   screen.DragTo(cx + 0.5, cy - 0.5)
   T.ok(Near(f:GetLeft(), 1060) and Near(f:GetTop(), 528), "la vraie fenêtre suit la souris")
+  T.eq(ns.db.bannerPos[1], anchor, "pendant le glisser, le point fixe reste le même")
   T.ok(Near(screen.fill._points.TOPLEFT[4], 1060 * 342 / 1920), "l'aperçu aussi")
   screen.StopDrag()
   T.ok(Near(f:GetLeft(), 1060) and Near(f:GetTop(), 528), "lâchée : elle reste là")
@@ -1766,6 +1788,40 @@ tests["disposition: on fait glisser la fenêtre dans l'aperçu"] = function()
   T.ok(Near(f:GetLeft() + f:GetWidth(), 1920) and Near(f:GetBottom(), 0), "elle ne sort pas de l'écran")
   screen.StopDrag()
   T.eq(ns.db.bannerPos[1], "BOTTOMRIGHT")
+end
+
+tests["déplacement: d'un tiers à l'autre, sans retour en arrière ni décalage"] = function()
+  local env, ns = Load("enUS", { layout = "HORIZONTAL", itemView = "CHANGES",
+    bannerPos = { "TOPRIGHT", "BOTTOMLEFT", 1900, 1068 } })
+  local f = ns.GetFrame()
+  T.eq(ns.db.bannerPos[1], "TOPRIGHT")
+  T.ok(ns.ReadingReversed())
+  local base = f:GetWidth()
+  Hover(f, true)
+  local extra = f:GetWidth() - base
+  T.ok(extra > 0, "au survol, les boutons à gauche")
+  f._scripts.OnDragStart(f)
+  f:ClearAllPoints()
+  f:SetPoint("TOPLEFT", env.UIParent, "BOTTOMLEFT", 100, 1068)
+  ns.RefreshUI()
+  T.eq(f:GetLeft(), 100, "une mise à jour pendant le déplacement ne la ramène pas en arrière")
+  f._scripts.OnDragStop(f)
+  T.eq(ns.db.bannerPos[1], "TOPLEFT", "posée à gauche : le bord gauche devient fixe")
+  T.ok(not ns.ReadingReversed(), "et la lecture repart de la gauche")
+  Hover(f, false)
+  T.eq(f:GetLeft(), 100 + extra, "les icônes restent où on les a lâchées, sans la place des boutons")
+  T.eq(f:GetWidth(), base)
+end
+
+tests["barre centrée: largeur paire, bords sur des pixels entiers"] = function()
+  local env, ns = Load("enUS", { layout = "HORIZONTAL", itemView = "CHANGES", growX = "CENTER", autoEquip = false })
+  local f = ns.GetFrame()
+  for _, id in ipairs({ 270226, 19120, 279891 }) do
+    env.WoW.Give(id)
+    env.WoW.Fire("BAG_UPDATE_DELAYED")
+    T.eq(f:GetWidth() % 2, 0, "largeur paire")
+    T.eq(f:GetLeft() % 1, 0, "bord gauche sur un pixel entier")
+  end
 end
 
 tests["barre verticale: sans le nom du lieu, l'infobulle n'a que le biome"] = function()

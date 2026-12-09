@@ -31,6 +31,11 @@
     put while items come and go at the other end. Or force it.
   - The preview shows where the window is and its fixed point; drag the window in it, or click to move it there.
   - The resize grip and the padlock sit in the free corner, and the buttons of the bars at the end of reading.
+  - Content: tiles too. Show names, place, monster types, their presence dots or only the top 3; items None, To
+    change or All; and also the items against types, against families and the ones to put back.
+- Fix: a window moved to another part of the screen no longer jumps back or shifts a few pixels, and the fixed point
+  shown in the preview no longer moves when you click the window there.
+- Fix: the bars have the same margin on both ends, and their borders the same thickness on every side.
 - New Horizontal and Vertical bars: everything on one line, the place name (in the tooltip of the biome signs for
   the vertical bar), biome signs, monster types, then the items. Click a monster type and its families show up
   right after it. The bar grows with its content; the buttons and the padlock show at its end when the mouse is

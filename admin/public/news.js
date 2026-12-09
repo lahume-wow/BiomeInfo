@@ -9,7 +9,8 @@ const SCENES = [
   ['sign', 'Sign: one big icon that bobs (pick it below)'],
 ];
 const TABS = [['', 'No button'], ['GENERAL', 'General tab'], ['DISPLAY', 'Display tab'], ['EQUIPMENT', 'Equipment tab']];
-const ROWS = [['shape', 'Display: Shape tiles'], ['grow', 'Display: Grows tiles'], ['reading', 'Display: Reading order tiles']];
+const ROWS = [['shape', 'Display: Shape tiles'], ['grow', 'Display: Grows tiles'], ['reading', 'Display: Reading order tiles'],
+  ['show', 'Display: Show tiles'], ['items', 'Display: Items tiles'], ['extra', 'Display: Also show tiles']];
 const WINDOW_ICONS = ['Logo', 'Gear', 'Lock', 'Unlock', 'Arrow', 'Back', 'AutoEquip', 'Water', 'Mount', 'Collapse', 'Expand'];
 const TITLE_MAX = 28;
 const TEXT_MAX = 90;

@@ -153,21 +153,56 @@ local function Place()
   frame:SetPoint(pos[1], UIParent, pos[2], pos[3], pos[4])
 end
 
-local function Anchor(left, bottom, width, height, hx, vy)
-  ns.db.bannerPos = { PointName(hx, vy), "BOTTOMLEFT", left + width * hx / 2, bottom + height * (1 - vy / 2) }
-  Place()
+local function Round(v)
+  return math.floor(v + 0.5)
 end
 
-local function Reanchor()
-  local left, bottom, width, height = Rect()
-  if not left then return false end
-  local before = ns.db.bannerPos[1]
-  Anchor(left, bottom, width, height, Sides(left, bottom, width, height))
-  return ns.db.bannerPos[1] ~= before
+local function Anchor(left, bottom, width, height, hx, vy)
+  ns.db.bannerPos = { PointName(hx, vy), "BOTTOMLEFT", Round(left + width * hx / 2), Round(bottom + height * (1 - vy / 2)) }
+  Place()
 end
 
 local function FixedSides()
   return PointSides(ns.db.bannerPos[1])
+end
+
+local function Even(size, centered)
+  size = math.ceil(size)
+  if centered and size % 2 == 1 then size = size + 1 end
+  return size
+end
+
+local function BarLength(bar, over)
+  if over then return math.ceil(bar.hoverLength) end
+  local hx, vy = FixedSides()
+  return Even(bar.length, (bar.vertical and vy or hx) == 1)
+end
+
+local function BaseRect()
+  local left, bottom, width, height = Rect()
+  if not left then return nil end
+  local bar = frame.bar
+  if bar and frame.hover then
+    local extra = BarLength(bar, true) - BarLength(bar, false)
+    if extra > 0 then
+      if bar.vertical then
+        height = height - extra
+        if not bar.reversed then bottom = bottom + extra end
+      else
+        width = width - extra
+        if bar.reversed then left = left + extra end
+      end
+    end
+  end
+  return left, bottom, width, height
+end
+
+local function Reanchor()
+  local left, bottom, width, height = BaseRect()
+  if not left then return false end
+  local before = ns.db.bannerPos[1]
+  Anchor(left, bottom, width, height, Sides(left, bottom, width, height))
+  return ns.db.bannerPos[1] ~= before
 end
 
 local function ApplyScale()
@@ -183,12 +218,17 @@ local function ApplyScale()
 end
 
 local function StartMove()
-  if not ns.db.locked then frame:StartMoving() end
+  if ns.db.locked then return end
+  frame.moving = true
+  frame:StartMoving()
 end
 
 local function StopMove()
+  if not frame.moving then return end
   frame:StopMovingOrSizing()
-  if Reanchor() and ns.RefreshUI then ns.RefreshUI() end
+  frame.moving = nil
+  Reanchor()
+  if ns.RefreshUI then ns.RefreshUI() end
 end
 
 local function Draggable(widget)
@@ -841,8 +881,18 @@ local function TrayButtons()
   return { header.list, header.auto, header.gear }
 end
 
+local function FixedRect(bar)
+  local pos = ns.db.bannerPos
+  if pos[2] ~= "BOTTOMLEFT" then return Rect() end
+  local fx, fy = PointSides(pos[1])
+  local length = BarLength(bar, false)
+  local width = bar.vertical and bar.thick or length
+  local height = bar.vertical and length or bar.thick
+  return pos[3] - width * fx / 2, pos[4] - height * (1 - fy / 2), width, height
+end
+
 local function HoldStart(bar)
-  local left, bottom, width, height = Rect()
+  local left, bottom, width, height = FixedRect(bar)
   if not left then return end
   local hx, vy = 0, 0
   if bar.vertical then
@@ -858,9 +908,9 @@ local function ApplyHover()
   local over = frame.hover == true
   lock:SetShown(over)
   local bar = frame.bar
-  if not bar then return end
+  if not bar or frame.moving then return end
   for _, button in ipairs(TrayButtons()) do button:SetShown(over) end
-  local length = math.ceil(over and bar.hoverLength or bar.length)
+  local length = BarLength(bar, over)
   if over then HoldStart(bar) end
   if bar.vertical then
     frame:SetSize(bar.thick, length)
@@ -870,9 +920,21 @@ local function ApplyHover()
   if not over then Place() end
 end
 
+local function SnapToPixels(f)
+  for _, region in ipairs({ f:GetRegions() }) do
+    if region.SetSnapToPixelGrid then
+      pcall(region.SetSnapToPixelGrid, region, true)
+      pcall(region.SetTexelSnappingBias, region, 0)
+    end
+  end
+end
+
 local function Create()
   frame = CreateFrame("Frame", nil, UIParent, BACKDROP_TEMPLATE)
-  if frame.SetBackdrop then frame:SetBackdrop(BACKDROP) end
+  if frame.SetBackdrop then
+    frame:SetBackdrop(BACKDROP)
+    SnapToPixels(frame)
+  end
   frame:SetSize(ns.db.frameWidth or ns.DEFAULTS.frameWidth, 40)
   frame:SetScale(ns.db.scale / 100)
   frame:SetFrameStrata(ns.db.frameStrata or "MEDIUM")
@@ -1695,7 +1757,8 @@ function ns.RefreshUI()
       height = headerHeight + RefreshList(width)
     end
     grip:SetShown(not ns.db.locked)
-    frame:SetSize(math.ceil(width), math.ceil(height))
+    local _, vy = FixedSides()
+    frame:SetSize(math.ceil(width), Even(height, vy == 1))
   end
   list:SetShown(ns.db.showItems)
   ApplyHover()
@@ -1731,13 +1794,16 @@ end
 
 function ns.MoveWindow(left, bottom)
   if not frame then return end
-  ns.db.bannerPos = { "BOTTOMLEFT", "BOTTOMLEFT", left, bottom }
+  local _, _, width, height = BaseRect()
+  if not width then return end
+  local hx, vy = FixedSides()
+  ns.db.bannerPos = { ns.db.bannerPos[1], "BOTTOMLEFT", Round(left + width * hx / 2), Round(bottom + height * (1 - vy / 2)) }
   Place()
 end
 
 function ns.WindowRect()
   if not frame then return nil end
-  local left, bottom, width, height = Rect()
+  local left, bottom, width, height = BaseRect()
   if not left then return nil end
   local screenWidth, screenHeight = ScreenSize()
   return left, bottom, width, height, screenWidth, screenHeight

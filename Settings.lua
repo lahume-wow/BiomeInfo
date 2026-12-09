@@ -684,8 +684,6 @@ end
 ns.DefineOptions(function(o)
   local refresh = { onChange = function() ns.RefreshUI() end }
   local percent = function(v) return v .. "%" end
-  local typeSub = { onChange = refresh.onChange, indent = 20, enabled = function() return ns.db.showMonsterTypes end }
-  local itemSub = { onChange = refresh.onChange, indent = 20, enabled = function() return ns.db.showItems end }
   o:Tab(L.SECTION_GENERAL)
   o:Checkbox("showBiome", L.SHOW_BIOME, nil, refresh)
   o:Checkbox("locked", L.LOCK_WINDOWS, nil, refresh)
@@ -711,30 +709,7 @@ ns.DefineOptions(function(o)
   o:Tab(L.TAB_DISPLAY)
   ns.BuildLayoutTiles(o)
   o:Header(L.SECTION_CONTENT)
-  o:Checkbox("showNames", L.SHOW_NAMES, L.SHOW_NAMES_TIP, {
-    onChange = refresh.onChange,
-    enabled = function() return ns.db.layout == "WINDOW" end,
-  })
-  o:Checkbox("showPlace", L.SHOW_PLACE, L.SHOW_PLACE_TIP, refresh)
-  o:Checkbox("showMonsterTypes", L.SHOW_MONSTER_TYPES, nil, refresh)
-  o:Checkbox("showPresence", L.SHOW_PRESENCE, nil, typeSub)
-  o:Checkbox("topMonsterTypes", L.TOP_MONSTER_TYPES, nil, typeSub)
-  o:Dropdown("itemView", L.ITEMS_SHOWN, {
-    { value = "NONE", text = L.ITEMS_NONE },
-    { value = "CHANGES", text = L.ITEMS_CHANGES },
-    { value = "ALL", text = L.ITEMS_ALL },
-  }, {
-    onChange = refresh.onChange,
-    tooltip = L.ITEMS_SHOWN_TIP,
-    get = function() return ns.db.showItems and ns.db.itemView or "NONE" end,
-    set = function(value)
-      ns.db.showItems = value ~= "NONE"
-      if value ~= "NONE" then ns.db.itemView = value end
-    end,
-  })
-  o:Checkbox("showMonsterItems", L.SHOW_MONSTER_ITEMS, nil, itemSub)
-  o:Checkbox("showFamilyItems", L.SHOW_FAMILY_ITEMS, nil, itemSub)
-  o:Checkbox("showDefaultItems", L.SHOW_DEFAULT_ITEMS, nil, itemSub)
+  ns.BuildContentTiles(o)
 
   o:Column()
   ns.BuildLayoutPreview(o)

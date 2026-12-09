@@ -1945,6 +1945,156 @@
           }
         },
         {
+          "key": "TILE_SHOW",
+          "texts": {
+            "enUS": "Show",
+            "frFR": "Afficher",
+            "deDE": "Anzeigen",
+            "esES": "Mostrar",
+            "itIT": "Mostra",
+            "ptBR": "Mostrar",
+            "ruRU": "Показывать",
+            "koKR": "표시",
+            "zhCN": "显示",
+            "zhTW": "顯示"
+          }
+        },
+        {
+          "key": "TILE_NAMES",
+          "texts": {
+            "enUS": "Names",
+            "frFR": "Noms",
+            "deDE": "Namen",
+            "esES": "Nombres",
+            "itIT": "Nomi",
+            "ptBR": "Nomes",
+            "ruRU": "Названия",
+            "koKR": "이름",
+            "zhCN": "名称",
+            "zhTW": "名稱"
+          }
+        },
+        {
+          "key": "TILE_PLACE",
+          "texts": {
+            "enUS": "Place",
+            "frFR": "Lieu",
+            "deDE": "Ort",
+            "esES": "Lugar",
+            "itIT": "Luogo",
+            "ptBR": "Local",
+            "ruRU": "Место",
+            "koKR": "장소",
+            "zhCN": "地点",
+            "zhTW": "地點"
+          }
+        },
+        {
+          "key": "TILE_TYPES",
+          "texts": {
+            "enUS": "Types",
+            "frFR": "Types",
+            "deDE": "Typen",
+            "esES": "Tipos",
+            "itIT": "Tipi",
+            "ptBR": "Tipos",
+            "ruRU": "Типы",
+            "koKR": "유형",
+            "zhCN": "类型",
+            "zhTW": "類型"
+          }
+        },
+        {
+          "key": "TILE_PRESENCE",
+          "texts": {
+            "enUS": "Presence",
+            "frFR": "Présence",
+            "deDE": "Häufigkeit",
+            "esES": "Presencia",
+            "itIT": "Presenza",
+            "ptBR": "Presença",
+            "ruRU": "Частота",
+            "koKR": "출현 빈도",
+            "zhCN": "出现率",
+            "zhTW": "出現率"
+          }
+        },
+        {
+          "key": "TILE_TOP3",
+          "texts": {
+            "enUS": "Top 3",
+            "frFR": "3 principaux",
+            "deDE": "Top 3",
+            "esES": "Top 3",
+            "itIT": "Top 3",
+            "ptBR": "Top 3",
+            "ruRU": "Топ-3",
+            "koKR": "상위 3",
+            "zhCN": "前三",
+            "zhTW": "前三"
+          }
+        },
+        {
+          "key": "TILE_EXTRA",
+          "texts": {
+            "enUS": "Also show",
+            "frFR": "Montrer aussi",
+            "deDE": "Auch zeigen",
+            "esES": "Mostrar también",
+            "itIT": "Mostra anche",
+            "ptBR": "Mostrar também",
+            "ruRU": "Также показывать",
+            "koKR": "함께 표시",
+            "zhCN": "同时显示",
+            "zhTW": "同時顯示"
+          }
+        },
+        {
+          "key": "TILE_VS_TYPES",
+          "texts": {
+            "enUS": "Vs types",
+            "frFR": "Contre types",
+            "deDE": "Gegen Typen",
+            "esES": "Contra tipos",
+            "itIT": "Contro tipi",
+            "ptBR": "Contra tipos",
+            "ruRU": "Против типов",
+            "koKR": "유형 대상",
+            "zhCN": "针对类型",
+            "zhTW": "針對類型"
+          }
+        },
+        {
+          "key": "TILE_VS_FAMILIES",
+          "texts": {
+            "enUS": "Vs families",
+            "frFR": "Contre familles",
+            "deDE": "Gegen Familien",
+            "esES": "Contra familias",
+            "itIT": "Contro famiglie",
+            "ptBR": "Contra famílias",
+            "ruRU": "Против семейств",
+            "koKR": "계열 대상",
+            "zhCN": "针对族群",
+            "zhTW": "針對族群"
+          }
+        },
+        {
+          "key": "TILE_PUT_BACK",
+          "texts": {
+            "enUS": "To put back",
+            "frFR": "À remettre",
+            "deDE": "Zurücklegen",
+            "esES": "Para volver",
+            "itIT": "Da rimettere",
+            "ptBR": "Recolocar",
+            "ruRU": "Вернуть",
+            "koKR": "되돌리기",
+            "zhCN": "换回",
+            "zhTW": "換回"
+          }
+        },
+        {
           "key": "SHOW_PLACE",
           "texts": {
             "enUS": "Place name",

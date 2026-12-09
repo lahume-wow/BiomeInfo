@@ -235,8 +235,8 @@ tests["fenêtre: section Monstres et filtre par type, avec les noms"] = function
 
   env.WoW.SetPlace("Duskwood", "Darkshire")
   ns.ToggleOptions()
-  for _, cb in ipairs(ns.GetOptionsFrame().checks) do
-    if cb.key == "showMonsterItems" then env.WoW.Click(cb) end
+  for _, b in ipairs(ns.GetLayoutTab().extra) do
+    if b.key == "showMonsterItems" then env.WoW.Click(b) end
   end
   T.eq(ns.db.showMonsterItems, false)
   T.ok(not section.label:IsShown(), "section masquée par l'option")
@@ -365,30 +365,40 @@ local function OptionCheck(ns, key)
   for _, cb in ipairs(ns.GetOptionsFrame().checks) do
     if cb.key == key then return cb end
   end
+  local tab = ns.GetLayoutTab()
+  for _, row in ipairs({ tab.show, tab.extra }) do
+    for _, b in ipairs(row) do
+      if b.key == key then return b end
+    end
+  end
 end
 
-tests["options: indice de présence et 3 types, sous les types de monstres"] = function()
+tests["options: indice de présence et 3 types, à côté des types de monstres"] = function()
   local env, ns = T.load()
   T.eq(ns.db.showPresence, true)
   T.eq(ns.db.topMonsterTypes, false)
   ns.ToggleOptions()
   local types = OptionCheck(ns, "showMonsterTypes")
   local presence, top = OptionCheck(ns, "showPresence"), OptionCheck(ns, "topMonsterTypes")
-  T.eq(presence.label:GetText(), "Show how common they are (dots)")
-  T.eq(top.label:GetText(), "Only the 3 most common types")
-  T.ok(presence._point[2] > types._point[2] and top._point[2] > types._point[2], "en retrait")
-  T.ok(presence._point[3] < types._point[3] and top._point[3] < presence._point[3], "juste en dessous")
+  T.eq(presence.label:GetText(), "Presence")
+  T.eq(top.label:GetText(), "Top 3")
+  top._scripts.OnEnter(top)
+  T.contains(env.WoW.TooltipText(), "Only the 3 most common types")
+  T.ok(presence._point[2] > types._point[2] and top._point[2] > presence._point[2], "juste après, sur la même rangée")
+  T.eq(presence._point[3], types._point[3])
+  T.ok(presence.selected and not top.selected)
   env.WoW.Click(top)
   T.eq(ns.db.topMonsterTypes, true)
+  T.ok(top.selected and top.check:IsShown())
   env.WoW.Click(types)
   T.eq(ns.db.showMonsterTypes, false)
   T.ok(not presence:IsEnabled() and not top:IsEnabled(), "grisées quand les types sont masqués")
-  T.eq(select(1, presence.label:GetTextColor()), 0.5)
+  T.ok(presence:GetAlpha() < 1)
   env.WoW.Click(top)
-  T.eq(ns.db.topMonsterTypes, true, "une case grisée ne change pas")
+  T.eq(ns.db.topMonsterTypes, true, "une vignette grisée ne change pas")
   env.WoW.Click(types)
   T.ok(presence:IsEnabled() and top:IsEnabled())
-  T.eq(select(1, presence.label:GetTextColor()), 1)
+  T.eq(presence:GetAlpha(), 1)
 end
 
 local function Titles(env, page, titles)
@@ -411,7 +421,8 @@ tests["options: onglets Général et Affichage rangés par thème"] = function()
   T.ok(not general:find("\nContenu\n", 1, true) and not general:find("\nApparence\n", 1, true),
     "contenu et apparence ont quitté l'onglet Général")
   ns.SelectOptionsTab(2)
-  Titles(env, f.tabs[2].page, { "Forme", "Grandit vers", "Sens de lecture", "Contenu", "Aperçu de votre écran", "Apparence" })
+  Titles(env, f.tabs[2].page, { "Forme", "Grandit vers", "Sens de lecture", "Contenu", "Afficher", "Objets",
+    "Montrer aussi", "Aperçu de votre écran", "Apparence" })
   local function Y(key) return OptionCheck(ns, key)._point[3] end
   local function X(key) return OptionCheck(ns, key)._point[2] end
   local function Page(key) return OptionCheck(ns, key):GetParent() end
@@ -420,19 +431,22 @@ tests["options: onglets Général et Affichage rangés par thème"] = function()
     T.ok(Page(key) == f.tabs[1].page, key .. " dans l'onglet Général")
   end
   T.ok(Y("reportUnknown") < Y("noticePlacing"))
-  local order = { "showNames", "showPlace", "showMonsterTypes", "showPresence", "topMonsterTypes",
-    "showMonsterItems", "showFamilyItems", "showDefaultItems" }
-  for i, key in ipairs(order) do
-    T.ok(Page(key) == f.tabs[2].page, key .. " dans l'onglet Affichage")
-    if i > 1 then T.ok(Y(key) < Y(order[i - 1]), key .. " sous " .. order[i - 1]) end
+  local rows = { { "showNames", "showPlace", "showMonsterTypes", "showPresence", "topMonsterTypes" },
+    { "showMonsterItems", "showFamilyItems", "showDefaultItems" } }
+  for _, row in ipairs(rows) do
+    for i, key in ipairs(row) do
+      T.ok(Page(key) == f.tabs[2].page, key .. " dans l'onglet Affichage")
+      if i > 1 then
+        T.eq(Y(key), Y(row[1]), key .. " sur la rangée de " .. row[1])
+        T.ok(X(key) > X(row[i - 1]), key .. " après " .. row[i - 1])
+      end
+    end
   end
-  T.ok(Y("showNames") < ns.GetLayoutTab().reading.label._point[3], "le contenu sous les vignettes")
-  local items = f.dropdowns.itemView
-  T.ok(items.label._point[3] < Y("topMonsterTypes") and items.label._point[3] > Y("showMonsterItems"),
-    "la liste des objets au-dessus de ses filtres")
-  for _, key in ipairs({ "showMonsterItems", "showFamilyItems", "showDefaultItems" }) do
-    T.eq(X(key), X("showPlace") + 20, key .. " en retrait sous Objets")
-  end
+  local tab = ns.GetLayoutTab()
+  T.ok(Y("showNames") < tab.reading.label._point[3], "le contenu sous les vignettes")
+  T.ok(tab.items[1]._point[3] < Y("topMonsterTypes") and tab.items[1]._point[3] > Y("showMonsterItems"),
+    "les objets entre l'affichage et leurs filtres")
+  T.ok(X("topMonsterTypes") + OptionCheck(ns, "topMonsterTypes"):GetWidth() <= 440, "cinq vignettes dans la colonne")
   T.ok(X("itemTooltip") > X("showBiome"), "les clics dans la colonne de droite")
 end
 
@@ -473,14 +487,18 @@ tests["fenêtre: seulement les 3 types les plus présents"] = function()
 end
 
 tests["options: types et section Monstres cochés par défaut"] = function()
-  local _, ns = T.load()
+  local env, ns = T.load()
   T.eq(ns.db.showMonsterTypes, true)
   T.eq(ns.db.showMonsterItems, true)
   ns.ToggleOptions()
-  local labels = {}
-  for _, cb in ipairs(ns.GetOptionsFrame().checks) do labels[cb.key] = cb.label and cb.label:GetText() end
-  T.eq(labels.showMonsterTypes, "Show monster types")
-  T.eq(labels.showMonsterItems, "Against monster types")
+  local types, items = OptionCheck(ns, "showMonsterTypes"), OptionCheck(ns, "showMonsterItems")
+  T.ok(types.selected and items.selected)
+  T.eq(types.label:GetText(), "Types")
+  types._scripts.OnEnter(types)
+  T.contains(env.WoW.TooltipText(), "Show monster types")
+  T.eq(items.label:GetText(), "Vs types")
+  items._scripts.OnEnter(items)
+  T.contains(env.WoW.TooltipText(), "Against monster types")
 end
 
 return tests

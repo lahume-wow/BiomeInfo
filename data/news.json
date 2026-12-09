@@ -3,7 +3,7 @@
   "slides": [
     { "id": "LAYOUT", "scene": "layout", "tab": "DISPLAY", "focus": "grow" },
     { "id": "BARS", "scene": "doubleBar", "tab": "DISPLAY", "focus": "shape" },
-    { "id": "ITEMS", "scene": "items", "tab": "DISPLAY", "focus": "itemView" },
+    { "id": "ITEMS", "scene": "items", "tab": "DISPLAY", "focus": "items" },
     { "id": "QUEUE", "scene": "queue" },
     { "id": "COLORS", "scene": "colors", "tab": "DISPLAY" }
   ]

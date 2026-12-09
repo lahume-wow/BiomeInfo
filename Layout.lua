@@ -58,9 +58,10 @@ local function Arrow(texture, angle, color)
   texture:Show()
 end
 
-local function Tile(parent)
+local function Tile(parent, width)
+  width = width or TILE_W
   local b = CreateFrame("Button", nil, parent, BackdropTemplateMixin and "BackdropTemplate" or nil)
-  b:SetSize(TILE_W, TILE_H)
+  b:SetSize(width, TILE_H)
   Backdrop(b, GRAY)
   b.art = CreateFrame("Frame", nil, b)
   b.art:SetSize(40, 24)
@@ -69,11 +70,25 @@ local function Tile(parent)
   b.box2 = Box(b.art)
   b.arrows = { b.art:CreateTexture(nil, "ARTWORK"), b.art:CreateTexture(nil, "ARTWORK") }
   for _, arrow in ipairs(b.arrows) do arrow:SetSize(16, 16) end
+  b.icons = {}
+  for i = 1, 4 do b.icons[i] = b.art:CreateTexture(nil, "ARTWORK") end
+  b.dots = {}
+  for i = 1, 3 do
+    b.dots[i] = b.art:CreateTexture(nil, "OVERLAY")
+    b.dots[i]:SetTexture(ns.DOT_ICON)
+    b.dots[i]:SetVertexColor(1, 0.82, 0, 1)
+  end
   b.letter = b.art:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
   b.letter:SetPoint("CENTER")
+  b.check = b:CreateTexture(nil, "OVERLAY")
+  b.check:SetTexture("Interface\\Buttons\\UI-CheckBox-Check")
+  b.check:SetSize(16, 16)
+  b.check:SetPoint("TOPRIGHT", -2, -2)
+  b.check:Hide()
   b.label = b:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-  b.label:SetPoint("BOTTOM", 0, 6)
-  b.label:SetWidth(TILE_W - 6)
+  b.label:SetPoint("BOTTOM", 0, 5)
+  b.label:SetWidth(width - 6)
+  pcall(b.label.SetMaxLines, b.label, 2)
   return b
 end
 
@@ -81,7 +96,52 @@ local function Clear(b)
   b.box.Hide()
   b.box2.Hide()
   for _, arrow in ipairs(b.arrows) do arrow:Hide() end
+  for _, icon in ipairs(b.icons) do icon:Hide() end
+  for _, dot in ipairs(b.dots) do dot:Hide() end
   b.letter:Hide()
+end
+
+local function Icons(...)
+  local list = { ... }
+  return function(b)
+    Clear(b)
+    for i, spec in ipairs(list) do
+      local icon = b.icons[i]
+      icon:SetTexture(spec[1])
+      icon:ClearAllPoints()
+      icon:SetPoint("CENTER", b.art, "CENTER", spec[2] or 0, spec[3] or 0)
+      icon:SetSize(spec[4] or 20, spec[4] or 20)
+      icon:Show()
+    end
+  end
+end
+
+local function Presence(b)
+  Icons({ ns.CREATURES.BEAST.icon, 0, 3, 16 })(b)
+  for i, dot in ipairs(b.dots) do
+    dot:ClearAllPoints()
+    dot:SetPoint("CENTER", b.art, "CENTER", (i - 2) * 6, -9)
+    dot:SetSize(4, 4)
+    dot:Show()
+  end
+end
+
+local function Lines(b)
+  Clear(b)
+  b.box.Set(4, 6, 32, 5, GOLD)
+  b.box2.Set(4, 14, 22, 4, GRAY)
+end
+
+local function NameLines(b)
+  Clear(b)
+  local icon = b.icons[1]
+  icon:SetTexture(ns.BIOMES.FOREST.icon)
+  icon:ClearAllPoints()
+  icon:SetPoint("LEFT", b.art, "LEFT", 0, 0)
+  icon:SetSize(18, 18)
+  icon:Show()
+  b.box.Set(22, 8, 18, 3, GOLD)
+  b.box2.Set(22, 14, 12, 3, GRAY)
 end
 
 local function Shape(w, h)
@@ -214,6 +274,92 @@ local function TileRow(name, title, tip, choices, get, set, enabled)
   end
 end
 
+local function ToggleRow(name, title, toggles, width)
+  return function(parent, y, x)
+    local label = parent:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    label:SetPoint("TOPLEFT", x + LEFT, y)
+    label:SetText(title)
+    local row = { label = label }
+    for i, toggle in ipairs(toggles) do
+      local b = Tile(parent, width)
+      b:SetPoint("TOPLEFT", x + LEFT + (i - 1) * (width + TILE_GAP), y - 18)
+      b.key = toggle.key
+      b:SetScript("OnClick", function()
+        if toggle.enabled and not toggle.enabled() then return end
+        ns.db[toggle.key] = not ns.db[toggle.key]
+        ns.RefreshUI()
+        ns.RefreshOptions()
+      end)
+      b:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText(toggle.tip, 1, 1, 1, 1, true)
+        if toggle.detail then GameTooltip:AddLine(toggle.detail, nil, nil, nil, true) end
+        GameTooltip:Show()
+      end)
+      b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+      row[i] = b
+    end
+    tab[name] = row
+    return function()
+      for i, b in ipairs(row) do
+        local toggle = toggles[i]
+        local on = not toggle.enabled or toggle.enabled()
+        b.label:SetText(toggle.text)
+        toggle.draw(b)
+        b.selected = ns.db[toggle.key] and true or false
+        b.check:SetShown(b.selected)
+        Backdrop(b, b.selected and GOLD or GRAY, b.selected and 0.75 or 0.5)
+        b:SetEnabled(on)
+        b:SetAlpha(on and 1 or 0.4)
+      end
+    end
+  end
+end
+
+local function Types() return ns.db.showMonsterTypes end
+local function ItemsOn() return ns.db.showItems end
+
+local function ShowToggles()
+  return {
+    { key = "showNames", text = L.TILE_NAMES, tip = L.SHOW_NAMES, detail = L.SHOW_NAMES_TIP, draw = NameLines,
+      enabled = function() return ns.db.layout == "WINDOW" end },
+    { key = "showPlace", text = L.TILE_PLACE, tip = L.SHOW_PLACE, detail = L.SHOW_PLACE_TIP, draw = Lines },
+    { key = "showMonsterTypes", text = L.TILE_TYPES, tip = L.SHOW_MONSTER_TYPES,
+      draw = Icons({ ns.CREATURES.BEAST.icon, -10, 0, 18 }, { ns.CREATURES.UNDEAD.icon, 10, 0, 18 }) },
+    { key = "showPresence", text = L.TILE_PRESENCE, tip = L.SHOW_PRESENCE, draw = Presence, enabled = Types },
+    { key = "topMonsterTypes", text = L.TILE_TOP3, tip = L.TOP_MONSTER_TYPES, enabled = Types,
+      draw = Icons({ ns.CREATURES.BEAST.icon, -13, 0, 12 }, { ns.CREATURES.UNDEAD.icon, 0, 0, 12 },
+        { ns.CREATURES.HUMANOID.icon, 13, 0, 12 }) },
+  }
+end
+
+local function ExtraToggles()
+  return {
+    { key = "showMonsterItems", text = L.TILE_VS_TYPES, tip = L.SHOW_MONSTER_ITEMS, enabled = ItemsOn,
+      draw = Icons({ ns.CREATURES.BEAST.icon, -8, 0, 18 }, { "Interface\\Icons\\INV_Sword_04", 10, -4, 14 }) },
+    { key = "showFamilyItems", text = L.TILE_VS_FAMILIES, tip = L.SHOW_FAMILY_ITEMS, enabled = ItemsOn,
+      draw = Icons({ ns.FAMILIES.DINOSAUR.icon, -8, 0, 18 }, { "Interface\\Icons\\INV_Sword_04", 10, -4, 14 }) },
+    { key = "showDefaultItems", text = L.TILE_PUT_BACK, tip = L.SHOW_DEFAULT_ITEMS, enabled = ItemsOn,
+      draw = Icons({ ns.BACK_ICON, -9, 0, 14 }, { "Interface\\Icons\\INV_Jewelry_Necklace_07", 9, 0, 18 }) },
+  }
+end
+
+local function Empty(b)
+  Clear(b)
+  b.box.Set(6, 3, 28, 18, GRAY)
+end
+
+local function ItemChoices()
+  return {
+    { value = "NONE", text = L.ITEMS_NONE, draw = Empty },
+    { value = "CHANGES", text = L.ITEMS_CHANGES,
+      draw = Icons({ ns.ARROW_ICON, -10, 0, 12 }, { "Interface\\Icons\\INV_Jewelry_Ring_03", 8, 0, 18 }) },
+    { value = "ALL", text = L.ITEMS_ALL,
+      draw = Icons({ "Interface\\Icons\\INV_Jewelry_Ring_03", -14, 0, 14 }, { "Interface\\Icons\\INV_Sword_04", 0, 0, 14 },
+        { "Interface\\Icons\\INV_Misc_Bag_08", 14, 0, 14 }) },
+  }
+end
+
 local function Edge(hx, vy)
   if Horizontal() then
     return ({ [0] = L.EDGE_LEFT, [1] = L.EDGE_MIDDLE, [2] = L.EDGE_RIGHT })[hx]
@@ -295,14 +441,20 @@ local function Preview(parent, y, x)
   function screen.StartDrag(fx, fy)
     local left, bottom, _, _, screenWidth, screenHeight = ns.WindowRect()
     if not (left and fx) or screenWidth == 0 then return end
-    screen.grab = { fx * screenWidth - left, fy * screenHeight - bottom }
+    screen.grab = { fx * screenWidth - left, fy * screenHeight - bottom, fx, fy }
+    screen.moved = false
   end
 
   function screen.DragTo(fx, fy)
     local left, _, w, h, screenWidth, screenHeight = ns.WindowRect()
-    if not (screen.grab and left and fx) then return end
-    local x = math.max(0, math.min(screenWidth - w, fx * screenWidth - screen.grab[1]))
-    local y = math.max(0, math.min(screenHeight - h, fy * screenHeight - screen.grab[2]))
+    local grab = screen.grab
+    if not (grab and left and fx) then return end
+    if not screen.moved and math.abs((fx - grab[3]) * PREVIEW_W) < 2 and math.abs((fy - grab[4]) * PREVIEW_W) < 2 then
+      return
+    end
+    screen.moved = true
+    local x = math.max(0, math.min(screenWidth - w, fx * screenWidth - grab[1]))
+    local y = math.max(0, math.min(screenHeight - h, fy * screenHeight - grab[2]))
     ns.MoveWindow(x, y)
     Refresh()
   end
@@ -310,6 +462,7 @@ local function Preview(parent, y, x)
   function screen.StopDrag()
     if not screen.grab then return end
     screen.grab = nil
+    if not screen.moved then return end
     ns.ReanchorWindow()
     ns.RefreshOptions()
   end
@@ -410,6 +563,17 @@ function ns.BuildLayoutTiles(o)
     function(value) ns.db.readingOrder = value end,
     Bar))
   o:Custom(40, Caption)
+end
+
+function ns.BuildContentTiles(o)
+  o:Custom(ROW_H, ToggleRow("show", L.TILE_SHOW, ShowToggles(), 76))
+  o:Custom(ROW_H, TileRow("items", L.ITEMS_SHOWN, L.ITEMS_SHOWN_TIP, ItemChoices,
+    function() return ns.db.showItems and ns.db.itemView or "NONE" end,
+    function(value)
+      ns.db.showItems = value ~= "NONE"
+      if value ~= "NONE" then ns.db.itemView = value end
+    end))
+  o:Custom(ROW_H, ToggleRow("extra", L.TILE_EXTRA, ExtraToggles(), TILE_W))
 end
 
 function ns.BuildLayoutPreview(o)

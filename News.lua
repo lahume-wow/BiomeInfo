@@ -248,7 +248,10 @@ flasher:SetScript("OnUpdate", function(self, elapsed)
   local done = self.t >= 1.6
   local alpha = done and 1 or 0.3 + 0.7 * math.abs(math.cos(self.t * 6))
   for _, widget in ipairs(self.targets or {}) do widget:SetAlpha(alpha) end
-  if done then self:Hide() end
+  if done then
+    self:Hide()
+    ns.RefreshOptions()
+  end
 end)
 
 local function Flash(focus)

@@ -72,6 +72,24 @@ tests["nouveautés: Essayer ouvre le bon onglet et fait clignoter le réglage"] 
   flasher._scripts.OnUpdate(flasher, 2)
   T.eq(row.label:GetAlpha(), 1, "puis redevient normal")
   for i, slide in ipairs(ns.NEWS.slides) do
+    if slide.focus then
+      local targets = 0
+      news.Show(i)
+      env.WoW.Click(news.try)
+      for _, widget in ipairs(flasher.targets) do if widget then targets = targets + 1 end end
+      T.ok(targets > 0, "la diapositive " .. slide.id .. " montre un réglage qui existe")
+    end
+  end
+  ns.db.layout = "WINDOW"
+  ns.RefreshOptions()
+  local reading = ns.GetLayoutTab().reading[1]
+  T.ok(reading:GetAlpha() < 1)
+  flasher.targets = { reading }
+  flasher.t = 0
+  flasher:Show()
+  flasher._scripts.OnUpdate(flasher, 2)
+  T.ok(reading:GetAlpha() < 1, "une vignette grisée le reste après le clignotement")
+  for i, slide in ipairs(ns.NEWS.slides) do
     if not slide.tab then
       news.Show(i)
       T.ok(not news.try:IsShown(), "pas de bouton sans réglage à montrer")
