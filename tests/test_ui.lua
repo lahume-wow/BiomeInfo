@@ -1,7 +1,8 @@
 local T = ...
 local tests = {}
 
-local BASE = { layout = "WINDOW", itemView = "ALL", iconSize = 24, fontSize = 12, clickMode = "BUTTONS", itemTooltip = true }
+local BASE = { layout = "WINDOW", itemView = "ALL", iconSize = 24, fontSize = 12, clickMode = "BUTTONS", itemTooltip = true,
+  bannerPos = { "TOPLEFT", "BOTTOMLEFT", 100, 1068 } }
 
 local function Load(lang, saved)
   local settings = {}
@@ -168,30 +169,40 @@ tests["fenêtre: couleur enregistrée illisible, couleur par défaut"] = functio
   T.ok(Near(f._borderColor, 0.75, 0.62, 0.35))
 end
 
-tests["fenêtre: le haut reste en place quand la hauteur change"] = function()
-  local env, ns = Load()
+tests["fenêtre: position par défaut en haut à droite, le haut et le bord droit restent en place"] = function()
+  local env, ns = T.load("enUS", { iconSize = 24, fontSize = 12 })
   local f = ns.GetFrame()
-  T.eq(ns.db.bannerPos[1], "TOPLEFT")
-  local top = f:GetTop()
-  T.eq(top, 1080 - 12, "position par défaut : en haut de l'écran")
+  T.eq(ns.db.bannerPos[1], "TOPRIGHT", "en haut à droite de l'écran : point fixe en haut à droite")
+  T.eq(ns.db.bannerPos[2], "BOTTOMLEFT")
+  local top, right = f:GetTop(), f:GetLeft() + f:GetWidth()
+  T.eq(top, 1080 - 12)
+  T.eq(right, 1920 - 230, "la fenêtre n'a pas bougé")
   env.WoW.Give(19120)
   env.WoW.Give(287043)
   env.WoW.Fire("BAG_UPDATE_DELAYED")
   T.eq(f:GetTop(), top, "la liste s'allonge vers le bas")
   env.WoW.Click(ns.GetBanner().list)
   T.eq(f:GetTop(), top, "repliée : le haut ne bouge pas")
+  T.eq(f:GetLeft() + f:GetWidth(), right)
+  T.eq(f.grip._points.BOTTOMLEFT[2], 3, "poignée dans le coin libre, en bas à gauche")
+  T.eq(f.grip.side, "LEFT", "elle tire le bord gauche")
+  T.eq(f.lock._points.BOTTOMLEFT[2], 19, "le cadenas à côté d'elle")
 end
 
-tests["fenêtre: ancienne position ancrée en bas convertie par le haut"] = function()
+tests["fenêtre: posée en bas à gauche, elle grandit vers le haut"] = function()
   local env, ns = Load("enUS", { bannerPos = { "BOTTOMLEFT", "BOTTOMLEFT", 100, 100 } })
   local f = ns.GetFrame()
-  T.eq(ns.db.bannerPos[1], "TOPLEFT")
+  T.eq(ns.db.bannerPos[1], "BOTTOMLEFT")
   T.eq(f:GetLeft(), 100)
+  T.eq(f:GetBottom(), 100)
   local top = f:GetTop()
   env.WoW.Give(19120)
   env.WoW.Give(287043)
   env.WoW.Fire("BAG_UPDATE_DELAYED")
-  T.eq(f:GetTop(), top)
+  T.eq(f:GetBottom(), 100, "le bas reste en place")
+  T.ok(f:GetTop() > top, "le haut monte")
+  local b = ns.GetBanner()
+  T.ok(b._points.TOPLEFT and not b._points.BOTTOMLEFT, "l'en-tête reste en haut de la fenêtre")
 end
 
 tests["fenêtre: largeur fixe quel que soit le lieu"] = function()
@@ -1385,7 +1396,7 @@ tests["barre: boutons et cadenas au bout, au survol"] = function()
   local env, ns = Load("enUS", { layout = "HORIZONTAL", itemView = "CHANGES" })
   local f, h = ns.GetFrame(), ns.GetBanner()
   local width, height = f:GetSize()
-  local anchor = f._points.TOPLEFT
+  local left = f:GetLeft()
   local tray = { h.list, h.auto, h.gear, f.lock }
   for _, b in ipairs(tray) do T.ok(not b:IsShown(), "cachés") end
   Hover(f, true)
@@ -1394,10 +1405,11 @@ tests["barre: boutons et cadenas au bout, au survol"] = function()
   for i = 2, #tray do T.ok(X(tray[i]) > X(tray[i - 1])) end
   T.ok(f:GetWidth() > width, "la barre s'allonge")
   T.eq(f:GetHeight(), height)
-  T.eq(f._points.TOPLEFT, anchor, "le début ne bouge pas")
+  T.eq(f:GetLeft(), left, "le début ne bouge pas")
   Hover(f, false)
   for _, b in ipairs(tray) do T.ok(not b:IsShown(), "cachés quand la souris s'en va") end
   T.eq(f:GetWidth(), width)
+  T.eq(f:GetLeft(), left)
   Hover(f, true)
   env.WoW.Click(h.list)
   T.eq(ns.db.showItems, false)
@@ -1470,25 +1482,26 @@ tests["barre: Tous, une catégorie par bloc, les objets portés en doré"] = fun
   T.eq(Y(worn), Y(other), "sur la même ligne")
 end
 
-tests["barre: liste Forme, noms grisés en barre, retour à la fenêtre"] = function()
+tests["barre: vignettes de forme, noms grisés en barre, retour à la fenêtre"] = function()
   local env, ns = Load("enUS", { layout = "HORIZONTAL", itemView = "CHANGES" })
   local f, h = ns.GetFrame(), ns.GetBanner()
   ns.ToggleOptions()
-  local dropdown = ns.GetOptionsFrame().dropdowns.layout
-  T.eq(dropdown.label:GetText(), "Layout")
-  T.eq(dropdown.button:GetText(), "Horizontal bar")
+  local shape = ns.GetLayoutTab().shape
+  T.eq(shape.label:GetText(), "Shape")
+  T.eq(shape[1].label:GetText(), "Window")
+  T.eq(shape[2].label:GetText(), "Horizontal bar")
+  T.eq(shape[3].label:GetText(), "Vertical bar")
+  T.ok(not shape[4]:IsShown(), "trois formes seulement")
+  T.ok(shape[2].selected and not shape[1].selected, "la forme actuelle a le liseré")
   local names = Check(ns, "showNames")
   T.ok(not names:IsEnabled(), "pas de noms en barre")
   names._scripts.OnEnter(names)
   T.contains(env.WoW.TooltipText(), "Window only")
   env.WoW.Click(names)
   T.eq(ns.db.showNames, false, "une case grisée ne change pas")
-  env.WoW.Click(dropdown.button)
-  T.eq(dropdown.rows[1].text:GetText(), "Window")
-  T.eq(dropdown.rows[2].text:GetText(), "Horizontal bar")
-  T.eq(dropdown.rows[3].text:GetText(), "Vertical bar")
-  env.WoW.Click(dropdown.rows[1])
+  env.WoW.Click(shape[1])
   T.eq(ns.db.layout, "WINDOW")
+  T.ok(shape[1].selected)
   T.ok(names:IsEnabled(), "en fenêtre : les noms se choisissent")
   T.ok(h.gear:IsShown() and h.auto:IsShown() and h.list:IsShown(), "boutons en haut, toujours visibles")
   T.eq(h.gear._points.TOPRIGHT[2], -5)
@@ -1497,9 +1510,156 @@ tests["barre: liste Forme, noms grisés en barre, retour à la fenêtre"] = func
   T.ok(not h.title._points.LEFT)
   T.eq(#ShownRules(h), 0)
   T.eq(f:GetWidth(), 220)
-  Choose(env, ns, "layout", 3)
+  env.WoW.Click(shape[3])
   T.eq(ns.db.layout, "VERTICAL")
   T.ok(not names:IsEnabled())
+end
+
+local function Right(f) return f:GetLeft() + f:GetWidth() end
+
+tests["disposition: en automatique, le point fixe suit le tiers de l'écran"] = function()
+  local cases = {
+    { "HORIZONTAL", { "TOPLEFT", "BOTTOMLEFT", 100, 1068 }, "TOPLEFT" },
+    { "HORIZONTAL", { "TOP", "BOTTOMLEFT", 960, 1068 }, "TOP" },
+    { "HORIZONTAL", { "TOPRIGHT", "BOTTOMLEFT", 1900, 1068 }, "TOPRIGHT" },
+    { "HORIZONTAL", { "BOTTOMRIGHT", "BOTTOMLEFT", 1900, 20 }, "BOTTOMRIGHT" },
+    { "WINDOW", { "TOPLEFT", "BOTTOMLEFT", 100, 1068 }, "TOPLEFT" },
+    { "WINDOW", { "LEFT", "BOTTOMLEFT", 100, 540 }, "LEFT" },
+    { "WINDOW", { "BOTTOMRIGHT", "BOTTOMLEFT", 1900, 20 }, "BOTTOMRIGHT" },
+    { "VERTICAL", { "BOTTOMLEFT", "BOTTOMLEFT", 100, 20 }, "BOTTOMLEFT" },
+  }
+  for _, case in ipairs(cases) do
+    local _, ns = Load("enUS", { layout = case[1], itemView = "CHANGES", bannerPos = case[2] })
+    T.eq(ns.db.bannerPos[1], case[3], case[1] .. " " .. case[2][1])
+  end
+  local _, ns = Load("enUS", { layout = "HORIZONTAL", bannerPos = { "TOPLEFT", "BOTTOMLEFT", 100, 1068 } })
+  T.eq(ns.GetFrame():GetLeft(), 100, "la fenêtre ne bouge pas au recalcul")
+  T.eq(ns.GetFrame():GetTop(), 1068)
+end
+
+tests["disposition: barre forcée vers la gauche, lue de droite à gauche"] = function()
+  local env, ns = Load("enUS", { layout = "HORIZONTAL", itemView = "CHANGES", growX = "LEFT", autoEquip = false })
+  local f, h, list = ns.GetFrame(), ns.GetBanner(), ns.GetItemsFrame()
+  T.eq(ns.db.bannerPos[1], "TOPRIGHT", "le bord droit devient fixe")
+  T.eq(f:GetLeft(), 100, "sans bouger la barre")
+  local right = Right(f)
+  T.ok(ns.ReadingReversed())
+  T.eq(h.title._points.TOPRIGHT[2], -6, "le nom du lieu contre le bord fixe")
+  T.ok(not h.title._points.TOPLEFT)
+  env.WoW.Give(270226)
+  env.WoW.Fire("BAG_UPDATE_DELAYED")
+  T.eq(Right(f), right, "un objet en plus : le bord droit reste")
+  T.ok(f:GetLeft() < 100, "la barre s'allonge à gauche")
+  local item = Find(list, 270226)
+  local function From(w) return -w._points.TOPRIGHT[2] end
+  T.ok(From(item) > From(h.monsterIcons[1]) and From(h.monsterIcons[1]) > From(h.icons[1]),
+    "de droite à gauche : biomes, types, objets")
+  local itemLeft = Right(f) - From(item) - item:GetWidth()
+  Hover(f, true)
+  T.ok(From(h.list) > From(item), "les boutons au bout de lecture, à gauche")
+  T.eq(Right(f), right, "au survol, les icônes ne bougent pas")
+  T.eq(Right(f) - From(item) - item:GetWidth(), itemLeft)
+  Hover(f, false)
+  T.eq(Right(f), right)
+end
+
+tests["disposition: sens forcé de gauche à droite malgré un bord droit fixe"] = function()
+  local _, ns = Load("enUS", { layout = "HORIZONTAL", itemView = "CHANGES", growX = "LEFT", readingOrder = "NORMAL" })
+  local h = ns.GetBanner()
+  T.eq(ns.db.bannerPos[1], "TOPRIGHT")
+  T.ok(not ns.ReadingReversed())
+  T.eq(h.title._points.TOPLEFT[2], 6, "le nom du lieu reste à gauche")
+end
+
+tests["disposition: barre verticale vers le haut, lue de bas en haut"] = function()
+  local _, ns = Load("enUS", { layout = "VERTICAL", itemView = "CHANGES", growY = "UP" })
+  local h = ns.GetBanner()
+  T.eq(ns.db.bannerPos[1], "BOTTOMLEFT")
+  T.ok(ns.ReadingReversed())
+  local biome, beast = h.icons[1], h.monsterIcons[1]
+  T.ok(biome._points.BOTTOMLEFT and beast._points.BOTTOMLEFT, "ancrés par le bas")
+  T.ok(beast._points.BOTTOMLEFT[3] > biome._points.BOTTOMLEFT[3], "les types au-dessus des biomes")
+  local rule = ShownRules(h)[1]
+  T.eq(beast._points.BOTTOMLEFT[3], rule._points.BOTTOMLEFT[3] + 7 + 6, "chaque type posé au-dessus de ses points")
+end
+
+tests["disposition: barre centrée, elle grandit des deux côtés sans bouger au survol"] = function()
+  local env, ns = Load("enUS", { layout = "HORIZONTAL", itemView = "CHANGES", growX = "CENTER", autoEquip = false })
+  local f = ns.GetFrame()
+  T.eq(ns.db.bannerPos[1], "TOP")
+  T.ok(not ns.ReadingReversed(), "centrée : lecture normale")
+  local center = f:GetLeft() + f:GetWidth() / 2
+  env.WoW.Give(270226)
+  env.WoW.Fire("BAG_UPDATE_DELAYED")
+  T.eq(f:GetLeft() + f:GetWidth() / 2, center, "le centre reste en place")
+  local left = f:GetLeft()
+  Hover(f, true)
+  T.eq(f:GetLeft(), left, "au survol, les boutons s'ajoutent à droite sans décaler les icônes")
+  Hover(f, false)
+  T.eq(f:GetLeft() + f:GetWidth() / 2, center)
+end
+
+tests["disposition: l'onglet, ses vignettes et sa phrase"] = function()
+  local env, ns = Load()
+  local f = ns.GetFrame()
+  ns.ToggleOptions()
+  local tab = ns.GetLayoutTab()
+  local function Labels(row)
+    local labels = {}
+    for _, b in ipairs(row) do if b:IsShown() then labels[#labels + 1] = b.label:GetText() end end
+    return table.concat(labels, ",")
+  end
+  T.eq(tab.grow.label:GetText(), "Grows")
+  T.eq(Labels(tab.grow), "Auto,Down,Up,Both ways", "fenêtre : vers le bas ou le haut")
+  T.eq(Labels(tab.reading), "Auto,Left to right,Right to left")
+  T.ok(not tab.reading[2]:IsEnabled(), "pas de sens de lecture en fenêtre")
+  env.WoW.Click(tab.reading[3])
+  T.eq(ns.db.readingOrder, "AUTO", "vignette grisée : rien ne change")
+  T.eq(tab.caption:GetText(), "Fixed point: top edge, from where the window sits on screen.")
+  tab.grow[1]._scripts.OnEnter(tab.grow[1])
+  T.contains(env.WoW.TooltipText(), "near an edge of the screen, it grows away from it")
+  local left, top = f:GetLeft(), f:GetTop()
+  env.WoW.Click(tab.grow[3])
+  T.eq(ns.db.growY, "UP")
+  T.eq(ns.db.bannerPos[1], "BOTTOMLEFT", "vers le haut : le bas devient fixe")
+  T.eq(f:GetLeft(), left, "la fenêtre ne bouge pas")
+  T.eq(f:GetTop(), top)
+  T.ok(tab.grow[3].selected)
+  T.eq(tab.caption:GetText(), "Fixed point: bottom edge.")
+  env.WoW.Click(tab.shape[2])
+  T.eq(Labels(tab.grow), "Auto,Right,Left,Both ways", "barre horizontale : vers la droite ou la gauche")
+  T.ok(tab.grow[1].selected, "la barre a son propre réglage, en automatique")
+  T.ok(tab.reading[2]:IsEnabled())
+  env.WoW.Click(tab.grow[3])
+  T.eq(ns.db.growX, "LEFT")
+  T.eq(tab.caption:GetText(), "Fixed point: right edge. Reversed reading.")
+  env.WoW.Click(tab.shape[3])
+  T.eq(Labels(tab.reading), "Auto,Top to bottom,Bottom to top")
+end
+
+tests["disposition: l'aperçu montre la fenêtre et son point fixe, un clic la déplace"] = function()
+  local _, ns = Load()
+  local f = ns.GetFrame()
+  ns.ToggleOptions()
+  local screen = ns.GetLayoutTab().preview
+  ns.RefreshOptions()
+  T.eq(screen:GetHeight(), math.floor(342 * 1080 / 1920 + 0.5), "aux proportions de l'écran")
+  local k = 342 / 1920
+  local fill = screen.fill._points.TOPLEFT
+  T.ok(math.abs(fill[4] - 100 * k) < 0.01, "la fenêtre à sa place")
+  T.ok(math.abs(screen.fill:GetWidth() - f:GetWidth() * k) < 0.01, "et à sa taille")
+  local dot = screen.dot._points.CENTER
+  T.ok(math.abs(dot[4] - fill[4]) < 0.01 and math.abs(dot[5] - fill[5]) < 0.01, "pastille sur le coin haut-gauche fixe")
+  T.ok(screen.thirds[1]:IsShown(), "les tiers en automatique")
+  T.ok(screen.arrows[1]:IsShown(), "une flèche vers le bas")
+  screen.PlaceAt(0.9, 0.1)
+  T.eq(ns.db.bannerPos[1], "BOTTOMRIGHT", "posée en bas à droite : point fixe en bas à droite")
+  T.eq(Right(f), 1728, "le point fixe arrive sous la souris")
+  T.eq(f:GetBottom(), 108)
+  ns.db.growY = "DOWN"
+  ns.ReanchorWindow()
+  ns.RefreshOptions()
+  T.ok(not screen.thirds[1]:IsShown(), "réglage choisi : plus de tiers")
 end
 
 tests["barre verticale: sans le nom du lieu, l'infobulle n'a que le biome"] = function()

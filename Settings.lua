@@ -696,17 +696,11 @@ ns.DefineOptions(function(o)
     get = function() return ns.PlacingNotice() end,
     set = function(on) ns.PlaceNotice(on) end,
   })
-  o:Header(L.SECTION_DISPLAY)
-  o:Dropdown("layout", L.LAYOUT, {
-    { value = "WINDOW", text = L.LAYOUT_WINDOW },
-    { value = "HORIZONTAL", text = L.MODE_HORIZONTAL },
-    { value = "VERTICAL", text = L.MODE_VERTICAL },
-  }, refresh)
+  o:Header(L.SECTION_CONTENT)
   o:Checkbox("showNames", L.SHOW_NAMES, L.SHOW_NAMES_TIP, {
     onChange = refresh.onChange,
     enabled = function() return ns.db.layout == "WINDOW" end,
   })
-  o:Header(L.SECTION_CONTENT)
   o:Checkbox("showPlace", L.SHOW_PLACE, L.SHOW_PLACE_TIP, refresh)
   o:Checkbox("showMonsterTypes", L.SHOW_MONSTER_TYPES, nil, refresh)
   o:Checkbox("showPresence", L.SHOW_PRESENCE, nil, typeSub)
@@ -757,6 +751,8 @@ ns.DefineOptions(function(o)
   o:Slider("bgTransparency", L.BG_TRANSPARENCY, 0, 100, 5, { onChange = refresh.onChange, format = percent })
   o:Custom(26, ColorRow("bgColor", L.BG_COLOR))
   o:Custom(26, ColorRow("borderColor", L.BORDER_COLOR))
+
+  ns.BuildLayoutTab(o)
 
   o:Tab(L.SECTION_EQUIPMENT)
   o:Header(L.SECTION_LISTS)

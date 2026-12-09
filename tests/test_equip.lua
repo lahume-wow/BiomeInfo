@@ -373,7 +373,7 @@ tests["options: la grille et les ensembles prennent la hauteur de leur contenu"]
   local env, ns = Load({ gridShowMissing = false })
   env.WoW.Give(19120)
   ns.ToggleOptions()
-  ns.SelectOptionsTab(2)
+  ns.SelectOptionsTab(3)
   local f = ns.GetOptionsFrame()
   local grid, spec2 = f.grid, f.cards[2].card
   local function Y(w) return select(5, w:GetPoint(1)) end
@@ -410,20 +410,21 @@ tests["options: la grille et les ensembles prennent la hauteur de leur contenu"]
   T.eq(Y(spec2), before)
 end
 
-tests["options: onglets Fenêtre et Équipement, deux colonnes chacun"] = function()
+tests["options: onglets Fenêtre, Disposition et Équipement, deux colonnes chacun"] = function()
   local env, ns = Load()
   ns.ToggleOptions()
   local f = ns.GetOptionsFrame()
   T.eq(f:GetWidth(), 760)
-  T.eq(#f.tabs, 2)
+  T.eq(#f.tabs, 3)
   T.eq(f.tabs[1].button.text:GetText(), "Window")
-  T.eq(f.tabs[2].button.text:GetText(), "Equipment")
-  local equipment = f.tabs[2].page
+  T.eq(f.tabs[2].button.text:GetText(), "Layout")
+  T.eq(f.tabs[3].button.text:GetText(), "Equipment")
+  local equipment = f.tabs[3].page
   T.eq(f.setButtons[1]:GetParent(), equipment)
   T.eq(f.setButtons[1]._point[2], 18, "listes à gauche")
   T.ok(select(4, f.cards[1].card:GetPoint(1)) > 380, "équipement par défaut à droite")
   T.ok(not f.setButtons[1]:IsVisible(), "onglet Fenêtre affiché d'abord")
-  env.WoW.Click(f.tabs[2].button)
+  env.WoW.Click(f.tabs[3].button)
   T.ok(f.setButtons[1]:IsVisible())
   local style
   for _, slider in pairs(f.sliders) do style = slider end
@@ -436,7 +437,7 @@ tests["options: catégories Terrains, Ennemis, Zone, Eau, Monture"] = function()
   env.WoW.Give(9999)
   env.WoW.Give(2042)
   ns.ToggleOptions()
-  ns.SelectOptionsTab(2)
+  ns.SelectOptionsTab(3)
   local f = ns.GetOptionsFrame()
   local names = {}
   for i, b in ipairs(f.categories) do names[i] = b.text:GetText() end
@@ -454,7 +455,7 @@ tests["options: catégories Terrains, Ennemis, Zone, Eau, Monture"] = function()
   T.eq(f.paused:GetText(), "Automatic equipment is paused (button in the window)")
   T.ok(Top(f.categories[1]) < Top(f.paused), "les catégories sous l'avertissement")
   for _, cb in ipairs(f.checks) do T.ok(cb.key ~= "autoEquip", "plus de case générale dans les options") end
-  T.contains(env.WoW.Texts(f.tabs[2].page), "Click the items to equip automatically.")
+  T.contains(env.WoW.Texts(f.tabs[3].page), "Click the items to equip automatically.")
 
   env.WoW.Click(f.categories[3])
   T.ok(not f.setButtons[1]:IsShown(), "pas d'icônes de terrain pour la zone")

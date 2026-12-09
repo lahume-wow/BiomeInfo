@@ -105,38 +105,81 @@ local function Sizes()
   return size, small, math.max(cell, small + 10), cell
 end
 
+local GROW_X = { RIGHT = 0, CENTER = 1, LEFT = 2 }
+local GROW_Y = { DOWN = 0, CENTER = 1, UP = 2 }
+local H_POINT = { [0] = "LEFT", [1] = "", [2] = "RIGHT" }
+local V_POINT = { [0] = "TOP", [1] = "", [2] = "BOTTOM" }
+
+local function PointName(hx, vy)
+  local name = V_POINT[vy] .. H_POINT[hx]
+  return name == "" and "CENTER" or name
+end
+
+local function PointSides(name)
+  local hx = name:find("LEFT") and 0 or (name:find("RIGHT") and 2 or 1)
+  local vy = name:find("TOP") and 0 or (name:find("BOTTOM") and 2 or 1)
+  return hx, vy
+end
+
+local function Third(value, size)
+  if value < size / 3 then return 0 end
+  if value > size * 2 / 3 then return 2 end
+  return 1
+end
+
+local function Rect()
+  local left, bottom = frame:GetLeft(), frame:GetBottom()
+  if not (left and bottom) then return nil end
+  return left, bottom, frame:GetWidth() or 0, frame:GetHeight() or 0
+end
+
+local function ScreenSize()
+  local scale = frame:GetScale() or 1
+  return (UIParent:GetWidth() or 0) / scale, (UIParent:GetHeight() or 0) / scale
+end
+
+local function Sides(left, bottom, width, height)
+  local screenWidth, screenHeight = ScreenSize()
+  local fromLeft, fromTop = left + width / 2, screenHeight - (bottom + height / 2)
+  if ns.db.layout == "HORIZONTAL" then
+    return GROW_X[ns.db.growX] or Third(fromLeft, screenWidth), fromTop < screenHeight / 2 and 0 or 2
+  end
+  return fromLeft < screenWidth / 2 and 0 or 2, GROW_Y[ns.db.growY] or Third(fromTop, screenHeight)
+end
+
 local function Place()
   local pos = ns.db.bannerPos
   frame:ClearAllPoints()
   frame:SetPoint(pos[1], UIParent, pos[2], pos[3], pos[4])
-  if pos[1] ~= "TOPLEFT" or pos[2] ~= "BOTTOMLEFT" then
-    local left, top = frame:GetLeft(), frame:GetTop()
-    if left and top then
-      ns.db.bannerPos = { "TOPLEFT", "BOTTOMLEFT", left, top }
-      frame:ClearAllPoints()
-      frame:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
-    end
-  end
 end
 
-local function SavePosition()
-  local left, top = frame:GetLeft(), frame:GetTop()
-  if left and top then
-    ns.db.bannerPos = { "TOPLEFT", "BOTTOMLEFT", left, top }
-    Place()
-  end
+local function Anchor(left, bottom, width, height, hx, vy)
+  ns.db.bannerPos = { PointName(hx, vy), "BOTTOMLEFT", left + width * hx / 2, bottom + height * (1 - vy / 2) }
+  Place()
+end
+
+local function Reanchor()
+  local left, bottom, width, height = Rect()
+  if not left then return false end
+  local before = ns.db.bannerPos[1]
+  Anchor(left, bottom, width, height, Sides(left, bottom, width, height))
+  return ns.db.bannerPos[1] ~= before
+end
+
+local function FixedSides()
+  return PointSides(ns.db.bannerPos[1])
 end
 
 local function ApplyScale()
   local new = ns.db.scale / 100
   local old = frame:GetScale() or 1
   if math.abs(new - old) < 0.001 then return end
-  local left, top = frame:GetLeft(), frame:GetTop()
+  local pos = ns.db.bannerPos
   frame:SetScale(new)
-  if left and top then
-    ns.db.bannerPos = { "TOPLEFT", "BOTTOMLEFT", left * old / new, top * old / new }
-    Place()
+  if pos[2] == "BOTTOMLEFT" then
+    ns.db.bannerPos = { pos[1], pos[2], pos[3] * old / new, pos[4] * old / new }
   end
+  Place()
 end
 
 local function StartMove()
@@ -145,7 +188,7 @@ end
 
 local function StopMove()
   frame:StopMovingOrSizing()
-  SavePosition()
+  if Reanchor() and ns.RefreshUI then ns.RefreshUI() end
 end
 
 local function Collect(accept, owned)
@@ -728,7 +771,7 @@ local function CreateGrip()
   g:SetScript("OnMouseDown", function(_, button)
     if button == "LeftButton" and not ns.db.locked then
       sizing = true
-      frame:StartSizing("RIGHT")
+      frame:StartSizing(g.side or "RIGHT")
     end
   end)
   g:SetScript("OnMouseUp", function(_, button)
@@ -736,7 +779,7 @@ local function CreateGrip()
       sizing = false
       frame:StopMovingOrSizing()
       ns.db.frameWidth = math.floor(frame:GetWidth() + 0.5)
-      SavePosition()
+      Reanchor()
       ns.RefreshUI()
     elseif button == "RightButton" then
       ns.db.frameWidth = ns.DEFAULTS.frameWidth
@@ -798,6 +841,19 @@ local function TrayButtons()
   return { header.list, header.auto, header.gear }
 end
 
+local function HoldStart(bar)
+  local left, bottom, width, height = Rect()
+  if not left then return end
+  local hx, vy = 0, 0
+  if bar.vertical then
+    vy = bar.reversed and 2 or 0
+  else
+    hx = bar.reversed and 2 or 0
+  end
+  frame:ClearAllPoints()
+  frame:SetPoint(PointName(hx, vy), UIParent, "BOTTOMLEFT", left + width * hx / 2, bottom + height * (1 - vy / 2))
+end
+
 local function ApplyHover()
   local over = frame.hover == true
   lock:SetShown(over)
@@ -805,11 +861,13 @@ local function ApplyHover()
   if not bar then return end
   for _, button in ipairs(TrayButtons()) do button:SetShown(over) end
   local length = math.ceil(bar.length + (over and bar.tray or 0))
+  if over then HoldStart(bar) end
   if bar.vertical then
     frame:SetSize(bar.thick, length)
   else
     frame:SetSize(length, bar.thick)
   end
+  if not over then Place() end
 end
 
 local function Create()
@@ -1395,8 +1453,14 @@ local function DockButtons()
   header.list:ClearAllPoints()
   header.list:SetPoint("TOPRIGHT", header.auto, "TOPLEFT", -3, 0)
   for _, button in ipairs(TrayButtons()) do button:Show() end
+  local right = FixedSides() ~= 2
+  local corner = right and "BOTTOMRIGHT" or "BOTTOMLEFT"
+  local sign = right and -1 or 1
+  grip:ClearAllPoints()
+  grip:SetPoint(corner, sign * 3, 3)
+  grip.side = right and "RIGHT" or "LEFT"
   lock:ClearAllPoints()
-  lock:SetPoint("BOTTOMRIGHT", ns.db.locked and -3 or -19, 3)
+  lock:SetPoint(corner, sign * (ns.db.locked and 3 or 19), 3)
 end
 
 local function Rule(i)
@@ -1406,6 +1470,15 @@ local function Rule(i)
     rules[i]:SetColorTexture(0.75, 0.62, 0.35, 0.5)
   end
   return rules[i]
+end
+
+local function Reversed(vertical)
+  local order = ns.db.readingOrder
+  if order == "NORMAL" then return false end
+  if order == "REVERSED" then return true end
+  local hx, vy = FixedSides()
+  if vertical then return vy == 2 end
+  return hx == 2
 end
 
 local function RefreshBar(vertical)
@@ -1418,29 +1491,34 @@ local function RefreshBar(vertical)
   local overhang = vertical and 0 or math.max(0, mid + iconSize / 2 + below - line)
   local thick = line + 2 * overhang
   local pos, ruleCount, glyphCount, used, any = PAD, 0, 0, {}, false
+  local reversed = Reversed(vertical)
 
-  local function Spot(main, crossSize)
-    local cross = PAD + overhang + math.floor(mid - crossSize / 2 + 0.5)
-    if vertical then return cross, -main end
-    return main, -cross
-  end
-  local function At(widget, length, crossSize)
+  local function Put(widget, main, cross, offset)
     widget:ClearAllPoints()
-    widget:SetPoint("TOPLEFT", Spot(pos, crossSize))
+    if vertical and reversed then
+      widget:SetPoint("BOTTOMLEFT", cross, main + (offset or 0))
+    elseif vertical then
+      widget:SetPoint("TOPLEFT", cross, -main)
+    elseif reversed then
+      widget:SetPoint("TOPRIGHT", -main, -cross)
+    else
+      widget:SetPoint("TOPLEFT", main, -cross)
+    end
+  end
+  local function At(widget, length, crossSize, size)
+    Put(widget, pos, PAD + overhang + math.floor(mid - crossSize / 2 + 0.5), length - (size or length))
     pos = pos + length + GAP
   end
   local function Block()
     if any then
       ruleCount = ruleCount + 1
       local rule = Rule(ruleCount)
-      rule:ClearAllPoints()
       if vertical then
         rule:SetSize(thick, 1)
-        rule:SetPoint("TOPLEFT", PAD, -(pos + 2))
       else
         rule:SetSize(1, thick)
-        rule:SetPoint("TOPLEFT", pos + 2, -PAD)
       end
+      Put(rule, pos + 2, PAD)
       rule:Show()
       pos = pos + 9
     end
@@ -1477,7 +1555,7 @@ local function RefreshBar(vertical)
     if key then
       MonsterIcon(icon, key, view, iconSize, false)
       icon:SetHitRectInsets(0, 0, 0, -below)
-      At(icon, vertical and iconSize + below or iconSize, iconSize)
+      At(icon, vertical and iconSize + below or iconSize, iconSize, iconSize)
       if key == monsterFilter then
         for f, family in ipairs(families) do
           FamilyIcon(header.familyIcons[f], family, iconSize, false)
@@ -1541,7 +1619,8 @@ local function RefreshBar(vertical)
   for _, button in ipairs(TrayButtons()) do At(button, BUTTON, BUTTON) end
   At(lock, 14, 14)
   ButtonStates()
-  return { vertical = vertical, length = length, tray = pos - GAP + PAD - length, thick = math.ceil(thick + 2 * PAD) }
+  return { vertical = vertical, reversed = reversed, length = length, tray = pos - GAP + PAD - length,
+    thick = math.ceil(thick + 2 * PAD) }
 end
 
 function ns.ColorRGB(value, default)
@@ -1596,6 +1675,41 @@ function ns.RefreshUI()
   list:SetShown(ns.db.showItems)
   ApplyHover()
   frame:Show()
+  if not frame.anchored then
+    frame.anchored = true
+    if Reanchor() then ns.RefreshUI() end
+  end
+end
+
+function ns.ReanchorWindow()
+  if frame and Reanchor() then ns.RefreshUI() end
+end
+
+function ns.FixedPoint()
+  local hx, vy = FixedSides()
+  return hx, vy, ns.db.bannerPos[1]
+end
+
+function ns.ReadingReversed()
+  local bar, vertical = BarMode()
+  return bar and Reversed(vertical) or false
+end
+
+function ns.PlaceWindowAt(x, y)
+  if not frame then return end
+  local left, bottom, width, height = Rect()
+  if not left then return end
+  local hx, vy = Sides(x - width / 2, y - height / 2, width, height)
+  Anchor(x - width * hx / 2, y - height * (1 - vy / 2), width, height, hx, vy)
+  ns.RefreshUI()
+end
+
+function ns.WindowRect()
+  if not frame then return nil end
+  local left, bottom, width, height = Rect()
+  if not left then return nil end
+  local screenWidth, screenHeight = ScreenSize()
+  return left, bottom, width, height, screenWidth, screenHeight
 end
 
 function ns.GetFrame() return frame end

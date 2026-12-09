@@ -1480,24 +1480,24 @@
           }
         },
         {
-          "key": "SECTION_DISPLAY",
+          "key": "TAB_LAYOUT",
           "texts": {
-            "enUS": "Display",
-            "frFR": "Affichage",
-            "deDE": "Darstellung",
-            "esES": "Presentación",
-            "itIT": "Visualizzazione",
-            "ptBR": "Exibição",
-            "ruRU": "Отображение",
-            "koKR": "표시",
-            "zhCN": "显示",
-            "zhTW": "顯示"
+            "enUS": "Layout",
+            "frFR": "Disposition",
+            "deDE": "Anordnung",
+            "esES": "Disposición",
+            "itIT": "Disposizione",
+            "ptBR": "Disposição",
+            "ruRU": "Расположение",
+            "koKR": "배치",
+            "zhCN": "布局",
+            "zhTW": "佈局"
           }
         },
         {
-          "key": "LAYOUT",
+          "key": "SHAPE",
           "texts": {
-            "enUS": "Layout",
+            "enUS": "Shape",
             "frFR": "Forme",
             "deDE": "Form",
             "esES": "Forma",
@@ -1507,6 +1507,366 @@
             "koKR": "형태",
             "zhCN": "样式",
             "zhTW": "樣式"
+          }
+        },
+        {
+          "key": "AUTO_TILE",
+          "texts": {
+            "enUS": "Auto",
+            "frFR": "Auto",
+            "deDE": "Auto",
+            "esES": "Auto",
+            "itIT": "Auto",
+            "ptBR": "Auto",
+            "ruRU": "Авто",
+            "koKR": "자동",
+            "zhCN": "自动",
+            "zhTW": "自動"
+          }
+        },
+        {
+          "key": "GROW",
+          "texts": {
+            "enUS": "Grows",
+            "frFR": "Grandit vers",
+            "deDE": "Wächst nach",
+            "esES": "Crece hacia",
+            "itIT": "Cresce verso",
+            "ptBR": "Cresce para",
+            "ruRU": "Растёт в сторону",
+            "koKR": "늘어나는 방향",
+            "zhCN": "扩展方向",
+            "zhTW": "擴展方向"
+          }
+        },
+        {
+          "key": "GROW_TIP",
+          "texts": {
+            "enUS": "Automatic: near an edge of the screen, it grows away from it; in the middle, both ways. It follows where you put the window.",
+            "frFR": "Automatique : près d'un bord de l'écran, elle grandit vers l'opposé ; au milieu, des deux côtés. Elle suit l'endroit où vous posez la fenêtre.",
+            "deDE": "Automatisch: nahe einem Bildschirmrand wächst sie von ihm weg, in der Mitte in beide Richtungen. Es folgt der Stelle, an die Sie das Fenster setzen.",
+            "esES": "Automático: cerca de un borde de la pantalla, crece hacia el lado opuesto; en el centro, hacia ambos lados. Sigue el lugar donde pones la ventana.",
+            "itIT": "Automatico: vicino a un bordo dello schermo, cresce verso il lato opposto; al centro, da entrambi i lati. Segue il punto in cui metti la finestra.",
+            "ptBR": "Automático: perto de uma borda da tela, cresce para o lado oposto; no meio, para os dois lados. Segue o lugar onde você coloca a janela.",
+            "ruRU": "Автоматически: у края экрана растёт в противоположную сторону, в середине — в обе стороны. Зависит от того, где стоит окно.",
+            "koKR": "자동: 화면 가장자리 근처에서는 반대쪽으로, 가운데에서는 양쪽으로 늘어납니다. 창을 놓은 위치를 따릅니다.",
+            "zhCN": "自动：靠近屏幕边缘时向相反方向扩展，位于中间时向两侧扩展。取决于窗口所在的位置。",
+            "zhTW": "自動：靠近螢幕邊緣時向相反方向擴展，位於中間時向兩側擴展。取決於視窗所在的位置。"
+          }
+        },
+        {
+          "key": "GROW_RIGHT",
+          "texts": {
+            "enUS": "Right",
+            "frFR": "Droite",
+            "deDE": "Rechts",
+            "esES": "Derecha",
+            "itIT": "Destra",
+            "ptBR": "Direita",
+            "ruRU": "Вправо",
+            "koKR": "오른쪽",
+            "zhCN": "向右",
+            "zhTW": "向右"
+          }
+        },
+        {
+          "key": "GROW_LEFT",
+          "texts": {
+            "enUS": "Left",
+            "frFR": "Gauche",
+            "deDE": "Links",
+            "esES": "Izquierda",
+            "itIT": "Sinistra",
+            "ptBR": "Esquerda",
+            "ruRU": "Влево",
+            "koKR": "왼쪽",
+            "zhCN": "向左",
+            "zhTW": "向左"
+          }
+        },
+        {
+          "key": "GROW_DOWN",
+          "texts": {
+            "enUS": "Down",
+            "frFR": "Bas",
+            "deDE": "Unten",
+            "esES": "Abajo",
+            "itIT": "Giù",
+            "ptBR": "Baixo",
+            "ruRU": "Вниз",
+            "koKR": "아래",
+            "zhCN": "向下",
+            "zhTW": "向下"
+          }
+        },
+        {
+          "key": "GROW_UP",
+          "texts": {
+            "enUS": "Up",
+            "frFR": "Haut",
+            "deDE": "Oben",
+            "esES": "Arriba",
+            "itIT": "Su",
+            "ptBR": "Cima",
+            "ruRU": "Вверх",
+            "koKR": "위",
+            "zhCN": "向上",
+            "zhTW": "向上"
+          }
+        },
+        {
+          "key": "GROW_BOTH",
+          "texts": {
+            "enUS": "Both ways",
+            "frFR": "Deux côtés",
+            "deDE": "Beidseitig",
+            "esES": "Ambos lados",
+            "itIT": "Entrambi",
+            "ptBR": "Ambos lados",
+            "ruRU": "В обе стороны",
+            "koKR": "양쪽",
+            "zhCN": "两侧",
+            "zhTW": "兩側"
+          }
+        },
+        {
+          "key": "READING",
+          "texts": {
+            "enUS": "Reading order",
+            "frFR": "Sens de lecture",
+            "deDE": "Leserichtung",
+            "esES": "Sentido de lectura",
+            "itIT": "Senso di lettura",
+            "ptBR": "Sentido de leitura",
+            "ruRU": "Порядок чтения",
+            "koKR": "읽는 방향",
+            "zhCN": "阅读方向",
+            "zhTW": "閱讀方向"
+          }
+        },
+        {
+          "key": "READING_TIP",
+          "texts": {
+            "enUS": "Bars only. Automatic: the bar starts from its fixed side, so the place name and biome signs stay put while items come and go at the other end.",
+            "frFR": "Barres seulement. Automatique : la barre commence par son côté fixe, si bien que le lieu et les panneaux ne bougent pas, et les objets vont et viennent à l'autre bout.",
+            "deDE": "Nur Leisten. Automatisch: Die Leiste beginnt an ihrer festen Seite, so bleiben Ort und Biomschilder stehen, und Gegenstände kommen und gehen am anderen Ende.",
+            "esES": "Solo barras. Automático: la barra empieza por su lado fijo, así el lugar y los carteles de bioma no se mueven y los objetos van y vienen en el otro extremo.",
+            "itIT": "Solo barre. Automatico: la barra parte dal suo lato fisso, così il luogo e i cartelli di bioma restano fermi e gli oggetti vanno e vengono all'altra estremità.",
+            "ptBR": "Só barras. Automático: a barra começa pelo lado fixo, assim o local e as placas de bioma ficam parados e os itens vão e vêm na outra ponta.",
+            "ruRU": "Только для панелей. Автоматически: панель начинается с закреплённой стороны, поэтому место и знаки биома не двигаются, а предметы появляются на другом конце.",
+            "koKR": "막대 전용. 자동: 막대가 고정된 쪽에서 시작하므로 장소와 생물 군계 표지는 그대로 있고, 아이템은 반대쪽 끝에서 바뀝니다.",
+            "zhCN": "仅限条形。自动：条从固定的一侧开始，因此地点和生态区标志保持不动，物品在另一端增减。",
+            "zhTW": "僅限條形。自動：條從固定的一側開始，因此地點和生態區標誌保持不動，物品在另一端增減。"
+          }
+        },
+        {
+          "key": "READING_LTR",
+          "texts": {
+            "enUS": "Left to right",
+            "frFR": "De gauche à droite",
+            "deDE": "Links nach rechts",
+            "esES": "De izquierda a derecha",
+            "itIT": "Da sinistra a destra",
+            "ptBR": "Da esquerda para a direita",
+            "ruRU": "Слева направо",
+            "koKR": "왼쪽에서 오른쪽",
+            "zhCN": "从左到右",
+            "zhTW": "從左到右"
+          }
+        },
+        {
+          "key": "READING_RTL",
+          "texts": {
+            "enUS": "Right to left",
+            "frFR": "De droite à gauche",
+            "deDE": "Rechts nach links",
+            "esES": "De derecha a izquierda",
+            "itIT": "Da destra a sinistra",
+            "ptBR": "Da direita para a esquerda",
+            "ruRU": "Справа налево",
+            "koKR": "오른쪽에서 왼쪽",
+            "zhCN": "从右到左",
+            "zhTW": "從右到左"
+          }
+        },
+        {
+          "key": "READING_TTB",
+          "texts": {
+            "enUS": "Top to bottom",
+            "frFR": "De haut en bas",
+            "deDE": "Oben nach unten",
+            "esES": "De arriba abajo",
+            "itIT": "Dall'alto in basso",
+            "ptBR": "De cima para baixo",
+            "ruRU": "Сверху вниз",
+            "koKR": "위에서 아래",
+            "zhCN": "从上到下",
+            "zhTW": "從上到下"
+          }
+        },
+        {
+          "key": "READING_BTT",
+          "texts": {
+            "enUS": "Bottom to top",
+            "frFR": "De bas en haut",
+            "deDE": "Unten nach oben",
+            "esES": "De abajo arriba",
+            "itIT": "Dal basso in alto",
+            "ptBR": "De baixo para cima",
+            "ruRU": "Снизу вверх",
+            "koKR": "아래에서 위",
+            "zhCN": "从下到上",
+            "zhTW": "從下到上"
+          }
+        },
+        {
+          "key": "READING_REVERSED",
+          "texts": {
+            "enUS": "Reversed reading.",
+            "frFR": "Lecture inversée.",
+            "deDE": "Umgekehrte Leserichtung.",
+            "esES": "Lectura invertida.",
+            "itIT": "Lettura invertita.",
+            "ptBR": "Leitura invertida.",
+            "ruRU": "Обратный порядок.",
+            "koKR": "읽는 방향 반대.",
+            "zhCN": "阅读方向反转。",
+            "zhTW": "閱讀方向反轉。"
+          }
+        },
+        {
+          "key": "PREVIEW",
+          "texts": {
+            "enUS": "Your screen",
+            "frFR": "Aperçu de votre écran",
+            "deDE": "Ihr Bildschirm",
+            "esES": "Tu pantalla",
+            "itIT": "Il tuo schermo",
+            "ptBR": "Sua tela",
+            "ruRU": "Ваш экран",
+            "koKR": "내 화면",
+            "zhCN": "你的屏幕",
+            "zhTW": "你的螢幕"
+          }
+        },
+        {
+          "key": "PREVIEW_HINT",
+          "texts": {
+            "enUS": "Click to place the window there.",
+            "frFR": "Cliquez pour y poser la fenêtre.",
+            "deDE": "Klicken, um das Fenster dorthin zu setzen.",
+            "esES": "Haz clic para poner la ventana ahí.",
+            "itIT": "Clicca per mettere lì la finestra.",
+            "ptBR": "Clique para colocar a janela ali.",
+            "ruRU": "Щёлкните, чтобы поставить туда окно.",
+            "koKR": "클릭하면 창을 그곳에 놓습니다.",
+            "zhCN": "点击即可将窗口放到那里。",
+            "zhTW": "點擊即可將視窗放到那裡。"
+          }
+        },
+        {
+          "key": "FIXED_AUTO",
+          "texts": {
+            "enUS": "Fixed point: %s, from where the window sits on screen.",
+            "frFR": "Point fixe : %s, d'après sa place à l'écran.",
+            "deDE": "Fester Punkt: %s, je nach Lage des Fensters.",
+            "esES": "Punto fijo: %s, según dónde está la ventana.",
+            "itIT": "Punto fisso: %s, in base a dove si trova la finestra.",
+            "ptBR": "Ponto fixo: %s, conforme o lugar da janela na tela.",
+            "ruRU": "Точка привязки: %s, по положению окна на экране.",
+            "koKR": "고정 지점: %s (창 위치에 따라).",
+            "zhCN": "固定点：%s，取决于窗口在屏幕上的位置。",
+            "zhTW": "固定點：%s，取決於視窗在螢幕上的位置。"
+          }
+        },
+        {
+          "key": "FIXED_SET",
+          "texts": {
+            "enUS": "Fixed point: %s.",
+            "frFR": "Point fixe : %s.",
+            "deDE": "Fester Punkt: %s.",
+            "esES": "Punto fijo: %s.",
+            "itIT": "Punto fisso: %s.",
+            "ptBR": "Ponto fixo: %s.",
+            "ruRU": "Точка привязки: %s.",
+            "koKR": "고정 지점: %s.",
+            "zhCN": "固定点：%s。",
+            "zhTW": "固定點：%s。"
+          }
+        },
+        {
+          "key": "EDGE_LEFT",
+          "texts": {
+            "enUS": "left edge",
+            "frFR": "bord gauche",
+            "deDE": "linker Rand",
+            "esES": "borde izquierdo",
+            "itIT": "bordo sinistro",
+            "ptBR": "borda esquerda",
+            "ruRU": "левый край",
+            "koKR": "왼쪽 가장자리",
+            "zhCN": "左边缘",
+            "zhTW": "左邊緣"
+          }
+        },
+        {
+          "key": "EDGE_RIGHT",
+          "texts": {
+            "enUS": "right edge",
+            "frFR": "bord droit",
+            "deDE": "rechter Rand",
+            "esES": "borde derecho",
+            "itIT": "bordo destro",
+            "ptBR": "borda direita",
+            "ruRU": "правый край",
+            "koKR": "오른쪽 가장자리",
+            "zhCN": "右边缘",
+            "zhTW": "右邊緣"
+          }
+        },
+        {
+          "key": "EDGE_TOP",
+          "texts": {
+            "enUS": "top edge",
+            "frFR": "bord haut",
+            "deDE": "oberer Rand",
+            "esES": "borde superior",
+            "itIT": "bordo superiore",
+            "ptBR": "borda superior",
+            "ruRU": "верхний край",
+            "koKR": "위쪽 가장자리",
+            "zhCN": "上边缘",
+            "zhTW": "上邊緣"
+          }
+        },
+        {
+          "key": "EDGE_BOTTOM",
+          "texts": {
+            "enUS": "bottom edge",
+            "frFR": "bord bas",
+            "deDE": "unterer Rand",
+            "esES": "borde inferior",
+            "itIT": "bordo inferiore",
+            "ptBR": "borda inferior",
+            "ruRU": "нижний край",
+            "koKR": "아래쪽 가장자리",
+            "zhCN": "下边缘",
+            "zhTW": "下邊緣"
+          }
+        },
+        {
+          "key": "EDGE_MIDDLE",
+          "texts": {
+            "enUS": "middle",
+            "frFR": "milieu",
+            "deDE": "Mitte",
+            "esES": "centro",
+            "itIT": "centro",
+            "ptBR": "centro",
+            "ruRU": "середина",
+            "koKR": "가운데",
+            "zhCN": "中间",
+            "zhTW": "中間"
           }
         },
         {

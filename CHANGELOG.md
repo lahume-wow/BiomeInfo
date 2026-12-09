@@ -8,14 +8,20 @@
   in Gadgetzan, Snowy items in Everlook.
 - Choose the background color (black by default) and the border color of the window, in the options under
   Appearance. Right-click a color to go back to the default one.
-- Clearer display options in the Window tab, in two parts that no longer get in each other's way:
-  - Display: the layout (Window, Horizontal bar or Vertical bar) and "Show names next to the icons" (window only).
-  - What to show, the same in every layout: the place name (zone and subzone in one box), the monster types, and
-    the items: None, To change (only the better items here and the ones to put back) or All (every active item, by
-    category). The chevron of the window still folds and unfolds them.
-  - An option that does not apply right now is grayed out, and the item filters no longer talk about sections.
-  - Your display carries over: Sections becomes Window with All, Detailed adds the names, Compact becomes To change.
-    The slot-by-slot Compact list is gone.
+- Clearer display options. The Window tab now says what to show, the same in every shape: names next to the icons
+  (window only), the place name (zone and subzone in one box), the monster types, and the items: None, To change
+  (only the better items here and the ones to put back) or All (every active item, by category). The chevron of
+  the window still folds and unfolds them. An option that does not apply right now is grayed out, and the item
+  filters no longer talk about sections. Your display carries over: Sections becomes Window with All, Detailed adds
+  the names, Compact becomes To change. The slot-by-slot Compact list is gone.
+- New Layout tab, with drawn tiles and a preview of your screen:
+  - Shape: Window, Horizontal bar or Vertical bar.
+  - Grows: which way the window grows when its content changes. Automatic by default: near an edge of the screen it
+    grows away from it, in the middle both ways. Or choose right, left, up, down or both ways.
+  - Reading order of the bars: by default the bar starts from its fixed side, so the place and biome signs stay
+    put while items come and go at the other end. Or force it.
+  - The preview shows where the window is and its fixed point; click in it to move the window there.
+  - The resize grip and the padlock sit in the free corner, and the buttons of the bars at the end of reading.
 - New Horizontal and Vertical bars: everything on one line, the place name (in the tooltip of the biome signs for
   the vertical bar), biome signs, monster types, then the items. Click a monster type and its families show up
   right after it. The bar grows with its content; the buttons and the padlock show at its end when the mouse is

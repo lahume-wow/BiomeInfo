@@ -5,15 +5,53 @@
   {
     "key": "layout",
     "value": "WINDOW",
-    "section": "Display",
-    "label": "LAYOUT",
+    "section": "Layout",
+    "label": "SHAPE",
     "choices": [
       { "value": "WINDOW", "label": "LAYOUT_WINDOW" },
       { "value": "HORIZONTAL", "label": "MODE_HORIZONTAL" },
       { "value": "VERTICAL", "label": "MODE_VERTICAL" }
     ]
   },
-  { "key": "showNames", "value": false, "section": "Display", "label": "SHOW_NAMES" },
+  {
+    "key": "growX",
+    "value": "AUTO",
+    "section": "Layout",
+    "label": "GROW",
+    "hint": "horizontal bar",
+    "choices": [
+      { "value": "AUTO", "label": "AUTO_TILE" },
+      { "value": "RIGHT", "label": "GROW_RIGHT" },
+      { "value": "LEFT", "label": "GROW_LEFT" },
+      { "value": "CENTER", "label": "GROW_BOTH" }
+    ]
+  },
+  {
+    "key": "growY",
+    "value": "AUTO",
+    "section": "Layout",
+    "label": "GROW",
+    "hint": "window and vertical bar",
+    "choices": [
+      { "value": "AUTO", "label": "AUTO_TILE" },
+      { "value": "DOWN", "label": "GROW_DOWN" },
+      { "value": "UP", "label": "GROW_UP" },
+      { "value": "CENTER", "label": "GROW_BOTH" }
+    ]
+  },
+  {
+    "key": "readingOrder",
+    "value": "AUTO",
+    "section": "Layout",
+    "label": "READING",
+    "hint": "bars only: normal is left to right or top to bottom",
+    "choices": [
+      { "value": "AUTO", "label": "AUTO_TILE" },
+      { "value": "NORMAL", "label": "READING_LTR" },
+      { "value": "REVERSED", "label": "READING_RTL" }
+    ]
+  },
+  { "key": "showNames", "value": false, "section": "Content", "label": "SHOW_NAMES" },
   { "key": "showPlace", "value": true, "section": "Content", "label": "SHOW_PLACE" },
   { "key": "showMonsterTypes", "value": true, "section": "Content", "label": "SHOW_MONSTER_TYPES" },
   { "key": "showPresence", "value": true, "section": "Content", "label": "SHOW_PRESENCE", "sub": true },

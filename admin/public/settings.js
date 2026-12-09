@@ -93,7 +93,7 @@ function draw() {
     if (!s) { s = { name: d.section, list: [] }; sections.push(s); }
     s.list.push(d);
   }
-  const ORDER = ['General', 'Display', 'Content', 'Reports', 'Item clicks', 'Appearance', 'Automatic equipment', 'Item lists',
+  const ORDER = ['General', 'Layout', 'Content', 'Reports', 'Item clicks', 'Appearance', 'Automatic equipment', 'Item lists',
     'Internal'];
   const rank = name => (ORDER.includes(name) ? ORDER.indexOf(name) : ORDER.length - 1);
   sections.sort((a, b) => rank(a.name) - rank(b.name));
@@ -104,6 +104,6 @@ function draw() {
       el('h3', null, s.name),
       s.name === 'Internal' ? el('p', { class: 'hint', style: { marginTop: '0' } }, 'Kept by the addon itself (positions, lists, per character data): change these only with a reason.') : null,
       s.list.map(d => el('div', { class: d.sub ? 'setting sub' : 'setting' },
-        el('span', null, label(d), el('span', { class: 'key' }, d.key)),
+        el('span', null, label(d), d.hint ? el('span', { class: 'note' }, d.hint) : null, el('span', { class: 'key' }, d.key)),
         control(d)))))));
 }

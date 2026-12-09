@@ -27,6 +27,11 @@ local DISPLAY_MODES = {
 }
 local LAYOUTS = { WINDOW = true, HORIZONTAL = true, VERTICAL = true }
 local ITEM_VIEWS = { CHANGES = true, ALL = true }
+local GROWTH = {
+  growX = { AUTO = true, RIGHT = true, LEFT = true, CENTER = true },
+  growY = { AUTO = true, DOWN = true, UP = true, CENTER = true },
+  readingOrder = { AUTO = true, NORMAL = true, REVERSED = true },
+}
 
 ns.Migrate(function(db)
   if db.displayMode == nil and (db.itemNames ~= nil or db.showBiomeNames ~= nil) then
@@ -37,6 +42,9 @@ ns.Migrate(function(db)
   if db.showPlace == nil and db.showZone == false and db.showSubzone == false then db.showPlace = false end
   if not LAYOUTS[db.layout] then db.layout = nil end
   if not ITEM_VIEWS[db.itemView] then db.itemView = nil end
+  for key, known in pairs(GROWTH) do
+    if not known[db[key]] then db[key] = nil end
+  end
   db.displayMode, db.showZone, db.showSubzone = nil, nil, nil
   db.itemNames, db.showBiomeNames, db.showFamilies = nil, nil, nil
 end)

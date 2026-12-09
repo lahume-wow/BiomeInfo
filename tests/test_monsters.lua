@@ -397,8 +397,9 @@ tests["options: onglet Fenêtre rangé par thème"] = function()
   local f = ns.GetOptionsFrame()
   local text = env.WoW.Texts(f.tabs[1].page)
   local last = 0
-  for _, title in ipairs({ "Général", "Affichage", "Contenu", "Signalements", "Clics et infobulles des objets",
-    "Apparence" }) do
+  T.ok(not text:find("\nAffichage\n", 1, true), "la forme est partie dans l'onglet Disposition")
+  T.eq(f.dropdowns.layout, nil)
+  for _, title in ipairs({ "Général", "Contenu", "Signalements", "Clics et infobulles des objets", "Apparence" }) do
     local at = text:find("\n" .. title .. "\n", 1, true) or (text:sub(1, #title + 1) == title .. "\n" and 1)
     T.ok(at and at > last, "titre « " .. title .. " » à sa place")
     last = at or last
@@ -408,8 +409,7 @@ tests["options: onglet Fenêtre rangé par thème"] = function()
   local order = { "showBiome", "showNames", "showPlace", "showMonsterTypes", "showPresence", "topMonsterTypes",
     "showMonsterItems", "showFamilyItems", "showDefaultItems", "reportUnknown" }
   for i = 2, #order do T.ok(Y(order[i]) < Y(order[i - 1]), order[i] .. " sous " .. order[i - 1]) end
-  local layout, items = f.dropdowns.layout, f.dropdowns.itemView
-  T.ok(layout.label._point[3] < Y("chatMessages") and layout.label._point[3] > Y("showNames"), "la forme avant les noms")
+  local items = f.dropdowns.itemView
   T.ok(items.label._point[3] < Y("topMonsterTypes") and items.label._point[3] > Y("showMonsterItems"),
     "la liste des objets au-dessus de ses filtres")
   for _, key in ipairs({ "showMonsterItems", "showFamilyItems", "showDefaultItems" }) do
