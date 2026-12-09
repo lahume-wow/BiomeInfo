@@ -2380,6 +2380,51 @@
           }
         },
         {
+          "key": "DISABLED_SHAPE",
+          "texts": {
+            "enUS": "Inactive with the “%s” shape.",
+            "frFR": "Inactif avec la forme « %s ».",
+            "deDE": "Inaktiv bei der Form „%s“.",
+            "esES": "Inactivo con la forma «%s».",
+            "itIT": "Inattivo con la forma «%s».",
+            "ptBR": "Inativo com o formato “%s”.",
+            "ruRU": "Неактивно при форме «%s».",
+            "koKR": "'%s' 형태에서는 사용할 수 없습니다.",
+            "zhCN": "“%s”形状下不可用。",
+            "zhTW": "「%s」形狀下無法使用。"
+          }
+        },
+        {
+          "key": "DISABLED_NEEDS",
+          "texts": {
+            "enUS": "Inactive: turn on “%s” first.",
+            "frFR": "Inactif : activez d'abord « %s ».",
+            "deDE": "Inaktiv: Aktivieren Sie zuerst „%s“.",
+            "esES": "Inactivo: activa primero «%s».",
+            "itIT": "Inattivo: attiva prima «%s».",
+            "ptBR": "Inativo: ative primeiro “%s”.",
+            "ruRU": "Неактивно: сначала включите «%s».",
+            "koKR": "사용할 수 없음: 먼저 '%s'을(를) 켜세요.",
+            "zhCN": "不可用：请先开启“%s”。",
+            "zhTW": "無法使用：請先開啟「%s」。"
+          }
+        },
+        {
+          "key": "DISABLED_CHOICE",
+          "texts": {
+            "enUS": "Inactive while “%s” is on “%s”.",
+            "frFR": "Inactif quand « %s » est sur « %s ».",
+            "deDE": "Inaktiv, solange „%s“ auf „%s“ steht.",
+            "esES": "Inactivo mientras «%s» esté en «%s».",
+            "itIT": "Inattivo finché «%s» è su «%s».",
+            "ptBR": "Inativo enquanto “%s” estiver em “%s”.",
+            "ruRU": "Неактивно, пока «%s» стоит на «%s».",
+            "koKR": "'%s'이(가) '%s'일 때는 사용할 수 없습니다.",
+            "zhCN": "“%s”为“%s”时不可用。",
+            "zhTW": "「%s」為「%s」時無法使用。"
+          }
+        },
+        {
           "key": "SHOW_PLACE",
           "texts": {
             "enUS": "Place name",

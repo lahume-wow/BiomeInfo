@@ -231,6 +231,64 @@ tests["disposition: on fait glisser la fenêtre dans l'aperçu"] = function()
   T.eq(ns.db.bannerPos[1], "BOTTOMRIGHT")
 end
 
+tests["vignettes: dessin et libellé centrés ensemble, sur une ou deux lignes"] = function()
+  local _, ns = Load("frFR")
+  ns.ToggleOptions()
+  ns.SelectOptionsTab(2)
+  local tab = ns.GetLayoutTab()
+  local lines = {}
+  for _, key in ipairs({ "shape", "grow", "reading", "show", "items", "extra" }) do
+    for _, b in ipairs(tab[key]) do
+      if b:IsShown() then
+        local top = -b.art._points.TOP[3]
+        local textH = b.label:GetStringHeight()
+        lines[textH / 12] = true
+        local bottom = b:GetHeight() - top - b.art:GetHeight() - 3 - textH
+        T.ok(math.abs(top - bottom) <= 1, key .. " « " .. b.label:GetText() .. " » : autant de marge en haut qu'en bas")
+        T.ok(top >= 4 and bottom >= 4, key .. " « " .. b.label:GetText() .. " » : rien contre les bords")
+        T.eq(b.label._points.TOP[2], b.art, "le libellé juste sous le dessin")
+      end
+    end
+  end
+  T.ok(lines[1] and lines[2], "des libellés sur une ligne et sur deux")
+end
+
+tests["vignettes et options grisées: l'infobulle dit pourquoi"] = function()
+  local env, ns = Load("enUS", { layout = "HORIZONTAL", showMonsterTypes = false, showItems = false, showBiome = false })
+  ns.ToggleOptions()
+  ns.SelectOptionsTab(2)
+  local tab = ns.GetLayoutTab()
+  local function Reason(b)
+    T.ok(not b:IsEnabled(), "grisée")
+    T.eq(b._motionWhileDisabled, true, "le survol marche même grisée")
+    b._scripts.OnEnter(b)
+    return env.WoW.TooltipText()
+  end
+  T.contains(Reason(Check(ns, "showNames")), "Inactive with the “Horizontal bar” shape.")
+  T.contains(Reason(Check(ns, "showPresence")), "Inactive: turn on “Types” first.")
+  T.contains(Reason(Check(ns, "topMonsterTypes")), "Inactive: turn on “Types” first.")
+  for _, key in ipairs({ "showMonsterItems", "showFamilyItems", "showDefaultItems" }) do
+    T.contains(Reason(Check(ns, key)), "Inactive while “Items” is on “None”.")
+  end
+  Check(ns, "showPlace")._scripts.OnEnter(Check(ns, "showPlace"))
+  T.ok(not env.WoW.TooltipText():find("Inactive", 1, true), "une vignette active ne parle pas de raison")
+  ns.db.layout = "WINDOW"
+  ns.RefreshOptions()
+  T.contains(Reason(tab.reading[2]), "Inactive with the “Window” shape.")
+
+  ns.SelectOptionsTab(1)
+  local combat = Check(ns, "hideInCombat")
+  T.contains(Reason(combat), "Inactive: turn on “Show the biome window” first.")
+  combat.labelHover._scripts.OnEnter(combat.labelHover)
+  T.contains(env.WoW.TooltipText(), "Inactive: turn on “Show the biome window” first.", "aussi sur le libellé")
+  local slider = ns.GetOptionsFrame().sliders.fadeAlpha
+  slider.labelHover._scripts.OnEnter(slider.labelHover)
+  T.contains(env.WoW.TooltipText(), "Show the biome window")
+  env.WoW.Click(Check(ns, "showBiome"))
+  slider.labelHover._scripts.OnEnter(slider.labelHover)
+  T.contains(env.WoW.TooltipText(), "Inactive: turn on “Fade when the mouse is away” first.")
+end
+
 tests["déplacement: d'un tiers à l'autre, sans retour en arrière ni décalage"] = function()
   local env, ns = Load("enUS", { layout = "HORIZONTAL", itemView = "CHANGES",
     bannerPos = { "TOPRIGHT", "BOTTOMLEFT", 1900, 1068 } })

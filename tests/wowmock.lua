@@ -408,6 +408,12 @@ function Widget:IsEventRegistered(event) return self._events[event] == true end
 function Widget:SetText(text) self._text = text end
 function Widget:GetText() return self._text end
 function Widget:GetStringWidth() return #(self._text or "") * 6 end
+function Widget:GetStringHeight()
+  local width = self:GetStringWidth()
+  if width == 0 then return 0 end
+  if not self._w or self._w <= 0 then return 12 end
+  return math.ceil(width / self._w) * 12
+end
 function Widget:SetChecked(v) self._checked = v and true or false end
 function Widget:GetChecked() return self._checked end
 function Widget:SetValue(v)
@@ -418,6 +424,7 @@ function Widget:GetValue() return self._value end
 function Widget:SetCooldown(start, duration) self._cooldown = { start, duration } end
 function Widget:SetDesaturated(v) self._desaturated = v and true or false end
 function Widget:IsMouseOver() return self._mouseOver == true end
+function Widget:SetMotionScriptsWhileDisabled(on) self._motionWhileDisabled = on end
 function Widget:IsDesaturated() return self._desaturated == true end
 function Widget:SetFont(file, size, flags)
   if WoW.missingFonts and WoW.missingFonts[file] then return false end

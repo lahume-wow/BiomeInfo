@@ -45,6 +45,9 @@
   - Content, under the preview: tiles too. Show names, place, monster types, their presence dots or only the top 3;
     items None, To change or All; and also the items against types, against families and the ones to put back.
   - Appearance sits under the layout tiles, so the tab fits small screens.
+  - In each tile, the drawing and its name are centered together.
+- A grayed-out option now tells why in its tooltip, for example "Inactive with the Window shape" or "turn on Types
+  first". The tooltip also shows when you hover the name of an option, not only its box.
 - Fix: a window moved to another part of the screen no longer jumps back or shifts a few pixels, and the fixed point
   shown in the preview no longer moves when you click the window there.
 - Fix: the bars have the same margin on both ends as above and below the icons, and their borders the same thickness

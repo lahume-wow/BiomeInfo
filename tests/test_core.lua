@@ -117,6 +117,34 @@ tests["options: sélecteur à flèches et format du curseur"] = function()
   T.eq(f.sliders.size.valueText:GetText(), "100%")
 end
 
+tests["options: une option grisée dit pourquoi, au survol de la case ou du libellé"] = function()
+  local env, ns = T.load()
+  local function On() return ns.db.chatMessages end
+  ns.DefineOptions(function(o)
+    o:Checkbox("chatMessages", "Messages")
+    o:Checkbox("extra", "Extra", "Some help", { enabled = On, disabledTip = "Turn on Messages first." })
+    o:Slider("size", "Size", 10, 20, 2, { enabled = On, disabledTip = function() return "Needs messages." end })
+  end)
+  ns.db.chatMessages, ns.db.size = false, 12
+  ns.ToggleOptions()
+  local f = ns.GetOptionsFrame()
+  local box = f.checks[2]
+  T.ok(not box:IsEnabled())
+  T.eq(box._motionWhileDisabled, true, "le survol marche même grisée")
+  box._scripts.OnEnter(box)
+  T.contains(env.WoW.TooltipText(), "Some help")
+  T.contains(env.WoW.TooltipText(), "Turn on Messages first.")
+  box.labelHover._scripts.OnEnter(box.labelHover)
+  T.contains(env.WoW.TooltipText(), "Turn on Messages first.")
+  local slider = f.sliders.size
+  slider.labelHover._scripts.OnEnter(slider.labelHover)
+  T.contains(env.WoW.TooltipText(), "Needs messages.")
+  env.WoW.Click(f.checks[1])
+  box._scripts.OnEnter(box)
+  T.ok(not env.WoW.TooltipText():find("Turn on", 1, true), "active : plus de raison")
+  T.eq(f.checks[1].labelHover, nil, "sans infobulle, rien à survoler")
+end
+
 tests["options: curseur grisé tant que sa case est décochée"] = function()
   local env, ns = T.load()
   ns.DefineOptions(function(o)

@@ -156,6 +156,37 @@ local function Trim(text)
   return (s:gsub("%s+$", ""))
 end
 
+local function Reason(opts)
+  if not (opts.enabled and opts.disabledTip) or opts.enabled() then return nil end
+  if type(opts.disabledTip) == "function" then return opts.disabledTip() end
+  return opts.disabledTip
+end
+
+local function Explain(owner, label, tooltip, opts)
+  GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
+  GameTooltip:SetText(label, 1, 1, 1)
+  if tooltip then GameTooltip:AddLine(tooltip, nil, nil, nil, true) end
+  local reason = Reason(opts)
+  if reason then GameTooltip:AddLine(reason, 1, 0.5, 0.25, true) end
+  GameTooltip:Show()
+end
+
+local function Explained(page, fs, widget, label, tooltip, opts)
+  if not (tooltip or opts.disabledTip) then return end
+  local function Show(owner) Explain(owner, label, tooltip, opts) end
+  local function Hide() GameTooltip:Hide() end
+  pcall(widget.SetMotionScriptsWhileDisabled, widget, true)
+  widget:SetScript("OnEnter", Show)
+  widget:SetScript("OnLeave", Hide)
+  local hover = CreateFrame("Frame", nil, page)
+  hover:SetAllPoints(fs)
+  hover:EnableMouse(true)
+  pcall(hover.SetMouseClickEnabled, hover, false)
+  hover:SetScript("OnEnter", Show)
+  hover:SetScript("OnLeave", Hide)
+  widget.labelHover = hover
+end
+
 local Panel = {}
 Panel.__index = Panel
 
@@ -249,6 +280,7 @@ function Panel:Slider(key, label, minValue, maxValue, step, opts)
     end
   end
   slider.label = fs
+  Explained(self.p, fs, slider, label, opts.tooltip, opts)
   self.f.sliders[key] = slider
   self.y = self.y - 26
   return slider
@@ -419,15 +451,7 @@ function Panel:Dropdown(key, label, choices, opts)
       RefreshAll()
     end,
   })
-  if opts.tooltip then
-    button:SetScript("OnEnter", function(btn)
-      GameTooltip:SetOwner(btn, "ANCHOR_RIGHT")
-      GameTooltip:SetText(label, 1, 1, 1)
-      GameTooltip:AddLine(opts.tooltip, nil, nil, nil, true)
-      GameTooltip:Show()
-    end)
-    button:SetScript("OnLeave", function() GameTooltip:Hide() end)
-  end
+  Explained(self.p, fs, button, label, opts.tooltip, opts)
 
   refreshers[#refreshers + 1] = Refresh
   local widget = { label = fs, button = button, menu = menu.menu, rows = menu.rows, Refresh = Refresh, Open = menu.Open }
@@ -455,15 +479,7 @@ function Panel:Checkbox(key, label, tooltip, opts)
     if opts.onChange then opts.onChange(value) end
     RefreshAll()
   end)
-  if tooltip then
-    cb:SetScript("OnEnter", function(btn)
-      GameTooltip:SetOwner(btn, "ANCHOR_RIGHT")
-      GameTooltip:SetText(label, 1, 1, 1)
-      GameTooltip:AddLine(tooltip, nil, nil, nil, true)
-      GameTooltip:Show()
-    end)
-    cb:SetScript("OnLeave", function() GameTooltip:Hide() end)
-  end
+  Explained(self.p, fs, cb, label, tooltip, opts)
   refreshers[#refreshers + 1] = function()
     cb:SetChecked(get() and true or false)
     if opts.enabled then

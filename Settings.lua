@@ -707,13 +707,17 @@ ns.DefineOptions(function(o)
   })
   o:Header(L.SECTION_VISIBILITY)
   local shown = function() return ns.db.showBiome end
-  local visible = { onChange = refresh.onChange, enabled = shown }
+  local needWindow = L.DISABLED_NEEDS:format(L.SHOW_BIOME)
+  local visible = { onChange = refresh.onChange, enabled = shown, disabledTip = needWindow }
   o:Checkbox("hideInCombat", L.HIDE_IN_COMBAT, nil, visible)
   o:Checkbox("hideInInstances", L.HIDE_IN_INSTANCES, nil, visible)
   o:Checkbox("fadeOut", L.FADE_OUT, L.FADE_OUT_TIP, visible)
   o:Slider("fadeAlpha", L.FADE_ALPHA, 0, 100, 5, {
     format = percent,
     enabled = function() return ns.db.showBiome and ns.db.fadeOut end,
+    disabledTip = function()
+      return ns.db.showBiome and L.DISABLED_NEEDS:format(L.FADE_OUT) or needWindow
+    end,
   })
 
   o:Tab(L.TAB_DISPLAY)

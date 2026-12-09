@@ -2,9 +2,10 @@ local _, ns = ...
 local L = ns.L
 
 local LEFT = 18
-local TILE_W, TILE_H, TILE_GAP = 82, 54, 6
+local TILE_W, TILE_H, TILE_GAP = 82, 58, 6
 local SMALL_W = 64
-local ROW_H = 18 + TILE_H + 8
+local ART_W, ART_H, ART_GAP = 40, 22, 3
+local ROW_H = 18 + TILE_H + 6
 local PREVIEW_W = 342
 local GOLD = { 0.75, 0.62, 0.35 }
 local GRAY = { 0.35, 0.35, 0.35 }
@@ -65,8 +66,7 @@ local function Tile(parent, width)
   b:SetSize(width, TILE_H)
   Backdrop(b, GRAY)
   b.art = CreateFrame("Frame", nil, b)
-  b.art:SetSize(40, 24)
-  b.art:SetPoint("TOP", 0, -4)
+  b.art:SetSize(ART_W, ART_H)
   b.box = Box(b.art)
   b.box2 = Box(b.art)
   b.arrows = { b.art:CreateTexture(nil, "ARTWORK"), b.art:CreateTexture(nil, "ARTWORK") }
@@ -83,14 +83,23 @@ local function Tile(parent, width)
   b.letter:SetPoint("CENTER")
   b.check = b:CreateTexture(nil, "OVERLAY")
   b.check:SetTexture("Interface\\Buttons\\UI-CheckBox-Check")
-  b.check:SetSize(16, 16)
-  b.check:SetPoint("TOPRIGHT", -2, -2)
+  b.check:SetSize(14, 14)
+  b.check:SetPoint("TOPRIGHT", 0, 0)
   b.check:Hide()
   b.label = b:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-  b.label:SetPoint("BOTTOM", 0, 3)
   b.label:SetWidth(width - 6)
   pcall(b.label.SetMaxLines, b.label, 2)
   return b
+end
+
+local function CenterTile(b)
+  local textH = math.ceil(b.label:GetStringHeight() or 0)
+  if textH < 10 then textH = 12 end
+  local top = math.floor((TILE_H - ART_H - ART_GAP - textH) / 2 + 0.5)
+  b.art:ClearAllPoints()
+  b.art:SetPoint("TOP", 0, -top)
+  b.label:ClearAllPoints()
+  b.label:SetPoint("TOP", b.art, "BOTTOM", 0, -ART_GAP)
 end
 
 local function Clear(b)
@@ -129,8 +138,8 @@ end
 
 local function Lines(b)
   Clear(b)
-  b.box.Set(4, 6, 32, 5, GOLD)
-  b.box2.Set(4, 14, 22, 4, GRAY)
+  b.box.Set(4, 5, 32, 5, GOLD)
+  b.box2.Set(4, 13, 22, 4, GRAY)
 end
 
 local function NameLines(b)
@@ -141,21 +150,21 @@ local function NameLines(b)
   icon:SetPoint("LEFT", b.art, "LEFT", 0, 0)
   icon:SetSize(18, 18)
   icon:Show()
-  b.box.Set(22, 8, 18, 3, GOLD)
-  b.box2.Set(22, 14, 12, 3, GRAY)
+  b.box.Set(22, 7, 18, 3, GOLD)
+  b.box2.Set(22, 13, 12, 3, GRAY)
 end
 
 local function Shape(w, h)
   return function(b)
     Clear(b)
-    b.box.Set(20 - math.floor(w / 2), 12 - math.floor(h / 2), w, h, GOLD)
+    b.box.Set(math.floor((ART_W - w) / 2), math.floor((ART_H - h) / 2), w, h, GOLD)
   end
 end
 
 local function DoubleShape(b)
   Clear(b)
-  b.box.Set(2, 4, 36, 8, GOLD)
-  b.box2.Set(2, 14, 26, 8, GOLD)
+  b.box.Set(2, 2, 36, 8, GOLD)
+  b.box2.Set(2, 12, 26, 8, GOLD)
 end
 
 local function Arrows(...)
@@ -230,7 +239,21 @@ local function GrowKey()
   return Horizontal() and "growX" or "growY"
 end
 
-local function TileRow(name, title, tip, choices, get, set, enabled)
+local function TileTip(owner, title, detail, enabled, why)
+  GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
+  GameTooltip:SetText(title, 1, 1, 1, 1, true)
+  if detail then GameTooltip:AddLine(detail, nil, nil, nil, true) end
+  if why and enabled and not enabled() then GameTooltip:AddLine(why(), 1, 0.5, 0.25, true) end
+  GameTooltip:Show()
+end
+
+local function Hoverable(b, show)
+  pcall(b.SetMotionScriptsWhileDisabled, b, true)
+  b:SetScript("OnEnter", show)
+  b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+end
+
+local function TileRow(name, title, tip, choices, get, set, enabled, why)
   return function(parent, y, x)
     local label = parent:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     label:SetPoint("TOPLEFT", x + LEFT, y)
@@ -244,13 +267,7 @@ local function TileRow(name, title, tip, choices, get, set, enabled)
         set(self.value)
         Changed()
       end)
-      b:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText(title, 1, 1, 1)
-        if tip then GameTooltip:AddLine(tip, nil, nil, nil, true) end
-        GameTooltip:Show()
-      end)
-      b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+      Hoverable(b, function(self) TileTip(self, title, tip, enabled, why) end)
       row[i] = b
     end
     tab[name] = row
@@ -264,6 +281,7 @@ local function TileRow(name, title, tip, choices, get, set, enabled)
         b:SetShown(choice ~= nil)
         if choice then
           b.label:SetText(choice.text)
+          CenterTile(b)
           choice.draw(b)
           b.selected = choice.value == get()
           Backdrop(b, b.selected and GOLD or GRAY, b.selected and 0.75 or 0.5)
@@ -291,13 +309,7 @@ local function ToggleRow(name, title, toggles, width)
         ns.RefreshUI()
         ns.RefreshOptions()
       end)
-      b:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText(toggle.tip, 1, 1, 1, 1, true)
-        if toggle.detail then GameTooltip:AddLine(toggle.detail, nil, nil, nil, true) end
-        GameTooltip:Show()
-      end)
-      b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+      Hoverable(b, function(self) TileTip(self, toggle.tip, toggle.detail, toggle.enabled, toggle.why) end)
       row[i] = b
     end
     tab[name] = row
@@ -306,6 +318,7 @@ local function ToggleRow(name, title, toggles, width)
         local toggle = toggles[i]
         local on = not toggle.enabled or toggle.enabled()
         b.label:SetText(toggle.text)
+        CenterTile(b)
         toggle.draw(b)
         b.selected = ns.db[toggle.key] and true or false
         b.check:SetShown(b.selected)
@@ -320,15 +333,28 @@ end
 local function Types() return ns.db.showMonsterTypes end
 local function ItemsOn() return ns.db.showItems end
 
+local function ShapeName()
+  for _, shape in ipairs(Shapes()) do
+    if shape.value == ns.db.layout then return shape.text end
+  end
+  return ns.db.layout
+end
+
+local function OnlyWindow() return L.DISABLED_SHAPE:format(ShapeName()) end
+local function NeedsTypes() return L.DISABLED_NEEDS:format(L.TILE_TYPES) end
+local function NeedsItems() return L.DISABLED_CHOICE:format(L.ITEMS_SHOWN, L.ITEMS_NONE) end
+local function OnlyBars() return L.DISABLED_SHAPE:format(L.LAYOUT_WINDOW) end
+
 local function ShowToggles()
   return {
     { key = "showNames", text = L.TILE_NAMES, tip = L.SHOW_NAMES, detail = L.SHOW_NAMES_TIP, draw = NameLines,
-      enabled = function() return ns.db.layout == "WINDOW" end },
+      enabled = function() return ns.db.layout == "WINDOW" end, why = OnlyWindow },
     { key = "showPlace", text = L.TILE_PLACE, tip = L.SHOW_PLACE, detail = L.SHOW_PLACE_TIP, draw = Lines },
     { key = "showMonsterTypes", text = L.TILE_TYPES, tip = L.SHOW_MONSTER_TYPES,
       draw = Icons({ ns.CREATURES.BEAST.icon, -10, 0, 18 }, { ns.CREATURES.UNDEAD.icon, 10, 0, 18 }) },
-    { key = "showPresence", text = L.TILE_PRESENCE, tip = L.SHOW_PRESENCE, draw = Presence, enabled = Types },
-    { key = "topMonsterTypes", text = L.TILE_TOP3, tip = L.TOP_MONSTER_TYPES, enabled = Types,
+    { key = "showPresence", text = L.TILE_PRESENCE, tip = L.SHOW_PRESENCE, draw = Presence, enabled = Types,
+      why = NeedsTypes },
+    { key = "topMonsterTypes", text = L.TILE_TOP3, tip = L.TOP_MONSTER_TYPES, enabled = Types, why = NeedsTypes,
       draw = Icons({ ns.CREATURES.BEAST.icon, -13, 0, 12 }, { ns.CREATURES.UNDEAD.icon, 0, 0, 12 },
         { ns.CREATURES.HUMANOID.icon, 13, 0, 12 }) },
   }
@@ -336,18 +362,18 @@ end
 
 local function ExtraToggles()
   return {
-    { key = "showMonsterItems", text = L.TILE_VS_TYPES, tip = L.SHOW_MONSTER_ITEMS, enabled = ItemsOn,
+    { key = "showMonsterItems", text = L.TILE_VS_TYPES, tip = L.SHOW_MONSTER_ITEMS, enabled = ItemsOn, why = NeedsItems,
       draw = Icons({ ns.CREATURES.BEAST.icon, -8, 0, 18 }, { "Interface\\Icons\\INV_Sword_04", 10, -4, 14 }) },
-    { key = "showFamilyItems", text = L.TILE_VS_FAMILIES, tip = L.SHOW_FAMILY_ITEMS, enabled = ItemsOn,
+    { key = "showFamilyItems", text = L.TILE_VS_FAMILIES, tip = L.SHOW_FAMILY_ITEMS, enabled = ItemsOn, why = NeedsItems,
       draw = Icons({ ns.FAMILIES.DINOSAUR.icon, -8, 0, 18 }, { "Interface\\Icons\\INV_Sword_04", 10, -4, 14 }) },
-    { key = "showDefaultItems", text = L.TILE_PUT_BACK, tip = L.SHOW_DEFAULT_ITEMS, enabled = ItemsOn,
+    { key = "showDefaultItems", text = L.TILE_PUT_BACK, tip = L.SHOW_DEFAULT_ITEMS, enabled = ItemsOn, why = NeedsItems,
       draw = Icons({ ns.BACK_ICON, -9, 0, 14 }, { "Interface\\Icons\\INV_Jewelry_Necklace_07", 9, 0, 18 }) },
   }
 end
 
 local function Empty(b)
   Clear(b)
-  b.box.Set(6, 3, 28, 18, GRAY)
+  b.box.Set(6, 2, 28, 18, GRAY)
 end
 
 local function ItemChoices()
@@ -562,7 +588,7 @@ function ns.BuildLayoutTiles(o)
   o:Custom(ROW_H, TileRow("reading", L.READING, L.READING_TIP, Readings,
     function() return ns.db.readingOrder end,
     function(value) ns.db.readingOrder = value end,
-    Bar))
+    Bar, OnlyBars))
   o:Custom(40, Caption)
 end
 
