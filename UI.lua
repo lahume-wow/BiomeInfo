@@ -1730,6 +1730,12 @@ function ns.PlaceWindowAt(x, y)
   ns.RefreshUI()
 end
 
+function ns.MoveWindow(left, bottom)
+  if not frame then return end
+  ns.db.bannerPos = { "BOTTOMLEFT", "BOTTOMLEFT", left, bottom }
+  Place()
+end
+
 function ns.WindowRect()
   if not frame then return nil end
   local left, bottom, width, height = Rect()

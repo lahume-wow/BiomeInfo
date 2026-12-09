@@ -27,7 +27,7 @@
     grows away from it, in the middle both ways. Or choose right, left, up, down or both ways.
   - Reading order of the bars: by default the bar starts from its fixed side, so the place and biome signs stay
     put while items come and go at the other end. Or force it.
-  - The preview shows where the window is and its fixed point; click in it to move the window there.
+  - The preview shows where the window is and its fixed point; drag the window in it, or click to move it there.
   - The resize grip and the padlock sit in the free corner, and the buttons of the bars at the end of reading.
 - New Horizontal and Vertical bars: everything on one line, the place name (in the tooltip of the biome signs for
   the vertical bar), biome signs, monster types, then the items. Click a monster type and its families show up

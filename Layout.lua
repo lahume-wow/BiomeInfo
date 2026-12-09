@@ -273,15 +273,58 @@ local function Preview(parent, y, x)
     ns.RefreshOptions()
   end
 
-  screen:SetScript("OnClick", function(self)
+  local function Cursor()
     local cx, cy = GetCursorPosition()
-    local scale = self:GetEffectiveScale() or 1
-    local left, bottom = self:GetLeft(), self:GetBottom()
-    if not (cx and left and bottom) then return end
-    self.PlaceAt((cx / scale - left) / self:GetWidth(), (cy / scale - bottom) / self:GetHeight())
+    local scale = screen:GetEffectiveScale() or 1
+    local left, bottom = screen:GetLeft(), screen:GetBottom()
+    if not (cx and left and bottom) then return nil end
+    return (cx / scale - left) / screen:GetWidth(), (cy / scale - bottom) / screen:GetHeight()
+  end
+
+  screen:SetScript("OnClick", function(self)
+    local fx, fy = Cursor()
+    if fx then self.PlaceAt(fx, fy) end
   end)
 
-  local function Refresh()
+  local Refresh
+  local handle = CreateFrame("Button", nil, screen)
+  handle:SetFrameLevel((screen:GetFrameLevel() or 0) + 2)
+  handle:RegisterForClicks("LeftButtonUp")
+  screen.handle = handle
+
+  function screen.StartDrag(fx, fy)
+    local left, bottom, _, _, screenWidth, screenHeight = ns.WindowRect()
+    if not (left and fx) or screenWidth == 0 then return end
+    screen.grab = { fx * screenWidth - left, fy * screenHeight - bottom }
+  end
+
+  function screen.DragTo(fx, fy)
+    local left, _, w, h, screenWidth, screenHeight = ns.WindowRect()
+    if not (screen.grab and left and fx) then return end
+    local x = math.max(0, math.min(screenWidth - w, fx * screenWidth - screen.grab[1]))
+    local y = math.max(0, math.min(screenHeight - h, fy * screenHeight - screen.grab[2]))
+    ns.MoveWindow(x, y)
+    Refresh()
+  end
+
+  function screen.StopDrag()
+    if not screen.grab then return end
+    screen.grab = nil
+    ns.ReanchorWindow()
+    ns.RefreshOptions()
+  end
+
+  handle:SetScript("OnMouseDown", function(_, button)
+    if button == "LeftButton" then screen.StartDrag(Cursor()) end
+  end)
+  handle:SetScript("OnMouseUp", function() screen.StopDrag() end)
+  handle:SetScript("OnUpdate", function()
+    if screen.grab then screen.DragTo(Cursor()) end
+  end)
+  handle:SetScript("OnEnter", function() screen.fill:SetColorTexture(GOLD[1], GOLD[2], GOLD[3], 0.55) end)
+  handle:SetScript("OnLeave", function() screen.fill:SetColorTexture(GOLD[1], GOLD[2], GOLD[3], 0.3) end)
+
+  function Refresh()
     local left, bottom, w, h, screenWidth, screenHeight = ns.WindowRect()
     local height = math.floor(PREVIEW_W * 9 / 16)
     if left and screenWidth > 0 and screenHeight > 0 then
@@ -303,6 +346,11 @@ local function Preview(parent, y, x)
     screen.fill:SetSize(ww, wh)
     screen.fill:Show()
     screen.box.Set(wx, wy, ww, wh, GOLD)
+    local grip = math.max(ww, 12)
+    local gripH = math.max(wh, 12)
+    handle:ClearAllPoints()
+    handle:SetPoint("TOPLEFT", screen, "TOPLEFT", wx - (grip - ww) / 2, -(wy - (gripH - wh) / 2))
+    handle:SetSize(grip, gripH)
     local hx, vy = ns.FixedPoint()
     screen.dot:ClearAllPoints()
     screen.dot:SetPoint("CENTER", screen, "TOPLEFT", wx + ww * hx / 2, -(wy + wh * vy / 2))

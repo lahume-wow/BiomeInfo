@@ -1767,16 +1767,16 @@
         {
           "key": "PREVIEW_HINT",
           "texts": {
-            "enUS": "Click to place the window there.",
-            "frFR": "Cliquez pour y poser la fenêtre.",
-            "deDE": "Klicken, um das Fenster dorthin zu setzen.",
-            "esES": "Haz clic para poner la ventana ahí.",
-            "itIT": "Clicca per mettere lì la finestra.",
-            "ptBR": "Clique para colocar a janela ali.",
-            "ruRU": "Щёлкните, чтобы поставить туда окно.",
-            "koKR": "클릭하면 창을 그곳에 놓습니다.",
-            "zhCN": "点击即可将窗口放到那里。",
-            "zhTW": "點擊即可將視窗放到那裡。"
+            "enUS": "Drag the window, or click to place it there.",
+            "frFR": "Faites glisser la fenêtre, ou cliquez pour l'y poser.",
+            "deDE": "Ziehen Sie das Fenster, oder klicken Sie, um es dorthin zu setzen.",
+            "esES": "Arrastra la ventana, o haz clic para ponerla ahí.",
+            "itIT": "Trascina la finestra, o clicca per metterla lì.",
+            "ptBR": "Arraste a janela, ou clique para colocá-la ali.",
+            "ruRU": "Перетащите окно или щёлкните, чтобы поставить его туда.",
+            "koKR": "창을 끌어 옮기거나, 클릭해서 그곳에 놓으세요.",
+            "zhCN": "拖动窗口，或点击将它放到那里。",
+            "zhTW": "拖曳視窗，或點擊將它放到那裡。"
           }
         },
         {

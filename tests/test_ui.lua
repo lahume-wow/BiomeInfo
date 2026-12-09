@@ -1721,6 +1721,33 @@ tests["barre double: lue de droite à gauche quand le bord droit est fixe"] = fu
   T.eq(kept.db.layout, "DOUBLE", "réglage gardé au chargement")
 end
 
+tests["disposition: on fait glisser la fenêtre dans l'aperçu"] = function()
+  local _, ns = Load()
+  local f = ns.GetFrame()
+  ns.ToggleOptions()
+  local screen = ns.GetLayoutTab().preview
+  ns.RefreshOptions()
+  local function Near(a, b) return math.abs(a - b) < 0.01 end
+  local handle = screen.handle
+  T.ok(handle:GetWidth() >= screen.fill:GetWidth() and handle:GetHeight() >= 12, "une poignée sur la fenêtre de l'aperçu")
+  T.ok(handle._scripts.OnMouseDown and handle._scripts.OnMouseUp)
+  local w, h = f:GetWidth(), f:GetHeight()
+  local cx, cy = (100 + w / 2) / 1920, (1068 - h / 2) / 1080
+  screen.StartDrag(cx, cy)
+  screen.DragTo(cx + 0.5, cy - 0.5)
+  T.ok(Near(f:GetLeft(), 1060) and Near(f:GetTop(), 528), "la vraie fenêtre suit la souris")
+  T.ok(Near(screen.fill._points.TOPLEFT[4], 1060 * 342 / 1920), "l'aperçu aussi")
+  screen.StopDrag()
+  T.ok(Near(f:GetLeft(), 1060) and Near(f:GetTop(), 528), "lâchée : elle reste là")
+  T.eq(ns.db.bannerPos[1], "RIGHT", "le point fixe est recalculé pour ce nouvel endroit")
+  T.eq(screen.grab, nil)
+  screen.StartDrag(cx + 0.5, cy - 0.5)
+  screen.DragTo(1.5, -1)
+  T.ok(Near(f:GetLeft() + f:GetWidth(), 1920) and Near(f:GetBottom(), 0), "elle ne sort pas de l'écran")
+  screen.StopDrag()
+  T.eq(ns.db.bannerPos[1], "BOTTOMRIGHT")
+end
+
 tests["barre verticale: sans le nom du lieu, l'infobulle n'a que le biome"] = function()
   local env, ns = Load("enUS", { layout = "VERTICAL", showPlace = false })
   local biome = ns.GetBanner().icons[1]
