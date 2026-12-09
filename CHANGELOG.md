@@ -9,6 +9,8 @@
   items now come back. The game refuses gear swaps during a cast; the swap now waits for the cast to end.
 - Gadgetzan and Everlook now keep the biomes of their zone on top of City: Desert items like The Desert Rose work
   in Gadgetzan, Snowy items in Everlook.
+- When the padlock is open, the window moves from anywhere you grab it: items, arrows and buttons included, not only
+  its empty parts.
 - Choose the background color (black by default) and the border color of the window, in the options under
   Appearance. Right-click a color to go back to the default one.
 - The options are sorted anew. General: what the addon does (window shown, lock, minimap button, messages, item

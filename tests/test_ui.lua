@@ -727,6 +727,26 @@ tests["fenêtre: le cadenas verrouille et déverrouille"] = function()
   T.eq(f._moving, true, "déverrouillée : la fenêtre se déplace")
 end
 
+tests["fenêtre: déverrouillée, on la déplace en la tirant de n'importe où"] = function()
+  local env, ns = Load("enUS", { itemView = "CHANGES", autoEquip = false })
+  env.WoW.Give(270226)
+  env.WoW.Fire("BAG_UPDATE_DELAYED")
+  local f, h, list = ns.GetFrame(), ns.GetBanner(), ns.GetItemsFrame()
+  local row, arrow = Find(list, 270226), ShownGlyph(list, ns.ARROW_ICON)
+  local parts = { h, h.icons[1], h.monsterIcons[1], row, arrow, h.gear, h.auto, h.list }
+  for i, part in ipairs(parts) do
+    T.ok(part._scripts.OnDragStart and part._scripts.OnDragStop, "partie " .. i .. " : on peut tirer la fenêtre")
+    f._moving = nil
+    part._scripts.OnDragStart(part)
+    T.eq(f._moving, true, "partie " .. i .. " : la fenêtre suit")
+    part._scripts.OnDragStop(part)
+  end
+  ns.db.locked = true
+  f._moving = nil
+  row._scripts.OnDragStart(row)
+  T.eq(f._moving, nil, "verrouillée : rien ne bouge, même depuis un objet")
+end
+
 tests["fenêtre: le rouage ouvre les options"] = function()
   local env, ns = Load()
   local gear = ns.GetBanner().gear
