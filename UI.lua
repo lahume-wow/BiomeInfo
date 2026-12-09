@@ -344,20 +344,6 @@ function ns.PlaceLines(loc)
   return zone or subzone or L.UNKNOWN_BIOME, zone and subzone or ""
 end
 
-local function ItemTooltip(row)
-  local item = row.item
-  if not (item and ns.db.itemTooltip) then return end
-  GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
-  if item.equipped then
-    GameTooltip:SetInventoryItem("player", item.equipped)
-  elseif item.bag then
-    GameTooltip:SetBagItem(item.bag, item.slot)
-  else
-    GameTooltip:SetItemByID(item.id)
-  end
-  GameTooltip:Show()
-end
-
 local function ToggleList()
   ns.db.showItems = not ns.db.showItems
   ns.RefreshUI()
@@ -373,13 +359,50 @@ local function Names()
   return ns.db.showNames and ns.db.layout == "WINDOW"
 end
 
-local function TipAnchor()
-  return ns.db.layout == "VERTICAL" and "ANCHOR_RIGHT" or "ANCHOR_TOP"
+local TIP_GAP = 4
+
+local function TipOwner(owner, sideways)
+  GameTooltip:SetOwner(owner, "ANCHOR_NONE")
+  GameTooltip:ClearAllPoints()
+  local right, down = true, true
+  local left, bottom, width, height, screenWidth, screenHeight = ns.WindowRect()
+  if left then
+    right = left + width / 2 < screenWidth / 2
+    down = bottom + height / 2 > screenHeight / 2
+  end
+  local h, v = right and "LEFT" or "RIGHT", down and "TOP" or "BOTTOM"
+  if sideways then
+    GameTooltip:SetPoint(v .. h, owner, v .. (right and "RIGHT" or "LEFT"), right and TIP_GAP or -TIP_GAP, 0)
+  else
+    GameTooltip:SetPoint(v .. h, owner, (down and "BOTTOM" or "TOP") .. h, 0, down and -TIP_GAP or TIP_GAP)
+  end
+end
+
+local function Sideways()
+  return ns.db.layout == "VERTICAL"
+end
+
+local function InList()
+  return Sideways() or not BarMode()
+end
+
+local function ItemTooltip(row)
+  local item = row.item
+  if not (item and ns.db.itemTooltip) then return end
+  TipOwner(row, InList())
+  if item.equipped then
+    GameTooltip:SetInventoryItem("player", item.equipped)
+  elseif item.bag then
+    GameTooltip:SetBagItem(item.bag, item.slot)
+  else
+    GameTooltip:SetItemByID(item.id)
+  end
+  GameTooltip:Show()
 end
 
 local function IconTooltip(icon)
   if not icon.label or Names() then return end
-  GameTooltip:SetOwner(icon, TipAnchor())
+  TipOwner(icon, Sideways())
   local first = true
   local function Line(text, r, g, b)
     if first then GameTooltip:SetText(text, r, g, b) else GameTooltip:AddLine(text, r, g, b) end
@@ -398,7 +421,7 @@ local PRESENCE = { L.PRESENCE_LOW, L.PRESENCE_MEDIUM, L.PRESENCE_HIGH }
 
 local function MonsterTooltip(icon)
   if not icon.label then return end
-  GameTooltip:SetOwner(icon, TipAnchor())
+  TipOwner(icon, Sideways())
   GameTooltip:SetText(icon.label, 1, 1, 1)
   local view = ns.MonsterView()
   local share = icon.key and view.monsterShares[icon.key]
@@ -444,7 +467,7 @@ local function ToggleMonsterFilter(icon)
 end
 
 local function AutoTooltip(button)
-  GameTooltip:SetOwner(button, TipAnchor())
+  TipOwner(button)
   GameTooltip:SetText(L.AUTO_EQUIP, 1, 1, 1)
   if ns.db.autoEquip then
     GameTooltip:AddLine(L.ON, 0.1, 1, 0.1)
@@ -582,7 +605,7 @@ local function CreateHeader()
     Draggable(icon)
     icon:SetScript("OnEnter", function(self)
       if not self.label or Names() then return end
-      GameTooltip:SetOwner(self, TipAnchor())
+      TipOwner(self, Sideways())
       GameTooltip:SetText(self.label, 1, 1, 1)
       GameTooltip:Show()
     end)
@@ -595,7 +618,7 @@ local function CreateHeader()
   h.rules = {}
 
   h.gear = GrayButton(h, ns.GEAR_ICON, function(self)
-    GameTooltip:SetOwner(self, TipAnchor())
+    TipOwner(self)
     GameTooltip:SetText(ns.title, 1, 1, 1)
     GameTooltip:AddLine(L.OPTIONS_TIP, 0.6, 0.6, 0.6, true)
     GameTooltip:Show()
@@ -609,7 +632,7 @@ local function CreateHeader()
   end)
 
   local function ListTooltip(self)
-    GameTooltip:SetOwner(self, TipAnchor())
+    TipOwner(self)
     GameTooltip:SetText(L.SECTION_ITEMS, 1, 1, 1)
     GameTooltip:AddLine(ns.db.showItems and L.HIDE_ITEMS_TIP or L.SHOW_ITEMS_TIP, 0.6, 0.6, 0.6, true)
     GameTooltip:Show()
@@ -811,7 +834,7 @@ local function CreateGrip()
 end
 
 local function LockTooltip(button)
-  GameTooltip:SetOwner(button, TipAnchor())
+  TipOwner(button)
   GameTooltip:SetText(L.LOCK_WINDOWS, 1, 1, 1)
   GameTooltip:AddLine(ns.db.locked and L.CLICK_TO_UNLOCK or L.CLICK_TO_LOCK, 0.6, 0.6, 0.6, true)
   GameTooltip:Show()
@@ -1306,7 +1329,7 @@ end
 
 local function GlyphTooltip(glyph)
   if not glyph.tip then return end
-  GameTooltip:SetOwner(glyph, TipAnchor())
+  TipOwner(glyph, InList())
   GameTooltip:SetText(glyph.tip, 1, 1, 1, 1, true)
   GameTooltip:Show()
 end

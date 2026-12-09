@@ -64,7 +64,7 @@ tests["bandeau: zone, sous-zone et icônes des biomes"] = function()
   T.ok(b.icons[2]._point[2] > b.icons[1]._point[2])
   b.icons[2]:GetScript("OnEnter")(b.icons[2])
   T.eq(env.WoW.TooltipText(), "Haunted", "le nom du biome au survol")
-  T.eq(env.GameTooltip._anchor, "ANCHOR_TOP")
+  T.eq(env.GameTooltip._points.TOPLEFT[3], "BOTTOMLEFT", "fenêtre en haut : sous l'icône")
   env.WoW.SetPlace("Stranglethorn Vale", "Booty Bay")
   T.eq(b.title:GetText(), "Stranglethorn Vale")
   T.eq(b.subzone:GetText(), "Booty Bay")
@@ -223,6 +223,72 @@ tests["boutons: hors de la fenêtre, du côté du centre de l'écran"] = functio
   T.eq(point, "TOPRIGHT", "bord droit fixe : alignés à droite")
 end
 
+local function TipPoint(env)
+  local tip = env.GameTooltip
+  T.eq(tip:GetNumPoints(), 1, "une seule attache")
+  local point = next(tip._points)
+  local p = tip._points[point]
+  return point, p[2], p[3], p[4], p[5]
+end
+
+local function Hover(env, widget)
+  widget:GetScript("OnEnter")(widget)
+  return TipPoint(env)
+end
+
+local function ShownItemRow(ns)
+  local list = ns.GetItemsFrame()
+  for _, pool in ipairs({ list.rows, list.defaultRows }) do
+    for _, row in ipairs(pool) do
+      if row:IsShown() and row.item then return row end
+    end
+  end
+end
+
+tests["infobulles: à côté de l'icône, du côté du centre de l'écran"] = function()
+  local env, ns = Load()
+  env.WoW.SetPlace("Duskwood", "Darkshire")
+  local icon = ns.GetBanner().icons[1]
+  local point, owner, rel, x, y = Hover(env, icon)
+  T.eq(point, "TOPLEFT", "fenêtre en haut à gauche : dessous, vers la droite")
+  T.eq(owner, icon)
+  T.eq(rel, "BOTTOMLEFT")
+  T.eq(x, 0)
+  T.eq(y, -4)
+  env, ns = Load("enUS", { bannerPos = { "BOTTOMLEFT", "BOTTOMLEFT", 1500, 20 } })
+  env.WoW.SetPlace("Duskwood", "Darkshire")
+  icon = ns.GetBanner().icons[1]
+  point, owner, rel, x, y = Hover(env, icon)
+  T.eq(point, "BOTTOMRIGHT", "fenêtre en bas à droite : dessus, vers la gauche")
+  T.eq(rel, "TOPRIGHT")
+  T.eq(y, 4)
+end
+
+tests["infobulles: sur le côté en barre verticale et dans la liste"] = function()
+  local env, ns = Load("enUS", { layout = "VERTICAL" })
+  env.WoW.SetPlace("Duskwood", "Darkshire")
+  local b = ns.GetBanner()
+  local point, _, rel, x, y = Hover(env, b.icons[1])
+  T.eq(point, "TOPLEFT", "barre verticale à gauche : à droite de l'icône, alignée en haut")
+  T.eq(rel, "TOPRIGHT")
+  T.eq(x, 4)
+  T.eq(y, 0)
+  point, _, rel = Hover(env, b.gear)
+  T.eq(point, "TOPLEFT", "bouton de la rangée : dessous, jamais sur le côté")
+  T.eq(rel, "BOTTOMLEFT")
+  env, ns = Load("enUS", { bannerPos = { "TOPRIGHT", "BOTTOMLEFT", 1900, 1068 } })
+  env.WoW.SetPlace("Duskwood", "Darkshire")
+  env.WoW.Give(19120)
+  env.WoW.Fire("BAG_UPDATE_DELAYED")
+  env.WoW.RunTimers()
+  local row = ShownItemRow(ns)
+  T.ok(row, "une ligne d'objet affichée")
+  point, _, rel, x = Hover(env, row)
+  T.eq(point, "TOPRIGHT", "liste de la fenêtre à droite : à gauche de la ligne, hors de la fenêtre")
+  T.eq(rel, "TOPLEFT")
+  T.eq(x, -4)
+end
+
 tests["boutons: côté forcé, sauf s'il sortirait de l'écran"] = function()
   local _, middle = Load("enUS", { buttonsSide = "ABOVE", bannerPos = { "TOPLEFT", "BOTTOMLEFT", 100, 700 } })
   T.eq(TrayAnchor(middle.GetFrame()), "BOTTOMLEFT", "forcé au-dessus, même en haut de l'écran")
@@ -326,7 +392,7 @@ tests["bandeau: bouton d'équipement automatique à côté du rouage"] = functio
   b.auto:GetScript("OnEnter")(b.auto)
   local tip = "Pauses or resumes all automatic equipment: Terrains, Enemies, Zone, Water, Mount."
   T.eq(env.WoW.TooltipText(), "Automatic equipment\nPaused\n" .. tip)
-  T.eq(env.GameTooltip._anchor, "ANCHOR_TOP")
+  T.eq(env.GameTooltip._points.TOPLEFT[2], b.auto, "à côté du bouton")
   ns.ToggleOptions()
   T.ok(ns.GetOptionsFrame().paused:IsShown(), "les options signalent la pause")
   env.WoW.Click(b.auto)

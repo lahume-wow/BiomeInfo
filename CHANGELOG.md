@@ -13,6 +13,8 @@
   as icons on dark badges: below the window when it sits in the top half of the screen, above it otherwise, lined up
   with its fixed side. The place name gets the full width of the window, the bars no longer grow on hover, and the
   padlock no longer covers the icons. "Window buttons" in the General tab forces them above or below.
+- Tooltips open beside the hovered icon, toward the middle of the screen, instead of covering it when the window
+  sits near an edge. On a vertical bar and in the item list they open to the side.
 
 ## v1.4.0 - 2026-12-09
 
