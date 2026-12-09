@@ -1813,6 +1813,33 @@ tests["déplacement: d'un tiers à l'autre, sans retour en arrière ni décalage
   T.eq(f:GetWidth(), base)
 end
 
+tests["barre survolée: même marge avant la première icône et après le cadenas"] = function()
+  for _, case in ipairs({
+    { "HORIZONTAL", "LEFT", "TOPLEFT", 2, 3 },
+    { "HORIZONTAL", "RIGHT", "TOPRIGHT", 2, 3 },
+    { "VERTICAL", "TOP", "TOPLEFT", 3, 2 },
+    { "VERTICAL", "BOTTOM", "BOTTOMLEFT", 3, 1 },
+  }) do
+    local layout, side, point, axis, empty = case[1], case[2], case[3], case[4], case[5]
+    local x = side == "RIGHT" and 1900 or 100
+    local y = side == "BOTTOM" and 20 or 1068
+    local env, ns = Load("enUS", { layout = layout, itemView = "CHANGES", autoEquip = false,
+      bannerPos = { point, "BOTTOMLEFT", x, y } })
+    env.WoW.Give(19120)
+    env.WoW.Fire("BAG_UPDATE_DELAYED")
+    local f = ns.GetFrame()
+    Hover(f, true)
+    local h = ns.GetBanner()
+    local lock, first = f.lock, layout == "VERTICAL" and h.icons[1] or h.title
+    local at = lock._points[next(lock._points)]
+    local start = first._points[next(first._points)]
+    local length = layout == "VERTICAL" and f:GetHeight() or f:GetWidth()
+    local lead = math.abs(start[axis])
+    T.eq(lead, 6, layout .. " " .. side .. " : la marge du début")
+    T.eq(math.abs(at[axis]) + 14 - empty + lead, length, layout .. " " .. side .. " : la même après le cadenas")
+  end
+end
+
 tests["barre centrée: largeur paire, bords sur des pixels entiers"] = function()
   local env, ns = Load("enUS", { layout = "HORIZONTAL", itemView = "CHANGES", growX = "CENTER", autoEquip = false })
   local f = ns.GetFrame()

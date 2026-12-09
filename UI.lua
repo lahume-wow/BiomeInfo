@@ -1499,6 +1499,8 @@ local function RefreshList(width)
 end
 
 local PAD, GAP = 6, 4
+local LOCK = 14
+local LOCK_SIDE, LOCK_TOP, LOCK_BOTTOM = 3, 1, 2
 
 local function ButtonStates()
   header.list.tex:SetTexture(ns.db.showItems and ns.COLLAPSE_ICON or ns.EXPAND_ICON)
@@ -1703,11 +1705,12 @@ local function RefreshBar(vertical)
   row = headerRow
   row.pos = row.pos + 2
   for _, button in ipairs(TrayButtons()) do At(button, BUTTON, BUTTON) end
-  At(lock, 14, 14)
+  At(lock, LOCK, LOCK)
   ButtonStates()
+  local empty = vertical and (reversed and LOCK_TOP or LOCK_BOTTOM) or LOCK_SIDE
   local thick = headerRow.thick + (split and ROW_GAP + itemsRow.thick or 0)
   return { vertical = vertical, reversed = reversed, length = length,
-    hoverLength = math.max(length, row.pos - GAP + PAD), thick = math.ceil(thick + 2 * PAD) }
+    hoverLength = math.max(length, row.pos - GAP + PAD - empty), thick = math.ceil(thick + 2 * PAD) }
 end
 
 function ns.ColorRGB(value, default)
