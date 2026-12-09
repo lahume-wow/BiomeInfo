@@ -1413,12 +1413,14 @@ local function RefreshBar(vertical)
   local iconSize = ns.db.iconSize
   local size, small, _, cell = Sizes()
   local below = ns.db.showPresence and DotSize(iconSize) + 2 or 0
-  local mid = math.max(cell, iconSize) / 2
-  local thick = vertical and math.max(cell, iconSize) or math.max(cell, mid + iconSize / 2 + below)
+  local line = math.max(cell, iconSize)
+  local mid = line / 2
+  local overhang = vertical and 0 or math.max(0, mid + iconSize / 2 + below - line)
+  local thick = line + 2 * overhang
   local pos, ruleCount, glyphCount, used, any = PAD, 0, 0, {}, false
 
   local function Spot(main, crossSize)
-    local cross = PAD + math.floor(mid - crossSize / 2 + 0.5)
+    local cross = PAD + overhang + math.floor(mid - crossSize / 2 + 0.5)
     if vertical then return cross, -main end
     return main, -cross
   end

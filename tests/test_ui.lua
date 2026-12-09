@@ -1357,6 +1357,30 @@ tests["barre horizontale: lieu, biomes, types puis objets, sur une ligne"] = fun
   T.eq(env.WoW.equipped[13], 9999, "un clic remet l'objet")
 end
 
+tests["barre horizontale: la ligne des icônes au milieu, avec ou sans les points"] = function()
+  local env, ns = Load("enUS", { layout = "HORIZONTAL", itemView = "CHANGES", autoEquip = false })
+  env.WoW.Give(270226)
+  env.WoW.Fire("BAG_UPDATE_DELAYED")
+  local f, h = ns.GetFrame(), ns.GetBanner()
+  local biome, beast, item = h.icons[1], h.monsterIcons[1], Find(ns.GetItemsFrame(), 270226)
+  local function Gaps(w)
+    local top = -Y(w)
+    return top, f:GetHeight() - top - w:GetHeight()
+  end
+  T.ok(beast.dots[1]:IsShown(), "les points de présence sous les types")
+  local top, bottom = Gaps(biome)
+  T.eq(top, bottom, "autant d'espace au-dessus qu'en dessous des icônes")
+  local itemTop, itemBottom = Gaps(item)
+  T.eq(itemTop, itemBottom, "pareil pour les objets")
+  T.eq(Y(beast), Y(biome), "toutes les icônes sur la même ligne")
+  local height = f:GetHeight()
+  ns.db.showPresence = false
+  ns.RefreshUI()
+  top, bottom = Gaps(biome)
+  T.eq(top, bottom, "sans les points aussi")
+  T.ok(f:GetHeight() < height, "et la barre est plus fine")
+end
+
 tests["barre: boutons et cadenas au bout, au survol"] = function()
   local env, ns = Load("enUS", { layout = "HORIZONTAL", itemView = "CHANGES" })
   local f, h = ns.GetFrame(), ns.GetBanner()
