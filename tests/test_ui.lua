@@ -340,6 +340,31 @@ tests["bandeau: bouton d'équipement automatique à côté du rouage"] = functio
   T.ok(b.auto:GetAlpha() < 1)
 end
 
+tests["boutons: icônes à la même taille, centrées dans leur pastille"] = function()
+  local env, ns = Load()
+  local b, lock = ns.GetBanner(), ns.GetFrame().lock
+  local function Check(button)
+    local w, h = button.tex:GetSize()
+    T.eq(math.max(w, h), 14, "même taille pour toutes : le plus grand côté du dessin")
+    T.ok(button.tex._points.CENTER and button.tex._points.CENTER[4] == nil, "au centre de la pastille")
+    local l, r = button.tex:GetTexCoord()
+    T.ok(l > 0 and r < 1, "recadrée sur le dessin, sans ses marges")
+    T.ok(button.badge._points.CENTER, "pastille centrée")
+  end
+  for _, button in ipairs({ b.list, b.auto, b.gear, lock }) do Check(button) end
+  local open = { lock.tex:GetTexCoord() }
+  ns.db.locked = true
+  ns.RefreshUI()
+  T.eq(lock.tex:GetTexture(), ns.LOCK_ICON)
+  local closed = { lock.tex:GetTexCoord() }
+  T.eq(table.concat(closed, ","), table.concat(open, ","), "ouvert ou fermé, le cadenas ne change ni de taille ni de place")
+  Check(lock)
+  ns.db.showItems = false
+  ns.RefreshUI()
+  T.eq(b.list.tex:GetTexture(), ns.EXPAND_ICON)
+  Check(b.list)
+end
+
 tests["boutons: les quatre dans le même gris, sur une pastille sombre"] = function()
   local env, ns = Load()
   local b = ns.GetBanner()

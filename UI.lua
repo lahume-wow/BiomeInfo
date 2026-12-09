@@ -469,19 +469,43 @@ local function GrayTexture(texture, level)
   texture:SetVertexColor(level or GRAY, level or GRAY, level or GRAY)
 end
 
-local BADGE = 26
+local BADGE, ICON_SIZE = 26, 14
+local DRAWN = {
+  [ns.COLLAPSE_ICON] = { 9, 55, 19, 47 },
+  [ns.EXPAND_ICON] = { 9, 55, 19, 47 },
+  [ns.AUTO_EQUIP_ICON] = { 5, 59, 5, 59 },
+  [ns.GEAR_ICON] = { 5, 59, 5, 59 },
+  [ns.LOCK_ICON] = { 14, 50, 3, 56 },
+  [ns.UNLOCK_ICON] = { 14, 50, 3, 56 },
+}
+
+local function FitIcon(texture, file)
+  texture:SetTexture(file)
+  texture:ClearAllPoints()
+  texture:SetPoint("CENTER")
+  local box = DRAWN[file]
+  if not box then
+    texture:SetTexCoord(0, 1, 0, 1)
+    texture:SetSize(ICON_SIZE, ICON_SIZE)
+    return
+  end
+  local width, height = box[2] - box[1], box[4] - box[3]
+  local scale = ICON_SIZE / math.max(width, height)
+  texture:SetTexCoord(box[1] / 64, box[2] / 64, box[3] / 64, box[4] / 64)
+  texture:SetSize(width * scale, height * scale)
+end
 
 local function GrayButton(parent, texture, tip)
   local b = CreateFrame("Button", nil, parent)
   b:SetSize(BUTTON, BUTTON)
   b.badge = b:CreateTexture(nil, "BACKGROUND")
   b.badge:SetTexture(ns.DOT_ICON)
+  b.badge:SetTexCoord(2 / 32, 31 / 32, 2 / 32, 31 / 32)
   b.badge:SetVertexColor(0, 0, 0, 0.85)
   b.badge:SetSize(BADGE, BADGE)
   b.badge:SetPoint("CENTER")
   b.tex = b:CreateTexture(nil, "ARTWORK")
-  b.tex:SetAllPoints()
-  b.tex:SetTexture(texture)
+  FitIcon(b.tex, texture)
   GrayTexture(b.tex)
   b:SetScript("OnEnter", function(self)
     GrayTexture(self.tex, GRAY_HOVER)
@@ -795,9 +819,6 @@ end
 
 local function CreateLock()
   local b = GrayButton(frame, ns.UNLOCK_ICON, LockTooltip)
-  b.tex:ClearAllPoints()
-  b.tex:SetSize(14, 14)
-  b.tex:SetPoint("CENTER")
   b:SetScript("OnClick", function(self)
     ns.db.locked = not ns.db.locked
     ns.RefreshUI()
@@ -1512,9 +1533,9 @@ local function RefreshList(width)
 end
 
 local function ButtonStates()
-  header.list.tex:SetTexture(ns.db.showItems and ns.COLLAPSE_ICON or ns.EXPAND_ICON)
+  FitIcon(header.list.tex, ns.db.showItems and ns.COLLAPSE_ICON or ns.EXPAND_ICON)
   header.auto:SetAlpha(ns.db.autoEquip and 1 or 0.45)
-  lock.tex:SetTexture(ns.db.locked and ns.LOCK_ICON or ns.UNLOCK_ICON)
+  FitIcon(lock.tex, ns.db.locked and ns.LOCK_ICON or ns.UNLOCK_ICON)
 end
 
 local function DockGrip()

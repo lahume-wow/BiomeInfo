@@ -477,6 +477,8 @@ function Widget:SetBackdropBorderColor(r, g, b, a) self._borderColor = { r, g, b
 function Widget:GetBackdropBorderColor() return unpack(self._borderColor or { 1, 1, 1, 1 }) end
 function Widget:GetTexture() return self._texture end
 function Widget:SetSize(w, h) self._w, self._h = w, h end
+function Widget:SetTexCoord(...) self._texCoord = { ... } end
+function Widget:GetTexCoord() return unpack(self._texCoord or { 0, 1, 0, 1 }) end
 function Widget:SetWidth(w) self._w = w end
 function Widget:SetHeight(h) self._h = h end
 function Widget:GetWidth() return self._w end
