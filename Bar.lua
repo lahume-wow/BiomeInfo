@@ -144,6 +144,7 @@ function W.RefreshBar(vertical)
   end
 
   local view = ns.MonsterView(loc)
+  ns.MarkViewShown(view)
   local monsters = ns.db.showMonsterTypes and ns.ShownMonsterTypes(loc) or {}
   local families = monsterFilter and ns.FamiliesAt(loc, monsterFilter) or {}
   local placed = 0

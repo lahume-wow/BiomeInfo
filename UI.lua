@@ -1087,6 +1087,7 @@ local function RefreshHeader(width)
   y = y - (names and count * (line + 4) - 4 or iconSize) - 3
 
   local view = ns.MonsterView(loc)
+  ns.MarkViewShown(view)
   local monsters = ns.db.showMonsterTypes and ns.ShownMonsterTypes(loc) or {}
   local perLine = names and 1 or math.max(1, math.floor((width - 16 + 4) / (iconSize + 4)))
   local presence = ns.db.showPresence

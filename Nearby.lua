@@ -105,17 +105,29 @@ function ns.MonsterView(loc)
   return view
 end
 
-local shown
+local shown, shownKey
+
+local function ViewKey(view)
+  local parts = { view.nearby and "+" or "-" }
+  for _, key in ipairs(view.monsters) do parts[#parts + 1] = key .. (view.monsterSet[key] or 0) end
+  return table.concat(parts, ",")
+end
+
+function ns.MarkViewShown(view)
+  shown, shownKey = view, ViewKey(view)
+end
 
 local function Watch()
   if not (ns.db.showMonsterTypes or ns.db.showMonsterItems) then return end
   local frame = ns.GetFrame and ns.GetFrame()
   if not (frame and frame:IsShown()) then return end
   local view = ns.MonsterView()
-  if view ~= shown then
-    shown = view
-    if ns.RefreshUI then ns.RefreshUI() end
-  end
+  if view == shown then return end
+  local key = ViewKey(view)
+  shown = view
+  if key == shownKey then return end
+  shownKey = key
+  if ns.RefreshUI then ns.RefreshUI() end
 end
 
 ns.OnLogin(function()

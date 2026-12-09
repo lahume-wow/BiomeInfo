@@ -150,6 +150,43 @@ tests["autour de vous: seulement les 3 types, parmi ceux autour"] = function()
   T.eq(Icons(ns), "Humanoid,Giant,Dragonkin")
 end
 
+tests["autour de vous: en marchant, la fenêtre ne se refait que si les types ou leurs points changent"] = function()
+  local env, ns = T.load()
+  Azshara(env, 0.05, 0.45)
+  local function Key(view)
+    local parts = {}
+    for _, key in ipairs(view.monsters) do parts[#parts + 1] = key .. view.monsterSet[key] end
+    return table.concat(parts, ",")
+  end
+  local calls = 0
+  local refresh = ns.RefreshUI
+  ns.RefreshUI = function(...)
+    calls = calls + 1
+    return refresh(...)
+  end
+  local same, changed = 0, 0
+  local before = ns.MonsterView()
+  for step = 1, 18 do
+    env.WoW.position = { 0.05 + step * 0.05, 0.45 }
+    local view = ns.MonsterView()
+    local moved = view ~= before
+    local differs = moved and Key(view) ~= Key(before)
+    calls = 0
+    env.WoW.Tick(1)
+    if moved and not differs then
+      same = same + 1
+      T.eq(calls, 0, "autre case, mêmes types et mêmes points : rien à redessiner")
+    elseif differs then
+      changed = changed + 1
+      T.eq(calls, 1, "les types ou leurs points changent : un redessin")
+    else
+      T.eq(calls, 0, "même case : rien")
+    end
+    before = view
+  end
+  T.ok(same > 0 and changed > 0, "le trajet passe par les deux cas")
+end
+
 tests["autour de vous: /biome where"] = function()
   local env = T.load()
   Azshara(env, 0.05, 0.45)
