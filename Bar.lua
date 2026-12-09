@@ -43,12 +43,13 @@ local function BarItems(loc)
     return ops
   end
   local offered = {}
+  local view = #items.MONSTER > 0 and ns.MonsterView(loc) or nil
   for _, key in ipairs(W.SECTIONS) do
     if #items[key] > 0 then ops[#ops + 1] = { block = true } end
     for i, item in ipairs(items[key]) do
       offered[#offered + 1] = item
       ops[#ops + 1] = { entry = { item = item, section = key, index = i, kind = W.HELD[key],
-        worn = item.equipped ~= nil, reason = W.ReasonIcon(key, item.id, loc) } }
+        worn = item.equipped ~= nil, reason = W.ReasonIcon(key, item.id, loc, view) } }
     end
   end
   local defaults = ns.db.showDefaultItems and ns.DefaultItems(offered, scan) or {}

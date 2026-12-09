@@ -110,9 +110,15 @@ local SLOTS = {
 local GROUPS = { { 11, 12, "RING" }, { 13, 14, "TRINKET" } }
 local PAIRED = { INVTYPE_FINGER = true, INVTYPE_TRINKET = true }
 
+local equipLocs = {}
+
 local function EquipLoc(id)
+  local known = equipLocs[id]
+  if known ~= nil then return known or nil end
   local _, _, _, loc = Call((C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant, id)
-  return Plain(loc)
+  loc = Plain(loc)
+  if type(id) == "number" and type(loc) == "string" then equipLocs[id] = loc ~= "" and loc or false end
+  return loc
 end
 
 function ns.ItemSlots(id)

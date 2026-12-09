@@ -181,9 +181,10 @@ local lastSignature, lastScan, lastOwned
 local displayed = {}
 
 local function Signature(scan, owned)
-  local relevant, parts, watched = {}, {}, {}
+  local relevant, parts, watched, worn = {}, {}, {}, {}
   for _, found in ipairs(owned) do relevant[found] = true end
   for _, found in ipairs(scan) do
+    if found.equipped then worn[found.equipped] = found.id end
     if relevant[found] or displayed[found.id] then
       parts[#parts + 1] = found.id .. "@" .. (found.equipped or (found.bag .. "/" .. found.slot))
       for _, slot in ipairs(ns.ItemSlots(found.id) or {}) do
@@ -192,7 +193,7 @@ local function Signature(scan, owned)
     end
   end
   for slot = 1, 19 do
-    if watched[slot] then parts[#parts + 1] = slot .. "=" .. tostring(ns.WornItem(slot) or 0) end
+    if watched[slot] then parts[#parts + 1] = slot .. "=" .. tostring(worn[slot] or 0) end
   end
   return table.concat(parts, ";")
 end
@@ -211,17 +212,29 @@ local function RememberShown()
   lastScan, lastOwned = nil, nil
 end
 
+local freshScan, freshOwned
+
 function ns.ItemsChanged()
-  if lastSignature == nil then return true end
   local scan = ns.ScanItems()
-  return Signature(scan, Relevant(scan)) ~= lastSignature
+  local owned = Relevant(scan)
+  if lastSignature ~= nil and Signature(scan, owned) == lastSignature then return false end
+  freshScan, freshOwned = scan, owned
+  return true
+end
+
+function ns.ForgetScan()
+  freshScan, freshOwned = nil, nil
 end
 
 function ns.SectionItems(loc)
   loc = loc or ns.Location()
   local seen = {}
-  local scan = ns.ScanItems()
-  local owned = Relevant(scan)
+  local scan, owned = freshScan, freshOwned
+  freshScan, freshOwned = nil, nil
+  if not scan then
+    scan = ns.ScanItems()
+    owned = Relevant(scan)
+  end
   lastScan, lastOwned = scan, owned
   local function Pick(accept, order)
     local items = Collect(function(id) return not seen[id] and accept(id) end, owned)
@@ -291,9 +304,13 @@ local PAIRS = { [11] = { 11, 12 }, [12] = { 11, 12 }, [13] = { 13, 14 }, [14] = 
 local SLOT_ORDER = { [13] = 1, [14] = 2, [11] = 3, [12] = 4 }
 
 function ns.DefaultItems(offered, scan)
+  scan = scan or ns.ScanItems()
   local gear = ns.DefaultGear()
   local char = ns.Character()
-  local skip, wanted, order, backSlot = {}, {}, {}, {}
+  local skip, wanted, order, backSlot, wornAt = {}, {}, {}, {}, {}
+  for _, found in ipairs(scan) do
+    if found.equipped then wornAt[found.equipped] = found.id end
+  end
   for _, item in ipairs(offered or {}) do
     skip[item.id] = true
     for _, slot in ipairs(ns.ItemSlots(item.id) or {}) do
@@ -301,7 +318,7 @@ function ns.DefaultItems(offered, scan)
     end
   end
   for slot = 1, 19 do
-    local worn = ns.WornItem(slot)
+    local worn = wornAt[slot]
     local addonWorn = worn ~= nil and ns.IsAddonItem(worn)
     if wanted[slot] or addonWorn then
       local id = gear and SLOT_ORDER[slot] and gear[slot]
@@ -1208,7 +1225,7 @@ local function ItemGroup(item)
   return slots and GroupOf(slots[1])
 end
 
-local function ReasonIcon(key, id, loc)
+local function ReasonIcon(key, id, loc, view)
   if key == "TERRAIN" then
     local item = ns.Item(id)
     for _, biome in ipairs(loc.list) do
@@ -1226,7 +1243,7 @@ local function ReasonIcon(key, id, loc)
     end
     return nil
   end
-  local view = ns.MonsterView(loc)
+  view = view or ns.MonsterView(loc)
   local best, share
   for _, kind in ipairs(ns.StrongHere(id, view)) do
     local value = view.monsterShares[kind] or 0
@@ -1261,6 +1278,7 @@ end
 
 local function SlotGroups(items, loc, scan)
   local groups, order, offered, seq = {}, {}, {}, 0
+  local view = #items.MONSTER > 0 and ns.MonsterView(loc) or nil
   local function Group(key)
     if not groups[key] then
       groups[key] = { key = key, worn = {}, offered = {}, back = {} }
@@ -1275,7 +1293,7 @@ local function SlotGroups(items, loc, scan)
       if groupKey then
         seq = seq + 1
         local entry = { item = item, section = key, index = i, kind = HELD[key], seq = seq,
-          reason = ReasonIcon(key, item.id, loc) }
+          reason = ReasonIcon(key, item.id, loc, view) }
         local group = Group(groupKey)
         if item.equipped and GroupOf(item.equipped) == groupKey then
           group.worn[item.equipped] = group.worn[item.equipped] or entry
@@ -1611,7 +1629,11 @@ local function Settle()
     return
   end
   settling = false
-  if ns.ItemsChanged() then ns.RefreshUI() end
+  if ns.ItemsChanged() then
+    local ok, err = pcall(ns.RefreshUI)
+    ns.ForgetScan()
+    if not ok then error(err, 0) end
+  end
 end
 
 local function RefreshWhenSettled()
@@ -1633,7 +1655,7 @@ ns.On("BAG_UPDATE_DELAYED", RefreshWhenSettled)
 ns.On("PLAYER_EQUIPMENT_CHANGED", RefreshWhenSettled)
 
 ns.On("BAG_UPDATE_COOLDOWN", function()
-  if not list then return end
+  if not (list and list:IsVisible()) then return end
   local pools = { defaultRows }
   for _, section in pairs(list.sections) do pools[#pools + 1] = section.rows end
   for _, pool in ipairs(pools) do
