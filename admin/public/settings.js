@@ -15,8 +15,27 @@ function choiceText(c) {
   return c.label ? text(c.label, c.value) : c.text || c.value;
 }
 
+const NONE = '"__none__"';
+
+function offSwitch(d) {
+  return d.offKey ? store.data.defaults.find(x => x.key === d.offKey) : null;
+}
+
 function control(d) {
   const set = value => { d.value = value; changed(); };
+  const off = offSwitch(d);
+  if (off && d.choices) {
+    const options = [el('option', { value: NONE }, text(d.offLabel, 'None'))]
+      .concat(d.choices.map(c => el('option', { value: JSON.stringify(c.value) }, choiceText(c))));
+    const select = el('select', { style: { minWidth: '180px' } }, options);
+    select.value = off.value ? JSON.stringify(d.value) : NONE;
+    select.addEventListener('change', () => {
+      off.value = select.value !== NONE;
+      if (off.value) d.value = JSON.parse(select.value);
+      changed();
+    });
+    return select;
+  }
   if (typeof d.value === 'boolean') {
     const box = el('input', { type: 'checkbox', checked: d.value });
     box.addEventListener('change', () => set(box.checked));
@@ -67,12 +86,15 @@ function control(d) {
 
 function draw() {
   const sections = [];
+  const folded = new Set(store.data.defaults.filter(d => d.offKey).map(d => d.offKey));
   for (const d of store.data.defaults) {
+    if (folded.has(d.key)) continue;
     let s = sections.find(x => x.name === d.section);
     if (!s) { s = { name: d.section, list: [] }; sections.push(s); }
     s.list.push(d);
   }
-  const ORDER = ['General', 'Place', 'Monsters', 'Reports', 'Items', 'Appearance', 'Automatic equipment', 'Item lists', 'Internal'];
+  const ORDER = ['General', 'Display', 'Content', 'Reports', 'Item clicks', 'Appearance', 'Automatic equipment', 'Item lists',
+    'Internal'];
   const rank = name => (ORDER.includes(name) ? ORDER.indexOf(name) : ORDER.length - 1);
   sections.sort((a, b) => rank(a.name) - rank(b.name));
   root.replaceChildren(
@@ -81,7 +103,7 @@ function draw() {
     el('div', { class: 'settings' }, sections.map(s => el('section', { class: 'settings-box' },
       el('h3', null, s.name),
       s.name === 'Internal' ? el('p', { class: 'hint', style: { marginTop: '0' } }, 'Kept by the addon itself (positions, lists, per character data): change these only with a reason.') : null,
-      s.list.map(d => el('div', { class: 'setting' },
+      s.list.map(d => el('div', { class: d.sub ? 'setting sub' : 'setting' },
         el('span', null, label(d), el('span', { class: 'key' }, d.key)),
         control(d)))))));
 }

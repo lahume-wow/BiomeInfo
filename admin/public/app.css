@@ -213,6 +213,7 @@ img.item-icon { object-fit: cover; padding: 0; }
 .setting { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid var(--line); }
 .setting:first-of-type { border-top: 0; }
 .setting .key { display: block; font: 11px ui-monospace, Consolas, monospace; color: var(--faint); }
+.setting.sub > span:first-child { padding-left: 22px; }
 .mono { font: 12px ui-monospace, Consolas, monospace; }
 .switch { position: relative; display: inline-block; width: 38px; height: 20px; flex: none; }
 .switch input { opacity: 0; width: 0; height: 0; }

@@ -1,5 +1,7 @@
 [
   { "key": "showBiome", "value": true, "section": "General", "label": "SHOW_BIOME" },
+  { "key": "locked", "value": false, "section": "General", "label": "LOCK_WINDOWS" },
+  { "key": "minimapButton", "value": true, "section": "General", "label": "MINIMAP_BUTTON" },
   {
     "key": "layout",
     "value": "WINDOW",
@@ -13,6 +15,9 @@
   },
   { "key": "showNames", "value": false, "section": "Display", "label": "SHOW_NAMES" },
   { "key": "showPlace", "value": true, "section": "Content", "label": "SHOW_PLACE" },
+  { "key": "showMonsterTypes", "value": true, "section": "Content", "label": "SHOW_MONSTER_TYPES" },
+  { "key": "showPresence", "value": true, "section": "Content", "label": "SHOW_PRESENCE", "sub": true },
+  { "key": "topMonsterTypes", "value": false, "section": "Content", "label": "TOP_MONSTER_TYPES", "sub": true },
   {
     "key": "itemView",
     "value": "ALL",
@@ -21,21 +26,40 @@
     "choices": [
       { "value": "CHANGES", "label": "ITEMS_CHANGES" },
       { "value": "ALL", "label": "ITEMS_ALL" }
-    ]
+    ],
+    "offKey": "showItems",
+    "offLabel": "ITEMS_NONE"
   },
   { "key": "showItems", "value": true, "section": "Content", "label": "ITEMS_SHOWN" },
-  { "key": "showDefaultItems", "value": true, "section": "Content", "label": "SHOW_DEFAULT_ITEMS" },
-  { "key": "showMonsterTypes", "value": true, "section": "Content", "label": "SHOW_MONSTER_TYPES" },
-  { "key": "showPresence", "value": true, "section": "Content", "label": "SHOW_PRESENCE" },
-  { "key": "topMonsterTypes", "value": false, "section": "Content", "label": "TOP_MONSTER_TYPES" },
-  { "key": "showMonsterItems", "value": true, "section": "Content", "label": "SHOW_MONSTER_ITEMS" },
-  { "key": "showFamilyItems", "value": true, "section": "Content", "label": "SHOW_FAMILY_ITEMS" },
-  { "key": "minimapButton", "value": true, "section": "General", "label": "MINIMAP_BUTTON" },
-  { "key": "minimapAngle", "value": 225, "section": "Internal" },
-  { "key": "locked", "value": false, "section": "General", "label": "LOCK_WINDOWS" },
+  { "key": "showMonsterItems", "value": true, "section": "Content", "label": "SHOW_MONSTER_ITEMS", "sub": true },
+  { "key": "showFamilyItems", "value": true, "section": "Content", "label": "SHOW_FAMILY_ITEMS", "sub": true },
+  { "key": "showDefaultItems", "value": true, "section": "Content", "label": "SHOW_DEFAULT_ITEMS", "sub": true },
+  { "key": "reportUnknown", "value": false, "section": "Reports", "label": "REPORT_UNKNOWN" },
   { "key": "itemTooltip", "value": false, "section": "Item clicks", "label": "ITEM_TOOLTIP_OPTION" },
+  {
+    "key": "clickMode",
+    "value": "MENU",
+    "section": "Item clicks",
+    "label": "CLICK_MODE",
+    "choices": [
+      { "value": "BUTTONS", "label": "CLICK_BUTTONS" },
+      { "value": "MENU", "label": "CLICK_MENU" }
+    ]
+  },
+  {
+    "key": "frameStrata",
+    "value": "MEDIUM",
+    "section": "Appearance",
+    "label": "WINDOW_LAYER",
+    "choices": [
+      { "value": "BACKGROUND", "label": "LAYER_BACKGROUND" },
+      { "value": "LOW", "label": "LAYER_LOW" },
+      { "value": "MEDIUM", "label": "LAYER_MEDIUM" },
+      { "value": "HIGH", "label": "LAYER_HIGH" },
+      { "value": "DIALOG", "label": "LAYER_TOP" }
+    ]
+  },
   { "key": "iconSize", "value": 30, "section": "Appearance", "label": "ICON_SIZE", "min": 16, "max": 48, "step": 2 },
-  { "key": "frameWidth", "value": 220, "section": "Internal" },
   {
     "key": "font",
     "value": "DEFAULT",
@@ -73,19 +97,8 @@
   },
   { "key": "bgColor", "value": "000000", "section": "Appearance", "label": "BG_COLOR", "color": true },
   { "key": "borderColor", "value": "BF9E59", "section": "Appearance", "label": "BORDER_COLOR", "color": true },
-  {
-    "key": "frameStrata",
-    "value": "MEDIUM",
-    "section": "Appearance",
-    "label": "WINDOW_LAYER",
-    "choices": [
-      { "value": "BACKGROUND", "label": "LAYER_BACKGROUND" },
-      { "value": "LOW", "label": "LAYER_LOW" },
-      { "value": "MEDIUM", "label": "LAYER_MEDIUM" },
-      { "value": "HIGH", "label": "LAYER_HIGH" },
-      { "value": "DIALOG", "label": "LAYER_TOP" }
-    ]
-  },
+  { "key": "minimapAngle", "value": 225, "section": "Internal" },
+  { "key": "frameWidth", "value": 220, "section": "Internal" },
   { "key": "mountNoInstance", "value": true, "section": "Automatic equipment", "label": "MOUNT_NO_INSTANCE" },
   { "key": "autoEquip", "value": true, "section": "Automatic equipment", "label": "AUTO_EQUIP" },
   { "key": "autoTerrain", "value": true, "section": "Automatic equipment", "label": "AUTO_TERRAIN" },
@@ -103,7 +116,6 @@
     "step": 0.5,
     "unit": " s"
   },
-  { "key": "reportUnknown", "value": false, "section": "Reports", "label": "REPORT_UNKNOWN" },
   {
     "key": "unknownPlaces",
     "value": {},
@@ -124,16 +136,6 @@
     "key": "mountList",
     "value": {},
     "section": "Internal"
-  },
-  {
-    "key": "clickMode",
-    "value": "MENU",
-    "section": "Item clicks",
-    "label": "CLICK_MODE",
-    "choices": [
-      { "value": "BUTTONS", "label": "CLICK_BUTTONS" },
-      { "value": "MENU", "label": "CLICK_MENU" }
-    ]
   },
   {
     "key": "characters",
