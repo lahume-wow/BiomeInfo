@@ -415,10 +415,11 @@ tests["options: onglets Fenêtre, Disposition et Équipement, deux colonnes chac
   ns.ToggleOptions()
   local f = ns.GetOptionsFrame()
   T.eq(f:GetWidth(), 760)
-  T.eq(#f.tabs, 3)
+  T.eq(#f.tabs, 4)
   T.eq(f.tabs[1].button.text:GetText(), "Window")
   T.eq(f.tabs[2].button.text:GetText(), "Layout")
   T.eq(f.tabs[3].button.text:GetText(), "Equipment")
+  T.eq(f.tabs[4].button.text:GetText(), "What's new")
   local equipment = f.tabs[3].page
   T.eq(f.setButtons[1]:GetParent(), equipment)
   T.eq(f.setButtons[1]._point[2], 18, "listes à gauche")

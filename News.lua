@@ -1,0 +1,426 @@
+local _, ns = ...
+local L = ns.L
+
+local WIDTH, HEIGHT = 700, 318
+local STAGE_W, STAGE_H = 300, 120
+local SLIDE_TIME = 0.25
+local TAB_INDEX = { WINDOW = 1, LAYOUT = 2, EQUIPMENT = 3 }
+local GOLD = { 0.75, 0.62, 0.35 }
+local GRAY = { 0.45, 0.45, 0.45 }
+local RED = { 0.89, 0.29, 0.29 }
+local ITEM_ICONS = {
+  "Interface\\Icons\\INV_Jewelry_Ring_03",
+  "Interface\\Icons\\INV_Sword_04",
+  "Interface\\Icons\\INV_Misc_Bag_08",
+  "Interface\\Icons\\INV_Jewelry_Necklace_07",
+  "Interface\\Icons\\INV_Misc_Gem_Pearl_04",
+  "Interface\\Icons\\INV_Misc_Cape_02",
+}
+local COMBAT_ICON = "Interface\\Icons\\Ability_DualWield"
+local QUEUED_ICON = "Interface\\Icons\\INV_Misc_PocketWatch_01"
+local READY_ICON = "Interface\\RaidFrame\\ReadyCheck-Ready"
+
+local news = {}
+
+local function Seen()
+  return ns.NEWS ~= nil and ns.db.newsSeen == ns.NEWS.version
+end
+
+local function Tex(stage, texture, layer)
+  local t = stage:CreateTexture(nil, layer or "ARTWORK")
+  if texture then t:SetTexture(texture) end
+  return t
+end
+
+local function Color(stage, color, alpha, layer)
+  local t = stage:CreateTexture(nil, layer or "ARTWORK")
+  t:SetColorTexture(color[1], color[2], color[3], alpha or 1)
+  return t
+end
+
+local function At(stage, t, x, y, w, h)
+  t:ClearAllPoints()
+  t:SetPoint("TOPLEFT", stage, "TOPLEFT", x, -y)
+  t:SetSize(math.max(1, w), math.max(1, h))
+end
+
+local function Box(stage, color)
+  local edges = {}
+  for i = 1, 4 do edges[i] = Color(stage, color, 1, "OVERLAY") end
+  return function(x, y, w, h, alpha)
+    local spots = { { x, y, w, 1 }, { x, y + h - 1, w, 1 }, { x, y, 1, h }, { x + w - 1, y, 1, h } }
+    for i, spot in ipairs(spots) do
+      At(stage, edges[i], spot[1], spot[2], spot[3], spot[4])
+      edges[i]:SetAlpha(alpha or 1)
+    end
+  end
+end
+
+local function Arrow(stage, angle, color)
+  local t = Tex(stage, ns.ARROW_ICON, "OVERLAY")
+  pcall(t.SetRotation, t, angle)
+  t:SetVertexColor(color[1], color[2], color[3], 1)
+  return t
+end
+
+local function Ease(p)
+  p = math.max(0, math.min(1, p))
+  return p * p * (3 - 2 * p)
+end
+
+local SCENES = {}
+
+function SCENES.sign(stage, slide)
+  local icon = Tex(stage, slide.icon or ns.LOGO_ICON)
+  return function(t)
+    At(stage, icon, STAGE_W / 2 - 32, STAGE_H / 2 - 32 + math.sin(t * 2.2) * 5, 64, 64)
+  end
+end
+
+function SCENES.layout(stage)
+  local w, h = 170, 96
+  local sx, sy = (STAGE_W - w) / 2, (STAGE_H - h) / 2
+  Box(stage, GRAY)(sx, sy, w, h)
+  for i = 1, 2 do
+    At(stage, Color(stage, { 1, 1, 1 }, 0.15), sx + w * i / 3, sy, 1, h)
+    At(stage, Color(stage, { 1, 1, 1 }, 0.15), sx, sy + h * i / 3, w, 1)
+  end
+  local fill = Color(stage, GOLD, 0.35)
+  local frame = Box(stage, GOLD)
+  local dot = Tex(stage, ns.DOT_ICON, "OVERLAY")
+  dot:SetVertexColor(RED[1], RED[2], RED[3], 1)
+  local arrows = { Arrow(stage, 0, RED), Arrow(stage, math.pi, RED) }
+  local spots = { { 0.12, 0.15, 0, 0 }, { 0.88, 0.85, 2, 2 }, { 0.5, 0.15, 1, 0 } }
+  return function(t)
+    local period = 2.6
+    local spot = spots[math.floor(t / period) % #spots + 1]
+    local grow = Ease((t % period) / (period * 0.6))
+    local ww, wh = 22 + 30 * grow, 12
+    local px, py = sx + spot[1] * w, sy + spot[2] * h
+    local left, top = px - ww * spot[3] / 2, py - wh * spot[4] / 2
+    At(stage, fill, left, top, ww, wh)
+    frame(left, top, ww, wh)
+    At(stage, dot, px - 4, py - 4, 8, 8)
+    local right = spot[3] ~= 2
+    At(stage, arrows[1], left + ww + 2, top - 1, 14, 14)
+    arrows[1]:SetShown(right)
+    At(stage, arrows[2], left - 16, top - 1, 14, 14)
+    arrows[2]:SetShown(spot[3] ~= 0)
+  end
+end
+
+function SCENES.doubleBar(stage)
+  local x, y = 40, 24
+  local frame = Box(stage, GOLD)
+  local back = Color(stage, { 0, 0, 0 }, 0.6, "BACKGROUND")
+  local place = Color(stage, GRAY, 1)
+  At(stage, place, x + 6, y + 9, 34, 6)
+  local signs = { ns.BIOMES.FOREST.icon, ns.BIOMES.MOUNTAIN.icon, ns.CREATURES.BEAST.icon, ns.CREATURES.HUMANOID.icon }
+  for i, icon in ipairs(signs) do At(stage, Tex(stage, icon), x + 46 + (i - 1) * 22 + (i > 2 and 8 or 0), y + 3, 18, 18) end
+  local arrow = Tex(stage, ns.ARROW_ICON)
+  local items = {}
+  for i = 1, 4 do items[i] = Tex(stage, ITEM_ICONS[i]) end
+  return function(t)
+    local shown = math.min(4, math.floor((t % 5.5) / 0.9))
+    local height = shown > 0 and 50 or 24
+    At(stage, back, x, y, 220, height)
+    frame(x, y, 220, height)
+    arrow:SetShown(shown > 0)
+    At(stage, arrow, x + 6, y + 31, 12, 12)
+    for i, item in ipairs(items) do
+      item:SetShown(i <= shown)
+      At(stage, item, x + 22 + (i - 1) * 22, y + 28, 18, 18)
+    end
+  end
+end
+
+function SCENES.items(stage)
+  local x, y, w = 70, 8, 160
+  Box(stage, GOLD)(x, y, w, 104)
+  At(stage, Color(stage, { 0, 0, 0 }, 0.6, "BACKGROUND"), x, y, w, 104)
+  for i, icon in ipairs({ ns.BIOMES.FOREST.icon, ns.CREATURES.BEAST.icon, ns.CREATURES.UNDEAD.icon }) do
+    At(stage, Tex(stage, icon), x + 8 + (i - 1) * 22, y + 8, 18, 18)
+  end
+  local label = stage:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+  label:SetPoint("TOPRIGHT", stage, "TOPLEFT", x + w - 8, -(y + 12))
+  local all, worn = {}, {}
+  for i = 1, 6 do
+    all[i] = Tex(stage, ITEM_ICONS[i])
+    At(stage, all[i], x + 10 + ((i - 1) % 3) * 26, y + 38 + math.floor((i - 1) / 3) * 26, 22, 22)
+  end
+  for i = 1, 2 do
+    worn[i] = Box(stage, { 1, 0.82, 0 })
+  end
+  local changes = { Tex(stage, ns.ARROW_ICON), Tex(stage, ITEM_ICONS[2]), Tex(stage, ITEM_ICONS[5]),
+    Tex(stage, ns.BACK_ICON), Tex(stage, ITEM_ICONS[4]) }
+  At(stage, changes[1], x + 10, y + 42, 14, 14)
+  At(stage, changes[2], x + 30, y + 38, 22, 22)
+  At(stage, changes[3], x + 56, y + 38, 22, 22)
+  At(stage, changes[4], x + 10, y + 68, 14, 14)
+  At(stage, changes[5], x + 30, y + 64, 22, 22)
+  return function(t)
+    local period = 2.8
+    local phase = math.floor(t / period) % 2
+    local fade = Ease((t % period) / 0.4)
+    local a, b = phase == 0 and fade or 1 - fade, phase == 0 and 1 - fade or fade
+    if (t % period) >= 0.4 then a, b = phase == 0 and 1 or 0, phase == 0 and 0 or 1 end
+    for _, tex in ipairs(all) do tex:SetAlpha(a) end
+    worn[1](x + 9, y + 37, 24, 24, a)
+    worn[2](x + 35, y + 37, 24, 24, a)
+    for _, tex in ipairs(changes) do tex:SetAlpha(b) end
+    label:SetText(phase == 0 and L.ITEMS_ALL or L.ITEMS_CHANGES)
+  end
+end
+
+function SCENES.queue(stage)
+  local combat = Tex(stage, COMBAT_ICON)
+  At(stage, combat, 40, 42, 36, 36)
+  local slot = Box(stage, GOLD)
+  slot(222, 40, 40, 40)
+  local item = Tex(stage, ITEM_ICONS[1])
+  local watch = Tex(stage, QUEUED_ICON, "OVERLAY")
+  local ready = Tex(stage, READY_ICON, "OVERLAY")
+  local border = Box(stage, { 1, 0.82, 0 })
+  return function(t)
+    local p = t % 5
+    local fight = p < 2.2
+    combat:SetAlpha(fight and 0.6 + 0.4 * math.abs(math.sin(p * 4)) or math.max(0, 1 - (p - 2.2) * 2))
+    combat:SetVertexColor(1, fight and 0.5 or 1, fight and 0.5 or 1, 1)
+    local move = Ease((p - 2.4) / 0.8)
+    local ix = 124 + (224 - 124) * move
+    At(stage, item, ix, 42, 36, 36)
+    At(stage, watch, ix + 22, 38, 18, 18)
+    watch:SetShown(p < 3.2)
+    border(ix - 1, 41, 38, 38, p >= 3.2 and 1 or 0)
+    At(stage, ready, ix + 22, 64, 18, 18)
+    ready:SetShown(p >= 3.2)
+  end
+end
+
+function SCENES.colors(stage)
+  local x, y, w, h = 70, 14, 160, 92
+  local fill = Color(stage, { 0, 0, 0 }, 0.9, "BACKGROUND")
+  At(stage, fill, x, y, w, h)
+  local edges = {}
+  for i = 1, 4 do edges[i] = Color(stage, GOLD, 1, "OVERLAY") end
+  local spots = { { x, y, w, 2 }, { x, y + h - 2, w, 2 }, { x, y, 2, h }, { x + w - 2, y, 2, h } }
+  for i, spot in ipairs(spots) do At(stage, edges[i], spot[1], spot[2], spot[3], spot[4]) end
+  for i, icon in ipairs({ ns.BIOMES.SNOWY.icon, ns.BIOMES.MOUNTAIN.icon, ns.CREATURES.GIANT.icon }) do
+    At(stage, Tex(stage, icon), x + 12 + (i - 1) * 26, y + 14, 22, 22)
+  end
+  for i = 1, 3 do At(stage, Tex(stage, ITEM_ICONS[i + 2]), x + 12 + (i - 1) * 26, y + 50, 22, 22) end
+  local backs = { { 0, 0, 0 }, { 0.04, 0.1, 0.22 }, { 0.14, 0.05, 0.1 } }
+  local borders = { GOLD, { 0.78, 0.8, 0.85 }, { 0.75, 0.25, 0.25 } }
+  return function(t)
+    local period = 1.6
+    local i = math.floor(t / period) % #backs + 1
+    local j = i % #backs + 1
+    local p = Ease((t % period) / period)
+    local function Mix(a, b) return a[1] + (b[1] - a[1]) * p, a[2] + (b[2] - a[2]) * p, a[3] + (b[3] - a[3]) * p end
+    local r, g, b = Mix(backs[i], backs[j])
+    fill:SetColorTexture(r, g, b, 0.9)
+    r, g, b = Mix(borders[i], borders[j])
+    for _, edge in ipairs(edges) do edge:SetColorTexture(r, g, b, 1) end
+  end
+end
+
+local function Targets(focus)
+  local f = ns.GetOptionsFrame()
+  if not (f and focus) then return {} end
+  for _, cb in ipairs(f.checks or {}) do
+    if cb.key == focus then return { cb, cb.label } end
+  end
+  local dropdown = f.dropdowns and f.dropdowns[focus]
+  if dropdown then return { dropdown.button, dropdown.label } end
+  local row = ns.GetLayoutTab and ns.GetLayoutTab()[focus]
+  if row then
+    local list = { row.label }
+    for i = 1, #row do list[#list + 1] = row[i] end
+    return list
+  end
+  return {}
+end
+
+local flasher = CreateFrame("Frame")
+flasher:Hide()
+flasher:SetScript("OnUpdate", function(self, elapsed)
+  self.t = (self.t or 0) + elapsed
+  local done = self.t >= 1.6
+  local alpha = done and 1 or 0.3 + 0.7 * math.abs(math.cos(self.t * 6))
+  for _, widget in ipairs(self.targets or {}) do widget:SetAlpha(alpha) end
+  if done then self:Hide() end
+end)
+
+local function Flash(focus)
+  flasher.targets = Targets(focus)
+  flasher.t = 0
+  flasher:Show()
+end
+
+local function MarkSeen()
+  if not ns.NEWS then return end
+  ns.db.newsSeen = ns.NEWS.version
+  if news.glow then news.glow:Hide() end
+end
+
+local function PageButton(parent, prev)
+  local b = CreateFrame("Button", nil, parent)
+  b:SetSize(32, 32)
+  local base = prev and "Interface\\Buttons\\UI-SpellbookIcon-PrevPage-" or "Interface\\Buttons\\UI-SpellbookIcon-NextPage-"
+  b:SetNormalTexture(base .. "Up")
+  b:SetPushedTexture(base .. "Down")
+  b:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
+  return b
+end
+
+local function Build(parent, y, x)
+  local slides = ns.NEWS and ns.NEWS.slides or {}
+  local root = CreateFrame("Frame", nil, parent)
+  root:SetPoint("TOPLEFT", parent, "TOPLEFT", x + 18, y)
+  root:SetSize(WIDTH, HEIGHT)
+  news.root = root
+
+  local header = root:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
+  header:SetPoint("TOP", 0, -4)
+  header:SetText(L.NEWS_HEADER:format(ns.NEWS and ns.NEWS.version or ns.VERSION))
+  news.header = header
+
+  local card = CreateFrame("Frame", nil, root)
+  card:SetSize(WIDTH - 100, HEIGHT - 70)
+  news.card = card
+  local stages = {}
+  news.stages = stages
+  local scenes = {}
+  for i, slide in ipairs(slides) do
+    local stage = CreateFrame("Frame", nil, card)
+    stage:SetSize(STAGE_W, STAGE_H)
+    stage:SetPoint("TOP", card, "TOP", 0, 0)
+    scenes[i] = (SCENES[slide.scene] or SCENES.sign)(stage, slide)
+    stage:Hide()
+    stages[i] = stage
+  end
+  local title = card:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
+  title:SetPoint("TOP", card, "TOP", 0, -(STAGE_H + 12))
+  news.title = title
+  local text = card:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+  text:SetPoint("TOP", title, "BOTTOM", 0, -8)
+  text:SetWidth(440)
+  text:SetJustifyH("CENTER")
+  news.text = text
+  local try = CreateFrame("Button", nil, card, "UIPanelButtonTemplate")
+  try:SetSize(120, 22)
+  try:SetPoint("TOP", text, "BOTTOM", 0, -12)
+  try:SetText(L.NEWS_TRY)
+  news.try = try
+
+  local prev, nextButton = PageButton(root, true), PageButton(root, false)
+  prev:SetPoint("LEFT", root, "LEFT", 6, 10)
+  nextButton:SetPoint("RIGHT", root, "RIGHT", -6, 10)
+  news.prev, news.next = prev, nextButton
+
+  local dots = {}
+  for i = 1, #slides do
+    local dot = root:CreateTexture(nil, "ARTWORK")
+    dot:SetTexture(ns.DOT_ICON)
+    dot:SetSize(9, 9)
+    dot:SetPoint("BOTTOM", root, "BOTTOM", (i - (#slides + 1) / 2) * 16, 22)
+    dots[i] = dot
+  end
+  news.dots = dots
+  local counter = root:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+  counter:SetPoint("BOTTOM", root, "BOTTOM", 0, 4)
+  news.counter = counter
+
+  local state = { index = 1, time = 0, slide = 1, from = 0 }
+  news.state = state
+
+  local function Place(offset, alpha)
+    card:ClearAllPoints()
+    card:SetPoint("TOP", root, "TOP", offset, -30)
+    card:SetAlpha(alpha)
+  end
+
+  local function Show(index, direction)
+    if #slides == 0 then return end
+    state.index = (index - 1) % #slides + 1
+    local slide = slides[state.index]
+    for i, stage in ipairs(stages) do stage:SetShown(i == state.index) end
+    title:SetText(slide.title)
+    text:SetText(slide.text)
+    try:SetShown(slide.tab ~= nil)
+    for i, dot in ipairs(dots) do
+      if i == state.index then dot:SetVertexColor(1, 0.82, 0, 1) else dot:SetVertexColor(0.4, 0.4, 0.4, 1) end
+    end
+    counter:SetText(L.NEWS_COUNTER:format(state.index, #slides))
+    state.time = 0
+    state.from = (direction or 0) * 40
+    state.slide = direction and 0 or 1
+    Place(state.slide < 1 and state.from or 0, state.slide < 1 and 0 or 1)
+    if scenes[state.index] then scenes[state.index](0) end
+  end
+  news.Show = Show
+
+  prev:SetScript("OnClick", function() Show(state.index - 1, -1) end)
+  nextButton:SetScript("OnClick", function() Show(state.index + 1, 1) end)
+  try:SetScript("OnClick", function()
+    local slide = slides[state.index]
+    if not (slide and slide.tab) then return end
+    ns.SelectOptionsTab(TAB_INDEX[slide.tab])
+    Flash(slide.focus)
+  end)
+
+  root:SetScript("OnUpdate", function(_, elapsed)
+    state.time = state.time + elapsed
+    if state.slide < 1 then
+      state.slide = math.min(1, state.slide + elapsed / SLIDE_TIME)
+      local p = Ease(state.slide)
+      Place(state.from * (1 - p), p)
+    end
+    if scenes[state.index] then scenes[state.index](state.time) end
+  end)
+
+  parent:HookScript("OnShow", MarkSeen)
+  Show(1)
+
+  return function()
+    local f = ns.GetOptionsFrame()
+    if f and f.tabs and not news.glow then
+      for _, tab in ipairs(f.tabs) do
+        if tab.page == parent then
+          local glow = CreateFrame("Frame", nil, tab.button)
+          glow:SetAllPoints()
+          glow.tex = glow:CreateTexture(nil, "BACKGROUND")
+          glow.tex:SetAllPoints()
+          glow.tex:SetColorTexture(1, 0.82, 0, 0.35)
+          glow:SetScript("OnUpdate", function(self, elapsed)
+            self.t = (self.t or 0) + elapsed
+            self.tex:SetAlpha(0.3 + 0.3 * math.sin(self.t * 4))
+          end)
+          news.glow = glow
+        end
+      end
+    end
+    if news.glow then news.glow:SetShown(not Seen()) end
+  end
+end
+
+function ns.BuildNewsTab(o)
+  o:Tab(L.TAB_NEWS)
+  o:Custom(HEIGHT, Build)
+end
+
+function ns.GetNewsTab() return news end
+
+ns.Migrate(function(db)
+  if next(db) == nil and ns.NEWS then db.newsAnnounced = ns.NEWS.version end
+end)
+
+ns.OnLogin(function()
+  if not (ns.NEWS and #ns.NEWS.slides > 0) then return end
+  if ns.db.newsAnnounced == ns.NEWS.version or Seen() then return end
+  local function Announce()
+    ns.db.newsAnnounced = ns.NEWS.version
+    if ns.Notice then ns.Notice(L.NEWS_NOTICE:format(ns.title, ns.NEWS.version, #ns.NEWS.slides)) end
+  end
+  if C_Timer and C_Timer.After then C_Timer.After(4, Announce) else Announce() end
+end)

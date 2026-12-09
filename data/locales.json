@@ -3338,6 +3338,236 @@
             "zhCN": "点击选择颜色。右键点击：恢复默认颜色。",
             "zhTW": "點擊選擇顏色。右鍵點擊：恢復預設顏色。"
           }
+        },
+        {
+          "key": "TAB_NEWS",
+          "texts": {
+            "enUS": "What's new",
+            "frFR": "Nouveautés",
+            "deDE": "Neuigkeiten",
+            "esES": "Novedades",
+            "itIT": "Novità",
+            "ptBR": "Novidades",
+            "ruRU": "Что нового",
+            "koKR": "새 소식",
+            "zhCN": "新内容",
+            "zhTW": "新內容"
+          }
+        },
+        {
+          "key": "NEWS_HEADER",
+          "texts": {
+            "enUS": "What's new in %s",
+            "frFR": "Nouveautés de la %s",
+            "deDE": "Neu in %s",
+            "esES": "Novedades de la %s",
+            "itIT": "Novità della %s",
+            "ptBR": "Novidades da %s",
+            "ruRU": "Что нового в %s",
+            "koKR": "%s 새 소식",
+            "zhCN": "%s 新内容",
+            "zhTW": "%s 新內容"
+          }
+        },
+        {
+          "key": "NEWS_COUNTER",
+          "texts": {
+            "enUS": "%d of %d",
+            "frFR": "%d sur %d",
+            "deDE": "%d von %d",
+            "esES": "%d de %d",
+            "itIT": "%d di %d",
+            "ptBR": "%d de %d",
+            "ruRU": "%d из %d",
+            "koKR": "%d / %d",
+            "zhCN": "%d / %d",
+            "zhTW": "%d / %d"
+          }
+        },
+        {
+          "key": "NEWS_TRY",
+          "texts": {
+            "enUS": "Try it",
+            "frFR": "Essayer",
+            "deDE": "Ausprobieren",
+            "esES": "Probar",
+            "itIT": "Prova",
+            "ptBR": "Experimentar",
+            "ruRU": "Попробовать",
+            "koKR": "써 보기",
+            "zhCN": "试试看",
+            "zhTW": "試試看"
+          }
+        },
+        {
+          "key": "NEWS_NOTICE",
+          "texts": {
+            "enUS": "%s %s: %d new things to discover in the options.",
+            "frFR": "%s %s : %d nouveautés à découvrir dans les options.",
+            "deDE": "%s %s: %d Neuerungen in den Optionen zu entdecken.",
+            "esES": "%s %s: %d novedades por descubrir en las opciones.",
+            "itIT": "%s %s: %d novità da scoprire nelle opzioni.",
+            "ptBR": "%s %s: %d novidades para descobrir nas opções.",
+            "ruRU": "%s %s: %d новинок в настройках.",
+            "koKR": "%s %s: 설정에서 새 기능 %d개를 확인하세요.",
+            "zhCN": "%s %s：选项中有 %d 项新内容。",
+            "zhTW": "%s %s：選項中有 %d 項新內容。"
+          }
+        }
+      ]
+    },
+    {
+      "name": "news",
+      "keys": [
+        {
+          "key": "NEWS_LAYOUT_TITLE",
+          "texts": {
+            "enUS": "Put it anywhere",
+            "frFR": "Placez-la où vous voulez",
+            "deDE": "Überall platzieren",
+            "esES": "Ponla donde quieras",
+            "itIT": "Mettila dove vuoi",
+            "ptBR": "Coloque onde quiser",
+            "ruRU": "Ставьте куда угодно",
+            "koKR": "원하는 곳에 배치",
+            "zhCN": "随心摆放",
+            "zhTW": "隨心擺放"
+          }
+        },
+        {
+          "key": "NEWS_LAYOUT_TEXT",
+          "texts": {
+            "enUS": "New Layout tab: choose which way the window grows, or let it guess from where it sits.",
+            "frFR": "Nouvel onglet Disposition : choisissez de quel côté la fenêtre grandit, ou laissez-la deviner selon sa place.",
+            "deDE": "Neuer Reiter Anordnung: Wählen Sie, in welche Richtung das Fenster wächst, oder lassen Sie es nach seiner Lage entscheiden.",
+            "esES": "Nueva pestaña Disposición: elige hacia dónde crece la ventana, o deja que lo deduzca según su sitio.",
+            "itIT": "Nuova scheda Disposizione: scegli verso dove cresce la finestra, o lascia che lo deduca dalla sua posizione.",
+            "ptBR": "Nova aba Disposição: escolha para onde a janela cresce, ou deixe que ela deduza pela posição.",
+            "ruRU": "Новая вкладка «Расположение»: выберите, куда растёт окно, или пусть оно решит по своему месту.",
+            "koKR": "새 배치 탭: 창이 늘어날 방향을 고르거나, 위치에 따라 정하게 두세요.",
+            "zhCN": "新的布局选项卡：选择窗口的扩展方向，或让它根据位置自动决定。",
+            "zhTW": "新的佈局分頁：選擇視窗的擴展方向，或讓它依位置自動決定。"
+          }
+        },
+        {
+          "key": "NEWS_BARS_TITLE",
+          "texts": {
+            "enUS": "Three bars",
+            "frFR": "Trois barres",
+            "deDE": "Drei Leisten",
+            "esES": "Tres barras",
+            "itIT": "Tre barre",
+            "ptBR": "Três barras",
+            "ruRU": "Три панели",
+            "koKR": "세 가지 막대",
+            "zhCN": "三种条形",
+            "zhTW": "三種條形"
+          }
+        },
+        {
+          "key": "NEWS_BARS_TEXT",
+          "texts": {
+            "enUS": "Horizontal, vertical or double: everything on one line, or two.",
+            "frFR": "Horizontale, verticale ou double : tout sur une ligne, ou deux.",
+            "deDE": "Horizontal, vertikal oder doppelt: alles in einer Zeile oder in zwei.",
+            "esES": "Horizontal, vertical o doble: todo en una línea, o en dos.",
+            "itIT": "Orizzontale, verticale o doppia: tutto su una riga, o su due.",
+            "ptBR": "Horizontal, vertical ou dupla: tudo em uma linha, ou em duas.",
+            "ruRU": "Горизонтальная, вертикальная или двойная: всё в одну строку или в две.",
+            "koKR": "가로, 세로, 2줄: 한 줄 또는 두 줄에 모두 표시합니다.",
+            "zhCN": "横向、纵向或双行：全部放在一行或两行。",
+            "zhTW": "橫向、縱向或雙行：全部放在一行或兩行。"
+          }
+        },
+        {
+          "key": "NEWS_ITEMS_TITLE",
+          "texts": {
+            "enUS": "Only what matters",
+            "frFR": "L'essentiel",
+            "deDE": "Nur das Wichtige",
+            "esES": "Solo lo esencial",
+            "itIT": "Solo l'essenziale",
+            "ptBR": "Só o essencial",
+            "ruRU": "Только главное",
+            "koKR": "꼭 필요한 것만",
+            "zhCN": "只看重要的",
+            "zhTW": "只看重要的"
+          }
+        },
+        {
+          "key": "NEWS_ITEMS_TEXT",
+          "texts": {
+            "enUS": "Items: show them all, or only the ones to change here.",
+            "frFR": "Objets : tous, ou seulement ceux à changer ici.",
+            "deDE": "Gegenstände: alle anzeigen oder nur die, die hier zu wechseln sind.",
+            "esES": "Objetos: todos, o solo los que hay que cambiar aquí.",
+            "itIT": "Oggetti: tutti, o solo quelli da cambiare qui.",
+            "ptBR": "Itens: todos, ou só os que devem ser trocados aqui.",
+            "ruRU": "Предметы: все или только те, что стоит сменить здесь.",
+            "koKR": "아이템: 모두 보거나, 여기서 바꿀 것만 봅니다.",
+            "zhCN": "物品：全部显示，或只显示此处需要更换的。",
+            "zhTW": "物品：全部顯示，或只顯示此處需要更換的。"
+          }
+        },
+        {
+          "key": "NEWS_QUEUE_TITLE",
+          "texts": {
+            "enUS": "In combat? It waits",
+            "frFR": "En combat ? Ça attend",
+            "deDE": "Im Kampf? Es wartet",
+            "esES": "¿En combate? Espera",
+            "itIT": "In combattimento? Aspetta",
+            "ptBR": "Em combate? Espera",
+            "ruRU": "В бою? Подождёт",
+            "koKR": "전투 중? 기다립니다",
+            "zhCN": "战斗中？稍后再换",
+            "zhTW": "戰鬥中？稍後再換"
+          }
+        },
+        {
+          "key": "NEWS_QUEUE_TEXT",
+          "texts": {
+            "enUS": "A click in combat queues the item until the fight ends; weapons swap right away.",
+            "frFR": "Un clic en combat met l'objet en attente jusqu'à la fin du combat ; les armes changent tout de suite.",
+            "deDE": "Ein Klick im Kampf stellt den Gegenstand bis Kampfende zurück; Waffen wechseln sofort.",
+            "esES": "Un clic en combate deja el objeto en espera hasta que acabe; las armas cambian al momento.",
+            "itIT": "Un clic in combattimento mette l'oggetto in attesa fino alla fine; le armi cambiano subito.",
+            "ptBR": "Um clique em combate deixa o item na fila até o fim da luta; as armas trocam na hora.",
+            "ruRU": "Щелчок в бою ставит предмет в очередь до конца боя; оружие меняется сразу.",
+            "koKR": "전투 중 클릭하면 전투가 끝날 때까지 대기하고, 무기는 바로 바뀝니다.",
+            "zhCN": "战斗中点击会让物品排队到战斗结束；武器立即更换。",
+            "zhTW": "戰鬥中點擊會讓物品排隊到戰鬥結束；武器立即更換。"
+          }
+        },
+        {
+          "key": "NEWS_COLORS_TITLE",
+          "texts": {
+            "enUS": "Your colors",
+            "frFR": "Vos couleurs",
+            "deDE": "Ihre Farben",
+            "esES": "Tus colores",
+            "itIT": "I tuoi colori",
+            "ptBR": "Suas cores",
+            "ruRU": "Ваши цвета",
+            "koKR": "나만의 색",
+            "zhCN": "你的配色",
+            "zhTW": "你的配色"
+          }
+        },
+        {
+          "key": "NEWS_COLORS_TEXT",
+          "texts": {
+            "enUS": "Pick the background and border colors of the window.",
+            "frFR": "Choisissez le fond et la bordure de la fenêtre.",
+            "deDE": "Wählen Sie Hintergrund- und Randfarbe des Fensters.",
+            "esES": "Elige el color de fondo y del borde de la ventana.",
+            "itIT": "Scegli il colore di sfondo e del bordo della finestra.",
+            "ptBR": "Escolha a cor de fundo e da borda da janela.",
+            "ruRU": "Выберите цвет фона и рамки окна.",
+            "koKR": "창의 배경색과 테두리색을 고르세요.",
+            "zhCN": "选择窗口的背景色和边框色。",
+            "zhTW": "選擇視窗的背景色和邊框色。"
+          }
         }
       ]
     }

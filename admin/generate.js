@@ -2,7 +2,9 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const DATA_FILES = ['biomes', 'creatures', 'families', 'places', 'items', 'grid', 'exclusions', 'defaults', 'locales'];
+const DATA_FILES = ['biomes', 'creatures', 'families', 'places', 'items', 'grid', 'exclusions', 'defaults', 'locales', 'news'];
+const NEWS_SCENES = ['layout', 'doubleBar', 'items', 'queue', 'colors', 'sign'];
+const NEWS_TABS = ['WINDOW', 'LAYOUT', 'EQUIPMENT'];
 const WIDTH = 120;
 
 function readData(root = ROOT) {
@@ -247,7 +249,48 @@ function validate(data) {
     if (!textKeys.has(k)) err('locales: esMX has an unknown key ' + k);
     else if (typeof t !== 'string') err('locales: esMX ' + k + ' is not a text');
   }
+  const news = data.news;
+  if (!news || typeof news.version !== 'string' || !news.version) err('news: a version is required');
+  const slideIds = new Set();
+  for (const s of (news && news.slides) || []) {
+    if (!/^[A-Z][A-Z0-9_]*$/.test(s.id || '')) { err('news: invalid id ' + s.id); continue; }
+    if (slideIds.has(s.id)) err('news: duplicate id ' + s.id);
+    slideIds.add(s.id);
+    if (!NEWS_SCENES.includes(s.scene)) err('news: ' + s.id + ' has an unknown scene ' + s.scene);
+    if (s.scene === 'sign' && !s.icon) err('news: ' + s.id + ' needs an icon for its sign');
+    if (s.tab !== undefined && !NEWS_TABS.includes(s.tab)) err('news: ' + s.id + ' opens an unknown tab ' + s.tab);
+    for (const part of ['TITLE', 'TEXT']) {
+      if (!textKeys.has('NEWS_' + s.id + '_' + part)) err('news: ' + s.id + ' has no text NEWS_' + s.id + '_' + part);
+    }
+  }
   return errors;
+}
+
+function newsLua(data) {
+  const news = data.news;
+  const out = [
+    'local ADDON_NAME, ns = ...',
+    'local L = ns.L',
+    '',
+    'local function Media(file)',
+    '  return "Interface\\\\AddOns\\\\" .. ADDON_NAME .. "\\\\Media\\\\" .. file',
+    'end',
+    '',
+    'ns.NEWS = {',
+    '  version = ' + luaString(news.version) + ',',
+    '  slides = {',
+  ];
+  for (const s of news.slides) {
+    const parts = ['id = ' + luaString(s.id), 'scene = ' + luaString(s.scene)];
+    if (s.icon) parts.push('icon = Media(' + luaString(s.icon) + ')');
+    if (s.tab) parts.push('tab = ' + luaString(s.tab));
+    if (s.focus) parts.push('focus = ' + luaString(s.focus));
+    parts.push('title = L.NEWS_' + s.id + '_TITLE', 'text = L.NEWS_' + s.id + '_TEXT');
+    out.push('    { ' + parts.join(', ') + ' },');
+  }
+  out.push('  },');
+  out.push('}');
+  return out.join('\n') + '\n';
 }
 
 function defaultsLua(data) {
@@ -457,6 +500,7 @@ function build(root = ROOT, data = readData(root)) {
       { path: 'MonsterGrid.lua', content: gridLua(data) },
       { path: 'Defaults.lua', content: defaultsLua(data) },
       { path: 'Locales.lua', content: localesLua(data) },
+      { path: 'NewsData.lua', content: newsLua(data) },
     ],
   };
 }
@@ -483,7 +527,7 @@ function save(root, data) {
   return { errors: [], written: written.concat(write(root, data).written) };
 }
 
-module.exports = { ROOT, DATA_FILES, readData, validate, build, write, save, formatJson };
+module.exports = { ROOT, DATA_FILES, NEWS_SCENES, NEWS_TABS, readData, validate, build, write, save, formatJson };
 
 if (require.main === module) {
   const check = process.argv.includes('--check');

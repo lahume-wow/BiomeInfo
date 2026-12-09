@@ -5,8 +5,9 @@ import * as icons from './icons.js';
 import * as settings from './settings.js';
 import * as translations from './locales.js';
 import * as imports from './imports.js';
+import * as news from './news.js';
 
-const TABS = { places, items, icons, settings, translations, imports };
+const TABS = { places, items, icons, settings, translations, news, imports };
 const view = document.getElementById('view');
 const report = document.getElementById('report');
 const dirty = document.getElementById('dirty');

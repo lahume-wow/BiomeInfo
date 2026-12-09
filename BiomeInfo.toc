@@ -30,6 +30,8 @@ Notice.lua
 Equip.lua
 UI.lua
 Layout.lua
+NewsData.lua
+News.lua
 Minimap.lua
 Report.lua
 Tooltip.lua

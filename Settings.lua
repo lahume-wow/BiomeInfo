@@ -774,6 +774,8 @@ ns.DefineOptions(function(o)
   for spec = 1, 2 do
     o:Custom(CARD_H + 6, BuildCard(spec))
   end
+
+  ns.BuildNewsTab(o)
 end, { columnWidth = COLUMN })
 
 ns.On("BAG_UPDATE_DELAYED", function() ns.RefreshOptions() end)

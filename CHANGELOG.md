@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- A What's new tab in the options shows the new features of this version as short animated slides, with a Try it
+  button that opens the matching option. The tab glows until you open it, and a message on screen tells you once
+  after an update.
 - Fix: when an action takes you off your mount (skinning, gathering herbs, mining, opening a chest…), your usual
   items now come back. The game refuses gear swaps during a cast; the swap now waits for the cast to end.
 - Gadgetzan and Everlook now keep the biomes of their zone on top of City: Desert items like The Desert Rose work

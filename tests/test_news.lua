@@ -1,0 +1,117 @@
+local T = ...
+local tests = {}
+
+local function Settings()
+  return { iconSize = 24, fontSize = 12 }
+end
+
+local function Open(ns)
+  ns.ToggleOptions()
+  return ns.GetOptionsFrame(), ns.GetNewsTab()
+end
+
+tests["nouveautés: diaporama, une diapositive à la fois"] = function()
+  local env, ns = T.load("enUS", Settings())
+  local f, news = Open(ns)
+  local slides = ns.NEWS.slides
+  T.ok(#slides >= 2)
+  T.eq(news.header:GetText(), "What's new in " .. ns.NEWS.version)
+  T.eq(news.title:GetText(), slides[1].title)
+  T.eq(news.text:GetText(), slides[1].text)
+  T.eq(news.counter:GetText(), "1 of " .. #slides)
+  T.ok(news.stages[1]:IsShown() and not news.stages[2]:IsShown(), "une scène à la fois")
+  env.WoW.Click(news.next)
+  T.eq(news.state.index, 2)
+  T.eq(news.title:GetText(), slides[2].title)
+  T.eq(news.counter:GetText(), "2 of " .. #slides)
+  T.eq(news.card:GetAlpha(), 0, "la diapositive arrive en glissant")
+  T.eq(news.card._points.TOP[4], 40)
+  news.root._scripts.OnUpdate(news.root, 0.3)
+  T.eq(news.card:GetAlpha(), 1)
+  T.eq(news.card._points.TOP[4], 0)
+  env.WoW.Click(news.prev)
+  env.WoW.Click(news.prev)
+  T.eq(news.state.index, #slides, "avant la première : la dernière")
+  T.eq(news.card._points.TOP[4], -40, "elle arrive de l'autre côté")
+  local r, g = news.dots[#slides]:GetVertexColor()
+  T.eq(g, 0.82, "le point de la diapositive affichée en doré")
+  T.eq(f.tabs[4].page, news.root:GetParent())
+end
+
+tests["nouveautés: chaque scène s'anime sans erreur"] = function()
+  local _, ns = T.load("enUS", Settings())
+  local _, news = Open(ns)
+  for i = 1, #ns.NEWS.slides do
+    news.Show(i, 1)
+    for _ = 1, 40 do news.root._scripts.OnUpdate(news.root, 0.17) end
+    T.ok(news.stages[i]:IsShown())
+  end
+end
+
+tests["nouveautés: Essayer ouvre le bon onglet et fait clignoter le réglage"] = function()
+  local env, ns = T.load("enUS", Settings())
+  local f, news = Open(ns)
+  local index
+  for i, slide in ipairs(ns.NEWS.slides) do
+    if slide.tab == "LAYOUT" and slide.focus == "grow" then index = i end
+  end
+  T.ok(index, "la diapositive de la disposition")
+  news.Show(index)
+  T.ok(news.try:IsShown())
+  T.eq(news.try:GetText(), "Try it")
+  env.WoW.Click(news.try)
+  T.ok(f.tabs[2].page:IsShown(), "l'onglet Disposition est ouvert")
+  local row = ns.GetLayoutTab().grow
+  local flasher
+  for _, frame in ipairs(env.WoW.frames) do
+    if frame._scripts.OnUpdate and frame.targets then flasher = frame end
+  end
+  T.ok(flasher and flasher:IsShown())
+  flasher._scripts.OnUpdate(flasher, 0.25)
+  T.ok(row.label:GetAlpha() < 1, "le réglage clignote")
+  flasher._scripts.OnUpdate(flasher, 2)
+  T.eq(row.label:GetAlpha(), 1, "puis redevient normal")
+  for i, slide in ipairs(ns.NEWS.slides) do
+    if not slide.tab then
+      news.Show(i)
+      T.ok(not news.try:IsShown(), "pas de bouton sans réglage à montrer")
+    end
+  end
+end
+
+tests["nouveautés: l'onglet scintille jusqu'à la première visite"] = function()
+  local env, ns = T.load("enUS", Settings())
+  local f, news = Open(ns)
+  T.ok(news.glow and news.glow:IsShown(), "l'onglet brille")
+  T.ok(news.glow:GetParent() == f.tabs[4].button)
+  news.glow._scripts.OnUpdate(news.glow, 0.4)
+  env.WoW.Click(f.tabs[4].button)
+  T.eq(ns.db.newsSeen, ns.NEWS.version)
+  T.ok(not news.glow:IsShown(), "vu : il s'éteint")
+  local _, seen = T.load("enUS", { newsSeen = ns.NEWS.version })
+  local _, seenNews = Open(seen)
+  T.ok(not seenNews.glow:IsShown(), "déjà vu pour cette version : pas de scintillement")
+  local _, older = T.load("enUS", { newsSeen = "0.1.0" })
+  local _, olderNews = Open(older)
+  T.ok(olderNews.glow:IsShown(), "nouvelle version : il brille de nouveau")
+end
+
+tests["nouveautés: un message à l'écran une fois après la mise à jour"] = function()
+  local env, ns = T.load("enUS", Settings())
+  env.WoW.RunTimers()
+  local notice = ns.GetNoticeFrame()
+  T.ok(notice and notice:IsShown())
+  T.eq(notice.text:GetText(), ("Biome Ahead %s: %d new things to discover in the options."):format(ns.NEWS.version,
+    #ns.NEWS.slides))
+  T.eq(ns.db.newsAnnounced, ns.NEWS.version)
+  T.ok(not env.WoW.Chat():find("new things", 1, true), "pas dans le chat")
+  local fresh, freshNs = T.load("enUS")
+  fresh.WoW.RunTimers()
+  T.ok(not freshNs.GetNoticeFrame(), "première installation : pas de message")
+  T.eq(freshNs.db.newsAnnounced, freshNs.NEWS.version)
+  local again, againNs = T.load("enUS", { iconSize = 24, newsAnnounced = ns.NEWS.version })
+  again.WoW.RunTimers()
+  T.ok(not againNs.GetNoticeFrame(), "déjà annoncé : une seule fois")
+end
+
+return tests

@@ -353,6 +353,11 @@ Add("enUS", {
   BG_COLOR = "Background color",
   BORDER_COLOR = "Border color",
   COLOR_TIP = "Click to choose a color. Right-click: back to the default color.",
+  TAB_NEWS = "What's new",
+  NEWS_HEADER = "What's new in %s",
+  NEWS_COUNTER = "%d of %d",
+  NEWS_TRY = "Try it",
+  NEWS_NOTICE = "%s %s: %d new things to discover in the options.",
 })
 Add("frFR", {
   BIOME_FOREST = "Forêt et prairie",
@@ -566,6 +571,11 @@ Add("frFR", {
   BG_COLOR = "Couleur du fond",
   BORDER_COLOR = "Couleur de la bordure",
   COLOR_TIP = "Cliquez pour choisir une couleur. Clic droit : couleur par défaut.",
+  TAB_NEWS = "Nouveautés",
+  NEWS_HEADER = "Nouveautés de la %s",
+  NEWS_COUNTER = "%d sur %d",
+  NEWS_TRY = "Essayer",
+  NEWS_NOTICE = "%s %s : %d nouveautés à découvrir dans les options.",
 })
 Add("deDE", {
   BIOME_FOREST = "Wald und Grasland",
@@ -779,6 +789,11 @@ Add("deDE", {
   BG_COLOR = "Hintergrundfarbe",
   BORDER_COLOR = "Rahmenfarbe",
   COLOR_TIP = "Klicken, um eine Farbe zu wählen. Rechtsklick: Standardfarbe.",
+  TAB_NEWS = "Neuigkeiten",
+  NEWS_HEADER = "Neu in %s",
+  NEWS_COUNTER = "%d von %d",
+  NEWS_TRY = "Ausprobieren",
+  NEWS_NOTICE = "%s %s: %d Neuerungen in den Optionen zu entdecken.",
 })
 Add("esES", {
   BIOME_FOREST = "Bosque y pradera",
@@ -992,6 +1007,11 @@ Add("esES", {
   BG_COLOR = "Color del fondo",
   BORDER_COLOR = "Color del borde",
   COLOR_TIP = "Haz clic para elegir un color. Clic derecho: color predeterminado.",
+  TAB_NEWS = "Novedades",
+  NEWS_HEADER = "Novedades de la %s",
+  NEWS_COUNTER = "%d de %d",
+  NEWS_TRY = "Probar",
+  NEWS_NOTICE = "%s %s: %d novedades por descubrir en las opciones.",
 })
 Add("itIT", {
   BIOME_FOREST = "Foresta e prateria",
@@ -1205,6 +1225,11 @@ Add("itIT", {
   BG_COLOR = "Colore dello sfondo",
   BORDER_COLOR = "Colore del bordo",
   COLOR_TIP = "Clicca per scegliere un colore. Clic destro: colore predefinito.",
+  TAB_NEWS = "Novità",
+  NEWS_HEADER = "Novità della %s",
+  NEWS_COUNTER = "%d di %d",
+  NEWS_TRY = "Prova",
+  NEWS_NOTICE = "%s %s: %d novità da scoprire nelle opzioni.",
 })
 Add("ptBR", {
   BIOME_FOREST = "Floresta e campo",
@@ -1418,6 +1443,11 @@ Add("ptBR", {
   BG_COLOR = "Cor do fundo",
   BORDER_COLOR = "Cor da borda",
   COLOR_TIP = "Clique para escolher uma cor. Clique direito: cor padrão.",
+  TAB_NEWS = "Novidades",
+  NEWS_HEADER = "Novidades da %s",
+  NEWS_COUNTER = "%d de %d",
+  NEWS_TRY = "Experimentar",
+  NEWS_NOTICE = "%s %s: %d novidades para descobrir nas opções.",
 })
 Add("ruRU", {
   BIOME_FOREST = "Леса и луга",
@@ -1631,6 +1661,11 @@ Add("ruRU", {
   BG_COLOR = "Цвет фона",
   BORDER_COLOR = "Цвет рамки",
   COLOR_TIP = "Щёлкните, чтобы выбрать цвет. Правый щелчок: цвет по умолчанию.",
+  TAB_NEWS = "Что нового",
+  NEWS_HEADER = "Что нового в %s",
+  NEWS_COUNTER = "%d из %d",
+  NEWS_TRY = "Попробовать",
+  NEWS_NOTICE = "%s %s: %d новинок в настройках.",
 })
 Add("koKR", {
   BIOME_FOREST = "숲과 초원",
@@ -1844,6 +1879,11 @@ Add("koKR", {
   BG_COLOR = "배경 색상",
   BORDER_COLOR = "테두리 색상",
   COLOR_TIP = "클릭하여 색상을 고릅니다. 오른쪽 클릭: 기본 색상.",
+  TAB_NEWS = "새 소식",
+  NEWS_HEADER = "%s 새 소식",
+  NEWS_COUNTER = "%d / %d",
+  NEWS_TRY = "써 보기",
+  NEWS_NOTICE = "%s %s: 설정에서 새 기능 %d개를 확인하세요.",
 })
 Add("zhCN", {
   BIOME_FOREST = "森林与草原",
@@ -2057,6 +2097,11 @@ Add("zhCN", {
   BG_COLOR = "背景颜色",
   BORDER_COLOR = "边框颜色",
   COLOR_TIP = "点击选择颜色。右键点击：恢复默认颜色。",
+  TAB_NEWS = "新内容",
+  NEWS_HEADER = "%s 新内容",
+  NEWS_COUNTER = "%d / %d",
+  NEWS_TRY = "试试看",
+  NEWS_NOTICE = "%s %s：选项中有 %d 项新内容。",
 })
 Add("zhTW", {
   BIOME_FOREST = "森林與草原",
@@ -2270,6 +2315,132 @@ Add("zhTW", {
   BG_COLOR = "背景顏色",
   BORDER_COLOR = "邊框顏色",
   COLOR_TIP = "點擊選擇顏色。右鍵點擊：恢復預設顏色。",
+  TAB_NEWS = "新內容",
+  NEWS_HEADER = "%s 新內容",
+  NEWS_COUNTER = "%d / %d",
+  NEWS_TRY = "試試看",
+  NEWS_NOTICE = "%s %s：選項中有 %d 項新內容。",
+})
+
+Add("enUS", {
+  NEWS_LAYOUT_TITLE = "Put it anywhere",
+  NEWS_LAYOUT_TEXT = "New Layout tab: choose which way the window grows, or let it guess from where it sits.",
+  NEWS_BARS_TITLE = "Three bars",
+  NEWS_BARS_TEXT = "Horizontal, vertical or double: everything on one line, or two.",
+  NEWS_ITEMS_TITLE = "Only what matters",
+  NEWS_ITEMS_TEXT = "Items: show them all, or only the ones to change here.",
+  NEWS_QUEUE_TITLE = "In combat? It waits",
+  NEWS_QUEUE_TEXT = "A click in combat queues the item until the fight ends; weapons swap right away.",
+  NEWS_COLORS_TITLE = "Your colors",
+  NEWS_COLORS_TEXT = "Pick the background and border colors of the window.",
+})
+Add("frFR", {
+  NEWS_LAYOUT_TITLE = "Placez-la où vous voulez",
+  NEWS_LAYOUT_TEXT = "Nouvel onglet Disposition : choisissez de quel côté la fenêtre grandit, ou laissez-la deviner selon sa place.",
+  NEWS_BARS_TITLE = "Trois barres",
+  NEWS_BARS_TEXT = "Horizontale, verticale ou double : tout sur une ligne, ou deux.",
+  NEWS_ITEMS_TITLE = "L'essentiel",
+  NEWS_ITEMS_TEXT = "Objets : tous, ou seulement ceux à changer ici.",
+  NEWS_QUEUE_TITLE = "En combat ? Ça attend",
+  NEWS_QUEUE_TEXT = "Un clic en combat met l'objet en attente jusqu'à la fin du combat ; les armes changent tout de suite.",
+  NEWS_COLORS_TITLE = "Vos couleurs",
+  NEWS_COLORS_TEXT = "Choisissez le fond et la bordure de la fenêtre.",
+})
+Add("deDE", {
+  NEWS_LAYOUT_TITLE = "Überall platzieren",
+  NEWS_LAYOUT_TEXT = "Neuer Reiter Anordnung: Wählen Sie, in welche Richtung das Fenster wächst, oder lassen Sie es nach seiner Lage entscheiden.",
+  NEWS_BARS_TITLE = "Drei Leisten",
+  NEWS_BARS_TEXT = "Horizontal, vertikal oder doppelt: alles in einer Zeile oder in zwei.",
+  NEWS_ITEMS_TITLE = "Nur das Wichtige",
+  NEWS_ITEMS_TEXT = "Gegenstände: alle anzeigen oder nur die, die hier zu wechseln sind.",
+  NEWS_QUEUE_TITLE = "Im Kampf? Es wartet",
+  NEWS_QUEUE_TEXT = "Ein Klick im Kampf stellt den Gegenstand bis Kampfende zurück; Waffen wechseln sofort.",
+  NEWS_COLORS_TITLE = "Ihre Farben",
+  NEWS_COLORS_TEXT = "Wählen Sie Hintergrund- und Randfarbe des Fensters.",
+})
+Add("esES", {
+  NEWS_LAYOUT_TITLE = "Ponla donde quieras",
+  NEWS_LAYOUT_TEXT = "Nueva pestaña Disposición: elige hacia dónde crece la ventana, o deja que lo deduzca según su sitio.",
+  NEWS_BARS_TITLE = "Tres barras",
+  NEWS_BARS_TEXT = "Horizontal, vertical o doble: todo en una línea, o en dos.",
+  NEWS_ITEMS_TITLE = "Solo lo esencial",
+  NEWS_ITEMS_TEXT = "Objetos: todos, o solo los que hay que cambiar aquí.",
+  NEWS_QUEUE_TITLE = "¿En combate? Espera",
+  NEWS_QUEUE_TEXT = "Un clic en combate deja el objeto en espera hasta que acabe; las armas cambian al momento.",
+  NEWS_COLORS_TITLE = "Tus colores",
+  NEWS_COLORS_TEXT = "Elige el color de fondo y del borde de la ventana.",
+})
+Add("itIT", {
+  NEWS_LAYOUT_TITLE = "Mettila dove vuoi",
+  NEWS_LAYOUT_TEXT = "Nuova scheda Disposizione: scegli verso dove cresce la finestra, o lascia che lo deduca dalla sua posizione.",
+  NEWS_BARS_TITLE = "Tre barre",
+  NEWS_BARS_TEXT = "Orizzontale, verticale o doppia: tutto su una riga, o su due.",
+  NEWS_ITEMS_TITLE = "Solo l'essenziale",
+  NEWS_ITEMS_TEXT = "Oggetti: tutti, o solo quelli da cambiare qui.",
+  NEWS_QUEUE_TITLE = "In combattimento? Aspetta",
+  NEWS_QUEUE_TEXT = "Un clic in combattimento mette l'oggetto in attesa fino alla fine; le armi cambiano subito.",
+  NEWS_COLORS_TITLE = "I tuoi colori",
+  NEWS_COLORS_TEXT = "Scegli il colore di sfondo e del bordo della finestra.",
+})
+Add("ptBR", {
+  NEWS_LAYOUT_TITLE = "Coloque onde quiser",
+  NEWS_LAYOUT_TEXT = "Nova aba Disposição: escolha para onde a janela cresce, ou deixe que ela deduza pela posição.",
+  NEWS_BARS_TITLE = "Três barras",
+  NEWS_BARS_TEXT = "Horizontal, vertical ou dupla: tudo em uma linha, ou em duas.",
+  NEWS_ITEMS_TITLE = "Só o essencial",
+  NEWS_ITEMS_TEXT = "Itens: todos, ou só os que devem ser trocados aqui.",
+  NEWS_QUEUE_TITLE = "Em combate? Espera",
+  NEWS_QUEUE_TEXT = "Um clique em combate deixa o item na fila até o fim da luta; as armas trocam na hora.",
+  NEWS_COLORS_TITLE = "Suas cores",
+  NEWS_COLORS_TEXT = "Escolha a cor de fundo e da borda da janela.",
+})
+Add("ruRU", {
+  NEWS_LAYOUT_TITLE = "Ставьте куда угодно",
+  NEWS_LAYOUT_TEXT = "Новая вкладка «Расположение»: выберите, куда растёт окно, или пусть оно решит по своему месту.",
+  NEWS_BARS_TITLE = "Три панели",
+  NEWS_BARS_TEXT = "Горизонтальная, вертикальная или двойная: всё в одну строку или в две.",
+  NEWS_ITEMS_TITLE = "Только главное",
+  NEWS_ITEMS_TEXT = "Предметы: все или только те, что стоит сменить здесь.",
+  NEWS_QUEUE_TITLE = "В бою? Подождёт",
+  NEWS_QUEUE_TEXT = "Щелчок в бою ставит предмет в очередь до конца боя; оружие меняется сразу.",
+  NEWS_COLORS_TITLE = "Ваши цвета",
+  NEWS_COLORS_TEXT = "Выберите цвет фона и рамки окна.",
+})
+Add("koKR", {
+  NEWS_LAYOUT_TITLE = "원하는 곳에 배치",
+  NEWS_LAYOUT_TEXT = "새 배치 탭: 창이 늘어날 방향을 고르거나, 위치에 따라 정하게 두세요.",
+  NEWS_BARS_TITLE = "세 가지 막대",
+  NEWS_BARS_TEXT = "가로, 세로, 2줄: 한 줄 또는 두 줄에 모두 표시합니다.",
+  NEWS_ITEMS_TITLE = "꼭 필요한 것만",
+  NEWS_ITEMS_TEXT = "아이템: 모두 보거나, 여기서 바꿀 것만 봅니다.",
+  NEWS_QUEUE_TITLE = "전투 중? 기다립니다",
+  NEWS_QUEUE_TEXT = "전투 중 클릭하면 전투가 끝날 때까지 대기하고, 무기는 바로 바뀝니다.",
+  NEWS_COLORS_TITLE = "나만의 색",
+  NEWS_COLORS_TEXT = "창의 배경색과 테두리색을 고르세요.",
+})
+Add("zhCN", {
+  NEWS_LAYOUT_TITLE = "随心摆放",
+  NEWS_LAYOUT_TEXT = "新的布局选项卡：选择窗口的扩展方向，或让它根据位置自动决定。",
+  NEWS_BARS_TITLE = "三种条形",
+  NEWS_BARS_TEXT = "横向、纵向或双行：全部放在一行或两行。",
+  NEWS_ITEMS_TITLE = "只看重要的",
+  NEWS_ITEMS_TEXT = "物品：全部显示，或只显示此处需要更换的。",
+  NEWS_QUEUE_TITLE = "战斗中？稍后再换",
+  NEWS_QUEUE_TEXT = "战斗中点击会让物品排队到战斗结束；武器立即更换。",
+  NEWS_COLORS_TITLE = "你的配色",
+  NEWS_COLORS_TEXT = "选择窗口的背景色和边框色。",
+})
+Add("zhTW", {
+  NEWS_LAYOUT_TITLE = "隨心擺放",
+  NEWS_LAYOUT_TEXT = "新的佈局分頁：選擇視窗的擴展方向，或讓它依位置自動決定。",
+  NEWS_BARS_TITLE = "三種條形",
+  NEWS_BARS_TEXT = "橫向、縱向或雙行：全部放在一行或兩行。",
+  NEWS_ITEMS_TITLE = "只看重要的",
+  NEWS_ITEMS_TEXT = "物品：全部顯示，或只顯示此處需要更換的。",
+  NEWS_QUEUE_TITLE = "戰鬥中？稍後再換",
+  NEWS_QUEUE_TEXT = "戰鬥中點擊會讓物品排隊到戰鬥結束；武器立即更換。",
+  NEWS_COLORS_TITLE = "你的配色",
+  NEWS_COLORS_TEXT = "選擇視窗的背景色和邊框色。",
 })
 
 LOCALES.enGB = LOCALES.enUS

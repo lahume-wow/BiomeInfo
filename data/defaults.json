@@ -188,5 +188,7 @@
     "value": {},
     "section": "Internal"
   },
-  { "key": "autoEnemy", "value": false, "section": "Automatic equipment", "label": "AUTO_ENEMY" }
+  { "key": "autoEnemy", "value": false, "section": "Automatic equipment", "label": "AUTO_ENEMY" },
+  { "key": "newsSeen", "value": "", "section": "Internal" },
+  { "key": "newsAnnounced", "value": "", "section": "Internal" }
 ]

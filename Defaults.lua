@@ -48,3 +48,5 @@ ns.DEFAULTS.bannerPos = { "TOPRIGHT", "TOPRIGHT", -230, -12 }
 ns.DEFAULTS.noticePos = { "TOP", "TOP", 0, -160 }
 ns.DEFAULTS.sets = {}
 ns.DEFAULTS.autoEnemy = false
+ns.DEFAULTS.newsSeen = ""
+ns.DEFAULTS.newsAnnounced = ""
