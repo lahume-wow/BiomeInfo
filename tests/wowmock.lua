@@ -21,7 +21,9 @@ function WoW.ClearChat() WoW.printed = {} end
 
 function GetLocale() return locale or "enUS" end
 function UnitName(unit) if unit == "player" then return "Testchar" end end
-function GetTime() return 0 end
+WoW.now = 0
+WoW.FRAME_TIME = 0.05
+function GetTime() return WoW.now end
 function CopyTable(t)
   local copy = {}
   for k, v in pairs(t) do copy[k] = type(v) == "table" and CopyTable(v) or v end
@@ -46,12 +48,19 @@ C_Timer = {
   end,
 }
 function WoW.EndFrame()
-  for _ = 1, 10 do
+  for _ = 1, 20 do
     local pending = WoW.nextFrame
     if #pending == 0 then return end
     WoW.nextFrame = {}
+    WoW.now = WoW.now + WoW.FRAME_TIME
     for _, fn in ipairs(pending) do fn() end
   end
+end
+function WoW.Step()
+  local pending = WoW.nextFrame
+  WoW.nextFrame = {}
+  WoW.now = WoW.now + WoW.FRAME_TIME
+  for _, fn in ipairs(pending) do fn() end
 end
 function WoW.Frame(fn, ...)
   WoW.depth = WoW.depth + 1

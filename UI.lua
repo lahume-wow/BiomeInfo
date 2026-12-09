@@ -1539,10 +1539,16 @@ ns.On("PLAYER_REGEN_ENABLED", function()
   if ns.db.hideInCombat then ns.RefreshUI() end
 end)
 
-local refreshQueued = false
+local SETTLE = 0.15
+local refreshQueued, settling, lastChange = false, false, 0
+
+local function Now()
+  local ok, now = pcall(GetTime)
+  return ok and type(now) == "number" and now or 0
+end
 
 function ns.RequestRefresh()
-  if refreshQueued then return end
+  if refreshQueued or settling then return end
   if not (C_Timer and C_Timer.After) then return ns.RefreshUI() end
   refreshQueued = true
   C_Timer.After(0, function()
@@ -1551,14 +1557,32 @@ function ns.RequestRefresh()
   end)
 end
 
+local function Settle()
+  if Now() - lastChange < SETTLE then
+    C_Timer.After(0, Settle)
+    return
+  end
+  settling = false
+  ns.RefreshUI()
+end
+
+local function RefreshWhenSettled()
+  if not (frame and frame:IsShown() and ns.db.showItems) then return end
+  lastChange = Now()
+  if settling then return end
+  if not (C_Timer and C_Timer.After) then return ns.RefreshUI() end
+  settling = true
+  C_Timer.After(0, Settle)
+end
+
 ns.OnPlaceChange(function() ns.RequestRefresh() end)
 ns.OnStateChange(function() ns.RequestRefresh() end)
 
 local function RefreshIfListShown()
   if frame and frame:IsShown() and ns.db.showItems then ns.RequestRefresh() end
 end
-ns.On("BAG_UPDATE_DELAYED", RefreshIfListShown)
-ns.On("PLAYER_EQUIPMENT_CHANGED", RefreshIfListShown)
+ns.On("BAG_UPDATE_DELAYED", RefreshWhenSettled)
+ns.On("PLAYER_EQUIPMENT_CHANGED", RefreshWhenSettled)
 
 ns.On("BAG_UPDATE_COOLDOWN", function()
   if not list then return end

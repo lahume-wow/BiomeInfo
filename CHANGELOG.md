@@ -14,7 +14,8 @@
   the mouse is away (opacity to choose) and come back as soon as you hover it.
 - Biome Ahead in the addon menu next to the minimap, when the game has it: a click opens the options.
 - The window redraws once when you change zone, even when gear is swapped at the same time (it used to redraw up to
-  five times and read your bags six times).
+  five times and read your bags six times). A macro or an equipment set that changes several pieces no longer
+  makes the window jump at each piece: it waits for the swap to settle and redraws once.
 - A What's new tab in the options shows the new features of this version as short animated slides, with a Try it
   button that opens the matching option. The tab glows until you open it, and a message on screen tells you once
   after an update.

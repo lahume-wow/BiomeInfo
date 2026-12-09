@@ -1495,6 +1495,40 @@ tests["redessins: un seul par image, même avec l'équipement automatique"] = fu
   T.eq(calls, 1, "trois événements de la même image : un seul redessin")
 end
 
+tests["redessins: une macro qui change trois pièces, un seul redessin à la fin"] = function()
+  local env, ns = Load("enUS", { itemView = "CHANGES", autoEquip = false })
+  for _, id in ipairs({ 19120, 270226, 279891 }) do env.WoW.Give(id) end
+  env.WoW.Fire("BAG_UPDATE_DELAYED")
+  local W, list = env.WoW, ns.GetItemsFrame()
+  T.ok(Find(list, 19120) and Find(list, 270226) and Find(list, 279891))
+  local calls = 0
+  local refresh = ns.RefreshUI
+  ns.RefreshUI = function(...)
+    calls = calls + 1
+    return refresh(...)
+  end
+  local function Swap(id, slot)
+    for bag = 0, 4 do
+      for s = 1, 16 do
+        if W.bags[bag][s] == id then W.bags[bag][s] = nil end
+      end
+    end
+    W.equipped[slot] = id
+    W.Fire("PLAYER_EQUIPMENT_CHANGED", slot)
+    W.Step()
+    W.Fire("BAG_UPDATE_DELAYED")
+    W.Step()
+  end
+  W.Frame(function()
+    Swap(19120, 13)
+    Swap(270226, 14)
+    Swap(279891, 15)
+    T.eq(calls, 0, "pendant la rafale, la fenêtre ne bouge pas")
+  end)
+  T.eq(calls, 1, "la rafale finie : un seul redessin")
+  T.ok(not Find(list, 19120) and not Find(list, 270226) and not Find(list, 279891), "avec l'état final")
+end
+
 tests["noms d'objets: la fenêtre ne se refait que si un nom manquait"] = function()
   local env, ns = Load()
   env.WoW.Give(19120)
