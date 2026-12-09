@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v1.4.0 - 2026-12-09
+
 - Key bindings, in the game's Key Bindings under Biome Ahead, so you can put them on a key or a gamepad button:
   equip all the suggested items in one press (what the To change list offers, without replacing an item that works
   here, and putting back the ones to put back), equip the lists of this place, turn automatic equipment on or off,
