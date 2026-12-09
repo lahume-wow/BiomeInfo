@@ -3,8 +3,8 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const DATA_FILES = ['biomes', 'creatures', 'families', 'places', 'items', 'grid', 'exclusions', 'defaults', 'locales', 'news'];
-const NEWS_SCENES = ['layout', 'doubleBar', 'items', 'queue', 'colors', 'fade', 'sign'];
-const NEWS_TABS = ['GENERAL', 'DISPLAY', 'EQUIPMENT'];
+const NEWS_SCENES = ['layout', 'doubleBar', 'items', 'swap', 'queue', 'colors', 'fade', 'sign'];
+const NEWS_TABS = ['GENERAL', 'DISPLAY', 'EQUIPMENT', 'KEYBINDINGS'];
 const WIDTH = 120;
 
 function readData(root = ROOT) {
@@ -259,6 +259,7 @@ function validate(data) {
     if (!NEWS_SCENES.includes(s.scene)) err('news: ' + s.id + ' has an unknown scene ' + s.scene);
     if (s.scene === 'sign' && !s.icon) err('news: ' + s.id + ' needs an icon for its sign');
     if (s.tab !== undefined && !NEWS_TABS.includes(s.tab)) err('news: ' + s.id + ' opens an unknown tab ' + s.tab);
+    if (s.tab === 'KEYBINDINGS' && s.focus) err('news: ' + s.id + ' opens Key Bindings: nothing of ours to flash there');
     for (const part of ['TITLE', 'TEXT']) {
       if (!textKeys.has('NEWS_' + s.id + '_' + part)) err('news: ' + s.id + ' has no text NEWS_' + s.id + '_' + part);
     }

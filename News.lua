@@ -263,6 +263,67 @@ function SCENES.fade(stage)
   end
 end
 
+local SWAP_ITEMS = { ITEM_ICONS[1], ITEM_ICONS[4], ITEM_ICONS[5] }
+
+local function SwapSpot(p, i, from, to)
+  local start = 1.05 + (i - 1) * 0.15
+  if p < start or p >= 4.2 then return from[1], from[2] end
+  local m = Ease((p - start) / 0.6)
+  return from[1] + (to[1] - from[1]) * m, from[2] + (to[2] - from[2]) * m
+end
+
+function SCENES.swap(stage)
+  local cx, cy = 52, 60
+  local button = Tex(stage, ns.DOT_ICON)
+  local letter = stage:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+  letter:SetPoint("CENTER", stage, "TOPLEFT", cx, -cy)
+  letter:SetText("A")
+  local bag = Color(stage, GRAY, 0.25, "BACKGROUND")
+  At(stage, bag, 96, 76, 84, 28)
+  local slots, items, from, to = {}, {}, {}, {}
+  for i = 1, 3 do
+    from[i] = { 100 + (i - 1) * 27, 79 }
+    to[i] = { 194 + (i - 1) * 32, 22 }
+    slots[i] = Box(stage, GOLD)
+    items[i] = Tex(stage, SWAP_ITEMS[i])
+  end
+  return function(t)
+    local p = t % 4.5
+    local pressed = p >= 0.8 and p < 1.1
+    local size = pressed and 32 or 38
+    At(stage, button, cx - size / 2, cy - size / 2, size, size)
+    if pressed then button:SetVertexColor(1, 0.82, 0, 1) else button:SetVertexColor(0.3, 0.3, 0.3, 1) end
+    local alpha = 1
+    if p >= 3.8 and p < 4.2 then alpha = 1 - Ease((p - 3.8) / 0.4) end
+    if p >= 4.2 then alpha = Ease((p - 4.2) / 0.3) end
+    for i, item in ipairs(items) do
+      local x, y = SwapSpot(p, i, from[i], to[i])
+      At(stage, item, x, y, 22, 22)
+      item:SetAlpha(alpha)
+      local landed = p >= 1.05 + (i - 1) * 0.15 + 0.6 and p < 4.2
+      slots[i](to[i][1] - 2, to[i][2] - 2, 26, 26, landed and alpha or 0.35)
+    end
+  end
+end
+
+local function KeyBindingsOpener()
+  if Settings and Settings.OpenToCategory and Settings.KEYBINDINGS_CATEGORY_ID then
+    return function() Settings.OpenToCategory(Settings.KEYBINDINGS_CATEGORY_ID) end
+  end
+  if KeyBindingFrame_LoadUI and ShowUIPanel then
+    return function()
+      KeyBindingFrame_LoadUI()
+      if KeyBindingFrame then ShowUIPanel(KeyBindingFrame) end
+    end
+  end
+end
+
+local function CanTry(slide)
+  if not slide.tab then return false end
+  if slide.tab == "KEYBINDINGS" then return KeyBindingsOpener() ~= nil end
+  return TAB_INDEX[slide.tab] ~= nil
+end
+
 local function Targets(focus)
   local f = ns.GetOptionsFrame()
   if not (f and focus) then return {} end
@@ -277,6 +338,8 @@ local function Targets(focus)
     for i = 1, #row do list[#list + 1] = row[i] end
     return list
   end
+  local swatch = ns.ColorSwatch and ns.ColorSwatch(focus)
+  if swatch then return { swatch, swatch.label } end
   return {}
 end
 
@@ -389,7 +452,7 @@ local function Build(parent, y, x)
     for i, stage in ipairs(stages) do stage:SetShown(i == state.index) end
     title:SetText(slide.title)
     text:SetText(slide.text)
-    try:SetShown(slide.tab ~= nil)
+    try:SetShown(CanTry(slide))
     for i, dot in ipairs(dots) do
       if i == state.index then dot:SetVertexColor(1, 0.82, 0, 1) else dot:SetVertexColor(0.4, 0.4, 0.4, 1) end
     end
@@ -406,7 +469,13 @@ local function Build(parent, y, x)
   nextButton:SetScript("OnClick", function() Show(state.index + 1, 1) end)
   try:SetScript("OnClick", function()
     local slide = slides[state.index]
-    if not (slide and slide.tab) then return end
+    if not (slide and CanTry(slide)) then return end
+    if slide.tab == "KEYBINDINGS" then
+      local f = ns.GetOptionsFrame()
+      if f then f:Hide() end
+      pcall(KeyBindingsOpener())
+      return
+    end
     ns.SelectOptionsTab(TAB_INDEX[slide.tab])
     Flash(slide.focus)
   end)

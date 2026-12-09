@@ -2694,9 +2694,9 @@ Add("zhTW", {
 
 Add("enUS", {
   NEWS_LAYOUT_TITLE = "Put it anywhere",
-  NEWS_LAYOUT_TEXT = "New Display tab: choose which way the window grows, or let it guess from where it sits.",
+  NEWS_LAYOUT_TEXT = "Drag it in the preview of your screen: it grows away from the nearest edge on its own.",
   NEWS_BARS_TITLE = "Three bars",
-  NEWS_BARS_TEXT = "Horizontal, vertical or double: everything on one line, or two.",
+  NEWS_BARS_TEXT = "Window, or a horizontal, vertical or double bar: pick the shape that suits your screen.",
   NEWS_ITEMS_TITLE = "Only what matters",
   NEWS_ITEMS_TEXT = "Items: show them all, or only the ones to change here.",
   NEWS_QUEUE_TITLE = "In combat? It waits",
@@ -2706,13 +2706,13 @@ Add("enUS", {
   NEWS_VISIBILITY_TITLE = "Out of the way",
   NEWS_VISIBILITY_TEXT = "Hide it in combat or in dungeons, or let it fade until your mouse comes by.",
   NEWS_BINDINGS_TITLE = "One button",
-  NEWS_BINDINGS_TEXT = "Key bindings, under Biome Ahead: equip the suggested items in one press, even on a gamepad.",
+  NEWS_BINDINGS_TEXT = "One key or gamepad button puts on every suggested item at once. Set it in Key Bindings.",
 })
 Add("frFR", {
   NEWS_LAYOUT_TITLE = "Placez-la où vous voulez",
-  NEWS_LAYOUT_TEXT = "Nouvel onglet Affichage : choisissez de quel côté la fenêtre grandit, ou laissez-la deviner selon sa place.",
+  NEWS_LAYOUT_TEXT = "Faites-la glisser dans l'aperçu de votre écran : elle grandit seule, à l'opposé du bord le plus proche.",
   NEWS_BARS_TITLE = "Trois barres",
-  NEWS_BARS_TEXT = "Horizontale, verticale ou double : tout sur une ligne, ou deux.",
+  NEWS_BARS_TEXT = "Fenêtre, ou barre horizontale, verticale ou double : choisissez la forme qui va à votre écran.",
   NEWS_ITEMS_TITLE = "L'essentiel",
   NEWS_ITEMS_TEXT = "Objets : tous, ou seulement ceux à changer ici.",
   NEWS_QUEUE_TITLE = "En combat ? Ça attend",
@@ -2722,13 +2722,13 @@ Add("frFR", {
   NEWS_VISIBILITY_TITLE = "Discrète",
   NEWS_VISIBILITY_TEXT = "Cachez-la en combat ou en donjon, ou laissez-la s'estomper jusqu'au passage de la souris.",
   NEWS_BINDINGS_TITLE = "Un seul bouton",
-  NEWS_BINDINGS_TEXT = "Raccourcis, sous Biome Ahead : équipez les objets proposés d'un appui, même à la manette.",
+  NEWS_BINDINGS_TEXT = "Une touche ou un bouton de manette enfile d'un coup tous les objets proposés. À régler dans les Raccourcis.",
 })
 Add("deDE", {
   NEWS_LAYOUT_TITLE = "Überall platzieren",
-  NEWS_LAYOUT_TEXT = "Neuer Reiter Darstellung: Wählen Sie, in welche Richtung das Fenster wächst, oder lassen Sie es nach seiner Lage entscheiden.",
+  NEWS_LAYOUT_TEXT = "Ziehen Sie es in der Vorschau Ihres Bildschirms: Es wächst von selbst vom nächsten Rand weg.",
   NEWS_BARS_TITLE = "Drei Leisten",
-  NEWS_BARS_TEXT = "Horizontal, vertikal oder doppelt: alles in einer Zeile oder in zwei.",
+  NEWS_BARS_TEXT = "Fenster oder horizontale, vertikale oder Doppelleiste: Wählen Sie die Form, die zu Ihrem Bildschirm passt.",
   NEWS_ITEMS_TITLE = "Nur das Wichtige",
   NEWS_ITEMS_TEXT = "Gegenstände: alle anzeigen oder nur die, die hier zu wechseln sind.",
   NEWS_QUEUE_TITLE = "Im Kampf? Es wartet",
@@ -2738,13 +2738,13 @@ Add("deDE", {
   NEWS_VISIBILITY_TITLE = "Dezent",
   NEWS_VISIBILITY_TEXT = "Blenden Sie es im Kampf oder in Dungeons aus, oder lassen Sie es bis zur Maus verblassen.",
   NEWS_BINDINGS_TITLE = "Eine Taste",
-  NEWS_BINDINGS_TEXT = "Tastenbelegung unter Biome Ahead: vorgeschlagene Gegenstände mit einem Druck anlegen, auch per Gamepad.",
+  NEWS_BINDINGS_TEXT = "Eine Taste oder Gamepad-Taste legt alle vorgeschlagenen Gegenstände auf einmal an. In der Tastaturbelegung.",
 })
 Add("esES", {
   NEWS_LAYOUT_TITLE = "Ponla donde quieras",
-  NEWS_LAYOUT_TEXT = "Nueva pestaña Presentación: elige hacia dónde crece la ventana, o deja que lo deduzca según su sitio.",
+  NEWS_LAYOUT_TEXT = "Arrástrala en la vista previa de tu pantalla: crece sola, lejos del borde más cercano.",
   NEWS_BARS_TITLE = "Tres barras",
-  NEWS_BARS_TEXT = "Horizontal, vertical o doble: todo en una línea, o en dos.",
+  NEWS_BARS_TEXT = "Ventana, o barra horizontal, vertical o doble: elige la forma que mejor encaje en tu pantalla.",
   NEWS_ITEMS_TITLE = "Solo lo esencial",
   NEWS_ITEMS_TEXT = "Objetos: todos, o solo los que hay que cambiar aquí.",
   NEWS_QUEUE_TITLE = "¿En combate? Espera",
@@ -2754,13 +2754,13 @@ Add("esES", {
   NEWS_VISIBILITY_TITLE = "Discreta",
   NEWS_VISIBILITY_TEXT = "Ocúltala en combate o en mazmorras, o deja que se atenúe hasta que pase el ratón.",
   NEWS_BINDINGS_TITLE = "Un solo botón",
-  NEWS_BINDINGS_TEXT = "Atajos, en Biome Ahead: equipa los objetos sugeridos de una pulsación, incluso con mando.",
+  NEWS_BINDINGS_TEXT = "Una tecla o un botón del mando equipa a la vez todos los objetos sugeridos. En Asignación de teclas.",
 })
 Add("itIT", {
   NEWS_LAYOUT_TITLE = "Mettila dove vuoi",
-  NEWS_LAYOUT_TEXT = "Nuova scheda Visualizzazione: scegli verso dove cresce la finestra, o lascia che lo deduca dalla sua posizione.",
+  NEWS_LAYOUT_TEXT = "Trascinala nell'anteprima del tuo schermo: cresce da sola, lontano dal bordo più vicino.",
   NEWS_BARS_TITLE = "Tre barre",
-  NEWS_BARS_TEXT = "Orizzontale, verticale o doppia: tutto su una riga, o su due.",
+  NEWS_BARS_TEXT = "Finestra, o barra orizzontale, verticale o doppia: scegli la forma adatta al tuo schermo.",
   NEWS_ITEMS_TITLE = "Solo l'essenziale",
   NEWS_ITEMS_TEXT = "Oggetti: tutti, o solo quelli da cambiare qui.",
   NEWS_QUEUE_TITLE = "In combattimento? Aspetta",
@@ -2770,13 +2770,13 @@ Add("itIT", {
   NEWS_VISIBILITY_TITLE = "Discreta",
   NEWS_VISIBILITY_TEXT = "Nascondila in combattimento o nelle spedizioni, o lasciala sfumare finché non passa il mouse.",
   NEWS_BINDINGS_TITLE = "Un solo tasto",
-  NEWS_BINDINGS_TEXT = "Tasti rapidi, sotto Biome Ahead: equipaggia gli oggetti suggeriti con una pressione, anche col controller.",
+  NEWS_BINDINGS_TEXT = "Un tasto o un pulsante del controller equipaggia insieme gli oggetti suggeriti. In Assegnazione tasti.",
 })
 Add("ptBR", {
   NEWS_LAYOUT_TITLE = "Coloque onde quiser",
-  NEWS_LAYOUT_TEXT = "Nova aba Exibição: escolha para onde a janela cresce, ou deixe que ela deduza pela posição.",
+  NEWS_LAYOUT_TEXT = "Arraste-a na prévia da sua tela: ela cresce sozinha, para longe da borda mais próxima.",
   NEWS_BARS_TITLE = "Três barras",
-  NEWS_BARS_TEXT = "Horizontal, vertical ou dupla: tudo em uma linha, ou em duas.",
+  NEWS_BARS_TEXT = "Janela, ou barra horizontal, vertical ou dupla: escolha a forma que combina com sua tela.",
   NEWS_ITEMS_TITLE = "Só o essencial",
   NEWS_ITEMS_TEXT = "Itens: todos, ou só os que devem ser trocados aqui.",
   NEWS_QUEUE_TITLE = "Em combate? Espera",
@@ -2786,13 +2786,13 @@ Add("ptBR", {
   NEWS_VISIBILITY_TITLE = "Discreta",
   NEWS_VISIBILITY_TEXT = "Oculte-a em combate ou em masmorras, ou deixe-a esmaecer até o mouse passar.",
   NEWS_BINDINGS_TITLE = "Um só botão",
-  NEWS_BINDINGS_TEXT = "Atalhos, em Biome Ahead: equipe os itens sugeridos com um toque, até no controle.",
+  NEWS_BINDINGS_TEXT = "Uma tecla ou um botão do controle equipa de uma vez os itens sugeridos. Em Teclas de Atalho.",
 })
 Add("ruRU", {
   NEWS_LAYOUT_TITLE = "Ставьте куда угодно",
-  NEWS_LAYOUT_TEXT = "Новая вкладка «Отображение»: выберите, куда растёт окно, или пусть оно решит по своему месту.",
+  NEWS_LAYOUT_TEXT = "Перетащите окно в превью экрана: оно само растёт в сторону от ближайшего края.",
   NEWS_BARS_TITLE = "Три панели",
-  NEWS_BARS_TEXT = "Горизонтальная, вертикальная или двойная: всё в одну строку или в две.",
+  NEWS_BARS_TEXT = "Окно или горизонтальная, вертикальная или двойная панель: выберите форму под свой экран.",
   NEWS_ITEMS_TITLE = "Только главное",
   NEWS_ITEMS_TEXT = "Предметы: все или только те, что стоит сменить здесь.",
   NEWS_QUEUE_TITLE = "В бою? Подождёт",
@@ -2802,13 +2802,13 @@ Add("ruRU", {
   NEWS_VISIBILITY_TITLE = "Не мешает",
   NEWS_VISIBILITY_TEXT = "Скрывайте окно в бою или в подземельях, или пусть тускнеет до наведения мыши.",
   NEWS_BINDINGS_TITLE = "Одна кнопка",
-  NEWS_BINDINGS_TEXT = "Назначения клавиш, раздел Biome Ahead: надеть предложенное одним нажатием, даже с геймпада.",
+  NEWS_BINDINGS_TEXT = "Одна клавиша или кнопка геймпада надевает сразу все предложенные предметы. В «Назначении клавиш».",
 })
 Add("koKR", {
   NEWS_LAYOUT_TITLE = "원하는 곳에 배치",
-  NEWS_LAYOUT_TEXT = "새 표시 탭: 창이 늘어날 방향을 고르거나, 위치에 따라 정하게 두세요.",
+  NEWS_LAYOUT_TEXT = "화면 미리보기에서 끌어 옮기세요. 가장 가까운 가장자리의 반대쪽으로 알아서 늘어납니다.",
   NEWS_BARS_TITLE = "세 가지 막대",
-  NEWS_BARS_TEXT = "가로, 세로, 2줄: 한 줄 또는 두 줄에 모두 표시합니다.",
+  NEWS_BARS_TEXT = "창, 또는 가로·세로·2줄 막대: 화면에 맞는 모양을 고르세요.",
   NEWS_ITEMS_TITLE = "꼭 필요한 것만",
   NEWS_ITEMS_TEXT = "아이템: 모두 보거나, 여기서 바꿀 것만 봅니다.",
   NEWS_QUEUE_TITLE = "전투 중? 기다립니다",
@@ -2818,13 +2818,13 @@ Add("koKR", {
   NEWS_VISIBILITY_TITLE = "방해하지 않게",
   NEWS_VISIBILITY_TEXT = "전투나 던전에서 숨기거나, 마우스를 올릴 때까지 흐리게 둘 수 있습니다.",
   NEWS_BINDINGS_TITLE = "버튼 하나로",
-  NEWS_BINDINGS_TEXT = "단축키, Biome Ahead 항목: 제안된 아이템을 한 번에 장착, 게임패드로도 가능합니다.",
+  NEWS_BINDINGS_TEXT = "키 하나나 게임패드 버튼 하나로 제안된 아이템을 한 번에 장착합니다. 단축키 설정에서 지정하세요.",
 })
 Add("zhCN", {
   NEWS_LAYOUT_TITLE = "随心摆放",
-  NEWS_LAYOUT_TEXT = "新的显示选项卡：选择窗口的扩展方向，或让它根据位置自动决定。",
+  NEWS_LAYOUT_TEXT = "在屏幕预览中拖动它：它会自动朝远离最近边缘的方向扩展。",
   NEWS_BARS_TITLE = "三种条形",
-  NEWS_BARS_TEXT = "横向、纵向或双行：全部放在一行或两行。",
+  NEWS_BARS_TEXT = "窗口，或横向条、纵向条、双行条：选一个适合你屏幕的形状。",
   NEWS_ITEMS_TITLE = "只看重要的",
   NEWS_ITEMS_TEXT = "物品：全部显示，或只显示此处需要更换的。",
   NEWS_QUEUE_TITLE = "战斗中？稍后再换",
@@ -2834,13 +2834,13 @@ Add("zhCN", {
   NEWS_VISIBILITY_TITLE = "不碍事",
   NEWS_VISIBILITY_TEXT = "可在战斗或地下城中隐藏，或让它淡出直到鼠标经过。",
   NEWS_BINDINGS_TITLE = "一键搞定",
-  NEWS_BINDINGS_TEXT = "按键设置中的 Biome Ahead：一键装备建议的物品，手柄也可以。",
+  NEWS_BINDINGS_TEXT = "一个按键或手柄按钮即可一次装备所有建议的物品。在按键设置中指定。",
 })
 Add("zhTW", {
   NEWS_LAYOUT_TITLE = "隨心擺放",
-  NEWS_LAYOUT_TEXT = "新的顯示分頁：選擇視窗的擴展方向，或讓它依位置自動決定。",
+  NEWS_LAYOUT_TEXT = "在螢幕預覽中拖曳它：它會自動朝遠離最近邊緣的方向擴展。",
   NEWS_BARS_TITLE = "三種條形",
-  NEWS_BARS_TEXT = "橫向、縱向或雙行：全部放在一行或兩行。",
+  NEWS_BARS_TEXT = "視窗，或橫向條、縱向條、雙行條：選一個適合你螢幕的形狀。",
   NEWS_ITEMS_TITLE = "只看重要的",
   NEWS_ITEMS_TEXT = "物品：全部顯示，或只顯示此處需要更換的。",
   NEWS_QUEUE_TITLE = "戰鬥中？稍後再換",
@@ -2850,7 +2850,7 @@ Add("zhTW", {
   NEWS_VISIBILITY_TITLE = "不礙事",
   NEWS_VISIBILITY_TEXT = "可在戰鬥或地城中隱藏，或讓它淡出直到滑鼠經過。",
   NEWS_BINDINGS_TITLE = "一鍵搞定",
-  NEWS_BINDINGS_TEXT = "按鍵設定中的 Biome Ahead：一鍵裝備建議的物品，手把也可以。",
+  NEWS_BINDINGS_TEXT = "一個按鍵或手把按鈕即可一次裝備所有建議的物品。在按鍵設定中指定。",
 })
 
 LOCALES.enGB = LOCALES.enUS

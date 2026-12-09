@@ -3992,16 +3992,16 @@
         {
           "key": "NEWS_LAYOUT_TEXT",
           "texts": {
-            "enUS": "New Display tab: choose which way the window grows, or let it guess from where it sits.",
-            "frFR": "Nouvel onglet Affichage : choisissez de quel côté la fenêtre grandit, ou laissez-la deviner selon sa place.",
-            "deDE": "Neuer Reiter Darstellung: Wählen Sie, in welche Richtung das Fenster wächst, oder lassen Sie es nach seiner Lage entscheiden.",
-            "esES": "Nueva pestaña Presentación: elige hacia dónde crece la ventana, o deja que lo deduzca según su sitio.",
-            "itIT": "Nuova scheda Visualizzazione: scegli verso dove cresce la finestra, o lascia che lo deduca dalla sua posizione.",
-            "ptBR": "Nova aba Exibição: escolha para onde a janela cresce, ou deixe que ela deduza pela posição.",
-            "ruRU": "Новая вкладка «Отображение»: выберите, куда растёт окно, или пусть оно решит по своему месту.",
-            "koKR": "새 표시 탭: 창이 늘어날 방향을 고르거나, 위치에 따라 정하게 두세요.",
-            "zhCN": "新的显示选项卡：选择窗口的扩展方向，或让它根据位置自动决定。",
-            "zhTW": "新的顯示分頁：選擇視窗的擴展方向，或讓它依位置自動決定。"
+            "enUS": "Drag it in the preview of your screen: it grows away from the nearest edge on its own.",
+            "frFR": "Faites-la glisser dans l'aperçu de votre écran : elle grandit seule, à l'opposé du bord le plus proche.",
+            "deDE": "Ziehen Sie es in der Vorschau Ihres Bildschirms: Es wächst von selbst vom nächsten Rand weg.",
+            "esES": "Arrástrala en la vista previa de tu pantalla: crece sola, lejos del borde más cercano.",
+            "itIT": "Trascinala nell'anteprima del tuo schermo: cresce da sola, lontano dal bordo più vicino.",
+            "ptBR": "Arraste-a na prévia da sua tela: ela cresce sozinha, para longe da borda mais próxima.",
+            "ruRU": "Перетащите окно в превью экрана: оно само растёт в сторону от ближайшего края.",
+            "koKR": "화면 미리보기에서 끌어 옮기세요. 가장 가까운 가장자리의 반대쪽으로 알아서 늘어납니다.",
+            "zhCN": "在屏幕预览中拖动它：它会自动朝远离最近边缘的方向扩展。",
+            "zhTW": "在螢幕預覽中拖曳它：它會自動朝遠離最近邊緣的方向擴展。"
           }
         },
         {
@@ -4022,16 +4022,16 @@
         {
           "key": "NEWS_BARS_TEXT",
           "texts": {
-            "enUS": "Horizontal, vertical or double: everything on one line, or two.",
-            "frFR": "Horizontale, verticale ou double : tout sur une ligne, ou deux.",
-            "deDE": "Horizontal, vertikal oder doppelt: alles in einer Zeile oder in zwei.",
-            "esES": "Horizontal, vertical o doble: todo en una línea, o en dos.",
-            "itIT": "Orizzontale, verticale o doppia: tutto su una riga, o su due.",
-            "ptBR": "Horizontal, vertical ou dupla: tudo em uma linha, ou em duas.",
-            "ruRU": "Горизонтальная, вертикальная или двойная: всё в одну строку или в две.",
-            "koKR": "가로, 세로, 2줄: 한 줄 또는 두 줄에 모두 표시합니다.",
-            "zhCN": "横向、纵向或双行：全部放在一行或两行。",
-            "zhTW": "橫向、縱向或雙行：全部放在一行或兩行。"
+            "enUS": "Window, or a horizontal, vertical or double bar: pick the shape that suits your screen.",
+            "frFR": "Fenêtre, ou barre horizontale, verticale ou double : choisissez la forme qui va à votre écran.",
+            "deDE": "Fenster oder horizontale, vertikale oder Doppelleiste: Wählen Sie die Form, die zu Ihrem Bildschirm passt.",
+            "esES": "Ventana, o barra horizontal, vertical o doble: elige la forma que mejor encaje en tu pantalla.",
+            "itIT": "Finestra, o barra orizzontale, verticale o doppia: scegli la forma adatta al tuo schermo.",
+            "ptBR": "Janela, ou barra horizontal, vertical ou dupla: escolha a forma que combina com sua tela.",
+            "ruRU": "Окно или горизонтальная, вертикальная или двойная панель: выберите форму под свой экран.",
+            "koKR": "창, 또는 가로·세로·2줄 막대: 화면에 맞는 모양을 고르세요.",
+            "zhCN": "窗口，或横向条、纵向条、双行条：选一个适合你屏幕的形状。",
+            "zhTW": "視窗，或橫向條、縱向條、雙行條：選一個適合你螢幕的形狀。"
           }
         },
         {
@@ -4172,16 +4172,16 @@
         {
           "key": "NEWS_BINDINGS_TEXT",
           "texts": {
-            "enUS": "Key bindings, under Biome Ahead: equip the suggested items in one press, even on a gamepad.",
-            "frFR": "Raccourcis, sous Biome Ahead : équipez les objets proposés d'un appui, même à la manette.",
-            "deDE": "Tastenbelegung unter Biome Ahead: vorgeschlagene Gegenstände mit einem Druck anlegen, auch per Gamepad.",
-            "esES": "Atajos, en Biome Ahead: equipa los objetos sugeridos de una pulsación, incluso con mando.",
-            "itIT": "Tasti rapidi, sotto Biome Ahead: equipaggia gli oggetti suggeriti con una pressione, anche col controller.",
-            "ptBR": "Atalhos, em Biome Ahead: equipe os itens sugeridos com um toque, até no controle.",
-            "ruRU": "Назначения клавиш, раздел Biome Ahead: надеть предложенное одним нажатием, даже с геймпада.",
-            "koKR": "단축키, Biome Ahead 항목: 제안된 아이템을 한 번에 장착, 게임패드로도 가능합니다.",
-            "zhCN": "按键设置中的 Biome Ahead：一键装备建议的物品，手柄也可以。",
-            "zhTW": "按鍵設定中的 Biome Ahead：一鍵裝備建議的物品，手把也可以。"
+            "enUS": "One key or gamepad button puts on every suggested item at once. Set it in Key Bindings.",
+            "frFR": "Une touche ou un bouton de manette enfile d'un coup tous les objets proposés. À régler dans les Raccourcis.",
+            "deDE": "Eine Taste oder Gamepad-Taste legt alle vorgeschlagenen Gegenstände auf einmal an. In der Tastaturbelegung.",
+            "esES": "Una tecla o un botón del mando equipa a la vez todos los objetos sugeridos. En Asignación de teclas.",
+            "itIT": "Un tasto o un pulsante del controller equipaggia insieme gli oggetti suggeriti. In Assegnazione tasti.",
+            "ptBR": "Uma tecla ou um botão do controle equipa de uma vez os itens sugeridos. Em Teclas de Atalho.",
+            "ruRU": "Одна клавиша или кнопка геймпада надевает сразу все предложенные предметы. В «Назначении клавиш».",
+            "koKR": "키 하나나 게임패드 버튼 하나로 제안된 아이템을 한 번에 장착합니다. 단축키 설정에서 지정하세요.",
+            "zhCN": "一个按键或手柄按钮即可一次装备所有建议的物品。在按键设置中指定。",
+            "zhTW": "一個按鍵或手把按鈕即可一次裝備所有建議的物品。在按鍵設定中指定。"
           }
         }
       ]

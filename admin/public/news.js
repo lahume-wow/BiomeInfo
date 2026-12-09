@@ -4,12 +4,14 @@ const SCENES = [
   ['layout', 'Layout: a window moves on a screen, with its fixed point and arrows'],
   ['doubleBar', 'Double bar: a bar gains its line of items'],
   ['items', 'Items: All, then To change'],
+  ['swap', 'Swap: one button, the items jump from the bag to their slots'],
   ['queue', 'Queue: combat, the item waits, then goes on'],
   ['colors', 'Colors: the window changes colors'],
   ['fade', 'Fade: a bar fades, the mouse brings it back'],
   ['sign', 'Sign: one big icon that bobs (pick it below)'],
 ];
-const TABS = [['', 'No button'], ['GENERAL', 'General tab'], ['DISPLAY', 'Display tab'], ['EQUIPMENT', 'Equipment tab']];
+const TABS = [['', 'No button'], ['GENERAL', 'General tab'], ['DISPLAY', 'Display tab'], ['EQUIPMENT', 'Equipment tab'],
+  ['KEYBINDINGS', 'Game\'s Key Bindings (when the game has them)']];
 const ROWS = [['shape', 'Display: Shape tiles'], ['grow', 'Display: Grows tiles'], ['reading', 'Display: Reading order tiles'],
   ['show', 'Display: Content tiles'], ['items', 'Display: Items tiles'], ['extra', 'Display: Also show tiles']];
 const WINDOW_ICONS = ['Logo', 'Gear', 'Lock', 'Unlock', 'Arrow', 'Back', 'AutoEquip', 'Water', 'Mount', 'Collapse', 'Expand'];
@@ -151,8 +153,8 @@ function slideCard(slide, i) {
         select(iconNames().map(n => [n, n]), slide.icon, v => set('icon', v)))
       : null,
     el('div', { class: 'setting' }, el('span', null, 'Try it button', el('span', { class: 'note' }, 'opens this tab')),
-      select(TABS, slide.tab, v => { if (!v) delete slide.focus; set('tab', v); })),
-    slide.tab
+      select(TABS, slide.tab, v => { if (!v || v === 'KEYBINDINGS') delete slide.focus; set('tab', v); })),
+    slide.tab && slide.tab !== 'KEYBINDINGS'
       ? el('div', { class: 'setting' }, el('span', null, 'Setting to flash', el('span', { class: 'note' }, 'after opening the tab')),
         select(focusChoices(), slide.focus, v => set('focus', v)))
       : null,

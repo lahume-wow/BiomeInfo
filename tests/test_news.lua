@@ -97,6 +97,43 @@ tests["nouveautés: Essayer ouvre le bon onglet et fait clignoter le réglage"] 
   end
 end
 
+local function SlideIndex(ns, id)
+  for i, slide in ipairs(ns.NEWS.slides) do
+    if slide.id == id then return i end
+  end
+end
+
+tests["nouveautés: le raccourci en un bouton ouvre les raccourcis du jeu"] = function()
+  local env, ns = T.load("enUS", Settings())
+  local f, news = Open(ns)
+  local index = SlideIndex(ns, "BINDINGS")
+  T.ok(index, "la diapositive des raccourcis")
+  news.Show(index)
+  T.ok(not news.try:IsShown(), "sans le menu des raccourcis, pas de bouton")
+  local opened
+  env.Settings = { KEYBINDINGS_CATEGORY_ID = 42, OpenToCategory = function(id) opened = id end }
+  news.Show(index)
+  T.ok(news.try:IsShown(), "avec lui, Essayer")
+  env.WoW.Click(news.try)
+  T.eq(opened, 42, "les raccourcis du jeu s'ouvrent")
+  T.ok(not f:IsShown(), "les options s'effacent pour laisser la place")
+end
+
+tests["nouveautés: les couleurs font clignoter la couleur du fond"] = function()
+  local env, ns = T.load("enUS", Settings())
+  local f, news = Open(ns)
+  news.Show(SlideIndex(ns, "COLORS"))
+  env.WoW.Click(news.try)
+  T.ok(f.tabs[2].page:IsShown(), "l'onglet Affichage")
+  local swatch = ns.ColorSwatch("bgColor")
+  local flasher
+  for _, frame in ipairs(env.WoW.frames) do
+    if frame._scripts.OnUpdate and frame.targets then flasher = frame end
+  end
+  flasher._scripts.OnUpdate(flasher, 0.25)
+  T.ok(swatch:GetAlpha() < 1 and swatch.label:GetAlpha() < 1, "la couleur du fond clignote")
+end
+
 tests["nouveautés: l'onglet scintille jusqu'à la première visite"] = function()
   local env, ns = T.load("enUS", Settings())
   local f, news = Open(ns)

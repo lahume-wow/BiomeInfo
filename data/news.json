@@ -1,12 +1,12 @@
 {
   "version": "1.4.0",
   "slides": [
-    { "id": "LAYOUT", "scene": "layout", "tab": "DISPLAY", "focus": "grow" },
     { "id": "BARS", "scene": "doubleBar", "tab": "DISPLAY", "focus": "shape" },
+    { "id": "LAYOUT", "scene": "layout", "tab": "DISPLAY", "focus": "grow" },
     { "id": "ITEMS", "scene": "items", "tab": "DISPLAY", "focus": "items" },
+    { "id": "BINDINGS", "scene": "swap", "tab": "KEYBINDINGS" },
     { "id": "QUEUE", "scene": "queue" },
-    { "id": "COLORS", "scene": "colors", "tab": "DISPLAY" },
     { "id": "VISIBILITY", "scene": "fade", "tab": "GENERAL", "focus": "fadeOut" },
-    { "id": "BINDINGS", "scene": "sign", "icon": "AutoEquip" }
+    { "id": "COLORS", "scene": "colors", "tab": "DISPLAY", "focus": "bgColor" }
   ]
 }
