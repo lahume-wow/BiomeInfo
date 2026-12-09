@@ -41,7 +41,9 @@
   - Reading order of the bars: by default the bar starts from its fixed side, so the place and biome signs stay
     put while items come and go at the other end. Or force it.
   - The preview shows where the window is and its fixed point; drag the window in it, or click to move it there.
-  - The resize grip and the padlock sit in the free corner, and the buttons of the bars at the end of reading.
+  - The resize grip and the padlock sit in the free corner, and the buttons of the bars at the end of reading. The
+    grip is now a bracket drawn on the border of that corner, in a lighter shade of the border color, so it no longer
+    hides behind the icons and always points the right way; the padlock of the window sits on a dark badge.
   - Content, under the preview: tiles too. Show names, place, monster types, their presence dots or only the top 3;
     items None, To change or All; and also the items against types, against families and the ones to put back.
   - Appearance sits under the layout tiles, so the tab fits small screens.

@@ -673,14 +673,32 @@ local function Row(pool, i)
   return row
 end
 
+local GRIP_HIT, GRIP_ARM, GRIP_BAR = 12, 18, 3
+
+local function PaintGrip(g)
+  local r, gr, b = ns.ColorRGB(ns.db.borderColor, ns.DEFAULTS.borderColor)
+  local lift = (g.lit or sizing) and 0.8 or 0.35
+  for _, bar in ipairs(g.bars) do
+    bar:SetColorTexture(r + (1 - r) * lift, gr + (1 - gr) * lift, b + (1 - b) * lift, 1)
+  end
+end
+
 local function CreateGrip()
   local g = CreateFrame("Button", nil, frame)
-  g:SetSize(14, 14)
-  g:SetPoint("BOTTOMRIGHT", -3, 3)
+  g:SetSize(GRIP_HIT, GRIP_HIT)
+  g:SetPoint("BOTTOMRIGHT")
   g:SetFrameLevel(frame:GetFrameLevel() + 5)
-  g:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
-  g:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Down")
-  g:SetHighlightTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Highlight")
+  g.bars = { g:CreateTexture(nil, "OVERLAY"), g:CreateTexture(nil, "OVERLAY") }
+  g.bars[1]:SetSize(GRIP_ARM, GRIP_BAR)
+  g.bars[2]:SetSize(GRIP_BAR, GRIP_ARM)
+  g:SetScript("OnEnter", function(self)
+    self.lit = true
+    PaintGrip(self)
+  end)
+  g:SetScript("OnLeave", function(self)
+    self.lit = nil
+    PaintGrip(self)
+  end)
   g:SetScript("OnMouseDown", function(_, button)
     if button == "LeftButton" and not ns.db.locked then
       sizing = true
@@ -712,7 +730,12 @@ end
 local function CreateLock()
   local b = CreateFrame("Button", nil, frame)
   b:SetSize(14, 14)
-  b:SetFrameLevel(frame:GetFrameLevel() + 5)
+  b:SetFrameLevel(frame:GetFrameLevel() + 6)
+  b.badge = b:CreateTexture(nil, "BACKGROUND")
+  b.badge:SetTexture(ns.DOT_ICON)
+  b.badge:SetVertexColor(0, 0, 0, 0.85)
+  b.badge:SetSize(22, 22)
+  b.badge:SetPoint("CENTER")
   b.tex = b:CreateTexture(nil, "ARTWORK")
   b.tex:SetAllPoints()
   GrayTexture(b.tex)
@@ -1397,6 +1420,14 @@ local function ButtonStates()
   header.list.tex:SetTexture(ns.db.showItems and ns.COLLAPSE_ICON or ns.EXPAND_ICON)
   header.auto:SetAlpha(ns.db.autoEquip and 1 or 0.45)
   lock.tex:SetTexture(ns.db.locked and ns.LOCK_ICON or ns.UNLOCK_ICON)
+  local window = not BarMode()
+  lock.badge:SetShown(window)
+  if window then
+    lock.tex:SetDesaturated(false)
+    lock.tex:SetVertexColor(1, 1, 1)
+  else
+    GrayTexture(lock.tex)
+  end
 end
 
 local function DockButtons()
@@ -1411,10 +1442,15 @@ local function DockButtons()
   local corner = right and "BOTTOMRIGHT" or "BOTTOMLEFT"
   local sign = right and -1 or 1
   grip:ClearAllPoints()
-  grip:SetPoint(corner, sign * 3, 3)
+  grip:SetPoint(corner)
   grip.side = right and "RIGHT" or "LEFT"
+  for _, bar in ipairs(grip.bars) do
+    bar:ClearAllPoints()
+    bar:SetPoint(corner, grip, corner, sign, 1)
+  end
+  PaintGrip(grip)
   lock:ClearAllPoints()
-  lock:SetPoint(corner, sign * (ns.db.locked and 3 or 19), 3)
+  lock:SetPoint(corner, sign * (ns.db.locked and 6 or 24), 6)
 end
 
 function ns.ColorRGB(value, default)

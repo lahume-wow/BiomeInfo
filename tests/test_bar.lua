@@ -125,6 +125,7 @@ tests["barre: boutons et cadenas au bout, au survol"] = function()
   for _, b in ipairs(tray) do T.ok(b:IsShown(), "visibles au survol") end
   T.ok(X(h.list) >= width - 6, "au bout de la barre")
   for i = 2, #tray do T.ok(X(tray[i]) > X(tray[i - 1])) end
+  T.ok(f.lock.tex:IsDesaturated() and not f.lock.badge:IsShown(), "le cadenas gris comme ses voisins, sans pastille")
   T.ok(f:GetWidth() > width, "la barre s'allonge")
   T.eq(f:GetHeight(), height)
   T.eq(f:GetLeft(), left, "le début ne bouge pas")

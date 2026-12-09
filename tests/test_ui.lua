@@ -186,9 +186,12 @@ tests["fenêtre: position par défaut en haut à droite, le haut et le bord droi
   env.WoW.Click(ns.GetBanner().list)
   T.eq(f:GetTop(), top, "repliée : le haut ne bouge pas")
   T.eq(f:GetLeft() + f:GetWidth(), right)
-  T.eq(f.grip._points.BOTTOMLEFT[2], 3, "poignée dans le coin libre, en bas à gauche")
+  T.ok(f.grip._points.BOTTOMLEFT, "poignée dans le coin libre, en bas à gauche")
   T.eq(f.grip.side, "LEFT", "elle tire le bord gauche")
-  T.eq(f.lock._points.BOTTOMLEFT[2], 19, "le cadenas à côté d'elle")
+  for _, bar in ipairs(f.grip.bars) do
+    T.eq(bar._points.BOTTOMLEFT[4], 1, "l'équerre suit le bord gauche : tournée du bon côté")
+  end
+  T.eq(f.lock._points.BOTTOMLEFT[2], 24, "le cadenas à côté d'elle")
 end
 
 tests["fenêtre: posée en bas à gauche, elle grandit vers le haut"] = function()
@@ -282,7 +285,6 @@ tests["bandeau: les trois boutons du haut dans le même gris"] = function()
     button._scripts.OnLeave(button)
     T.eq(button.tex._vertex[1], 0.6)
   end
-  T.eq(ns.GetFrame().lock.tex._vertex[1], 0.6, "le cadenas aussi")
 end
 
 tests["bandeau: noms des biomes, une ligne par biome"] = function()
@@ -764,12 +766,21 @@ tests["fenêtre: le cadenas verrouille et déverrouille"] = function()
   f._mouseOver = true
   f._scripts.OnUpdate(f, 0.2)
   T.ok(lock:IsShown(), "visible au survol")
-  T.ok(lock.tex:IsDesaturated(), "gris")
+  T.ok(not lock.tex:IsDesaturated() and lock.badge:IsShown(), "en couleur, sur une pastille sombre : lisible sur les icônes")
   f._mouseOver = false
   f._scripts.OnUpdate(f, 0.2)
   T.ok(not lock:IsShown(), "caché quand la souris s'en va")
   T.eq(lock.tex:GetTexture(), ns.UNLOCK_ICON, "ouvert au départ")
-  T.eq(lock._points.BOTTOMRIGHT[2], -19, "à gauche de la poignée")
+  T.eq(lock._points.BOTTOMRIGHT[2], -24, "à gauche de la poignée")
+  for _, bar in ipairs(grip.bars) do
+    T.eq(bar._points.BOTTOMRIGHT[4], -1, "l'équerre épouse le coin bas droit")
+  end
+  local r = grip.bars[1]._color[1]
+  T.ok(r > 0.75, "l'équerre plus claire que la bordure")
+  grip._scripts.OnEnter(grip)
+  T.ok(grip.bars[1]._color[1] > r, "et encore plus claire au survol")
+  grip._scripts.OnLeave(grip)
+  T.eq(grip.bars[1]._color[1], r)
   lock._scripts.OnEnter(lock)
   T.eq(env.WoW.TooltipText(), "Lock the window\nClick to lock: the window can no longer be moved or resized.")
   ns.ToggleOptions()
@@ -777,7 +788,7 @@ tests["fenêtre: le cadenas verrouille et déverrouille"] = function()
   T.eq(ns.db.locked, true)
   T.eq(lock.tex:GetTexture(), ns.LOCK_ICON)
   T.ok(not grip:IsShown(), "plus de poignée")
-  T.eq(lock._points.BOTTOMRIGHT[2], -3, "le cadenas prend le coin")
+  T.eq(lock._points.BOTTOMRIGHT[2], -6, "le cadenas prend le coin")
   T.ok(Check(ns, "locked"):GetChecked(), "la case des options suit")
   T.contains(env.WoW.TooltipText(), "Click to unlock")
   f._scripts.OnDragStart(f)
