@@ -25,7 +25,7 @@ local DISPLAY_MODES = {
   HORIZONTAL = { "HORIZONTAL", "CHANGES", false },
   VERTICAL = { "VERTICAL", "CHANGES", false },
 }
-local LAYOUTS = { WINDOW = true, HORIZONTAL = true, VERTICAL = true }
+local LAYOUTS = { WINDOW = true, HORIZONTAL = true, DOUBLE = true, VERTICAL = true }
 local ITEM_VIEWS = { CHANGES = true, ALL = true }
 local GROWTH = {
   growX = { AUTO = true, RIGHT = true, LEFT = true, CENTER = true },

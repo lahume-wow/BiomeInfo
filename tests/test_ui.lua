@@ -1490,8 +1490,8 @@ tests["barre: vignettes de forme, noms grisés en barre, retour à la fenêtre"]
   T.eq(shape.label:GetText(), "Shape")
   T.eq(shape[1].label:GetText(), "Window")
   T.eq(shape[2].label:GetText(), "Horizontal bar")
-  T.eq(shape[3].label:GetText(), "Vertical bar")
-  T.ok(not shape[4]:IsShown(), "trois formes seulement")
+  T.eq(shape[3].label:GetText(), "Double bar")
+  T.eq(shape[4].label:GetText(), "Vertical bar")
   T.ok(shape[2].selected and not shape[1].selected, "la forme actuelle a le liseré")
   local names = Check(ns, "showNames")
   T.ok(not names:IsEnabled(), "pas de noms en barre")
@@ -1510,7 +1510,7 @@ tests["barre: vignettes de forme, noms grisés en barre, retour à la fenêtre"]
   T.ok(not h.title._points.LEFT)
   T.eq(#ShownRules(h), 0)
   T.eq(f:GetWidth(), 220)
-  env.WoW.Click(shape[3])
+  env.WoW.Click(shape[4])
   T.eq(ns.db.layout, "VERTICAL")
   T.ok(not names:IsEnabled())
 end
@@ -1634,6 +1634,9 @@ tests["disposition: l'onglet, ses vignettes et sa phrase"] = function()
   T.eq(ns.db.growX, "LEFT")
   T.eq(tab.caption:GetText(), "Fixed point: right edge. Reversed reading.")
   env.WoW.Click(tab.shape[3])
+  T.eq(ns.db.layout, "DOUBLE")
+  T.eq(Labels(tab.grow), "Auto,Right,Left,Both ways", "barre double : comme la barre horizontale")
+  env.WoW.Click(tab.shape[4])
   T.eq(Labels(tab.reading), "Auto,Top to bottom,Bottom to top")
 end
 
@@ -1660,6 +1663,62 @@ tests["disposition: l'aperçu montre la fenêtre et son point fixe, un clic la d
   ns.ReanchorWindow()
   ns.RefreshOptions()
   T.ok(not screen.thirds[1]:IsShown(), "réglage choisi : plus de tiers")
+end
+
+local function FromBottom(f, w) return f:GetHeight() + Y(w) - w:GetHeight() end
+
+tests["barre double: lieu, biomes et types sur une ligne, objets sur l'autre"] = function()
+  local env, ns = Load("enUS", { layout = "DOUBLE", itemView = "CHANGES", autoEquip = false })
+  local f, h, list = ns.GetFrame(), ns.GetBanner(), ns.GetItemsFrame()
+  local oneLine = f:GetHeight()
+  T.eq(ns.db.bannerPos[1], "TOPLEFT")
+  env.WoW.Give(270226)
+  env.WoW.Give(19120)
+  env.WoW.Fire("BAG_UPDATE_DELAYED")
+  local biome, beast, item = h.icons[1], h.monsterIcons[1], Find(list, 270226)
+  local arrow = ShownGlyph(list, ns.ARROW_ICON)
+  T.eq(Y(beast), Y(biome), "lieu, biomes et types sur la première ligne")
+  T.ok(Y(item) < Y(biome) - biome:GetHeight(), "les objets sur la ligne du dessous")
+  T.eq(X(arrow), 6, "la ligne des objets commence au bord, sans séparateur devant")
+  T.ok(f:GetHeight() > oneLine, "la barre gagne une ligne")
+  T.eq(f:GetTop(), 1068, "le haut fixe ne bouge pas")
+  T.eq(#ShownRules(h), 2, "séparateurs : lieu | biomes | types, rien entre les deux lignes")
+  local itemsEnd = X(Find(list, 19120)) + item:GetWidth()
+  T.ok(f:GetWidth() >= itemsEnd + 6, "la largeur suit la ligne la plus longue")
+  Hover(f, true)
+  T.ok(math.abs((Y(h.list) - h.list:GetHeight() / 2) - (Y(biome) - biome:GetHeight() / 2)) <= 1,
+    "les boutons au bout de la ligne du lieu")
+  T.ok(X(h.list) > X(beast))
+  Hover(f, false)
+  ns.db.showItems = false
+  ns.RefreshUI()
+  T.eq(f:GetHeight(), oneLine, "sans objets : une seule ligne")
+end
+
+tests["barre double: posée en bas, les objets au-dessus de la ligne du lieu"] = function()
+  local env, ns = Load("enUS", { layout = "DOUBLE", itemView = "CHANGES", autoEquip = false,
+    bannerPos = { "BOTTOMLEFT", "BOTTOMLEFT", 100, 20 } })
+  local f, h, list = ns.GetFrame(), ns.GetBanner(), ns.GetItemsFrame()
+  T.eq(ns.db.bannerPos[1], "BOTTOMLEFT")
+  local biome = h.icons[1]
+  local before = FromBottom(f, biome)
+  env.WoW.Give(270226)
+  env.WoW.Fire("BAG_UPDATE_DELAYED")
+  local item = Find(list, 270226)
+  T.eq(f:GetBottom(), 20, "le bas fixe ne bouge pas")
+  T.eq(FromBottom(f, biome), before, "la ligne du lieu reste contre le bord fixe")
+  T.ok(Y(item) > Y(biome), "les objets au-dessus")
+end
+
+tests["barre double: lue de droite à gauche quand le bord droit est fixe"] = function()
+  local env, ns = Load("enUS", { layout = "DOUBLE", itemView = "CHANGES", growX = "LEFT", autoEquip = false })
+  env.WoW.Give(270226)
+  env.WoW.Fire("BAG_UPDATE_DELAYED")
+  local item = Find(ns.GetItemsFrame(), 270226)
+  T.ok(ns.ReadingReversed())
+  T.ok(item._points.TOPRIGHT and ns.GetBanner().icons[1]._points.TOPRIGHT, "les deux lignes partent de la droite")
+  local _, kept = T.load("enUS", { layout = "DOUBLE" })
+  T.eq(kept.db.layout, "DOUBLE", "réglage gardé au chargement")
 end
 
 tests["barre verticale: sans le nom du lieu, l'infobulle n'a que le biome"] = function()

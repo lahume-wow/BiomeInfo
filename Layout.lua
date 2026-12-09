@@ -66,6 +66,7 @@ local function Tile(parent)
   b.art:SetSize(40, 24)
   b.art:SetPoint("TOP", 0, -7)
   b.box = Box(b.art)
+  b.box2 = Box(b.art)
   b.arrows = { b.art:CreateTexture(nil, "ARTWORK"), b.art:CreateTexture(nil, "ARTWORK") }
   for _, arrow in ipairs(b.arrows) do arrow:SetSize(16, 16) end
   b.letter = b.art:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
@@ -78,6 +79,7 @@ end
 
 local function Clear(b)
   b.box.Hide()
+  b.box2.Hide()
   for _, arrow in ipairs(b.arrows) do arrow:Hide() end
   b.letter:Hide()
 end
@@ -87,6 +89,12 @@ local function Shape(w, h)
     Clear(b)
     b.box.Set(20 - math.floor(w / 2), 12 - math.floor(h / 2), w, h, GOLD)
   end
+end
+
+local function DoubleShape(b)
+  Clear(b)
+  b.box.Set(2, 4, 36, 8, GOLD)
+  b.box2.Set(2, 14, 26, 8, GOLD)
 end
 
 local function Arrows(...)
@@ -109,7 +117,7 @@ local function Auto(b)
 end
 
 local function Horizontal()
-  return ns.db.layout == "HORIZONTAL"
+  return ns.db.layout == "HORIZONTAL" or ns.db.layout == "DOUBLE"
 end
 
 local function Bar()
@@ -120,6 +128,7 @@ local function Shapes()
   return {
     { value = "WINDOW", text = L.LAYOUT_WINDOW, draw = Shape(24, 18) },
     { value = "HORIZONTAL", text = L.MODE_HORIZONTAL, draw = Shape(36, 9) },
+    { value = "DOUBLE", text = L.MODE_DOUBLE, draw = DoubleShape },
     { value = "VERTICAL", text = L.MODE_VERTICAL, draw = Shape(9, 22) },
   }
 end
@@ -343,7 +352,7 @@ end
 
 function ns.BuildLayoutTab(o)
   o:Tab(L.TAB_LAYOUT)
-  o:Custom(ROW_H, TileRow("shape", L.SHAPE, nil, Shapes,
+  o:Custom(ROW_H, TileRow("shape", L.SHAPE, L.SHAPE_TIP, Shapes,
     function() return ns.db.layout end,
     function(value) ns.db.layout = value end))
   o:Custom(ROW_H, TileRow("grow", L.GROW, L.GROW_TIP, Growths,

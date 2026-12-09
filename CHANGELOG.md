@@ -15,7 +15,9 @@
   filters no longer talk about sections. Your display carries over: Sections becomes Window with All, Detailed adds
   the names, Compact becomes To change. The slot-by-slot Compact list is gone.
 - New Layout tab, with drawn tiles and a preview of your screen:
-  - Shape: Window, Horizontal bar or Vertical bar.
+  - Shape: Window, Horizontal bar, Double bar or Vertical bar. The double bar puts the place, biome signs and monster
+    types on one line and the items on a second line, on the free side: below when the top is fixed, above when the
+    bottom is. With no item to show, it is a single line.
   - Grows: which way the window grows when its content changes. Automatic by default: near an edge of the screen it
     grows away from it, in the middle both ways. Or choose right, left, up, down or both ways.
   - Reading order of the bars: by default the bar starts from its fixed side, so the place and biome signs stay

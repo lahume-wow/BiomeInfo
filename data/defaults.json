@@ -10,6 +10,7 @@
     "choices": [
       { "value": "WINDOW", "label": "LAYOUT_WINDOW" },
       { "value": "HORIZONTAL", "label": "MODE_HORIZONTAL" },
+      { "value": "DOUBLE", "label": "MODE_DOUBLE" },
       { "value": "VERTICAL", "label": "MODE_VERTICAL" }
     ]
   },
@@ -18,7 +19,7 @@
     "value": "AUTO",
     "section": "Layout",
     "label": "GROW",
-    "hint": "horizontal bar",
+    "hint": "horizontal and double bars",
     "choices": [
       { "value": "AUTO", "label": "AUTO_TILE" },
       { "value": "RIGHT", "label": "GROW_RIGHT" },

@@ -141,7 +141,7 @@ end
 local function Sides(left, bottom, width, height)
   local screenWidth, screenHeight = ScreenSize()
   local fromLeft, fromTop = left + width / 2, screenHeight - (bottom + height / 2)
-  if ns.db.layout == "HORIZONTAL" then
+  if ns.db.layout == "HORIZONTAL" or ns.db.layout == "DOUBLE" then
     return GROW_X[ns.db.growX] or Third(fromLeft, screenWidth), fromTop < screenHeight / 2 and 0 or 2
   end
   return fromLeft < screenWidth / 2 and 0 or 2, GROW_Y[ns.db.growY] or Third(fromTop, screenHeight)
@@ -383,7 +383,7 @@ end
 
 local function BarMode()
   local layout = ns.db.layout
-  return layout == "HORIZONTAL" or layout == "VERTICAL", layout == "VERTICAL"
+  return layout == "HORIZONTAL" or layout == "DOUBLE" or layout == "VERTICAL", layout == "VERTICAL"
 end
 
 local function Names()
@@ -860,7 +860,7 @@ local function ApplyHover()
   local bar = frame.bar
   if not bar then return end
   for _, button in ipairs(TrayButtons()) do button:SetShown(over) end
-  local length = math.ceil(bar.length + (over and bar.tray or 0))
+  local length = math.ceil(over and bar.hoverLength or bar.length)
   if over then HoldStart(bar) end
   if bar.vertical then
     frame:SetSize(bar.thick, length)
@@ -1481,6 +1481,42 @@ local function Reversed(vertical)
   return hx == 2
 end
 
+local ROW_GAP = 4
+
+local function BarItems(loc)
+  local ops = {}
+  if not ns.db.showItems then return ops end
+  local items, scan = ns.SectionItems()
+  if ns.db.itemView == "CHANGES" then
+    for _, set in ipairs(Changes(items, loc, scan)) do
+      if #set[1] > 0 then
+        ops[#ops + 1] = { block = true }
+        ops[#ops + 1] = { texture = set[2], tip = set[3] }
+        for _, entry in ipairs(set[1]) do ops[#ops + 1] = { entry = entry } end
+      end
+    end
+    return ops
+  end
+  local offered = {}
+  for _, key in ipairs(SECTIONS) do
+    if #items[key] > 0 then ops[#ops + 1] = { block = true } end
+    for i, item in ipairs(items[key]) do
+      offered[#offered + 1] = item
+      ops[#ops + 1] = { entry = { item = item, pool = list.sections[key].rows, index = i, kind = HELD[key],
+        worn = item.equipped ~= nil, reason = ReasonIcon(key, item.id, loc) } }
+    end
+  end
+  local defaults = ns.db.showDefaultItems and ns.DefaultItems(offered, scan) or {}
+  if #defaults > 0 then
+    ops[#ops + 1] = { block = true }
+    ops[#ops + 1] = { texture = ns.BACK_ICON, tip = L.BACK_TIP }
+    for i, item in ipairs(defaults) do
+      ops[#ops + 1] = { entry = { item = item, pool = defaultRows, index = i, worn = item.equipped ~= nil } }
+    end
+  end
+  return ops
+end
+
 local function RefreshBar(vertical)
   local loc = ns.Location()
   local iconSize = ns.db.iconSize
@@ -1489,9 +1525,23 @@ local function RefreshBar(vertical)
   local line = math.max(cell, iconSize)
   local mid = line / 2
   local overhang = vertical and 0 or math.max(0, mid + iconSize / 2 + below - line)
-  local thick = line + 2 * overhang
-  local pos, ruleCount, glyphCount, used, any = PAD, 0, 0, {}, false
+  local ruleCount, glyphCount, used = 0, 0, {}
   local reversed = Reversed(vertical)
+  HideTitles()
+  local ops = BarItems(loc)
+  local split = ns.db.layout == "DOUBLE" and #ops > 0
+  local headerRow = { base = 0, overhang = overhang, thick = line + 2 * overhang, pos = PAD, any = false }
+  local itemsRow = headerRow
+  if split then
+    itemsRow = { base = 0, overhang = 0, thick = line, pos = PAD, any = false }
+    local _, vy = FixedSides()
+    if vy == 2 then
+      headerRow.base = itemsRow.thick + ROW_GAP
+    else
+      itemsRow.base = headerRow.thick + ROW_GAP
+    end
+  end
+  local row = headerRow
 
   local function Put(widget, main, cross, offset)
     widget:ClearAllPoints()
@@ -1506,23 +1556,23 @@ local function RefreshBar(vertical)
     end
   end
   local function At(widget, length, crossSize, size)
-    Put(widget, pos, PAD + overhang + math.floor(mid - crossSize / 2 + 0.5), length - (size or length))
-    pos = pos + length + GAP
+    Put(widget, row.pos, row.base + PAD + row.overhang + math.floor(mid - crossSize / 2 + 0.5), length - (size or length))
+    row.pos = row.pos + length + GAP
   end
   local function Block()
-    if any then
+    if row.any then
       ruleCount = ruleCount + 1
       local rule = Rule(ruleCount)
       if vertical then
-        rule:SetSize(thick, 1)
+        rule:SetSize(row.thick, 1)
       else
-        rule:SetSize(1, thick)
+        rule:SetSize(1, row.thick)
       end
-      Put(rule, pos + 2, PAD)
+      Put(rule, row.pos + 2, row.base + PAD)
       rule:Show()
-      pos = pos + 9
+      row.pos = row.pos + 9
     end
-    any = true
+    row.any = true
   end
 
   local showZone, showSubzone = PlaceTexts(loc)
@@ -1569,58 +1619,34 @@ local function RefreshBar(vertical)
   end
   for f = placed + 1, #header.familyIcons do HideIcon(header.familyIcons[f]) end
 
-  HideTitles()
-  if ns.db.showItems then
-    local items, scan = ns.SectionItems()
-    local glyphSize = GlyphSize(cell)
-    local function Mark(texture, tip)
+  row = itemsRow
+  local glyphSize = GlyphSize(cell)
+  for _, op in ipairs(ops) do
+    if op.block then
+      Block()
+    elseif op.texture then
       glyphCount = glyphCount + 1
-      local glyph = Glyph(glyphCount, texture, tip)
+      local glyph = Glyph(glyphCount, op.texture, op.tip)
       glyph:SetSize(glyphSize, glyphSize)
       At(glyph, glyphSize, glyphSize)
       glyph:Show()
-    end
-    local function Put(entry)
-      At(ShowEntry(entry, used, 0, 0), cell, cell)
-    end
-    if ns.db.itemView == "CHANGES" then
-      for _, set in ipairs(Changes(items, loc, scan)) do
-        if #set[1] > 0 then
-          Block()
-          Mark(set[2], set[3])
-          for _, entry in ipairs(set[1]) do Put(entry) end
-        end
-      end
     else
-      local offered = {}
-      for _, key in ipairs(SECTIONS) do
-        if #items[key] > 0 then Block() end
-        for i, item in ipairs(items[key]) do
-          offered[#offered + 1] = item
-          Put({ item = item, pool = list.sections[key].rows, index = i, kind = HELD[key], worn = item.equipped ~= nil,
-            reason = ReasonIcon(key, item.id, loc) })
-        end
-      end
-      local defaults = ns.db.showDefaultItems and ns.DefaultItems(offered, scan) or {}
-      if #defaults > 0 then
-        Block()
-        Mark(ns.BACK_ICON, L.BACK_TIP)
-        for i, item in ipairs(defaults) do
-          Put({ item = item, pool = defaultRows, index = i, worn = item.equipped ~= nil })
-        end
-      end
+      At(ShowEntry(op.entry, used, 0, 0), cell, cell)
     end
   end
   HideUnused(used, glyphCount)
   for i = ruleCount + 1, #header.rules do header.rules[i]:Hide() end
 
-  local length = pos - GAP + PAD
-  pos = pos + 2
+  local length = headerRow.pos - GAP + PAD
+  if split then length = math.max(length, itemsRow.pos - GAP + PAD) end
+  row = headerRow
+  row.pos = row.pos + 2
   for _, button in ipairs(TrayButtons()) do At(button, BUTTON, BUTTON) end
   At(lock, 14, 14)
   ButtonStates()
-  return { vertical = vertical, reversed = reversed, length = length, tray = pos - GAP + PAD - length,
-    thick = math.ceil(thick + 2 * PAD) }
+  local thick = headerRow.thick + (split and ROW_GAP + itemsRow.thick or 0)
+  return { vertical = vertical, reversed = reversed, length = length,
+    hoverLength = math.max(length, row.pos - GAP + PAD), thick = math.ceil(thick + 2 * PAD) }
 end
 
 function ns.ColorRGB(value, default)

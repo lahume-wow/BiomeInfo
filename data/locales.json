@@ -1465,6 +1465,36 @@
           }
         },
         {
+          "key": "MODE_DOUBLE",
+          "texts": {
+            "enUS": "Double bar",
+            "frFR": "Barre double",
+            "deDE": "Doppelleiste",
+            "esES": "Barra doble",
+            "itIT": "Barra doppia",
+            "ptBR": "Barra dupla",
+            "ruRU": "Двойная панель",
+            "koKR": "2줄 막대",
+            "zhCN": "双行条",
+            "zhTW": "雙行條"
+          }
+        },
+        {
+          "key": "SHAPE_TIP",
+          "texts": {
+            "enUS": "Double bar: the place, biome signs and monster types on one line, the items on the other, on the free side.",
+            "frFR": "Barre double : le lieu, les panneaux et les types de monstres sur une ligne, les objets sur l'autre, du côté libre.",
+            "deDE": "Doppelleiste: Ort, Biomschilder und Monstertypen in einer Zeile, die Gegenstände in der anderen, auf der freien Seite.",
+            "esES": "Barra doble: el lugar, los carteles de bioma y los tipos de monstruo en una línea, los objetos en la otra, del lado libre.",
+            "itIT": "Barra doppia: il luogo, i cartelli di bioma e i tipi di mostri su una riga, gli oggetti sull'altra, dal lato libero.",
+            "ptBR": "Barra dupla: o local, as placas de bioma e os tipos de monstro numa linha, os itens na outra, do lado livre.",
+            "ruRU": "Двойная панель: место, знаки биома и типы монстров в одной строке, предметы — в другой, со свободной стороны.",
+            "koKR": "2줄 막대: 장소, 생물 군계 표지, 몬스터 유형은 한 줄에, 아이템은 비어 있는 쪽의 다른 줄에 표시합니다.",
+            "zhCN": "双行条：地点、生态区标志和怪物类型在一行，物品在另一行，位于空闲的一侧。",
+            "zhTW": "雙行條：地點、生態區標誌和怪物類型在一行，物品在另一行，位於空閒的一側。"
+          }
+        },
+        {
           "key": "MODE_VERTICAL",
           "texts": {
             "enUS": "Vertical bar",
