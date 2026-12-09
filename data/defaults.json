@@ -141,6 +141,7 @@
     "section": "Internal"
   },
   { "key": "bannerPos", "value": ["TOPRIGHT", "TOPRIGHT", -230, -12], "section": "Internal" },
+  { "key": "noticePos", "value": ["TOP", "TOP", 0, -160], "section": "Internal" },
   {
     "key": "sets",
     "value": {},

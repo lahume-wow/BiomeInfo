@@ -26,6 +26,7 @@ MonsterGrid.lua
 Biome.lua
 Nearby.lua
 State.lua
+Notice.lua
 Equip.lua
 UI.lua
 Minimap.lua

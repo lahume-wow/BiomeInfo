@@ -20,6 +20,12 @@
   the vertical bar), biome signs, monster types, then the items. Click a monster type and its families show up
   right after it. The bar grows with its content; the buttons and the padlock show at its end when the mouse is
   over it.
+- An item you click in the window while in combat, dead or casting now waits instead of being refused. A small
+  watch shows on its icon, and it goes on as soon as possible: at the end of the fight, once you are alive again, or
+  when the cast ends. Click it again to cancel. Weapons (main hand, off hand, ranged) are swapped right away, even
+  in combat; the automatic equipment does the same and keeps the rest for after the fight.
+- These messages show on screen rather than in the chat. To move them, check "Move the on-screen messages" in the
+  options and drag the sample; right-click it to put it back in its place.
 - Lighter and faster: only English and your game language stay in memory, the monster map of a zone is dropped
   when you leave it, the window reads your bags once per update instead of seven times, and nothing is computed
   while the window is hidden. About 20% less memory after login, and memory no longer grows as you travel.

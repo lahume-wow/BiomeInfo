@@ -692,6 +692,10 @@ ns.DefineOptions(function(o)
   o:Checkbox("locked", L.LOCK_WINDOWS, nil, refresh)
   o:Checkbox("minimapButton", L.MINIMAP_BUTTON, nil, { onChange = function() ns.RefreshMinimap() end })
   o:Checkbox("chatMessages", L.CHAT_MESSAGES, L.CHAT_MESSAGES_TIP)
+  o:Checkbox("noticePlacing", L.MOVE_NOTICE, L.MOVE_NOTICE_TIP, {
+    get = function() return ns.PlacingNotice() end,
+    set = function(on) ns.PlaceNotice(on) end,
+  })
   o:Header(L.SECTION_DISPLAY)
   o:Dropdown("layout", L.LAYOUT, {
     { value = "WINDOW", text = L.LAYOUT_WINDOW },

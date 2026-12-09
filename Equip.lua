@@ -77,8 +77,14 @@ function ns.ItemDisplay(id)
   return name, icon or ns.MISSING_ITEM_ICON, hex and ("|c" .. hex .. name .. "|r") or name
 end
 
+local WEAPON_SLOTS = { [16] = true, [17] = true, [18] = true }
+
+local function InCombat()
+  return InCombatLockdown and InCombatLockdown() and true or false
+end
+
 function ns.EquipItem(id, slot)
-  if InCombatLockdown and InCombatLockdown() then
+  if InCombat() and not WEAPON_SLOTS[slot or (ns.ItemSlots(id) or {})[1]] then
     ns.Print(L.NOT_IN_COMBAT)
     return false
   end
@@ -688,25 +694,27 @@ local function NotePrevious(slot, current)
   char.previous[slot] = current
 end
 
-local function Remember(target)
+local function Remember(target, only)
   local char = ns.Character()
   char.before = char.before or {}
   char.override = char.override or {}
   for slot = 1, 19 do
     local found, current = target[slot], ns.WornItem(slot)
-    if found and current ~= found.id then NotePrevious(slot, current) end
-    if found == false then NotePrevious(slot, current) end
+    if not only or only[slot] then
+      if found and current ~= found.id then NotePrevious(slot, current) end
+      if found == false then NotePrevious(slot, current) end
+    end
   end
   for slot in pairs(char.override) do
     local found = target[slot]
-    if not (found and found.override) then
+    if (not only or only[slot]) and not (found and found.override) then
       char.override[slot] = nil
       if char.before[slot] == ns.WornItem(slot) then char.before[slot] = nil end
     end
   end
   for slot = 1, 19 do
     local found = target[slot]
-    if found and not found.override then
+    if found and not found.override and (not only or only[slot]) then
       local current = ns.WornItem(slot)
       if found.back or not InStateLists(found.id) then
         char.before[slot] = nil
@@ -717,6 +725,45 @@ local function Remember(target)
   end
 end
 
+local queue = {}
+
+local function Blocked(slot)
+  if ns.IsDead() then return "DEAD" end
+  if Casting() then return "CAST" end
+  if InCombat() and not WEAPON_SLOTS[slot] then return "COMBAT" end
+end
+
+local function Label(id)
+  local _, _, label = ns.ItemDisplay(id)
+  return label
+end
+
+local function Notify(text)
+  if ns.Notice then ns.Notice(text) end
+end
+
+function ns.QueuedSlot(id)
+  for slot, entry in pairs(queue) do
+    if entry.id == id then return slot end
+  end
+end
+
+local function Enqueue(slot, entry, reason)
+  local queued = ns.QueuedSlot(entry.id)
+  if queued then
+    queue[queued] = nil
+    Notify(L.QUEUE_CANCELLED:format(Label(entry.id)))
+  else
+    queue[slot] = entry
+    if reason == "DEAD" then
+      Notify(L.QUEUED_AFTER_DEATH:format(Label(entry.id)))
+    elseif reason == "COMBAT" then
+      Notify(L.QUEUED_AFTER_COMBAT:format(Label(entry.id)))
+    end
+  end
+  if ns.RefreshUI then ns.RefreshUI() end
+end
+
 function ns.EquipFromWindow(item, slot, kind)
   slot = slot or (ns.ItemSlots(item.id) or {})[1]
   if not slot then
@@ -724,6 +771,9 @@ function ns.EquipFromWindow(item, slot, kind)
     return
   end
   if item.equipped == slot then return end
+  local blocked = Blocked(slot)
+  if blocked then return Enqueue(slot, { id = item.id, kind = kind }, blocked) end
+  queue[slot] = nil
   local char = ns.Character()
   char.previous = char.previous or {}
   local saved = { [slot] = char.previous[slot], [17] = char.previous[17] }
@@ -742,6 +792,9 @@ function ns.EquipFromWindow(item, slot, kind)
 end
 
 function ns.EquipBack(id, slot)
+  local blocked = Blocked(slot)
+  if blocked then return Enqueue(slot, { id = id, back = true }, blocked) end
+  queue[slot] = nil
   local char = ns.Character()
   local saved = {}
   for _, field in ipairs({ "override", "before", "previous" }) do
@@ -787,20 +840,22 @@ end
 function ns.EquipSets(manual)
   if not manual and not ns.db.autoEquip then return end
   local dead = ns.IsDead()
-  local combat = InCombatLockdown and InCombatLockdown()
+  local combat = InCombat()
   if dead or combat or Casting() then
     if manual and (dead or combat) then ns.Print(dead and L.EQUIP_AFTER_DEATH or L.EQUIP_AFTER_COMBAT) end
     if pending ~= "manual" then pending = manual and "manual" or "auto" end
-    return
+    if dead or Casting() then return end
+  else
+    pending = nil
   end
-  pending = nil
+  local only = combat and WEAPON_SLOTS or nil
   local target = ns.EquipPlan(nil, manual)
-  Remember(target)
+  Remember(target, only)
   local done = {}
   for pass = 1, 2 do
     for slot = 1, 19 do
       local found = target[slot]
-      if found and found.equipped ~= slot and (found.equipped ~= nil) == (pass == 1) then
+      if found and found.equipped ~= slot and (found.equipped ~= nil) == (pass == 1) and (not only or only[slot]) then
         if ns.EquipItem(found.id, slot) then
           local _, _, label = ns.ItemDisplay(found.id)
           done[#done + 1] = label
@@ -820,7 +875,29 @@ ns.OnPlaceChange(function(loc, previous)
   if not previous or Signature(loc) ~= Signature(previous) then ns.EquipSets(false) end
 end)
 
+local function Flush()
+  local done = {}
+  for slot, entry in pairs(queue) do
+    if not Blocked(slot) then
+      queue[slot] = nil
+      if ns.WornItem(slot) ~= entry.id then
+        if entry.back then
+          ns.EquipBack(entry.id, slot)
+        else
+          ns.EquipFromWindow({ id = entry.id }, slot, entry.kind)
+        end
+        done[#done + 1] = Label(entry.id)
+      end
+    end
+  end
+  if #done > 0 then
+    Notify(L.EQUIPPED:format(table.concat(done, ", ")))
+    if ns.RefreshUI then ns.RefreshUI() end
+  end
+end
+
 local function Resume()
+  Flush()
   if pending then ns.EquipSets(pending == "manual") end
 end
 
@@ -829,7 +906,7 @@ ns.On("PLAYER_ALIVE", Resume)
 ns.On("PLAYER_UNGHOST", Resume)
 
 local function CastEnded(unit)
-  if unit ~= "player" or not pending then return end
+  if unit ~= "player" or not (pending or next(queue)) then return end
   if C_Timer and C_Timer.After then C_Timer.After(0, Resume) else Resume() end
 end
 

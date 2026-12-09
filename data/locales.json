@@ -1315,6 +1315,96 @@
           }
         },
         {
+          "key": "QUEUED_AFTER_COMBAT",
+          "texts": {
+            "enUS": "%s will be put on after combat.",
+            "frFR": "%s sera équipé après le combat.",
+            "deDE": "%s wird nach dem Kampf angelegt.",
+            "esES": "%s se equipará después del combate.",
+            "itIT": "%s sarà indossato dopo il combattimento.",
+            "ptBR": "%s será equipado após o combate.",
+            "ruRU": "%s будет надет после боя.",
+            "koKR": "%s: 전투가 끝나면 착용합니다.",
+            "zhCN": "%s 将在战斗结束后装备。",
+            "zhTW": "%s 將在戰鬥結束後裝備。"
+          }
+        },
+        {
+          "key": "QUEUED_AFTER_DEATH",
+          "texts": {
+            "enUS": "%s will be put on once you are alive again.",
+            "frFR": "%s sera équipé quand vous serez de nouveau en vie.",
+            "deDE": "%s wird angelegt, sobald Sie wieder am Leben sind.",
+            "esES": "%s se equipará cuando vuelvas a estar vivo.",
+            "itIT": "%s sarà indossato quando sarai di nuovo vivo.",
+            "ptBR": "%s será equipado quando você estiver vivo novamente.",
+            "ruRU": "%s будет надет, когда вы оживёте.",
+            "koKR": "%s: 부활하면 착용합니다.",
+            "zhCN": "%s 将在复活后装备。",
+            "zhTW": "%s 將在復活後裝備。"
+          }
+        },
+        {
+          "key": "QUEUE_CANCELLED",
+          "texts": {
+            "enUS": "%s will not be put on after all.",
+            "frFR": "%s ne sera finalement pas équipé.",
+            "deDE": "%s wird doch nicht angelegt.",
+            "esES": "Al final, %s no se equipará.",
+            "itIT": "Alla fine %s non sarà indossato.",
+            "ptBR": "No fim, %s não será equipado.",
+            "ruRU": "%s не будет надет.",
+            "koKR": "%s: 착용 대기를 취소했습니다.",
+            "zhCN": "已取消装备 %s。",
+            "zhTW": "已取消裝備 %s。"
+          }
+        },
+        {
+          "key": "MOVE_NOTICE",
+          "texts": {
+            "enUS": "Move the on-screen messages",
+            "frFR": "Déplacer les messages à l'écran",
+            "deDE": "Bildschirmmeldungen verschieben",
+            "esES": "Mover los mensajes en pantalla",
+            "itIT": "Sposta i messaggi a schermo",
+            "ptBR": "Mover as mensagens na tela",
+            "ruRU": "Переместить сообщения на экране",
+            "koKR": "화면 메시지 이동",
+            "zhCN": "移动屏幕消息",
+            "zhTW": "移動螢幕訊息"
+          }
+        },
+        {
+          "key": "MOVE_NOTICE_TIP",
+          "texts": {
+            "enUS": "Shows a sample message: drag it where you want, right-click to put it back in its place. Uncheck when done.",
+            "frFR": "Affiche un message d'exemple : faites-le glisser où vous voulez, clic droit pour le remettre à sa place. Décochez quand c'est fini.",
+            "deDE": "Zeigt eine Beispielmeldung: an die gewünschte Stelle ziehen, Rechtsklick setzt sie zurück. Danach das Häkchen entfernen.",
+            "esES": "Muestra un mensaje de ejemplo: arrástralo donde quieras, clic derecho para devolverlo a su sitio. Desmarca al terminar.",
+            "itIT": "Mostra un messaggio di esempio: trascinalo dove vuoi, clic destro per rimetterlo al suo posto. Togli la spunta alla fine.",
+            "ptBR": "Mostra uma mensagem de exemplo: arraste-a para onde quiser, clique com o botão direito para devolvê-la ao lugar. Desmarque ao terminar.",
+            "ruRU": "Показывает пример сообщения: перетащите его куда нужно, правый щелчок вернёт на место. Снимите флажок, когда закончите.",
+            "koKR": "예시 메시지를 표시합니다. 원하는 곳으로 끌어 놓고, 오른쪽 클릭하면 원래 자리로 돌아갑니다. 끝나면 선택을 해제하세요.",
+            "zhCN": "显示一条示例消息：拖动到想要的位置，右键点击恢复原位。完成后取消勾选。",
+            "zhTW": "顯示一則範例訊息：拖曳到想要的位置，右鍵點擊恢復原位。完成後取消勾選。"
+          }
+        },
+        {
+          "key": "NOTICE_SAMPLE",
+          "texts": {
+            "enUS": "%s messages appear here",
+            "frFR": "Les messages de %s s'affichent ici",
+            "deDE": "Meldungen von %s erscheinen hier",
+            "esES": "Los mensajes de %s aparecen aquí",
+            "itIT": "I messaggi di %s appaiono qui",
+            "ptBR": "As mensagens do %s aparecem aqui",
+            "ruRU": "Здесь появляются сообщения %s",
+            "koKR": "%s 메시지가 여기에 표시됩니다",
+            "zhCN": "%s 的消息显示在这里",
+            "zhTW": "%s 的訊息顯示在這裡"
+          }
+        },
+        {
           "key": "HELP_EQUIP",
           "texts": {
             "enUS": "equip the lists of the current biomes",

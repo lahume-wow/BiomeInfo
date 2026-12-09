@@ -669,6 +669,14 @@ local function UpdateCooldown(row)
   end
 end
 
+local QUEUED_ICON = "Interface\\Icons\\INV_Misc_PocketWatch_01"
+
+local function MarkQueued(row, cell)
+  local size = math.floor(cell * 0.42)
+  row.queued:SetSize(size, size)
+  row.queued:SetShown(row.item ~= nil and ns.QueuedSlot(row.item.id) ~= nil)
+end
+
 local function Row(pool, i)
   if pool[i] then return pool[i] end
   local row = CreateFrame("Button", nil, list)
@@ -696,6 +704,11 @@ local function Row(pool, i)
   row.reason = overlay:CreateTexture(nil, "OVERLAY")
   row.reason:SetPoint("BOTTOMRIGHT", row.icon, "BOTTOMRIGHT", 3, -3)
   row.reason:Hide()
+  row.queued = overlay:CreateTexture(nil, "OVERLAY")
+  row.queued:SetTexture(QUEUED_ICON)
+  row.queued:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+  row.queued:SetPoint("TOPRIGHT", row.icon, "TOPRIGHT", 2, 2)
+  row.queued:Hide()
   row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
   row:SetScript("OnClick", ClickRow)
   row:SetScript("OnEnter", ItemTooltip)
@@ -1090,6 +1103,7 @@ local function Fill(pool, items, width, top, kind)
     row.badge:SetShown(item.auto == true)
     row.reason:Hide()
     row.text:SetText(item.label)
+    MarkQueued(row, cell)
     UpdateCooldown(row)
     row:Show()
   end
@@ -1254,6 +1268,7 @@ local function ShowEntry(entry, used, x, top, named)
   row.reason:SetSize(math.floor(cell * 0.45), math.floor(cell * 0.45))
   row.reason:SetTexture(entry.reason)
   row.reason:SetShown(entry.reason ~= nil)
+  MarkQueued(row, cell)
   UpdateCooldown(row)
   row:Show()
   return row

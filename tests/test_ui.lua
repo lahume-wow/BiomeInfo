@@ -1161,7 +1161,7 @@ tests["options: sans la fenêtre de Blizzard, la case + crée l'ensemble Biome A
   T.eq(set.items[11], 9995)
 end
 
-tests["liste: clic équipe, sauf en combat"] = function()
+tests["file d'attente: en combat, un bijou attend la fin du combat"] = function()
   local env, ns = Load()
   env.WoW.Give(19120)
   env.WoW.Fire("BAG_UPDATE_DELAYED")
@@ -1169,12 +1169,101 @@ tests["liste: clic équipe, sauf en combat"] = function()
   env.WoW.inCombat = true
   env.WoW.ClearChat()
   env.WoW.Click(f.rows[1])
-  T.eq(#env.WoW.equipCalls, 0)
-  T.contains(env.WoW.Chat(), "Not possible in combat.")
-  env.WoW.inCombat = false
+  T.eq(#env.WoW.equipCalls, 0, "rien en combat")
+  T.ok(not env.WoW.Chat():find("put on", 1, true), "pas dans le chat")
+  local notice = ns.GetNoticeFrame()
+  T.ok(notice:IsShown(), "un message à l'écran")
+  T.contains(notice.text:GetText(), "Rune of the Guard Captain")
+  T.contains(notice.text:GetText(), "will be put on after combat.")
+  T.ok(f.rows[1].queued:IsShown(), "la montre sur l'icône")
   env.WoW.Click(f.rows[1])
+  T.contains(notice.text:GetText(), "will not be put on after all.")
+  T.ok(not f.rows[1].queued:IsShown(), "second clic : plus en attente")
+  env.WoW.inCombat = false
+  env.WoW.Fire("PLAYER_REGEN_ENABLED")
+  T.eq(#env.WoW.equipCalls, 0, "annulé : rien à la fin du combat")
+
+  env.WoW.inCombat = true
+  env.WoW.Click(f.rows[1])
+  env.WoW.inCombat = false
+  env.WoW.Fire("PLAYER_REGEN_ENABLED")
+  T.eq(env.WoW.equipped[13], 19120, "équipé à la fin du combat")
+  T.contains(notice.text:GetText(), "Equipped: ")
+  T.ok(f.rows[1].border:IsShown() and not f.rows[1].queued:IsShown())
+  notice._scripts.OnUpdate(notice, 3)
+  T.ok(notice:IsShown())
+  notice._scripts.OnUpdate(notice, 3)
+  T.ok(not notice:IsShown(), "le message s'efface")
+end
+
+tests["file d'attente: les armes se changent tout de suite en combat"] = function()
+  local env, ns = Load()
+  env.WoW.Give(2042)
+  env.WoW.SetPlace("Westfall", "Sentinel Hill")
+  local row = Find(ns.GetItemsFrame(), 2042)
+  T.ok(row)
+  env.WoW.inCombat = true
+  env.WoW.Click(row)
+  T.eq(env.WoW.equipped[16], 2042, "le bâton tout de suite")
+  T.eq(ns.QueuedSlot(2042), nil, "rien en attente")
+end
+
+tests["file d'attente: mort, puis en vie ; pendant un sort, à la fin du sort"] = function()
+  local env, ns = Load()
+  env.WoW.Give(19120)
+  env.WoW.Give(2042)
+  env.WoW.Fire("BAG_UPDATE_DELAYED")
+  local f = ns.GetItemsFrame()
+  env.WoW.dead = true
+  env.WoW.Click(Find(f, 19120))
+  T.contains(ns.GetNoticeFrame().text:GetText(), "will be put on once you are alive again.")
+  T.eq(ns.QueuedSlot(19120), 13)
+  env.WoW.dead = false
+  env.WoW.Fire("PLAYER_UNGHOST")
   T.eq(env.WoW.equipped[13], 19120)
-  T.ok(f.rows[1].border:IsShown(), "équipé après le clic")
+
+  env.WoW.SetPlace("Westfall", "Sentinel Hill")
+  env.WoW.casting = "Skinning"
+  local notice = ns.GetNoticeFrame()
+  notice.text:SetText("avant")
+  env.WoW.Click(Find(f, 2042))
+  T.eq(env.WoW.equipped[16], nil, "pendant un sort, même une arme attend")
+  T.eq(ns.QueuedSlot(2042), 16)
+  T.eq(notice.text:GetText(), "avant", "pas de message pour un sort, il finit vite")
+  env.WoW.casting = nil
+  env.WoW.Fire("UNIT_SPELLCAST_STOP", "player")
+  env.WoW.RunTimers()
+  T.eq(env.WoW.equipped[16], 2042, "équipé à la fin du sort")
+end
+
+tests["message à l'écran: on le place depuis les options"] = function()
+  local env, ns = Load()
+  ns.ToggleOptions()
+  local cb = Check(ns, "noticePlacing")
+  T.eq(cb.label:GetText(), "Move the on-screen messages")
+  T.ok(not cb:GetChecked())
+  env.WoW.Click(cb)
+  local notice = ns.GetNoticeFrame()
+  T.ok(ns.PlacingNotice() and notice:IsShown())
+  T.eq(notice.text:GetText(), "Biome Ahead messages appear here")
+  notice._scripts.OnUpdate(notice, 10)
+  T.ok(notice:IsShown(), "reste affiché pendant qu'on le place")
+  ns.Notice("autre")
+  T.eq(notice.text:GetText(), "Biome Ahead messages appear here", "l'exemple reste en place")
+  notice:SetPoint("TOPLEFT", env.UIParent, "BOTTOMLEFT", 100, 500)
+  notice._scripts.OnDragStop(notice)
+  T.eq(ns.db.noticePos[1], "TOPLEFT")
+  T.eq(ns.db.noticePos[3], 100)
+  T.eq(ns.db.noticePos[4], 500)
+  notice._scripts.OnMouseUp(notice, "RightButton")
+  T.eq(ns.db.noticePos[1], "TOP", "clic droit : position par défaut")
+  T.eq(ns.db.noticePos[4], -160)
+  env.WoW.Click(cb)
+  T.ok(not ns.PlacingNotice() and not notice:IsShown())
+  env.WoW.Click(cb)
+  ns.ToggleOptions()
+  notice._scripts.OnUpdate(notice, 0.1)
+  T.ok(not ns.PlacingNotice() and not notice:IsShown(), "fermer les options termine le placement")
 end
 
 tests["langues: seuls l'anglais et la langue du jeu restent en mémoire"] = function()

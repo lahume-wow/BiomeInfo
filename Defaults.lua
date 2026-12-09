@@ -42,5 +42,6 @@ ns.DEFAULTS.mountList = {}
 ns.DEFAULTS.clickMode = "MENU"
 ns.DEFAULTS.characters = {}
 ns.DEFAULTS.bannerPos = { "TOPRIGHT", "TOPRIGHT", -230, -12 }
+ns.DEFAULTS.noticePos = { "TOP", "TOP", 0, -160 }
 ns.DEFAULTS.sets = {}
 ns.DEFAULTS.autoEnemy = false

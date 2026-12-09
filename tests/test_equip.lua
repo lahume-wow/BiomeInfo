@@ -82,6 +82,21 @@ tests["équipement: attend la fin du combat"] = function()
   T.eq(env.WoW.equipped[13], 19120)
 end
 
+tests["équipement: en combat, les armes tout de suite, le reste après"] = function()
+  local env = Load({ autoEquip = true, sets = { FOREST = { 19120, 2042 } } })
+  env.WoW.Give(19120)
+  env.WoW.Give(2042)
+  env.WoW.SetPlace("Durotar", "Razor Hill")
+  env.WoW.inCombat = true
+  env.WoW.SetPlace("Elwynn Forest", "Goldshire")
+  T.eq(env.WoW.equipped[16], 2042, "l'arme change en plein combat")
+  T.eq(env.WoW.equipped[13], nil, "le bijou attend")
+  env.WoW.inCombat = false
+  env.WoW.Fire("PLAYER_REGEN_ENABLED")
+  T.eq(env.WoW.equipped[13], 19120, "le bijou à la fin du combat")
+  T.eq(env.WoW.equipped[16], 2042)
+end
+
 tests["équipement: rien en étant mort ou fantôme, tout au retour à la vie"] = function()
   local env, ns = Load({ autoEquip = true, sets = { FOREST = { 19120 } } })
   env.WoW.Give(19120)
