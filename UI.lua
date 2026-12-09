@@ -2,7 +2,7 @@ local _, ns = ...
 local L = ns.L
 local P = ns.Position
 local Place, Reanchor, FixedSides, Even, BarLength = P.Place, P.Reanchor, P.FixedSides, P.Even, P.BarLength
-local HoldStart, ApplyScale, Draggable = P.HoldStart, P.ApplyScale, P.Draggable
+local ApplyScale, Draggable = P.ApplyScale, P.Draggable
 local W = {}
 ns.Widgets = W
 
@@ -16,6 +16,7 @@ local BACKDROP = {
 local MAX_ICONS = 6
 local SECTIONS = { "TERRAIN", "ZONE", "WATER", "MOUNT", "MONSTER", "FAMILY" }
 local BUTTON = 20
+local RIGHT_MARGIN = 8
 local MIN_WIDTH = 120
 local MAX_WIDTH, MAX_HEIGHT = 600, 800
 
@@ -461,11 +462,6 @@ function ns.SetAutoEquip(on)
   if ns.db.autoEquip then ns.EquipSets(false) end
 end
 
-local function RightMargin(top)
-  if top > -(5 + BUTTON) then return 5 + 3 * BUTTON + 10 end
-  return 8
-end
-
 local GRAY, GRAY_HOVER = 0.6, 0.9
 
 local function GrayTexture(texture, level)
@@ -473,9 +469,16 @@ local function GrayTexture(texture, level)
   texture:SetVertexColor(level or GRAY, level or GRAY, level or GRAY)
 end
 
+local BADGE = 26
+
 local function GrayButton(parent, texture, tip)
   local b = CreateFrame("Button", nil, parent)
   b:SetSize(BUTTON, BUTTON)
+  b.badge = b:CreateTexture(nil, "BACKGROUND")
+  b.badge:SetTexture(ns.DOT_ICON)
+  b.badge:SetVertexColor(0, 0, 0, 0.85)
+  b.badge:SetSize(BADGE, BADGE)
+  b.badge:SetPoint("CENTER")
   b.tex = b:CreateTexture(nil, "ARTWORK")
   b.tex:SetAllPoints()
   b.tex:SetTexture(texture)
@@ -791,26 +794,16 @@ local function LockTooltip(button)
 end
 
 local function CreateLock()
-  local b = CreateFrame("Button", nil, frame)
-  b:SetSize(14, 14)
-  b:SetFrameLevel(frame:GetFrameLevel() + 6)
-  b.badge = b:CreateTexture(nil, "BACKGROUND")
-  b.badge:SetTexture(ns.DOT_ICON)
-  b.badge:SetVertexColor(0, 0, 0, 0.85)
-  b.badge:SetSize(22, 22)
-  b.badge:SetPoint("CENTER")
-  b.tex = b:CreateTexture(nil, "ARTWORK")
-  b.tex:SetAllPoints()
-  GrayTexture(b.tex)
-  b:Hide()
+  local b = GrayButton(frame, ns.UNLOCK_ICON, LockTooltip)
+  b.tex:ClearAllPoints()
+  b.tex:SetSize(14, 14)
+  b.tex:SetPoint("CENTER")
   b:SetScript("OnClick", function(self)
     ns.db.locked = not ns.db.locked
     ns.RefreshUI()
     ns.RefreshOptions()
     LockTooltip(self)
   end)
-  b:SetScript("OnEnter", LockTooltip)
-  b:SetScript("OnLeave", function() GameTooltip:Hide() end)
   return b
 end
 
@@ -836,24 +829,56 @@ local function SetBounds(bar)
   end
 end
 
+local TRAY_SPACING, TRAY_GAP, HOVER_GRACE = 8, 5, 0.4
+local tray
+
 local function TrayButtons()
-  return { header.list, header.auto, header.gear }
+  return { header.list, header.auto, header.gear, lock }
+end
+
+local function CreateTray()
+  local t = CreateFrame("Frame", nil, frame)
+  t:SetFrameLevel(frame:GetFrameLevel() + 6)
+  t:EnableMouse(true)
+  local buttons = TrayButtons()
+  for i, button in ipairs(buttons) do
+    button:SetParent(t)
+    button:ClearAllPoints()
+    button:SetPoint("LEFT", (i - 1) * (BUTTON + TRAY_SPACING), 0)
+    button:Show()
+  end
+  t:SetSize(#buttons * BUTTON + (#buttons - 1) * TRAY_SPACING, BUTTON)
+  t:Hide()
+  return t
+end
+
+local function TrayBelow()
+  local left, bottom, width, height, screenWidth, screenHeight = ns.WindowRect()
+  if not left then return true end
+  local side = ns.db.buttonsSide
+  local below = bottom + height / 2 > screenHeight / 2
+  if side == "ABOVE" then below = false elseif side == "BELOW" then below = true end
+  local need = TRAY_GAP + BUTTON
+  if below and bottom - need < 0 then below = false end
+  if not below and bottom + height + need > screenHeight then below = true end
+  return below
+end
+
+local function PlaceTray()
+  local hx = FixedSides()
+  local below = TrayBelow()
+  local edge = hx == 0 and "LEFT" or (hx == 2 and "RIGHT" or "")
+  local inset = hx == 0 and (BADGE - BUTTON) / 2 or (hx == 2 and -(BADGE - BUTTON) / 2 or 0)
+  tray:ClearAllPoints()
+  tray:SetPoint((below and "TOP" or "BOTTOM") .. edge, frame, (below and "BOTTOM" or "TOP") .. edge, inset,
+    below and -TRAY_GAP or TRAY_GAP)
+  tray.below = below
 end
 
 local function ApplyHover()
   local over = frame.hover == true
-  lock:SetShown(over)
-  local bar = frame.bar
-  if not bar or frame.moving then return end
-  for _, button in ipairs(TrayButtons()) do button:SetShown(over) end
-  local length = BarLength(bar, over)
-  if over then HoldStart(bar) end
-  if bar.vertical then
-    frame:SetSize(bar.thick, length)
-  else
-    frame:SetSize(length, bar.thick)
-  end
-  if not over then Place() end
+  if over then PlaceTray() end
+  tray:SetShown(over)
 end
 
 local function FadeTarget()
@@ -943,13 +968,18 @@ local function Create()
   frame.grip = grip
   lock = CreateLock()
   frame.lock = lock
+  tray = CreateTray()
+  frame.tray = tray
   frame:SetScript("OnUpdate", function(self, elapsed)
     self.hoverWait = (self.hoverWait or 0) + elapsed
     if self.hoverWait >= 0.1 then
+      local waited = self.hoverWait
       self.hoverWait = 0
-      local over = self:IsMouseOver() == true
-      if over ~= (self.hover == true) then
-        self.hover = over
+      local over = self:IsMouseOver() == true or (tray:IsShown() and tray:IsMouseOver() == true)
+      self.away = over and 0 or (self.away or 0) + waited
+      local hover = over or (self.hover == true and self.away < HOVER_GRACE)
+      if hover ~= (self.hover == true) then
+        self.hover = hover
         ApplyHover()
       end
     end
@@ -1048,13 +1078,13 @@ local function RefreshHeader(width)
   header.title:SetShown(showZone)
   if showZone then
     header.title:SetPoint("TOPLEFT", 8, y)
-    header.title:SetPoint("TOPRIGHT", -RightMargin(y), y)
+    header.title:SetPoint("TOPRIGHT", -RIGHT_MARGIN, y)
     y = y - (size + 3)
   end
   header.subzone:SetShown(showSubzone)
   if showSubzone then
     header.subzone:SetPoint("TOPLEFT", 8, y)
-    header.subzone:SetPoint("TOPRIGHT", -RightMargin(y), y)
+    header.subzone:SetPoint("TOPRIGHT", -RIGHT_MARGIN, y)
     y = y - (small + 3)
   end
   if showZone or showSubzone then y = y - 3 end
@@ -1076,7 +1106,7 @@ local function RefreshHeader(width)
         icon.text:SetText(icon.label)
         icon.text:ClearAllPoints()
         icon.text:SetPoint("LEFT", icon, "RIGHT", 6, 0)
-        icon.text:SetPoint("RIGHT", header, "TOPRIGHT", -RightMargin(top), middle)
+        icon.text:SetPoint("RIGHT", header, "TOPRIGHT", -RIGHT_MARGIN, middle)
       else
         icon:SetPoint("TOPLEFT", 8 + (i - 1) * (iconSize + 4), y)
       end
@@ -1109,7 +1139,7 @@ local function RefreshHeader(width)
         icon.text:SetText(icon.label)
         icon.text:ClearAllPoints()
         icon.text:SetPoint("LEFT", icon, "RIGHT", dots + 6, 0)
-        icon.text:SetPoint("RIGHT", header, "TOPRIGHT", -RightMargin(top), middle)
+        icon.text:SetPoint("RIGHT", header, "TOPRIGHT", -RIGHT_MARGIN, middle)
         icon:SetHitRectInsets(0, -(dots + 6 + (icon.text:GetStringWidth() or 0)), 0, 0)
       else
         icon:SetPoint("TOPLEFT", 8 + column * step, top)
@@ -1139,7 +1169,7 @@ local function RefreshHeader(width)
         icon.text:SetText(icon.label)
         icon.text:ClearAllPoints()
         icon.text:SetPoint("LEFT", icon, "RIGHT", 6, 0)
-        icon.text:SetPoint("RIGHT", header, "TOPRIGHT", -RightMargin(top), middle)
+        icon.text:SetPoint("RIGHT", header, "TOPRIGHT", -RIGHT_MARGIN, middle)
       else
         icon:SetPoint("TOPLEFT", 8 + column * familyStep, top)
       end
@@ -1485,24 +1515,9 @@ local function ButtonStates()
   header.list.tex:SetTexture(ns.db.showItems and ns.COLLAPSE_ICON or ns.EXPAND_ICON)
   header.auto:SetAlpha(ns.db.autoEquip and 1 or 0.45)
   lock.tex:SetTexture(ns.db.locked and ns.LOCK_ICON or ns.UNLOCK_ICON)
-  local window = not BarMode()
-  lock.badge:SetShown(window)
-  if window then
-    lock.tex:SetDesaturated(false)
-    lock.tex:SetVertexColor(1, 1, 1)
-  else
-    GrayTexture(lock.tex)
-  end
 end
 
-local function DockButtons()
-  header.gear:ClearAllPoints()
-  header.gear:SetPoint("TOPRIGHT", -5, -5)
-  header.auto:ClearAllPoints()
-  header.auto:SetPoint("TOPRIGHT", header.gear, "TOPLEFT", -3, 0)
-  header.list:ClearAllPoints()
-  header.list:SetPoint("TOPRIGHT", header.auto, "TOPLEFT", -3, 0)
-  for _, button in ipairs(TrayButtons()) do button:Show() end
+local function DockGrip()
   local right = FixedSides() ~= 2
   local corner = right and "BOTTOMRIGHT" or "BOTTOMLEFT"
   local sign = right and -1 or 1
@@ -1514,8 +1529,6 @@ local function DockButtons()
     bar:SetPoint(corner, grip, corner, sign, 1)
   end
   PaintGrip(grip)
-  lock:ClearAllPoints()
-  lock:SetPoint(corner, sign * (ns.db.locked and 6 or 24), 6)
 end
 
 function ns.ColorRGB(value, default)
@@ -1543,6 +1556,7 @@ function ns.RefreshUI()
   end
   local bar, vertical = BarMode()
   SetBounds(bar)
+  ButtonStates()
   header:ClearAllPoints()
   list:ClearAllPoints()
   if bar then
@@ -1550,11 +1564,16 @@ function ns.RefreshUI()
     list:SetAllPoints(frame)
     frame.bar = W.RefreshBar(vertical)
     grip:Hide()
+    local length = BarLength(frame.bar)
+    if vertical then
+      frame:SetSize(frame.bar.thick, length)
+    else
+      frame:SetSize(length, frame.bar.thick)
+    end
   else
     frame.bar = nil
     for _, rule in ipairs(header.rules) do rule:Hide() end
-    DockButtons()
-    ButtonStates()
+    DockGrip()
     header:SetPoint("TOPLEFT")
     header:SetPoint("TOPRIGHT")
     local width = math.max(MIN_WIDTH, ns.db.frameWidth or ns.DEFAULTS.frameWidth)
@@ -1584,8 +1603,8 @@ function ns.GetBanner() return header end
 function ns.GetItemsFrame() return list end
 function ns.GetSlotMenu() return slotMenu end
 
-W.SECTIONS, W.HELD, W.BUTTON, W.MAX_ICONS = SECTIONS, HELD, BUTTON, MAX_ICONS
-W.Sizes, W.DotSize, W.BarMode, W.TrayButtons, W.ButtonStates = Sizes, DotSize, BarMode, TrayButtons, ButtonStates
+W.SECTIONS, W.HELD, W.MAX_ICONS = SECTIONS, HELD, MAX_ICONS
+W.Sizes, W.DotSize, W.BarMode = Sizes, DotSize, BarMode
 W.BiomeKeys, W.BiomeIcon, W.MonsterIcon, W.FamilyIcon, W.HideIcon = BiomeKeys, BiomeIcon, MonsterIcon, FamilyIcon, HideIcon
 W.HideTitles, W.PlaceTexts, W.Glyph, W.GlyphSize = HideTitles, PlaceTexts, Glyph, GlyphSize
 W.ShowEntry, W.HideUnused, W.Changes, W.ReasonIcon = ShowEntry, HideUnused, Changes, ReasonIcon

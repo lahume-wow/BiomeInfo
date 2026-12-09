@@ -4,8 +4,6 @@ local W = ns.Widgets
 local FixedSides = ns.Position.FixedSides
 
 local PAD, GAP = 6, 4
-local LOCK = 14
-local LOCK_SIDE, LOCK_TOP, LOCK_BOTTOM = 3, 1, 2
 
 local function Rule(i)
   local header = ns.GetBanner()
@@ -64,7 +62,7 @@ local function BarItems(loc)
 end
 
 function W.RefreshBar(vertical)
-  local header, lock, monsterFilter = ns.GetBanner(), ns.GetFrame().lock, ns.MonsterFilter()
+  local header, monsterFilter = ns.GetBanner(), ns.MonsterFilter()
   local loc = ns.Location()
   local iconSize = ns.db.iconSize
   local size, small, _, cell = W.Sizes()
@@ -188,15 +186,8 @@ function W.RefreshBar(vertical)
 
   local length = headerRow.pos - GAP + ends
   if split then length = math.max(length, itemsRow.pos - GAP + ends) end
-  row = headerRow
-  row.pos = row.pos + 2
-  for _, button in ipairs(W.TrayButtons()) do At(button, W.BUTTON, W.BUTTON) end
-  At(lock, LOCK, LOCK)
-  W.ButtonStates()
-  local empty = vertical and (reversed and LOCK_TOP or LOCK_BOTTOM) or LOCK_SIDE
   local thick = headerRow.thick + (split and ROW_GAP + itemsRow.thick or 0)
-  return { vertical = vertical, reversed = reversed, length = length,
-    hoverLength = math.max(length, row.pos - GAP + ends - empty), thick = math.ceil(thick + 2 * PAD) }
+  return { vertical = vertical, reversed = reversed, length = length, thick = math.ceil(thick + 2 * PAD) }
 end
 
 W.Reversed = Reversed

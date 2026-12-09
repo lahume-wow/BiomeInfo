@@ -43,7 +43,7 @@ end
 
 local function Hover(f, over)
   f._mouseOver = over
-  f._scripts.OnUpdate(f, 0.2)
+  f._scripts.OnUpdate(f, 0.5)
 end
 
 local function Right(f) return f:GetLeft() + f:GetWidth() end
@@ -87,7 +87,7 @@ tests["disposition: barre forcée vers la gauche, lue de droite à gauche"] = fu
     "de droite à gauche : biomes, types, objets")
   local itemLeft = Right(f) - From(item) - item:GetWidth()
   Hover(f, true)
-  T.ok(From(h.list) > From(item), "les boutons au bout de lecture, à gauche")
+  T.ok(f.tray:IsShown() and f.tray._points.TOPRIGHT, "les boutons sous la barre, alignés sur le bord droit fixe")
   T.eq(Right(f), right, "au survol, les icônes ne bougent pas")
   T.eq(Right(f) - From(item) - item:GetWidth(), itemLeft)
   Hover(f, false)
@@ -297,8 +297,7 @@ tests["déplacement: d'un tiers à l'autre, sans retour en arrière ni décalage
   T.ok(ns.ReadingReversed())
   local base = f:GetWidth()
   Hover(f, true)
-  local extra = f:GetWidth() - base
-  T.ok(extra > 0, "au survol, les boutons à gauche")
+  T.eq(f:GetWidth(), base, "au survol, la barre garde sa largeur")
   f._scripts.OnDragStart(f)
   f:ClearAllPoints()
   f:SetPoint("TOPLEFT", env.UIParent, "BOTTOMLEFT", 100, 1068)
@@ -308,7 +307,7 @@ tests["déplacement: d'un tiers à l'autre, sans retour en arrière ni décalage
   T.eq(ns.db.bannerPos[1], "TOPLEFT", "posée à gauche : le bord gauche devient fixe")
   T.ok(not ns.ReadingReversed(), "et la lecture repart de la gauche")
   Hover(f, false)
-  T.eq(f:GetLeft(), 100 + extra, "les icônes restent où on les a lâchées, sans la place des boutons")
+  T.eq(f:GetLeft(), 100, "les icônes restent où on les a lâchées")
   T.eq(f:GetWidth(), base)
 end
 

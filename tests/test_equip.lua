@@ -460,7 +460,7 @@ tests["options: catégories Terrains, Ennemis, Zone, Eau, Monture"] = function()
   local function Top(w) return w._point[5] or w._point[3] end
   T.ok(Top(f.setButtons[1]) < Top(f.categoryAuto), "les biomes sous la case")
   T.ok(f.paused:IsShown(), "interrupteur général en pause : c'est signalé")
-  T.eq(f.paused:GetText(), "Automatic equipment is paused (button in the window)")
+  T.eq(f.paused:GetText(), "Automatic equipment is paused (window button)")
   T.ok(Top(f.categories[1]) < Top(f.paused), "les catégories sous l'avertissement")
   for _, cb in ipairs(f.checks) do T.ok(cb.key ~= "autoEquip", "plus de case générale dans les options") end
   T.contains(env.WoW.Texts(f.tabs[3].page), "Click the items to equip automatically.")

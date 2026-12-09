@@ -1227,16 +1227,16 @@
         {
           "key": "AUTO_PAUSED",
           "texts": {
-            "enUS": "Automatic equipment is paused (button in the window)",
+            "enUS": "Automatic equipment is paused (window button)",
             "frFR": "Équipement automatique en pause (bouton de la fenêtre)",
-            "deDE": "Automatische Ausrüstung pausiert (Knopf im Fenster)",
+            "deDE": "Automatische Ausrüstung pausiert (Fensterknopf)",
             "esES": "Equipo automático en pausa (botón de la ventana)",
             "itIT": "Equipaggiamento automatico in pausa (pulsante della finestra)",
             "ptBR": "Equipamento automático pausado (botão da janela)",
-            "ruRU": "Автоэкипировка приостановлена (кнопка в окне)",
+            "ruRU": "Автоэкипировка приостановлена (кнопка окна)",
             "koKR": "자동 장비 일시 정지됨 (창의 버튼)",
-            "zhCN": "自动装备已暂停（窗口中的按钮）",
-            "zhTW": "自動裝備已暫停（視窗中的按鈕）"
+            "zhCN": "自动装备已暂停（窗口按钮）",
+            "zhTW": "自動裝備已暫停（視窗按鈕）"
           }
         },
         {
@@ -3727,6 +3727,66 @@
             "koKR": "흐릴 때 불투명도",
             "zhCN": "淡出时不透明度",
             "zhTW": "淡出時不透明度"
+          }
+        },
+        {
+          "key": "BUTTONS_SIDE",
+          "texts": {
+            "enUS": "Window buttons",
+            "frFR": "Boutons de la fenêtre",
+            "deDE": "Fensterknöpfe",
+            "esES": "Botones de la ventana",
+            "itIT": "Pulsanti della finestra",
+            "ptBR": "Botões da janela",
+            "ruRU": "Кнопки окна",
+            "koKR": "창 버튼",
+            "zhCN": "窗口按钮",
+            "zhTW": "視窗按鈕"
+          }
+        },
+        {
+          "key": "BUTTONS_SIDE_TIP",
+          "texts": {
+            "enUS": "The buttons show outside the window when you hover it. Auto: on the side of the screen center, so they never leave the screen.",
+            "frFR": "Les boutons apparaissent hors de la fenêtre au survol. Auto : du côté du centre de l'écran, pour ne jamais sortir de l'écran.",
+            "deDE": "Die Knöpfe erscheinen beim Darüberfahren außerhalb des Fensters. Auto: auf der Seite zur Bildschirmmitte, damit sie nie aus dem Bildschirm ragen.",
+            "esES": "Los botones aparecen fuera de la ventana al pasar el ratón. Auto: del lado del centro de la pantalla, para no salirse nunca.",
+            "itIT": "I pulsanti appaiono fuori dalla finestra al passaggio del mouse. Auto: dal lato del centro dello schermo, così non escono mai.",
+            "ptBR": "Os botões aparecem fora da janela ao passar o mouse. Auto: do lado do centro da tela, para nunca sair dela.",
+            "ruRU": "Кнопки появляются снаружи окна при наведении. Авто: со стороны центра экрана, чтобы не выходить за его край.",
+            "koKR": "마우스를 올리면 버튼이 창 밖에 나타납니다. 자동: 화면 중앙 쪽에 표시되어 화면 밖으로 나가지 않습니다.",
+            "zhCN": "鼠标悬停时按钮出现在窗口外。自动：位于朝向屏幕中央的一侧，绝不会超出屏幕。",
+            "zhTW": "滑鼠懸停時按鈕出現在視窗外。自動：位於朝向螢幕中央的一側，絕不會超出螢幕。"
+          }
+        },
+        {
+          "key": "SIDE_ABOVE",
+          "texts": {
+            "enUS": "Above",
+            "frFR": "Au-dessus",
+            "deDE": "Oben",
+            "esES": "Encima",
+            "itIT": "Sopra",
+            "ptBR": "Acima",
+            "ruRU": "Сверху",
+            "koKR": "위",
+            "zhCN": "上方",
+            "zhTW": "上方"
+          }
+        },
+        {
+          "key": "SIDE_BELOW",
+          "texts": {
+            "enUS": "Below",
+            "frFR": "En dessous",
+            "deDE": "Unten",
+            "esES": "Debajo",
+            "itIT": "Sotto",
+            "ptBR": "Abaixo",
+            "ruRU": "Снизу",
+            "koKR": "아래",
+            "zhCN": "下方",
+            "zhTW": "下方"
           }
         },
         {

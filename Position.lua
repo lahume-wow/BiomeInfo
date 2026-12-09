@@ -69,33 +69,13 @@ local function Even(size, centered)
   return size
 end
 
-local function BarLength(bar, over)
-  if over then return math.ceil(bar.hoverLength) end
+local function BarLength(bar)
   local hx, vy = FixedSides()
   return Even(bar.length, (bar.vertical and vy or hx) == 1)
 end
 
-local function BaseRect()
-  local left, bottom, width, height = Rect()
-  if not left then return nil end
-  local bar = frame.bar
-  if bar and frame.hover then
-    local extra = BarLength(bar, true) - BarLength(bar, false)
-    if extra > 0 then
-      if bar.vertical then
-        height = height - extra
-        if not bar.reversed then bottom = bottom + extra end
-      else
-        width = width - extra
-        if bar.reversed then left = left + extra end
-      end
-    end
-  end
-  return left, bottom, width, height
-end
-
 local function Reanchor()
-  local left, bottom, width, height = BaseRect()
+  local left, bottom, width, height = Rect()
   if not left then return false end
   local before = ns.db.bannerPos[1]
   Anchor(left, bottom, width, height, Sides(left, bottom, width, height))
@@ -134,29 +114,6 @@ local function Draggable(widget)
   widget:SetScript("OnDragStop", StopMove)
 end
 
-local function FixedRect(bar)
-  local pos = ns.db.bannerPos
-  if pos[2] ~= "BOTTOMLEFT" then return Rect() end
-  local fx, fy = PointSides(pos[1])
-  local length = BarLength(bar, false)
-  local width = bar.vertical and bar.thick or length
-  local height = bar.vertical and length or bar.thick
-  return pos[3] - width * fx / 2, pos[4] - height * (1 - fy / 2), width, height
-end
-
-local function HoldStart(bar)
-  local left, bottom, width, height = FixedRect(bar)
-  if not left then return end
-  local hx, vy = 0, 0
-  if bar.vertical then
-    vy = bar.reversed and 2 or 0
-  else
-    hx = bar.reversed and 2 or 0
-  end
-  frame:ClearAllPoints()
-  frame:SetPoint(PointName(hx, vy), UIParent, "BOTTOMLEFT", left + width * hx / 2, bottom + height * (1 - vy / 2))
-end
-
 ns.Position = {
   Attach = function(f) frame = f end,
   Place = Place,
@@ -164,9 +121,9 @@ ns.Position = {
   FixedSides = FixedSides,
   Even = Even,
   BarLength = BarLength,
-  HoldStart = HoldStart,
   ApplyScale = ApplyScale,
   Draggable = Draggable,
+  ScreenSize = function() return ScreenSize() end,
 }
 
 function ns.ResetWindowPosition()
@@ -197,7 +154,7 @@ end
 
 function ns.MoveWindow(left, bottom)
   if not frame then return end
-  local _, _, width, height = BaseRect()
+  local _, _, width, height = Rect()
   if not width then return end
   local hx, vy = FixedSides()
   ns.db.bannerPos = { ns.db.bannerPos[1], "BOTTOMLEFT", Round(left + width * hx / 2), Round(bottom + height * (1 - vy / 2)) }
@@ -206,7 +163,7 @@ end
 
 function ns.WindowRect()
   if not frame then return nil end
-  local left, bottom, width, height = BaseRect()
+  local left, bottom, width, height = Rect()
   if not left then return nil end
   local screenWidth, screenHeight = ScreenSize()
   return left, bottom, width, height, screenWidth, screenHeight

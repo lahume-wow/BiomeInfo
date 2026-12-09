@@ -52,8 +52,10 @@ end
 
 local function Hover(f, over)
   f._mouseOver = over
-  f._scripts.OnUpdate(f, 0.2)
+  f._scripts.OnUpdate(f, 0.5)
 end
+
+local function TrayX(b) return b._points.LEFT[2] end
 
 tests["barre horizontale: lieu, biomes, types puis objets, sur une ligne"] = function()
   local env, ns = Load("enUS", { layout = "HORIZONTAL", itemView = "CHANGES", autoEquip = false })
@@ -114,29 +116,30 @@ tests["barre horizontale: la ligne des icônes au milieu, avec ou sans les point
   T.ok(f:GetHeight() < height, "et la barre est plus fine")
 end
 
-tests["barre: boutons et cadenas au bout, au survol"] = function()
+tests["barre: boutons hors de la barre au survol, la barre garde sa longueur"] = function()
   local env, ns = Load("enUS", { layout = "HORIZONTAL", itemView = "CHANGES" })
   local f, h = ns.GetFrame(), ns.GetBanner()
   local width, height = f:GetSize()
   local left = f:GetLeft()
-  local tray = { h.list, h.auto, h.gear, f.lock }
-  for _, b in ipairs(tray) do T.ok(not b:IsShown(), "cachés") end
+  local tray = f.tray
+  T.ok(not tray:IsShown(), "cachés")
   Hover(f, true)
-  for _, b in ipairs(tray) do T.ok(b:IsShown(), "visibles au survol") end
-  T.ok(X(h.list) >= width - 6, "au bout de la barre")
-  for i = 2, #tray do T.ok(X(tray[i]) > X(tray[i - 1])) end
-  T.ok(f.lock.tex:IsDesaturated() and not f.lock.badge:IsShown(), "le cadenas gris comme ses voisins, sans pastille")
-  T.ok(f:GetWidth() > width, "la barre s'allonge")
+  T.ok(tray:IsShown(), "visibles au survol")
+  local buttons = { h.list, h.auto, h.gear, f.lock }
+  for i, b in ipairs(buttons) do
+    T.eq(b:GetParent(), tray, "dans la rangée hors de la barre")
+    T.ok(b.badge:IsShown() and b.tex:IsDesaturated(), "gris, sur une pastille sombre")
+    if i > 1 then T.ok(TrayX(b) > TrayX(buttons[i - 1]), "chevron, auto, rouage puis cadenas") end
+  end
+  T.eq(f:GetWidth(), width, "la barre ne s'allonge plus")
   T.eq(f:GetHeight(), height)
-  T.eq(f:GetLeft(), left, "le début ne bouge pas")
-  Hover(f, false)
-  for _, b in ipairs(tray) do T.ok(not b:IsShown(), "cachés quand la souris s'en va") end
-  T.eq(f:GetWidth(), width)
   T.eq(f:GetLeft(), left)
+  Hover(f, false)
+  T.ok(not tray:IsShown(), "cachés quand la souris s'en va")
   Hover(f, true)
   env.WoW.Click(h.list)
   T.eq(ns.db.showItems, false)
-  T.ok(h.gear:IsShown(), "toujours là après un clic")
+  T.ok(tray:IsShown(), "toujours là après un clic")
 end
 
 tests["barre: les familles d'un type s'insèrent juste après lui"] = function()
@@ -177,8 +180,8 @@ tests["barre verticale: une colonne, le lieu dans l'infobulle des biomes"] = fun
   biome._scripts.OnEnter(biome)
   T.eq(env.WoW.TooltipText(), "Elwynn Forest\nGoldshire\n" .. biome.label)
   Hover(f, true)
-  T.ok(Y(h.list) < Y(item), "les boutons en bas")
-  T.ok(f:GetHeight() > height, "la barre s'allonge vers le bas")
+  T.ok(f.tray:IsShown(), "les boutons au survol, hors de la barre")
+  T.eq(f:GetHeight(), height, "la barre ne s'allonge plus")
   T.eq(f:GetWidth(), width)
 end
 
@@ -226,8 +229,7 @@ tests["barre: vignettes de forme, noms grisés en barre, retour à la fenêtre"]
   T.eq(ns.db.layout, "WINDOW")
   T.ok(shape[1].selected)
   T.ok(names:IsEnabled(), "en fenêtre : les noms se choisissent")
-  T.ok(h.gear:IsShown() and h.auto:IsShown() and h.list:IsShown(), "boutons en haut, toujours visibles")
-  T.eq(h.gear._points.TOPRIGHT[2], -5)
+  T.eq(h.gear:GetParent(), f.tray, "les boutons restent hors de la fenêtre")
   T.ok(f.grip:IsShown(), "la poignée revient")
   T.eq(X(h.title), 8, "le nom reprend sa place en haut")
   T.ok(not h.title._points.LEFT)
@@ -258,10 +260,11 @@ tests["barre double: lieu, biomes et types sur une ligne, objets sur l'autre"] =
   T.eq(#ShownRules(h), 2, "séparateurs : lieu | biomes | types, rien entre les deux lignes")
   local itemsEnd = X(Find(list, 19120)) + item:GetWidth()
   T.ok(f:GetWidth() >= itemsEnd + 6, "la largeur suit la ligne la plus longue")
+  local width, height = f:GetSize()
   Hover(f, true)
-  T.ok(math.abs((Y(h.list) - h.list:GetHeight() / 2) - (Y(biome) - biome:GetHeight() / 2)) <= 1,
-    "les boutons au bout de la ligne du lieu")
-  T.ok(X(h.list) > X(beast))
+  T.ok(f.tray:IsShown(), "les boutons au survol, hors de la barre")
+  T.eq(f:GetWidth(), width, "la barre garde sa taille")
+  T.eq(f:GetHeight(), height)
   Hover(f, false)
   ns.db.showItems = false
   ns.RefreshUI()
@@ -294,30 +297,30 @@ tests["barre double: lue de droite à gauche quand le bord droit est fixe"] = fu
   T.eq(kept.db.layout, "DOUBLE", "réglage gardé au chargement")
 end
 
-tests["barre survolée: même marge avant la première icône et après le cadenas"] = function()
+tests["barre: même marge aux deux bouts, survolée ou non"] = function()
   for _, case in ipairs({
-    { "HORIZONTAL", "LEFT", "TOPLEFT", 2, 3 },
-    { "HORIZONTAL", "RIGHT", "TOPRIGHT", 2, 3 },
-    { "VERTICAL", "TOP", "TOPLEFT", 3, 2 },
-    { "VERTICAL", "BOTTOM", "BOTTOMLEFT", 3, 1 },
+    { "HORIZONTAL", "LEFT", "TOPLEFT", 2 },
+    { "HORIZONTAL", "RIGHT", "TOPRIGHT", 2 },
+    { "VERTICAL", "TOP", "TOPLEFT", 3 },
+    { "VERTICAL", "BOTTOM", "BOTTOMLEFT", 3 },
   }) do
-    local layout, side, point, axis, empty = case[1], case[2], case[3], case[4], case[5]
+    local layout, side, point, axis = case[1], case[2], case[3], case[4]
     local x = side == "RIGHT" and 1900 or 100
     local y = side == "BOTTOM" and 20 or 1068
     local env, ns = Load("enUS", { layout = layout, itemView = "CHANGES", autoEquip = false,
       bannerPos = { point, "BOTTOMLEFT", x, y } })
     env.WoW.Give(19120)
     env.WoW.Fire("BAG_UPDATE_DELAYED")
-    local f = ns.GetFrame()
-    Hover(f, true)
-    local h = ns.GetBanner()
-    local lock, first = f.lock, layout == "VERTICAL" and h.icons[1] or h.title
-    local at = lock._points[next(lock._points)]
-    local start = first._points[next(first._points)]
+    local f, list = ns.GetFrame(), ns.GetItemsFrame()
     local length = layout == "VERTICAL" and f:GetHeight() or f:GetWidth()
-    local lead = math.abs(start[axis])
+    Hover(f, true)
+    T.eq(layout == "VERTICAL" and f:GetHeight() or f:GetWidth(), length, layout .. " " .. side .. " : même longueur au survol")
+    local h = ns.GetBanner()
+    local first, last = layout == "VERTICAL" and h.icons[1] or h.title, Find(list, 19120)
+    local lead = math.abs(first._points[next(first._points)][axis])
+    local tail = length - math.abs(last._points[next(last._points)][axis]) - last:GetWidth()
     T.eq(lead, layout == "VERTICAL" and 6 or 10, layout .. " " .. side .. " : la marge du début")
-    T.eq(math.abs(at[axis]) + 14 - empty + lead, length, layout .. " " .. side .. " : la même après le cadenas")
+    T.eq(tail, lead, layout .. " " .. side .. " : la même à la fin")
   end
 end
 

@@ -9,6 +9,10 @@
   around you or their dots change.
 - Each redraw asks the game less: item slots are remembered, fonts and the window layer are only set when they
   change, and item cooldowns are not updated while the window is hidden.
+- The window buttons (items, automatic equipment, options, padlock) now show outside the window when you hover it,
+  as icons on dark badges: below the window when it sits in the top half of the screen, above it otherwise, lined up
+  with its fixed side. The place name gets the full width of the window, the bars no longer grow on hover, and the
+  padlock no longer covers the icons. "Window buttons" in the General tab forces them above or below.
 
 ## v1.4.0 - 2026-12-09
 

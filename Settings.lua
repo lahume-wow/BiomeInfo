@@ -719,6 +719,11 @@ ns.DefineOptions(function(o)
       return ns.db.showBiome and L.DISABLED_NEEDS:format(L.FADE_OUT) or needWindow
     end,
   })
+  o:Dropdown("buttonsSide", L.BUTTONS_SIDE, {
+    { value = "AUTO", text = L.AUTO_TILE },
+    { value = "ABOVE", text = L.SIDE_ABOVE },
+    { value = "BELOW", text = L.SIDE_BELOW },
+  }, { onChange = refresh.onChange, tooltip = L.BUTTONS_SIDE_TIP, enabled = shown, disabledTip = needWindow })
 
   o:Tab(L.TAB_DISPLAY)
   ns.BuildLayoutTiles(o)

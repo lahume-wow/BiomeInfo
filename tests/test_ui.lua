@@ -191,7 +191,73 @@ tests["fenêtre: position par défaut en haut à droite, le haut et le bord droi
   for _, bar in ipairs(f.grip.bars) do
     T.eq(bar._points.BOTTOMLEFT[4], 1, "l'équerre suit le bord gauche : tournée du bon côté")
   end
-  T.eq(f.lock._points.BOTTOMLEFT[2], 24, "le cadenas à côté d'elle")
+  f._mouseOver = true
+  f._scripts.OnUpdate(f, 0.5)
+  T.ok(f.tray:IsShown() and f.tray._points.TOPRIGHT, "en haut de l'écran : les boutons dessous, alignés sur le bord droit fixe")
+  T.eq(f.tray._points.TOPRIGHT[3], "BOTTOMRIGHT")
+end
+
+local function TrayAnchor(f)
+  f._mouseOver = true
+  f._scripts.OnUpdate(f, 0.5)
+  local point = next(f.tray._points)
+  return point, f.tray._points[point][3], f.tray._points[point][5]
+end
+
+tests["boutons: hors de la fenêtre, du côté du centre de l'écran"] = function()
+  local _, top = Load("enUS", { bannerPos = { "TOPLEFT", "BOTTOMLEFT", 100, 1068 } })
+  local point, rel, y = TrayAnchor(top.GetFrame())
+  T.eq(point, "TOPLEFT", "fenêtre en haut : les boutons dessous, alignés à gauche")
+  T.eq(rel, "BOTTOMLEFT")
+  T.ok(y < 0, "sous le bord")
+  local _, bottom = Load("enUS", { bannerPos = { "BOTTOMLEFT", "BOTTOMLEFT", 100, 20 } })
+  point, rel, y = TrayAnchor(bottom.GetFrame())
+  T.eq(point, "BOTTOMLEFT", "fenêtre en bas : les boutons dessus")
+  T.eq(rel, "TOPLEFT")
+  T.ok(y > 0)
+  local _, bar = Load("enUS", { layout = "HORIZONTAL", growX = "CENTER", bannerPos = { "TOP", "BOTTOMLEFT", 960, 1068 } })
+  point = TrayAnchor(bar.GetFrame())
+  T.eq(point, "TOP", "barre centrée : les boutons centrés dessous")
+  local _, right = Load("enUS", { layout = "HORIZONTAL", growX = "LEFT" })
+  point = TrayAnchor(right.GetFrame())
+  T.eq(point, "TOPRIGHT", "bord droit fixe : alignés à droite")
+end
+
+tests["boutons: côté forcé, sauf s'il sortirait de l'écran"] = function()
+  local _, middle = Load("enUS", { buttonsSide = "ABOVE", bannerPos = { "TOPLEFT", "BOTTOMLEFT", 100, 700 } })
+  T.eq(TrayAnchor(middle.GetFrame()), "BOTTOMLEFT", "forcé au-dessus, même en haut de l'écran")
+  local _, top = Load("enUS", { buttonsSide = "ABOVE", bannerPos = { "TOPLEFT", "BOTTOMLEFT", 100, 1068 } })
+  T.eq(TrayAnchor(top.GetFrame()), "TOPLEFT", "contre le haut de l'écran : ils passent dessous")
+  local _, bottom = Load("enUS", { buttonsSide = "BELOW", bannerPos = { "BOTTOMLEFT", "BOTTOMLEFT", 100, 10 } })
+  T.eq(TrayAnchor(bottom.GetFrame()), "BOTTOMLEFT", "contre le bas de l'écran : ils passent dessus")
+  local _, wrong = Load("enUS", { buttonsSide = "LEFT" })
+  T.eq(wrong.db.buttonsSide, "AUTO", "valeur inconnue : retour à l'automatique")
+end
+
+tests["boutons: le nom du lieu prend toute la largeur"] = function()
+  local _, ns = Load()
+  local title = ns.GetBanner().title
+  T.eq(title._points.TOPRIGHT[2], -8, "plus de place réservée aux boutons")
+end
+
+tests["boutons: le réglage du côté, dans Visibilité"] = function()
+  local env, ns = Load()
+  ns.ToggleOptions()
+  local f = ns.GetOptionsFrame()
+  local side = f.dropdowns.buttonsSide
+  T.eq(side.label:GetText(), "Window buttons")
+  T.eq(side.button:GetParent(), f.tabs[1].page, "dans l'onglet Général")
+  env.WoW.Click(side.button)
+  T.eq(side.rows[1].text:GetText(), "Auto")
+  T.eq(side.rows[2].text:GetText(), "Above")
+  T.eq(side.rows[3].text:GetText(), "Below")
+  env.WoW.Click(side.rows[3])
+  T.eq(ns.db.buttonsSide, "BELOW")
+  env.WoW.Click(Check(ns, "showBiome"))
+  T.ok(not side.button:IsEnabled(), "grisé sans la fenêtre")
+  local hover = side.button.labelHover
+  hover._scripts.OnEnter(hover)
+  T.contains(env.WoW.TooltipText(), "Inactive: turn on “Show the biome window” first.")
 end
 
 tests["fenêtre: posée en bas à gauche, elle grandit vers le haut"] = function()
@@ -233,7 +299,7 @@ tests["bandeau: le chevron replie la liste, rouage sur les options"] = function(
   T.eq(banner:GetScript("OnClick"), nil, "un clic sur le haut de la fenêtre ne replie plus rien")
   T.eq(banner.icons[1]:GetScript("OnClick"), nil, "ni sur un panneau de terrain")
   T.eq(list.tex:GetTexture(), ns.COLLAPSE_ICON)
-  T.eq(list._points.TOPRIGHT[2], banner.auto, "à gauche du bouton d'équipement automatique")
+  T.ok(list._points.LEFT[2] < banner.auto._points.LEFT[2], "avant le bouton d'équipement automatique")
   list._scripts.OnEnter(list)
   T.eq(env.WoW.TooltipText(), "Items\nClick to hide the items.")
   env.WoW.Click(list)
@@ -253,7 +319,7 @@ tests["bandeau: bouton d'équipement automatique à côté du rouage"] = functio
   local b = ns.GetBanner()
   T.eq(b.gear:GetWidth(), 20)
   T.eq(b.auto:GetWidth(), 20)
-  T.eq(b.auto._point[2], b.gear, "à gauche du rouage")
+  T.ok(b.auto._points.LEFT[2] < b.gear._points.LEFT[2], "à gauche du rouage")
   T.eq(b.auto.tex:GetTexture(), ns.AUTO_EQUIP_ICON)
   T.eq(ns.db.autoEquip, false)
   T.ok(b.auto:GetAlpha() < 1, "en pause : estompé")
@@ -274,10 +340,11 @@ tests["bandeau: bouton d'équipement automatique à côté du rouage"] = functio
   T.ok(b.auto:GetAlpha() < 1)
 end
 
-tests["bandeau: les trois boutons du haut dans le même gris"] = function()
+tests["boutons: les quatre dans le même gris, sur une pastille sombre"] = function()
   local env, ns = Load()
   local b = ns.GetBanner()
-  for _, button in ipairs({ b.list, b.auto, b.gear }) do
+  for _, button in ipairs({ b.list, b.auto, b.gear, ns.GetFrame().lock }) do
+    T.ok(button.badge:IsShown(), "une pastille sombre derrière")
     T.ok(button.tex:IsDesaturated())
     T.eq(button.tex._vertex[1], 0.6, "gris moyen")
     button._scripts.OnEnter(button)
@@ -762,16 +829,18 @@ tests["fenêtre: le cadenas verrouille et déverrouille"] = function()
   local env, ns = Load()
   local f = ns.GetFrame()
   local lock, grip = f.lock, f.grip
-  T.ok(not lock:IsShown(), "caché tant que la souris n'est pas sur la fenêtre")
+  T.ok(not lock:IsVisible(), "caché tant que la souris n'est pas sur la fenêtre")
   f._mouseOver = true
   f._scripts.OnUpdate(f, 0.2)
-  T.ok(lock:IsShown(), "visible au survol")
-  T.ok(not lock.tex:IsDesaturated() and lock.badge:IsShown(), "en couleur, sur une pastille sombre : lisible sur les icônes")
+  T.ok(lock:IsVisible(), "visible au survol, avec les autres boutons hors de la fenêtre")
+  T.eq(lock:GetParent(), f.tray)
+  T.ok(lock.tex:IsDesaturated() and lock.badge:IsShown(), "gris comme ses voisins, sur une pastille sombre")
   f._mouseOver = false
   f._scripts.OnUpdate(f, 0.2)
-  T.ok(not lock:IsShown(), "caché quand la souris s'en va")
+  T.ok(lock:IsVisible(), "encore un instant, le temps d'aller jusqu'aux boutons")
+  f._scripts.OnUpdate(f, 0.3)
+  T.ok(not lock:IsVisible(), "puis caché")
   T.eq(lock.tex:GetTexture(), ns.UNLOCK_ICON, "ouvert au départ")
-  T.eq(lock._points.BOTTOMRIGHT[2], -24, "à gauche de la poignée")
   for _, bar in ipairs(grip.bars) do
     T.eq(bar._points.BOTTOMRIGHT[4], -1, "l'équerre épouse le coin bas droit")
   end
@@ -788,7 +857,6 @@ tests["fenêtre: le cadenas verrouille et déverrouille"] = function()
   T.eq(ns.db.locked, true)
   T.eq(lock.tex:GetTexture(), ns.LOCK_ICON)
   T.ok(not grip:IsShown(), "plus de poignée")
-  T.eq(lock._points.BOTTOMRIGHT[2], -6, "le cadenas prend le coin")
   T.ok(Check(ns, "locked"):GetChecked(), "la case des options suit")
   T.contains(env.WoW.TooltipText(), "Click to unlock")
   f._scripts.OnDragStart(f)

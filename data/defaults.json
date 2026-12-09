@@ -100,6 +100,17 @@
     "sub": true
   },
   {
+    "key": "buttonsSide",
+    "value": "AUTO",
+    "section": "Visibility",
+    "label": "BUTTONS_SIDE",
+    "choices": [
+      { "value": "AUTO", "label": "AUTO_TILE" },
+      { "value": "ABOVE", "label": "SIDE_ABOVE" },
+      { "value": "BELOW", "label": "SIDE_BELOW" }
+    ]
+  },
+  {
     "key": "frameStrata",
     "value": "MEDIUM",
     "section": "Appearance",

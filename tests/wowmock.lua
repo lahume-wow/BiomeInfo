@@ -382,6 +382,7 @@ end
 
 function Widget:GetName() return self._name end
 function Widget:GetParent() return self._parent end
+function Widget:SetParent(parent) self._parent = parent end
 function Widget:GetObjectType() return self._kind end
 function Widget:Show()
   local was = self._shown

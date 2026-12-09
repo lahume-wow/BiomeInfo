@@ -31,6 +31,7 @@ local GROWTH = {
   growX = { AUTO = true, RIGHT = true, LEFT = true, CENTER = true },
   growY = { AUTO = true, DOWN = true, UP = true, CENTER = true },
   readingOrder = { AUTO = true, NORMAL = true, REVERSED = true },
+  buttonsSide = { AUTO = true, ABOVE = true, BELOW = true },
 }
 
 ns.Migrate(function(db)

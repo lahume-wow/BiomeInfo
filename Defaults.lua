@@ -24,6 +24,7 @@ ns.DEFAULTS.hideInCombat = false
 ns.DEFAULTS.hideInInstances = false
 ns.DEFAULTS.fadeOut = false
 ns.DEFAULTS.fadeAlpha = 25
+ns.DEFAULTS.buttonsSide = "AUTO"
 ns.DEFAULTS.frameStrata = "MEDIUM"
 ns.DEFAULTS.iconSize = 30
 ns.DEFAULTS.font = "DEFAULT"
