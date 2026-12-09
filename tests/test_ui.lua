@@ -1385,7 +1385,8 @@ tests["barre horizontale: lieu, biomes, types puis objets, sur une ligne"] = fun
   T.ok(biome:IsShown() and beast:IsShown() and better and back and arrow and backArrow)
   T.eq(h.title:GetText(), "Elwynn Forest")
   T.ok(h.title:IsShown() and h.subzone:IsShown())
-  T.eq(X(h.title), 6, "le nom au début")
+  T.eq(X(h.title), math.min(-Y(biome), -Y(better)), "le nom au début, aussi loin du bord que le haut des icônes")
+  T.ok(X(h.title) > 6, "les points de présence comptent aussi au bout de la barre")
   local order = { h.title, h.subzone, biome, beast, arrow, better, backArrow, back }
   for i = 2, #order do T.ok(X(order[i]) > X(order[i - 1]), "de gauche à droite (" .. i .. ")") end
   local function Middle(w) return Y(w) - w:GetHeight() / 2 end
@@ -1396,7 +1397,7 @@ tests["barre horizontale: lieu, biomes, types puis objets, sur une ligne"] = fun
   T.eq(#rules, 4, "un séparateur entre lieu, biomes, monstres, meilleurs objets et objets à remettre")
   T.ok(X(rules[4]) > X(better) and X(rules[4]) < X(backArrow), "les objets à remettre à part")
   T.ok(f:GetHeight() < 2 * better:GetHeight(), "une seule ligne")
-  T.eq(f:GetWidth(), X(back) + back:GetWidth() + 6, "la longueur suit le contenu")
+  T.eq(f:GetWidth(), X(back) + back:GetWidth() + X(h.title), "la longueur suit le contenu, même marge aux deux bouts")
   T.ok(not f.grip:IsShown(), "pas de poignée")
   env.WoW.Click(back)
   T.eq(env.WoW.equipped[13], 9999, "un clic remet l'objet")
@@ -1578,7 +1579,7 @@ tests["disposition: barre forcée vers la gauche, lue de droite à gauche"] = fu
   T.eq(f:GetLeft(), 100, "sans bouger la barre")
   local right = Right(f)
   T.ok(ns.ReadingReversed())
-  T.eq(h.title._points.TOPRIGHT[2], -6, "le nom du lieu contre le bord fixe")
+  T.eq(h.title._points.TOPRIGHT[2], -10, "le nom du lieu contre le bord fixe")
   T.ok(not h.title._points.TOPLEFT)
   env.WoW.Give(270226)
   env.WoW.Fire("BAG_UPDATE_DELAYED")
@@ -1602,7 +1603,7 @@ tests["disposition: sens forcé de gauche à droite malgré un bord droit fixe"]
   local h = ns.GetBanner()
   T.eq(ns.db.bannerPos[1], "TOPRIGHT")
   T.ok(not ns.ReadingReversed())
-  T.eq(h.title._points.TOPLEFT[2], 6, "le nom du lieu reste à gauche")
+  T.eq(h.title._points.TOPLEFT[2], 10, "le nom du lieu reste à gauche")
 end
 
 tests["disposition: barre verticale vers le haut, lue de bas en haut"] = function()
@@ -1713,7 +1714,7 @@ tests["barre double: lieu, biomes et types sur une ligne, objets sur l'autre"] =
   local arrow = ShownGlyph(list, ns.ARROW_ICON)
   T.eq(Y(beast), Y(biome), "lieu, biomes et types sur la première ligne")
   T.ok(Y(item) < Y(biome) - biome:GetHeight(), "les objets sur la ligne du dessous")
-  T.eq(X(arrow), 6, "la ligne des objets commence au bord, sans séparateur devant")
+  T.eq(X(arrow), X(h.title), "la ligne des objets commence au bord, sans séparateur devant")
   T.ok(f:GetHeight() > oneLine, "la barre gagne une ligne")
   T.eq(f:GetTop(), 1068, "le haut fixe ne bouge pas")
   T.eq(#ShownRules(h), 2, "séparateurs : lieu | biomes | types, rien entre les deux lignes")
@@ -1835,7 +1836,7 @@ tests["barre survolée: même marge avant la première icône et après le caden
     local start = first._points[next(first._points)]
     local length = layout == "VERTICAL" and f:GetHeight() or f:GetWidth()
     local lead = math.abs(start[axis])
-    T.eq(lead, 6, layout .. " " .. side .. " : la marge du début")
+    T.eq(lead, layout == "VERTICAL" and 6 or 10, layout .. " " .. side .. " : la marge du début")
     T.eq(math.abs(at[axis]) + 14 - empty + lead, length, layout .. " " .. side .. " : la même après le cadenas")
   end
 end

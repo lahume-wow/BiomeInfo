@@ -1593,10 +1593,11 @@ local function RefreshBar(vertical)
   HideTitles()
   local ops = BarItems(loc)
   local split = ns.db.layout == "DOUBLE" and #ops > 0
-  local headerRow = { base = 0, overhang = overhang, thick = line + 2 * overhang, pos = PAD, any = false }
+  local ends = PAD + math.floor(overhang + 0.5)
+  local headerRow = { base = 0, overhang = overhang, thick = line + 2 * overhang, pos = ends, any = false }
   local itemsRow = headerRow
   if split then
-    itemsRow = { base = 0, overhang = 0, thick = line, pos = PAD, any = false }
+    itemsRow = { base = 0, overhang = 0, thick = line, pos = ends, any = false }
     local _, vy = FixedSides()
     if vy == 2 then
       headerRow.base = itemsRow.thick + ROW_GAP
@@ -1700,8 +1701,8 @@ local function RefreshBar(vertical)
   HideUnused(used, glyphCount)
   for i = ruleCount + 1, #header.rules do header.rules[i]:Hide() end
 
-  local length = headerRow.pos - GAP + PAD
-  if split then length = math.max(length, itemsRow.pos - GAP + PAD) end
+  local length = headerRow.pos - GAP + ends
+  if split then length = math.max(length, itemsRow.pos - GAP + ends) end
   row = headerRow
   row.pos = row.pos + 2
   for _, button in ipairs(TrayButtons()) do At(button, BUTTON, BUTTON) end
@@ -1710,7 +1711,7 @@ local function RefreshBar(vertical)
   local empty = vertical and (reversed and LOCK_TOP or LOCK_BOTTOM) or LOCK_SIDE
   local thick = headerRow.thick + (split and ROW_GAP + itemsRow.thick or 0)
   return { vertical = vertical, reversed = reversed, length = length,
-    hoverLength = math.max(length, row.pos - GAP + PAD - empty), thick = math.ceil(thick + 2 * PAD) }
+    hoverLength = math.max(length, row.pos - GAP + ends - empty), thick = math.ceil(thick + 2 * PAD) }
 end
 
 function ns.ColorRGB(value, default)

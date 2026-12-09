@@ -35,7 +35,8 @@
     change or All; and also the items against types, against families and the ones to put back.
 - Fix: a window moved to another part of the screen no longer jumps back or shifts a few pixels, and the fixed point
   shown in the preview no longer moves when you click the window there.
-- Fix: the bars have the same margin on both ends, and their borders the same thickness on every side.
+- Fix: the bars have the same margin on both ends as above and below the icons, and their borders the same thickness
+  on every side.
 - New Horizontal and Vertical bars: everything on one line, the place name (in the tooltip of the biome signs for
   the vertical bar), biome signs, monster types, then the items. Click a monster type and its families show up
   right after it. The bar grows with its content; the buttons and the padlock show at its end when the mouse is
