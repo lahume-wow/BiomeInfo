@@ -12,3 +12,4 @@ ignore:
   - CHANGELOG.md
   - admin
   - data
+  - Dev.lua

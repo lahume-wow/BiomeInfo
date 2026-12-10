@@ -411,7 +411,7 @@ tests["options: la grille et les ensembles prennent la hauteur de leur contenu"]
 end
 
 tests["options: onglets Général, Affichage, Équipement et Nouveautés, deux colonnes chacun"] = function()
-  local env, ns = Load()
+  local env, ns = T.load("enUS", nil, { Version = "1.4.1" })
   ns.ToggleOptions()
   local f = ns.GetOptionsFrame()
   T.eq(f:GetWidth(), 760)

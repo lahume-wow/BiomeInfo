@@ -1,5 +1,6 @@
 import { store, el, fill, changed, creatureSign, creatureName, familySign, familyName, itemIcon, place } from './ui.js';
 import { COLORS, gridOf, setGrid, heatmap } from './density.js';
+import { surveyPanel } from './survey.js';
 
 const state = {
   found: null, lookup: '', error: '', filling: false, fillDone: 0, message: null,
@@ -370,6 +371,7 @@ function draw() {
       el('div', null,
         commandBox('Command: NPC list of a zone', 'Open the zone on wowhead.com/forever, press F12, Console tab, paste this and press Enter. The list is copied: paste it under Zone monsters.', NPC_COMMAND),
         commandBox('Command: monster positions of a zone', 'Same place. It opens each monster of the zone, one every 1.5 seconds, then copies the positions. If Wowhead shows a check, pass it, reload and run it again: it goes on where it stopped.', POSITIONS_COMMAND),
-        exclusionsPanel())));
+        exclusionsPanel())),
+    surveyPanel(draw));
   state.message = null;
 }

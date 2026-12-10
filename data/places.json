@@ -483,7 +483,7 @@
     "id": 16597,
     "name": "Hyjal Summit",
     "group": "Dungeons and raids",
-    "biomes": ["FOREST", "MOUNTAIN"],
+    "biomes": ["FOREST", "SNOWY", "MOUNTAIN", "HAUNTED"],
     "types": { "HUMANOID": 39, "ELEMENTAL": 20, "BEAST": 16, "UNDEAD": 11, "GIANT": 8, "DRAGONKIN": 2, "DEMON": 2 },
     "families": ["PLANT", "AQUATIC", "MOUNTAIN_GIANT"]
   },

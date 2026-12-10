@@ -20,7 +20,43 @@ end
 function WoW.ClearChat() WoW.printed = {} end
 
 function GetLocale() return locale or "enUS" end
-function UnitName(unit) if unit == "player" then return "Testchar" end end
+WoW.units = {}
+function UnitName(unit)
+  if unit == "player" then return "Testchar" end
+  local u = WoW.units[unit]
+  return u and u.name
+end
+function UnitExists(unit) return unit == "player" or WoW.units[unit] ~= nil end
+function UnitIsPlayer(unit)
+  local u = WoW.units[unit]
+  return unit == "player" or (u ~= nil and u.player == true)
+end
+function UnitCanAttack(_, unit)
+  local u = WoW.units[unit]
+  return u ~= nil and u.hostile ~= false
+end
+function UnitCreatureType(unit)
+  local u = WoW.units[unit]
+  return u and u.type
+end
+WoW.creatureTypes = { "Beast", "Dragonkin", "Demon", "Elemental", "Giant", "Undead", "Humanoid", "Critter", "Mechanical" }
+C_CreatureInfo = {
+  GetCreatureTypeInfo = function(id)
+    local name = WoW.creatureTypes[id]
+    return name and { name = name }
+  end,
+}
+WoW.auras = {}
+C_UnitAuras = {
+  GetAuraDataByIndex = function(unit, index)
+    if unit == "player" then return WoW.auras[index] end
+  end,
+}
+WoW.clock = 1796900000
+function time() return WoW.clock end
+function date(fmt, t) return os.date(fmt, t or WoW.clock) end
+WoW.screenshots = 0
+function Screenshot() WoW.screenshots = WoW.screenshots + 1 end
 WoW.now = 0
 WoW.FRAME_TIME = 0.05
 function GetTime() return WoW.now end

@@ -3,6 +3,7 @@ const https = require('https');
 const fs = require('fs');
 const path = require('path');
 const generate = require('./generate');
+const survey = require('./survey');
 
 const ROOT = generate.ROOT;
 const PUBLIC = path.join(__dirname, 'public');
@@ -14,6 +15,8 @@ const TYPES = {
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
   '.tga': 'application/octet-stream',
 };
 
@@ -161,6 +164,19 @@ async function handle(req, res) {
 
   if (route === '/api/texts/used' && req.method === 'GET') return send(res, 200, usedTexts());
 
+  if (route === '/api/survey' && req.method === 'GET') {
+    const result = survey.readSurvey();
+    return send(res, result.survey ? 200 : 404, result);
+  }
+
+  if (route === '/api/screenshots' && req.method === 'GET') return send(res, 200, survey.listShots());
+
+  const shot = route.match(/^\/screenshots\/([^/\\]+)$/);
+  if (shot && req.method === 'GET') {
+    const file = survey.shotFile(shot[1]);
+    return file ? serveFile(res, file) : send(res, 404, { error: 'Not found' });
+  }
+
   const wItem = route.match(/^\/api\/wowhead\/item\/(\d+)$/);
   if (wItem && req.method === 'GET') {
     try {
@@ -231,4 +247,5 @@ http.createServer((req, res) => {
   handle(req, res).catch(error => send(res, 500, { errors: [error.message] }));
 }).listen(PORT, '127.0.0.1', () => {
   console.log('Biome Ahead admin: http://localhost:' + PORT);
+  console.log('WoW folder: ' + survey.WOW_DIR);
 });

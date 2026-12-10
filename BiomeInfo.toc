@@ -36,6 +36,9 @@ NewsData.lua
 News.lua
 Minimap.lua
 Report.lua
+#@do-not-package@
+Dev.lua
+#@end-do-not-package@
 Tooltip.lua
 Settings.lua
 Main.lua

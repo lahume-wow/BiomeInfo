@@ -55,6 +55,17 @@ tests["monstres: tous les types du lieu, du plus présent au moins présent"] = 
   T.eq(Types(ns), "")
 end
 
+tests["monstres: une sous-zone qui a ses propres types les utilise"] = function()
+  local env, ns = T.load()
+  ns.MONSTERS[2255] = { GIANT = 70, BEAST = 30 }
+  env.WoW.SetPlace("Winterspring", "Everlook")
+  T.eq(ns.Location().place.id, 2255)
+  T.eq(Types(ns), "GIANT,BEAST")
+  ns.MONSTERS[2255] = nil
+  env.WoW.SetPlace("Winterspring", "Everlook")
+  T.eq(ns.Location().monsterShares, ns.MONSTERS[618], "sinon ceux de sa zone")
+end
+
 tests["monstres: ni événement, ni invocation, ni type tenu par un seul rare"] = function()
   local env, ns = T.load()
   env.WoW.SetPlace("Moonglade", "")

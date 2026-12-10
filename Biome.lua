@@ -160,7 +160,7 @@ local function Compute()
   local mapID, mapName = CurrentMap()
   place = place or MapPlace(mapID)
 
-  local shares = place and ns.MONSTERS[place.parent or place.id] or {}
+  local shares = place and (ns.MONSTERS[place.id] or ns.MONSTERS[place.parent]) or {}
   local monsters, monsterSet, rank = {}, {}, {}
   for i, key in ipairs(ns.CREATURE_ORDER) do
     rank[key] = i

@@ -31,12 +31,18 @@ local failures, warnings, passed = {}, {}, 0
 local function Fail(msg) failures[#failures + 1] = msg end
 local function Warn(msg) warnings[#warnings + 1] = msg end
 
-local function Load(locale, savedVariables)
+local function Load(locale, savedVariables, overrides)
   local env = setmetatable({}, { __index = _G })
   env._G = env
   local mock = assert(loadfile("tests/wowmock.lua"))
   setfenv(mock, env)
-  mock(locale, metadata)
+  local meta = metadata
+  if overrides then
+    meta = {}
+    for key, value in pairs(metadata) do meta[key] = value end
+    for key, value in pairs(overrides) do meta[key] = value end
+  end
+  mock(locale, meta)
   local dbName = metadata.SavedVariables
   if dbName and savedVariables then env[dbName] = savedVariables end
   local ns = {}
@@ -122,7 +128,7 @@ function T.contains(text, part, msg)
     error(("%s\n      texte : %s\n      cherché : %s"):format(msg or "texte absent", tostring(text), part), 2)
   end
 end
-T.load = function(locale, saved) return Load(locale or "enUS", saved) end
+T.load = function(locale, saved, meta) return Load(locale or "enUS", saved, meta) end
 T.ADDON = ADDON
 
 for _, path in ipairs(Lines("ls tests/test_*.lua 2>/dev/null")) do

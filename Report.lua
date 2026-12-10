@@ -56,7 +56,6 @@ local function CreateCopyFrame()
   end
   f.title = f:CreateFontString(nil, "ARTWORK", "GameFontNormal")
   f.title:SetPoint("TOP", 0, -16)
-  f.title:SetText(L.UNKNOWN_TITLE)
   f.hint = f:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
   f.hint:SetPoint("BOTTOM", 0, 16)
   f.hint:SetText(L.COPY_HINT)
@@ -77,6 +76,15 @@ local function CreateCopyFrame()
   return f
 end
 
+function ns.ShowCopyText(title, text)
+  copyFrame = copyFrame or CreateCopyFrame()
+  copyFrame.title:SetText(title)
+  copyFrame.edit:SetText(text)
+  copyFrame:Show()
+  copyFrame.edit:SetFocus()
+  copyFrame.edit:HighlightText()
+end
+
 function ns.ShowUnknownPlaces()
   local lines = {}
   for _, entry in pairs(ns.db.unknownPlaces) do lines[#lines + 1] = Describe(entry) end
@@ -85,11 +93,7 @@ function ns.ShowUnknownPlaces()
     return
   end
   table.sort(lines)
-  copyFrame = copyFrame or CreateCopyFrame()
-  copyFrame.edit:SetText(table.concat(lines, "\n"))
-  copyFrame:Show()
-  copyFrame.edit:SetFocus()
-  copyFrame.edit:HighlightText()
+  ns.ShowCopyText(L.UNKNOWN_TITLE, table.concat(lines, "\n"))
 end
 
 function ns.GetCopyFrame() return copyFrame end

@@ -773,6 +773,7 @@ ns.DefineOptions(function(o)
   end
 
   ns.BuildNewsTab(o)
+  if ns.BuildDevTab then ns.BuildDevTab(o) end
 end, { columnWidth = COLUMN })
 
 ns.On("BAG_UPDATE_DELAYED", function() ns.RefreshOptions() end)

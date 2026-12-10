@@ -257,6 +257,15 @@ img.item-icon { object-fit: cover; padding: 0; }
 .heat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; margin-top: 8px; }
 .heat-cell { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
 .heat-cell .row { gap: 8px; align-items: flex-start; }
+.survey-box textarea.code { min-height: 60px; margin-top: 8px; }
+.survey-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 12px; margin-top: 12px; }
+.survey-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.survey-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+.survey-line .label { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; min-width: 86px; }
+.survey-text { margin-top: 8px; padding: 6px 8px; border-left: 2px solid var(--gold); background: var(--panel); font-size: 13px; white-space: pre-wrap; }
+.survey-shots { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.survey-shots img.shot { width: 180px; height: 101px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line-strong); }
+.survey-card button:disabled { opacity: 0.4; cursor: not-allowed; }
 .ok-text { color: var(--ok); }
 .q0 { color: #9d9d9d; } .q1 { color: #ffffff; } .q2 { color: #1eff00; } .q3 { color: #0070dd; } .q4 { color: #a335ee; } .q5 { color: #ff8000; }
 

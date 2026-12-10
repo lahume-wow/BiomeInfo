@@ -128,7 +128,7 @@ tests["données: types de monstres"] = function()
   local count = 0
   for id, shares in pairs(ns.MONSTERS) do
     count = count + 1
-    T.ok(ns.ZONES[id], tostring(id) .. " : zone inconnue")
+    T.ok(ns.ZONES[id] or ns.SUBZONES[id], tostring(id) .. " : lieu inconnu")
     local total, types = 0, 0
     for key, share in pairs(shares) do
       types = types + 1
