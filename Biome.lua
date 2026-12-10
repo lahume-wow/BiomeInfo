@@ -155,8 +155,8 @@ local function Compute()
   end
   place = place
     or (instance and here.subzone and zones[here.subzone])
-    or (here.zone and zones[here.zone])
     or (here.instance and zones[here.instance])
+    or (here.zone and zones[here.zone])
   local mapID, mapName = CurrentMap()
   place = place or MapPlace(mapID)
 

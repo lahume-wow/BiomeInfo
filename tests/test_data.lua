@@ -82,7 +82,7 @@ tests["données: objets"] = function()
       T.ok(#entry >= 2, entry[1] .. " : aucun biome")
     end
   end
-  T.eq(count, 55)
+  T.eq(count, 68)
   for _, id in ipairs({ 286978, 286980, 271207, 271214, 286979 }) do
     local entry = ns.ITEMS[id]
     T.ok(entry and entry.set == 4, tostring(id) .. " : pièce de Rotmender's Raiment, effet à 4 pièces")
@@ -152,6 +152,19 @@ tests["données: raids de Forever"] = function()
   T.eq(ns.MONSTERS[16597].MECHANICAL, nil, "le poulet de combat ne compte pas")
 end
 
+tests["données: objets des raids de Forever"] = function()
+  local _, ns = T.load()
+  local function Biomes(id) return table.concat(ns.Item(id).list, ",") end
+  T.eq(Biomes(278656), "SNOWY", "Snowrunners")
+  T.eq(Biomes(278920), "MOUNTAIN", "Talusguard Legplates")
+  T.eq(Biomes(278450), "HAUNTED", "Phantomspeaker Mask")
+  T.eq(Biomes(278250), "MARSH", "Sporebloom Bracers")
+  T.eq(Biomes(278253), "WASTELAND", "Fallen Grove Sabatons")
+  T.eq(Biomes(278211), "FOREST", "Grovewalker Treads")
+  T.ok(ns.WATER_ITEMS[278930], "Stillwater Striders")
+  T.eq(ns.FAMILY_ITEMS[278217][2], "PLANT", "Wyr'raendor")
+end
+
 tests["données: grille des monstres par zone"] = function()
   local _, ns = T.load()
   local count = 0
@@ -184,8 +197,10 @@ tests["données: objets contre les types de monstres"] = function()
     end
     T.ok(not ns.WATER_ITEMS[id] and not ns.MOUNT_ITEMS[id], entry[1] .. " : objet d'eau ou de monture")
   end
-  T.eq(count, 141)
+  T.eq(count, 182)
   T.eq(table.concat(ns.MonsterTypesOf(23206), ","), "DEMON,UNDEAD", "Mark of the Champion")
+  T.eq(table.concat(ns.MonsterTypesOf(280206), ","), "UNDEAD,DEMON", "Abysswalker Greathammer")
+  T.eq(ns.MonsterTypesOf(278614)[1], "GIANT", "Strataspike")
   T.eq(ns.MonsterTypesOf(19120), nil)
 end
 

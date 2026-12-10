@@ -37,7 +37,7 @@ tests["familles: données"] = function()
     T.ok(not ns.Item(id) and not ns.WATER_ITEMS[id] and not ns.MOUNT_ITEMS[id], entry[1] .. " : objet de biome")
     T.ok(ns.IsAddonItem(id), entry[1] .. " : connu de l'addon")
   end
-  T.eq(count, 43)
+  T.eq(count, 44)
   for _, id in ipairs({ 6953, 8708, 9418, 18388 }) do
     T.eq(ns.MONSTER_ITEMS[id], nil, tostring(id) .. " : plus contre tous les élémentaires")
   end

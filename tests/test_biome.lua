@@ -60,6 +60,22 @@ tests["lieu: instance"] = function()
   T.eq(Biomes(ns), "DESERT,CITY")
 end
 
+tests["lieu: Hyjal Summit, ses pics enneigés et ses noms de zone trompeurs"] = function()
+  local env, ns = T.load()
+  env.WoW.SetPlace("Hyjal Summit", "", "Hyjal Summit", 2981)
+  T.eq(Biomes(ns), "FOREST,MOUNTAIN")
+  env.WoW.SetPlace("Hyjal Summit", "Pics Australs", "Hyjal Summit", 2981)
+  T.eq(Biomes(ns), "FOREST,SNOWY,MOUNTAIN", "la partie enneigée")
+  T.eq(ns.Location().monsterShares, ns.MONSTERS[16597], "les monstres du raid")
+  env.WoW.SetPlace("Mount Hyjal", "Summit of Eternity", "Hyjal Summit", 2981)
+  T.eq(ns.Location().place.id, 16597, "dans le raid, le jeu dit Mont Hyjal : c'est quand même le raid")
+  T.eq(ns.Location().monsterShares, ns.MONSTERS[16597])
+  env.WoW.SetPlace("The Root Spire", "", "Hyjal Summit", 2981)
+  T.eq(ns.Location().place.id, 16597)
+  env.WoW.SetPlace("Mount Hyjal", "Summit of Eternity")
+  T.eq(ns.Location().place.id, 616, "dehors, c'est bien le Mont Hyjal")
+end
+
 tests["lieu: sous-zone du nom d'une instance, dehors"] = function()
   local env, ns = T.load()
   env.WoW.SetPlace("Tirisfal Glades", "Ruins of Lordaeron")

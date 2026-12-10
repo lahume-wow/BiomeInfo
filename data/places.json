@@ -483,7 +483,7 @@
     "id": 16597,
     "name": "Hyjal Summit",
     "group": "Dungeons and raids",
-    "biomes": ["FOREST", "SNOWY", "MOUNTAIN", "HAUNTED"],
+    "biomes": ["FOREST", "MOUNTAIN"],
     "types": { "HUMANOID": 39, "ELEMENTAL": 20, "BEAST": 16, "UNDEAD": 11, "GIANT": 8, "DRAGONKIN": 2, "DEMON": 2 },
     "families": ["PLANT", "AQUATIC", "MOUNTAIN_GIANT"]
   },
@@ -696,5 +696,6 @@
   { "id": 976, "name": "Gadgetzan", "parent": 440, "biomes": ["WASTELAND", "DESERT", "CITY"] },
   { "id": 3478, "name": "Gates of Ahn'Qiraj", "parent": 1377, "biomes": ["DESERT", "CITY"] },
   { "id": "Dalaran", "name": "Dalaran", "parent": 16544, "biomes": ["CITY"] },
-  { "id": "Valanaar", "name": "Valanaar", "parent": 16593, "biomes": ["FOREST", "CITY"] }
+  { "id": "Valanaar", "name": "Valanaar", "parent": 16593, "biomes": ["FOREST", "CITY"] },
+  { "id": 16587, "name": "Pics Australs", "parent": 16597, "biomes": ["FOREST", "SNOWY", "MOUNTAIN"] }
 ]

@@ -127,7 +127,7 @@ ns.ZONES = {
   [16732] = { "Excavation Site: Wetlands", FOREST, MARSH },
   [721]   = { "Gnomeregan", UNDERGROUND, CITY },
   [16919] = { "The Hall of Thanes", HAUNTED, UNDERGROUND, CITY },
-  [16597] = { "Hyjal Summit", FOREST, SNOWY, MOUNTAIN, HAUNTED },
+  [16597] = { "Hyjal Summit", FOREST, MOUNTAIN },
   [16842] = { "Krol'dok Stronghold", FOREST, MOUNTAIN, CITY },
   [2100]  = { "Maraudon", MARSH, HAUNTED, UNDERGROUND },
   [2717]  = { "Molten Core", UNDERGROUND },
@@ -166,6 +166,7 @@ ns.SUBZONES = {
   [3478]       = { "Gates of Ahn'Qiraj", DESERT, CITY, zone = 1377 },
   ["Dalaran"]  = { "Dalaran", CITY, zone = 16544 },
   ["Valanaar"] = { "Valanaar", FOREST, CITY, zone = 16593 },
+  [16587]      = { "Pics Australs", FOREST, SNOWY, MOUNTAIN, zone = 16597 },
 }
 
 ns.ITEMS = {
@@ -191,9 +192,12 @@ ns.ITEMS = {
   [271906] = { "Volunteer's Lucky Seal", FOREST },
   [272062] = { "Relentless Raider's Seal", FOREST },
   [272060] = { "Relentless Raider's Seal", FOREST },
+  [278211] = { "Grovewalker Treads", FOREST },
+  [278480] = { "Foreststalker Treads", FOREST },
 
   [12930]  = { "Briarwood Reed", MARSH },
   [286982] = { "Unearthed Barrier", MARSH },
+  [278250] = { "Sporebloom Bracers", MARSH },
 
   [277950] = { "Wastewanderer Rations", WASTELAND },
   [11302]  = { "Uther's Strength", WASTELAND, HAUNTED },
@@ -203,16 +207,26 @@ ns.ITEMS = {
   [271207] = { "Rotmender's Leggings", WASTELAND, HAUNTED, set = 4 },
   [271214] = { "Rotmender's Treads", WASTELAND, HAUNTED, set = 4 },
   [286979] = { "Rotmender's Gloves", WASTELAND, HAUNTED, set = 4 },
+  [278253] = { "Fallen Grove Sabatons", WASTELAND },
 
   [277844] = { "Mirage Mirror", DESERT },
   [286556] = { "Winds of Tanaris", DESERT },
 
   [249469] = { "Frozen Heart of the Mountain", SNOWY },
   [274760] = { "Everlook Delivery Bot", SNOWY },
+  [278223] = { "Fang of the Forlorn", SNOWY },
+  [278224] = { "Yjn'raathma, Sword of the Still Wind", SNOWY },
+  [278316] = { "Froststride Sabatons", SNOWY },
+  [278611] = { "Legguards of Bitter Cold", SNOWY },
+  [278656] = { "Snowrunners", SNOWY },
 
   [11819]  = { "Second Wind", MOUNTAIN },
+  [278268] = { "Girdle of Living Granite", MOUNTAIN },
+  [278920] = { "Talusguard Legplates", MOUNTAIN },
 
   [18472]  = { "Royal Seal of Eldre'Thalas", HAUNTED },
+  [278433] = { "Loop of Lingering Echoes", HAUNTED },
+  [278450] = { "Phantomspeaker Mask", HAUNTED },
 
   [18469]  = { "Royal Seal of Eldre'Thalas", UNDERGROUND },
 
@@ -250,6 +264,7 @@ ns.WATER_ITEMS = {
   [284699] = { "Still Water Band" },
   [286646] = { "Gill's Gills" },
   [286998] = { "Deep Flora Bindings" },
+  [278930] = { "Stillwater Striders" },
 }
 
 ns.MOUNT_ITEMS = {
@@ -386,6 +401,16 @@ ns.MONSTER_ITEMS = {
   [287064] = { "Beastculler's Knife", BEAST },
   [287071] = { "Goblin Switchblade", BEAST },
   [286568] = { "Blisterpaw Bones", BEAST, HUMANOID },
+  [278222] = { "Beastbreaker", BEAST },
+  [278278] = { "Libram of the Wild Sky", BEAST },
+  [278390] = { "Godhunter Grips", BEAST },
+  [278460] = { "Idol of the Wild Court", BEAST },
+  [278487] = { "Wild God's Favor", BEAST },
+  [278537] = { "Great-Horn Gauntlets", BEAST },
+  [278544] = { "Wildfang Chainmail", BEAST },
+  [278668] = { "The Tangleclaw", BEAST },
+  [278960] = { "Crown of the Blackmaw", BEAST },
+  [278963] = { "Totem of Elders", BEAST },
 
   [10796]  = { "Drakestone", DRAGONKIN },
   [12061]  = { "Blade of Reckoning", DRAGONKIN },
@@ -396,6 +421,9 @@ ns.MONSTER_ITEMS = {
   [22336]  = { "Draconian Aegis of the Legion", DRAGONKIN },
   [282085] = { "Dragonblood Greatsword", DRAGONKIN },
   [282778] = { "Mark of the Red Flight", DRAGONKIN },
+  [278461] = { "Secare'alas, Edge of Shattering Skies", DRAGONKIN },
+  [278473] = { "Sky-Shorn Bracers", DRAGONKIN },
+  [278476] = { "Bark of the Scale", DRAGONKIN },
 
   [10659]  = { "Shard of the Splithooves", DEMON },
   [10696]  = { "Enchanted Azsharite Felbane Sword", DEMON },
@@ -413,6 +441,12 @@ ns.MONSTER_ITEMS = {
   [287077] = { "Demonbane Knife", DEMON },
   [23206]  = { "Mark of the Champion", DEMON, UNDEAD },
   [23207]  = { "Mark of the Champion", DEMON, UNDEAD },
+  [278209] = { "Bandalar's Grasp", DEMON },
+  [278264] = { "Vaelorian's Clutches", DEMON },
+  [278266] = { "Legionstriders", DEMON },
+  [278395] = { "Band of the Bound Wyrm", DEMON },
+  [278511] = { "Kaldorei Resistance Leggings", DEMON },
+  [278524] = { "Moon Guard Warhelm", DEMON },
 
   [2169]   = { "Buzzer Blade", ELEMENTAL },
   [5444]   = { "Miner's Cape", ELEMENTAL },
@@ -425,6 +459,16 @@ ns.MONSTER_ITEMS = {
   [280071] = { "Flamebreak Talisman", ELEMENTAL },
   [286552] = { "Sandcaster's Mantle", ELEMENTAL },
   [286658] = { "Umbral Scaled Belt", ELEMENTAL },
+  [278214] = { "Rootbreaker Boots", ELEMENTAL },
+  [278217] = { "Wyr'raendor, the Rotcleaver", ELEMENTAL, UNDEAD },
+  [278227] = { "Dreadmire Hatchet", ELEMENTAL },
+  [278251] = { "Blightbark Hauberk", ELEMENTAL },
+  [278419] = { "Old Gloomlurker Eye", ELEMENTAL },
+  [278454] = { "Astralthorn Dagger", ELEMENTAL },
+  [278918] = { "Gemcutter's Grips", ELEMENTAL },
+  [278919] = { "Pulsewalker Boots", ELEMENTAL },
+
+  [278614] = { "Strataspike", GIANT },
 
   [867]    = { "Gloves of Holy Might", UNDEAD },
   [6695]   = { "Stygian Bone Amulet", UNDEAD },
@@ -464,6 +508,15 @@ ns.MONSTER_ITEMS = {
   [284072] = { "Scarlet Judge's Mace", UNDEAD },
   [284091] = { "Scarlet Forgemaster's Bindings", UNDEAD },
   [287000] = { "Skin-Flayed Footguards", UNDEAD },
+  [278221] = { "Eventide Blade", UNDEAD },
+  [278229] = { "Soulrip Staff", UNDEAD },
+  [278254] = { "Footwraps of the Fallen Watch", UNDEAD },
+  [278260] = { "Wraithfang Knives", UNDEAD },
+  [278435] = { "Bands of the Abyss", UNDEAD },
+  [278440] = { "Totem of The Undergrove", UNDEAD },
+  [278449] = { "Tunic of the Restless", UNDEAD },
+  [278504] = { "Gharalis' Nightmare", UNDEAD },
+  [280206] = { "Abysswalker Greathammer", UNDEAD, DEMON },
 
   [7683]   = { "Bloody Brass Knuckles", HUMANOID },
   [10570]  = { "Manslayer", HUMANOID },
@@ -493,6 +546,10 @@ ns.MONSTER_ITEMS = {
   [286641] = { "Cannibal's Cleaver", HUMANOID },
   [287006] = { "Resurged Axe", HUMANOID },
   [287072] = { "Bladewhisper's Namesake", HUMANOID },
+  [278478] = { "Temerabor, Greatsword of Reckoning", HUMANOID },
+  [278541] = { "Vest of Unshackled Beasts", HUMANOID },
+  [278553] = { "Prestor's Stride", HUMANOID },
+  [278555] = { "Deepscar Knucklebreaker", HUMANOID },
 
   [7506]   = { "Gnomish Universal Remote", MECHANICAL },
   [9446]   = { "Electrocutioner Leg", MECHANICAL },
@@ -539,6 +596,7 @@ for key, family in pairs(ns.FAMILIES) do family.icon = Media("Family_" .. key) e
 ns.FAMILY_ITEMS = {
   [280032] = { "Bolt's Charged Eyeball", DINOSAUR },
 
+  [278217] = { "Wyr'raendor, the Rotcleaver", PLANT },
   [744]    = { "Thunderbrew's Boot Flask", PLANT },
   [11750]  = { "Kindling Stave", PLANT },
   [13171]  = { "Smokey's Lighter", PLANT },
