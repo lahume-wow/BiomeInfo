@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The new raids The Barrow Deeps and Hyjal Summit are known: their biomes, monster types and families.
 ## v1.4.1 - 2026-12-09
 
 - Smoother play: the window no longer redraws for gear it does not show, like swapping to another weapon, which

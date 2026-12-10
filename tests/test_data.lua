@@ -139,8 +139,17 @@ tests["données: types de monstres"] = function()
     T.ok(types > 0, tostring(id) .. " : aucun type")
     T.ok(total >= 97 and total <= 103, tostring(id) .. " : les parts font " .. total .. " %")
   end
-  T.eq(count, 82)
+  T.eq(count, 84)
   T.eq(ns.MONSTERS[1519], nil, "pas de types dans les capitales")
+end
+
+tests["données: raids de Forever"] = function()
+  local _, ns = T.load()
+  T.eq(ns.ZONES[16871][1], "The Barrow Deeps")
+  T.eq(ns.ZONES[16597][1], "Hyjal Summit")
+  T.eq(ns.MONSTERS[16871].HUMANOID, 26)
+  T.eq(ns.MONSTERS[16597].HUMANOID, 39)
+  T.eq(ns.MONSTERS[16597].MECHANICAL, nil, "le poulet de combat ne compte pas")
 end
 
 tests["données: grille des monstres par zone"] = function()

@@ -51,7 +51,7 @@ function parseMonsters(text) {
 
 function proposeMonsters(zone, npcs) {
   const skip = excluded();
-  const noReact = npcs.every(n => !n[3]);
+  const noReact = npcs.every(n => !n[3] || !typeKey(n[1]));
   const species = {};
   const families = {};
   let total = 0;
@@ -191,7 +191,7 @@ function monstersResult() {
 
 function proposeGrid(data) {
   const skip = excluded();
-  const noReact = data.npcs.every(n => !n.react);
+  const noReact = data.npcs.every(n => !n.react || !typeKey(n.type));
   const types = {};
   let points = 0;
   let kept = 0;
