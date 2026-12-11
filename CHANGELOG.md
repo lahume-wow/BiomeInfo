@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v1.4.2 - 2026-12-11
+
 - The new raids The Barrow Deeps and Hyjal Summit are known: their biomes, monster types and families. Hyjal
   Summit is Forest and Grassland and Mountainous, and also Snowy on its snowy peaks. This data is provisional: it
   comes from first visits and will be confirmed or corrected in a coming update.
