@@ -265,6 +265,9 @@ ns.WATER_ITEMS = {
   [286646] = { "Gill's Gills" },
   [286998] = { "Deep Flora Bindings" },
   [278930] = { "Stillwater Striders" },
+  [19141]  = { "Luffa" },
+  [276274] = { "Surfer Shoes" },
+  [259890] = { "Deep-Sea Waders" },
 }
 
 ns.MOUNT_ITEMS = {

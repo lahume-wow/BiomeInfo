@@ -162,6 +162,9 @@ tests["données: objets des raids de Forever"] = function()
   T.eq(Biomes(278253), "WASTELAND", "Fallen Grove Sabatons")
   T.eq(Biomes(278211), "FOREST", "Grovewalker Treads")
   T.ok(ns.WATER_ITEMS[278930], "Stillwater Striders")
+  T.ok(ns.WATER_ITEMS[19141], "Luffa")
+  T.ok(ns.WATER_ITEMS[276274], "Surfer Shoes")
+  T.ok(ns.WATER_ITEMS[259890], "Deep-Sea Waders")
   T.eq(ns.FAMILY_ITEMS[278217][2], "PLANT", "Wyr'raendor")
 end
 

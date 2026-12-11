@@ -103,6 +103,9 @@
   { "id": 286646, "name": "Gill's Gills", "water": true, "icon": "inv_misc_food_111_icefinfillet" },
   { "id": 286998, "name": "Deep Flora Bindings", "water": true, "icon": "inv_bracer_06" },
   { "id": 278930, "name": "Stillwater Striders", "water": true, "icon": "inv_boots_cloth_12" },
+  { "id": 19141, "name": "Luffa", "water": true, "icon": "inv_fabric_wool_01" },
+  { "id": 276274, "name": "Surfer Shoes", "water": true, "icon": "inv_boots_05" },
+  { "id": 259890, "name": "Deep-Sea Waders", "water": true, "icon": "inv_boots_05" },
   {
     "id": 11122,
     "name": "Carrot on a Stick",

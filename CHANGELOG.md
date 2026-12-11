@@ -4,6 +4,8 @@
 
 - Fixed an error that blocked the addon when equipping a weapon in combat. The game lets no addon change gear in
   combat, weapons included: a weapon now waits for the end of combat like other items, with the clock on its icon.
+- 3 more water items are known: Luffa, which does more in or on water, and two pairs of boots that let you walk on
+  water (Surfer Shoes, Deep-Sea Waders).
 
 ## v1.4.2 - 2026-12-11
 
