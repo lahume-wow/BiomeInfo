@@ -335,6 +335,45 @@ function SCENES.dayNight(stage)
   end
 end
 
+local UP_ICON = "Interface\\Buttons\\UI-ScrollBar-ScrollUpButton-Up"
+local PRIORITY_KEYS = { "MOUNT", "WATER", "TIME", "TERRAIN" }
+local PRIORITY_BARS = { 44, 30, 56, 38 }
+
+function SCENES.priority(stage)
+  local x, y, w, rowH = 80, 12, 140, 22
+  local h = rowH * #PRIORITY_KEYS + 8
+  At(stage, Color(stage, { 0, 0, 0 }, 0.6, "BACKGROUND"), x, y, w, h)
+  Box(stage, GOLD)(x, y, w, h)
+  for i = 1, #PRIORITY_KEYS do
+    local rank = stage:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    rank:SetPoint("LEFT", stage, "TOPLEFT", x + 8, -(y + 4 + (i - 0.5) * rowH))
+    rank:SetText(tostring(i))
+  end
+  local glow = Color(stage, GOLD, 0.25)
+  local signs, bars = {}, {}
+  for i, key in ipairs(PRIORITY_KEYS) do
+    signs[i] = Tex(stage, ns.CATEGORY_ICONS[key])
+    bars[i] = Color(stage, GRAY, 0.9)
+  end
+  local arrow = Tex(stage, UP_ICON, "OVERLAY")
+  return function(t)
+    local p = t % 5
+    local m = Ease((p - 1.2) / 0.7)
+    if p >= 3.6 then m = 1 - Ease((p - 3.6) / 0.7) end
+    for i = 1, #PRIORITY_KEYS do
+      local slot = i
+      if i == 3 then slot = 3 - m elseif i == 2 then slot = 2 + m end
+      local top = y + 4 + (slot - 1) * rowH
+      At(stage, signs[i], x + 22, top + 3, 16, 16)
+      At(stage, bars[i], x + 44, top + 9, PRIORITY_BARS[i], 4)
+    end
+    local moving = y + 4 + (2 - m) * rowH
+    At(stage, glow, x + 2, moving + 1, w - 4, rowH - 2)
+    At(stage, arrow, x + w + 6, moving + 3, 16, 16)
+    arrow:SetAlpha((p >= 0.6 and p < 2.2) and 1 or 0.35)
+  end
+end
+
 function SCENES.provisional(stage)
   local x, y, w, h = 70, 30, 160, 58
   At(stage, Color(stage, { 0, 0, 0 }, 0.6, "BACKGROUND"), x, y, w, h)
@@ -395,6 +434,15 @@ local function Targets(focus)
   end
   local swatch = ns.ColorSwatch and ns.ColorSwatch(focus)
   if swatch then return { swatch, swatch.label } end
+  if focus == "priority" and f.priorityRows then
+    local list = {}
+    for _, row in ipairs(f.priorityRows) do
+      list[#list + 1] = row
+      list[#list + 1] = row.up
+      list[#list + 1] = row.down
+    end
+    return list
+  end
   for _, b in ipairs(f.categories or {}) do
     if b.key == focus then
       ns.SelectEquipmentCategory(focus)

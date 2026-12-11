@@ -4260,6 +4260,36 @@
           }
         },
         {
+          "key": "NEWS_PRIORITY_TITLE",
+          "texts": {
+            "enUS": "Your priority order",
+            "frFR": "Votre ordre de priorité",
+            "deDE": "Ihre Prioritätsreihenfolge",
+            "esES": "Tu orden de prioridad",
+            "itIT": "Il tuo ordine di priorità",
+            "ptBR": "Sua ordem de prioridade",
+            "ruRU": "Ваш порядок приоритета",
+            "koKR": "나만의 우선순위",
+            "zhCN": "自定义优先顺序",
+            "zhTW": "自訂優先順序"
+          }
+        },
+        {
+          "key": "NEWS_PRIORITY_TEXT",
+          "texts": {
+            "enUS": "Two categories want the same slot? Move them up or down in the Priority order list.",
+            "frFR": "Deux catégories veulent le même emplacement ? Classez-les dans l'ordre de priorité.",
+            "deDE": "Zwei Kategorien wollen denselben Platz? Ordnen Sie sie in der Prioritätsliste.",
+            "esES": "¿Dos categorías quieren la misma ranura? Ordénalas en la lista de prioridad.",
+            "itIT": "Due categorie vogliono lo stesso spazio? Ordinale nell'elenco delle priorità.",
+            "ptBR": "Duas categorias querem o mesmo espaço? Ordene-as na lista de prioridade.",
+            "ruRU": "Две категории претендуют на одну ячейку? Расставьте их в порядке приоритета.",
+            "koKR": "두 분류가 같은 칸을 원하나요? 우선순위 목록에서 순서를 정하세요.",
+            "zhCN": "两个分类争用同一栏位？在优先顺序列表中排序。",
+            "zhTW": "兩個分類爭用同一欄位？在優先順序清單中排序。"
+          }
+        },
+        {
           "key": "NEWS_RAIDS_TITLE",
           "texts": {
             "enUS": "New raids",

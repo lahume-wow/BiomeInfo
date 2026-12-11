@@ -232,12 +232,13 @@ tests["données: objets de jour et de nuit"] = function()
   T.ok(ns.IsAddonItem(DAWNBLOOM) and ns.IsAddonItem(MOONWOVEN))
 end
 
-tests["nouveautés: Jour et nuit ouvre sa rubrique, puis les nouveaux raids"] = function()
+tests["nouveautés: Jour et nuit, priorité réglable, puis les nouveaux raids"] = function()
   local env, ns = T.load("enUS", { iconSize = 24, fontSize = 12 })
   T.eq(ns.NEWS.version, "1.5.0")
   T.eq(ns.NEWS.slides[1].id, "DAYNIGHT")
-  T.eq(ns.NEWS.slides[2].id, "RAIDS")
-  T.eq(#ns.NEWS.slides, 9, "les 7 de la 1.4 suivent")
+  T.eq(ns.NEWS.slides[2].id, "PRIORITY")
+  T.eq(ns.NEWS.slides[3].id, "RAIDS")
+  T.eq(#ns.NEWS.slides, 10, "les 7 de la 1.4 suivent")
   ns.ToggleOptions()
   local f, news = ns.GetOptionsFrame(), ns.GetNewsTab()
   news.Show(1)
@@ -246,6 +247,22 @@ tests["nouveautés: Jour et nuit ouvre sa rubrique, puis les nouveaux raids"] = 
   T.ok(f.tabs[3].page:IsShown(), "l'onglet Équipement")
   T.ok(f.categories[6].line:IsShown(), "sur la rubrique Jour et nuit")
   news.Show(2)
+  T.eq(news.title:GetText(), "Your priority order")
+  T.eq(news.text:GetText(), "Two categories want the same slot? Move them up or down in the Priority order list.")
+  env.WoW.Click(f.tabs[1].button)
+  env.WoW.Click(news.try)
+  T.ok(f.tabs[3].page:IsShown(), "Essayer ouvre l'onglet Équipement")
+  local flasher
+  for _, frame in ipairs(env.WoW.frames) do
+    if frame._scripts.OnUpdate and frame.targets then flasher = frame end
+  end
+  T.eq(flasher.targets[1], f.priorityRows[1], "la liste de priorité clignote")
+  T.eq(#flasher.targets, 18, "ses six lignes et leurs flèches")
+  flasher._scripts.OnUpdate(flasher, 0.25)
+  T.ok(f.priorityRows[1]:GetAlpha() < 1)
+  flasher._scripts.OnUpdate(flasher, 2)
+  T.eq(f.priorityRows[1]:GetAlpha(), 1)
+  news.Show(3)
   T.ok(not news.try:IsShown(), "les raids : pas de bouton")
 end
 

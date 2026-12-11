@@ -2865,6 +2865,8 @@ Add("zhTW", {
 Add("enUS", {
   NEWS_DAYNIGHT_TITLE = "Day and night",
   NEWS_DAYNIGHT_TEXT = "Some items get stronger by day or at night. Two new signs and lists to equip them.",
+  NEWS_PRIORITY_TITLE = "Your priority order",
+  NEWS_PRIORITY_TEXT = "Two categories want the same slot? Move them up or down in the Priority order list.",
   NEWS_RAIDS_TITLE = "New raids",
   NEWS_RAIDS_TEXT = "Two new raids and 57 items. An orange ? marks data that isn't confirmed yet.",
   NEWS_LAYOUT_TITLE = "Put it anywhere",
@@ -2885,6 +2887,8 @@ Add("enUS", {
 Add("frFR", {
   NEWS_DAYNIGHT_TITLE = "Jour et nuit",
   NEWS_DAYNIGHT_TEXT = "Certains objets sont plus forts le jour ou la nuit. Deux panneaux et leurs listes.",
+  NEWS_PRIORITY_TITLE = "Votre ordre de priorité",
+  NEWS_PRIORITY_TEXT = "Deux catégories veulent le même emplacement ? Classez-les dans l'ordre de priorité.",
   NEWS_RAIDS_TITLE = "Nouveaux raids",
   NEWS_RAIDS_TEXT = "Deux nouveaux raids et 57 objets. Un ? orange signale les données encore à confirmer.",
   NEWS_LAYOUT_TITLE = "Placez-la où vous voulez",
@@ -2905,6 +2909,8 @@ Add("frFR", {
 Add("deDE", {
   NEWS_DAYNIGHT_TITLE = "Tag und Nacht",
   NEWS_DAYNIGHT_TEXT = "Manche Gegenstände wirken tags oder nachts stärker. Zwei neue Schilder und Listen dafür.",
+  NEWS_PRIORITY_TITLE = "Ihre Prioritätsreihenfolge",
+  NEWS_PRIORITY_TEXT = "Zwei Kategorien wollen denselben Platz? Ordnen Sie sie in der Prioritätsliste.",
   NEWS_RAIDS_TITLE = "Neue Schlachtzüge",
   NEWS_RAIDS_TEXT = "Zwei neue Schlachtzüge, 57 Gegenstände. Ein oranges ? markiert unbestätigte Daten.",
   NEWS_LAYOUT_TITLE = "Überall platzieren",
@@ -2925,6 +2931,8 @@ Add("deDE", {
 Add("esES", {
   NEWS_DAYNIGHT_TITLE = "Día y noche",
   NEWS_DAYNIGHT_TEXT = "Algunos objetos son más fuertes de día o de noche. Dos señales nuevas y sus listas.",
+  NEWS_PRIORITY_TITLE = "Tu orden de prioridad",
+  NEWS_PRIORITY_TEXT = "¿Dos categorías quieren la misma ranura? Ordénalas en la lista de prioridad.",
   NEWS_RAIDS_TITLE = "Nuevas bandas",
   NEWS_RAIDS_TEXT = "Dos bandas nuevas y 57 objetos. Un ? naranja marca los datos aún sin confirmar.",
   NEWS_LAYOUT_TITLE = "Ponla donde quieras",
@@ -2945,6 +2953,8 @@ Add("esES", {
 Add("itIT", {
   NEWS_DAYNIGHT_TITLE = "Giorno e notte",
   NEWS_DAYNIGHT_TEXT = "Alcuni oggetti sono più forti di giorno o di notte. Due nuovi cartelli e le loro liste.",
+  NEWS_PRIORITY_TITLE = "Il tuo ordine di priorità",
+  NEWS_PRIORITY_TEXT = "Due categorie vogliono lo stesso spazio? Ordinale nell'elenco delle priorità.",
   NEWS_RAIDS_TITLE = "Nuove incursioni",
   NEWS_RAIDS_TEXT = "Due nuove incursioni e 57 oggetti. Un ? arancione segna i dati non ancora confermati.",
   NEWS_LAYOUT_TITLE = "Mettila dove vuoi",
@@ -2965,6 +2975,8 @@ Add("itIT", {
 Add("ptBR", {
   NEWS_DAYNIGHT_TITLE = "Dia e noite",
   NEWS_DAYNIGHT_TEXT = "Alguns itens ficam mais fortes de dia ou à noite. Duas placas novas e suas listas.",
+  NEWS_PRIORITY_TITLE = "Sua ordem de prioridade",
+  NEWS_PRIORITY_TEXT = "Duas categorias querem o mesmo espaço? Ordene-as na lista de prioridade.",
   NEWS_RAIDS_TITLE = "Novas raides",
   NEWS_RAIDS_TEXT = "Duas raides novas e 57 itens. Um ? laranja marca os dados ainda não confirmados.",
   NEWS_LAYOUT_TITLE = "Coloque onde quiser",
@@ -2985,6 +2997,8 @@ Add("ptBR", {
 Add("ruRU", {
   NEWS_DAYNIGHT_TITLE = "День и ночь",
   NEWS_DAYNIGHT_TEXT = "Некоторые предметы сильнее днём или ночью. Два новых знака и списки для них.",
+  NEWS_PRIORITY_TITLE = "Ваш порядок приоритета",
+  NEWS_PRIORITY_TEXT = "Две категории претендуют на одну ячейку? Расставьте их в порядке приоритета.",
   NEWS_RAIDS_TITLE = "Новые рейды",
   NEWS_RAIDS_TEXT = "Два новых рейда и 57 предметов. Оранжевый ? отмечает неподтверждённые данные.",
   NEWS_LAYOUT_TITLE = "Ставьте куда угодно",
@@ -3005,6 +3019,8 @@ Add("ruRU", {
 Add("koKR", {
   NEWS_DAYNIGHT_TITLE = "낮과 밤",
   NEWS_DAYNIGHT_TEXT = "일부 아이템은 낮이나 밤에 더 강해집니다. 새 표지판 두 개와 전용 목록.",
+  NEWS_PRIORITY_TITLE = "나만의 우선순위",
+  NEWS_PRIORITY_TEXT = "두 분류가 같은 칸을 원하나요? 우선순위 목록에서 순서를 정하세요.",
   NEWS_RAIDS_TITLE = "새 공격대",
   NEWS_RAIDS_TEXT = "새 공격대 두 곳과 아이템 57개. 주황색 ?는 아직 확인되지 않은 정보입니다.",
   NEWS_LAYOUT_TITLE = "원하는 곳에 배치",
@@ -3025,6 +3041,8 @@ Add("koKR", {
 Add("zhCN", {
   NEWS_DAYNIGHT_TITLE = "昼与夜",
   NEWS_DAYNIGHT_TEXT = "部分物品在白天或夜晚更强。新增两个标志和对应列表。",
+  NEWS_PRIORITY_TITLE = "自定义优先顺序",
+  NEWS_PRIORITY_TEXT = "两个分类争用同一栏位？在优先顺序列表中排序。",
   NEWS_RAIDS_TITLE = "新团队副本",
   NEWS_RAIDS_TEXT = "两个新团队副本和 57 件物品。橙色 ? 表示尚未确认的数据。",
   NEWS_LAYOUT_TITLE = "随心摆放",
@@ -3045,6 +3063,8 @@ Add("zhCN", {
 Add("zhTW", {
   NEWS_DAYNIGHT_TITLE = "晝與夜",
   NEWS_DAYNIGHT_TEXT = "部分物品在白天或夜晚更強。新增兩個標誌和對應清單。",
+  NEWS_PRIORITY_TITLE = "自訂優先順序",
+  NEWS_PRIORITY_TEXT = "兩個分類爭用同一欄位？在優先順序清單中排序。",
   NEWS_RAIDS_TITLE = "新團隊副本",
   NEWS_RAIDS_TEXT = "兩個新團隊副本和 57 件物品。橘色 ? 表示尚未確認的資料。",
   NEWS_LAYOUT_TITLE = "隨心擺放",
