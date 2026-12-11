@@ -3220,18 +3220,33 @@
           }
         },
         {
-          "key": "PRIORITY_RANK",
+          "key": "SECTION_PRIORITY",
           "texts": {
-            "enUS": "Priority %d of %d",
-            "frFR": "Priorité %d sur %d",
-            "deDE": "Priorität %d von %d",
-            "esES": "Prioridad %d de %d",
-            "itIT": "Priorità %d su %d",
-            "ptBR": "Prioridade %d de %d",
-            "ruRU": "Приоритет %d из %d",
-            "koKR": "우선순위 %d / %d",
-            "zhCN": "优先级 %d / %d",
-            "zhTW": "優先順序 %d / %d"
+            "enUS": "Priority order",
+            "frFR": "Ordre de priorité",
+            "deDE": "Prioritätsreihenfolge",
+            "esES": "Orden de prioridad",
+            "itIT": "Ordine di priorità",
+            "ptBR": "Ordem de prioridade",
+            "ruRU": "Порядок приоритета",
+            "koKR": "우선순위 순서",
+            "zhCN": "优先顺序",
+            "zhTW": "優先順序"
+          }
+        },
+        {
+          "key": "PRIORITY_HINT",
+          "texts": {
+            "enUS": "When two categories want the same slot, the higher one wins.",
+            "frFR": "Si deux catégories veulent le même emplacement, celle du haut l'emporte.",
+            "deDE": "Wollen zwei Kategorien denselben Platz, gewinnt die höhere.",
+            "esES": "Si dos categorías quieren la misma ranura, gana la de arriba.",
+            "itIT": "Se due categorie vogliono lo stesso spazio, vince quella più in alto.",
+            "ptBR": "Se duas categorias querem o mesmo espaço, vence a de cima.",
+            "ruRU": "Если две категории претендуют на одну ячейку, побеждает верхняя.",
+            "koKR": "두 분류가 같은 칸을 원하면 위쪽이 우선합니다.",
+            "zhCN": "两个分类争用同一栏位时，靠上的优先。",
+            "zhTW": "兩個分類爭用同一欄位時，靠上的優先。"
           }
         },
         {

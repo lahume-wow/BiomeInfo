@@ -380,6 +380,7 @@ tests["options: la grille et les ensembles prennent la hauteur de leur contenu"]
   local function Y(w) return select(5, w:GetPoint(1)) end
   T.eq(grid.box:GetHeight(), 32 + 3 + 5, "une seule ligne d'objets")
   local height = f:GetHeight()
+  local below = Y(f.familyTitle)
   local missing
   for _, cb in ipairs(f.checks) do
     if cb.key == "gridShowMissing" then missing = cb end
@@ -388,14 +389,17 @@ tests["options: la grille et les ensembles prennent la hauteur de leur contenu"]
   local lines = math.min(4, math.ceil(#ns.SetCandidates("FOREST", true) / 10))
   T.ok(lines > 1)
   T.eq(grid.box:GetHeight(), lines * 35 + 5)
-  T.eq(f:GetHeight(), height + (lines - 1) * 35, "la fenêtre grandit avec la grille")
+  T.eq(Y(f.familyTitle), below - (lines - 1) * 35, "la suite de la colonne descend avec la grille")
+  T.ok(f:GetHeight() >= height, "la fenêtre suit la colonne la plus haute")
   env.WoW.Click(missing)
+  T.eq(Y(f.familyTitle), below)
   T.eq(f:GetHeight(), height)
   env.WoW.Click(f.setButtons[10])
-  T.ok(f:GetHeight() < height, "aucun objet : la grille disparaît")
+  T.ok(Y(f.familyTitle) > below, "aucun objet : la grille disparaît")
   T.ok(not grid.box:IsShown())
   T.contains(grid.counter:GetText(), "You have none of this biome's items.")
   env.WoW.Click(f.setButtons[1])
+  T.eq(Y(f.familyTitle), below)
   T.eq(f:GetHeight(), height)
 
   AddSets(env)
@@ -449,27 +453,17 @@ tests["options: catégories Terrains, Ennemis, Zone, Eau, Monture, Jour et nuit"
   ns.ToggleOptions()
   ns.SelectOptionsTab(3)
   local f = ns.GetOptionsFrame()
-  local keys = {}
+  local names = {}
+  for i, b in ipairs(f.categories) do names[i] = b.text:GetText() end
+  T.eq(table.concat(names, " "), "Terrains Enemies Zone Water Mount Day and night")
+  local first, last = f.categories[1], f.categories[#f.categories]
   for i, b in ipairs(f.categories) do
-    keys[i] = b.key
-    T.eq(b.icon:GetTexture(), ns.CATEGORY_ICONS[b.key], b.key .. " : son panneau")
+    T.eq(b._point[3], first._point[3], b.text:GetText() .. " : sur la même ligne")
+    if i > 1 then T.ok(b._point[2] >= f.categories[i - 1]._point[2] + f.categories[i - 1]:GetWidth()) end
   end
-  T.eq(table.concat(keys, " "), "TERRAIN ENEMY ZONE WATER MOUNT TIME")
-  local function X(b) return b._point[2] end
-  local byPlace = {}
-  for _, b in ipairs(f.categories) do byPlace[#byPlace + 1] = b end
-  table.sort(byPlace, function(a, b) return X(a) < X(b) end)
-  local placed = {}
-  for i, b in ipairs(byPlace) do placed[i] = b.key end
-  T.eq(table.concat(placed, " "), "MOUNT WATER ZONE ENEMY TIME TERRAIN", "panneaux dans l'ordre de priorité")
-  T.ok(X(byPlace[6]) + byPlace[6]:GetWidth() <= X(byPlace[1]) + 300, "une seule ligne, dans la colonne")
-  T.eq(#f.categorySeparators, 5)
-  T.eq(f.categoryName:GetText(), "Terrains")
-  T.eq(f.categoryRank:GetText(), "· Priority 6 of 6")
-  T.ok(f.categories[1].border:IsShown(), "Terrains d'abord")
-  T.ok(not f.categories[2].border:IsShown())
-  f.categories[4]._scripts.OnEnter(f.categories[4])
-  T.eq(env.WoW.TooltipText(), "Water\nPriority 2 of 6")
+  T.ok(last._point[2] + last:GetWidth() <= first._point[2] + 380 - 18, "dans la colonne")
+  T.ok(f.categories[1].line:IsShown(), "Terrains d'abord")
+  T.ok(not f.categories[2].line:IsShown())
   T.ok(f.setButtons[1]:IsShown())
   T.ok(f.categoryAuto:IsShown(), "Terrains a sa propre case")
   T.eq(f.categoryAuto.label:GetText(), "Equip terrain items automatically")
@@ -478,7 +472,7 @@ tests["options: catégories Terrains, Ennemis, Zone, Eau, Monture, Jour et nuit"
   T.ok(Top(f.setButtons[1]) < Top(f.categoryAuto), "les biomes sous la case")
   T.ok(f.paused:IsShown(), "interrupteur général en pause : c'est signalé")
   T.eq(f.paused:GetText(), "Automatic equipment is paused (window button)")
-  T.ok(Top(f.paused) < Top(f.categoryName), "l'avertissement sous le nom de la rubrique")
+  T.ok(Top(f.categories[1]) < Top(f.paused), "les catégories sous l'avertissement")
   for _, cb in ipairs(f.checks) do T.ok(cb.key ~= "autoEquip", "plus de case générale dans les options") end
   T.contains(env.WoW.Texts(f.tabs[3].page), "Click the items to equip automatically.")
 

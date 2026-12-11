@@ -60,18 +60,18 @@ function ns.SelectEquipmentCategory(key)
   ns.RefreshOptions()
 end
 
-local function ArrowButton(parent, prev)
+local function MoveButton(parent, up)
   local b = CreateFrame("Button", nil, parent)
-  b:SetSize(20, 20)
-  local base = prev and "Interface\\Buttons\\UI-SpellbookIcon-PrevPage-" or "Interface\\Buttons\\UI-SpellbookIcon-NextPage-"
+  b:SetSize(16, 16)
+  local base = up and "Interface\\Buttons\\UI-ScrollBar-ScrollUpButton-" or "Interface\\Buttons\\UI-ScrollBar-ScrollDownButton-"
   b:SetNormalTexture(base .. "Up")
   b:SetPushedTexture(base .. "Down")
   b:SetDisabledTexture(base .. "Disabled")
-  b:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
+  b:SetHighlightTexture(base .. "Highlight", "ADD")
   if b.SetMotionScriptsWhileDisabled then b:SetMotionScriptsWhileDisabled(true) end
-  local step = prev and -1 or 1
-  b:SetScript("OnClick", function()
-    if ns.MovePriority(category, step) then
+  local step = up and -1 or 1
+  b:SetScript("OnClick", function(self)
+    if ns.MovePriority(self.key, step) then
       ns.EquipSets(false)
       ns.RefreshUI()
     end
@@ -79,10 +79,25 @@ local function ArrowButton(parent, prev)
   end)
   b:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
-    GameTooltip:SetText((prev and L.PRIORITY_UP or L.PRIORITY_DOWN):format(CATEGORY_NAMES[category]), 1, 1, 1)
+    GameTooltip:SetText((up and L.PRIORITY_UP or L.PRIORITY_DOWN):format(CATEGORY_NAMES[self.key]), 1, 1, 1)
     GameTooltip:Show()
   end)
   b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  return b
+end
+
+local function TextTab(parent, text)
+  local b = CreateFrame("Button", nil, parent)
+  b.text = b:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+  b.text:SetPoint("CENTER", 0, 1)
+  b.text:SetText(text)
+  b:SetHeight(22)
+  b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+  b.line = b:CreateTexture(nil, "ARTWORK")
+  b.line:SetPoint("BOTTOMLEFT", 4, 0)
+  b.line:SetPoint("BOTTOMRIGHT", -4, 0)
+  b.line:SetHeight(2)
+  b.line:SetColorTexture(1, 0.82, 0, 1)
   return b
 end
 
@@ -98,73 +113,112 @@ local function Square(parent, size)
   return b
 end
 
-local SIGN, SPACING = 30, 18
+local TAB_MIN_PAD = 6
 
-local function Rank(key)
-  for i, existing in ipairs(ns.Priority()) do
-    if existing == key then return i end
-  end
-  return #CATEGORIES
+local function TextWidths(buttons)
+  local total = 0
+  for _, b in ipairs(buttons) do total = total + (b.text:GetStringWidth() or 0) end
+  return total
 end
 
 local function BuildCategories(parent, y, x)
-  local start = x + LEFT - 4
-  local buttons, separators = {}, {}
+  local start, width = x + LEFT - 4, COLUMN - LEFT - 4
+  local paused = parent:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
+  paused:SetPoint("TOPLEFT", x + LEFT, y)
+  paused:SetTextColor(1, 0.5, 0.25)
+  paused:SetText(L.AUTO_PAUSED)
+  local buttons = {}
   for _, key in ipairs(CATEGORIES) do
-    local b = Square(parent, SIGN)
+    local b = TextTab(parent, CATEGORY_NAMES[key])
     b.key = key
-    b.icon:SetTexture(ns.CATEGORY_ICONS[key])
     b:SetScript("OnClick", function()
       category = key
       if grid then grid.offset = 0 end
       ns.RefreshOptions()
     end)
-    b:SetScript("OnEnter", function(self)
-      GameTooltip:SetOwner(self, "ANCHOR_TOP")
-      GameTooltip:SetText(CATEGORY_NAMES[key], 1, 1, 1)
-      GameTooltip:AddLine(L.PRIORITY_RANK:format(Rank(key), #CATEGORIES), 1, 0.82, 0)
-      GameTooltip:Show()
-    end)
-    b:SetScript("OnLeave", function() GameTooltip:Hide() end)
     buttons[#buttons + 1] = b
   end
-  for i = 1, #CATEGORIES - 1 do
-    local s = parent:CreateFontString(nil, "ARTWORK", "GameFontDisable")
-    s:SetText(">")
-    s:SetPoint("CENTER", parent, "TOPLEFT", start + i * (SIGN + SPACING) - SPACING / 2, y - SIGN / 2)
-    separators[i] = s
+  if TextWidths(buttons) + TAB_MIN_PAD * #buttons > width then
+    for _, b in ipairs(buttons) do b.text:SetFontObject(GameFontNormalSmall) end
   end
-  local up, down = ArrowButton(parent, true), ArrowButton(parent, false)
-  up:SetPoint("TOPLEFT", x + COLUMN - 50, y - (SIGN - 20) / 2)
-  down:SetPoint("LEFT", up, "RIGHT", 2, 0)
-  local name = parent:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-  name:SetPoint("TOPLEFT", start + 2, y - SIGN - 8)
-  local rank = parent:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
-  rank:SetPoint("LEFT", name, "RIGHT", 6, 0)
-  local paused = parent:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
-  paused:SetPoint("TOPLEFT", start + 2, y - SIGN - 26)
-  paused:SetTextColor(1, 0.5, 0.25)
-  paused:SetText(L.AUTO_PAUSED)
-  local root = Root()
-  root.categories, root.categorySeparators = buttons, separators
-  root.categoryName, root.categoryRank = name, rank
-  root.priorityUp, root.priorityDown = up, down
-  root.paused = paused
+  local pad = math.max(TAB_MIN_PAD, math.floor((width - TextWidths(buttons)) / #buttons))
+  local left = start
+  for _, b in ipairs(buttons) do
+    b.left = left
+    b:SetWidth((b.text:GetStringWidth() or 0) + pad)
+    left = left + b:GetWidth()
+  end
+  Root().categories = buttons
+  Root().paused = paused
   return function()
-    for _, b in ipairs(buttons) do
-      b:ClearAllPoints()
-      b:SetPoint("TOPLEFT", start + (Rank(b.key) - 1) * (SIGN + SPACING), y)
-      b.border:SetShown(b.key == category)
-      b.icon:SetAlpha(b.key == category and 1 or 0.75)
-    end
-    local index = Rank(category)
-    name:SetText(CATEGORY_NAMES[category])
-    rank:SetText("· " .. L.PRIORITY_RANK:format(index, #CATEGORIES))
-    up:SetEnabled(index > 1)
-    down:SetEnabled(index < #CATEGORIES)
     local off = not ns.db.autoEquip
     paused:SetShown(off)
-    return SIGN + 26 + (off and 18 or 0)
+    local top = y - (off and 16 or 0)
+    for _, b in ipairs(buttons) do
+      local current = b.key == category
+      b:ClearAllPoints()
+      b:SetPoint("TOPLEFT", b.left, top)
+      b.line:SetShown(current)
+      if current then
+        b.text:SetTextColor(1, 1, 1)
+      else
+        b.text:SetTextColor(1, 0.82, 0)
+      end
+    end
+    return y - top + 30
+  end
+end
+
+local PRIORITY_ROW = 22
+
+local function BuildPriority(parent, y, x)
+  local left = x + LEFT
+  local rows = {}
+  for i = 1, #CATEGORIES do
+    local row = CreateFrame("Button", nil, parent)
+    row:SetPoint("TOPLEFT", left - 4, y - (i - 1) * PRIORITY_ROW)
+    row:SetSize(COLUMN - LEFT - 52, PRIORITY_ROW - 2)
+    row.highlight = row:CreateTexture(nil, "BACKGROUND")
+    row.highlight:SetAllPoints()
+    row.highlight:SetColorTexture(1, 0.82, 0, 0.12)
+    row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+    row.rank = row:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+    row.rank:SetPoint("LEFT", 4, 0)
+    row.rank:SetText(tostring(i))
+    row.sign = row:CreateTexture(nil, "ARTWORK")
+    row.sign:SetSize(16, 16)
+    row.sign:SetPoint("LEFT", 18, 0)
+    row.name = row:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    row.name:SetPoint("LEFT", row.sign, "RIGHT", 6, 0)
+    row:SetScript("OnClick", function(self)
+      category = self.key
+      if grid then grid.offset = 0 end
+      ns.RefreshOptions()
+    end)
+    row.up = MoveButton(parent, true)
+    row.up:SetPoint("LEFT", row, "RIGHT", 6, 0)
+    row.down = MoveButton(parent, false)
+    row.down:SetPoint("LEFT", row.up, "RIGHT", 2, 0)
+    rows[i] = row
+  end
+  Root().priorityRows = rows
+  return function()
+    for i, key in ipairs(ns.Priority()) do
+      local row = rows[i]
+      local current = key == category
+      row.key, row.up.key, row.down.key = key, key, key
+      row.sign:SetTexture(ns.CATEGORY_ICONS[key])
+      row.name:SetText(CATEGORY_NAMES[key])
+      row.highlight:SetShown(current)
+      if current then
+        row.name:SetTextColor(1, 1, 1)
+      else
+        row.name:SetTextColor(1, 0.82, 0)
+      end
+      row.up:SetEnabled(i > 1)
+      row.down:SetEnabled(i < #CATEGORIES)
+    end
+    return #CATEGORIES * PRIORITY_ROW + 4
   end
 end
 
@@ -849,6 +903,10 @@ ns.DefineOptions(function(o)
   for spec = 1, 2 do
     o:Custom(CARD_H + 6, BuildCard(spec))
   end
+  o:Space(10)
+  o:Header(L.SECTION_PRIORITY)
+  o:Hint(L.PRIORITY_HINT)
+  o:Custom(#CATEGORIES * PRIORITY_ROW + 4, BuildPriority)
 
   ns.BuildNewsTab(o)
   if ns.BuildDevTab then ns.BuildDevTab(o) end
