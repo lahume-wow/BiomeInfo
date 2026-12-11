@@ -86,87 +86,6 @@ local function ArrowButton(parent, prev)
   return b
 end
 
-local function TextTab(parent, text)
-  local b = CreateFrame("Button", nil, parent)
-  b.text = b:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-  b.text:SetPoint("CENTER", 0, 1)
-  b.text:SetText(text)
-  b:SetSize((b.text:GetStringWidth() or 60) + 20, 22)
-  b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
-  b.line = b:CreateTexture(nil, "ARTWORK")
-  b.line:SetPoint("BOTTOMLEFT", 5, 0)
-  b.line:SetPoint("BOTTOMRIGHT", -5, 0)
-  b.line:SetHeight(2)
-  b.line:SetColorTexture(1, 0.82, 0, 1)
-  return b
-end
-
-local function BuildCategories(parent, y, x)
-  local buttons, start, right = {}, x + LEFT - 4, x + COLUMN - 8
-  local priority = parent:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
-  priority:SetPoint("TOPLEFT", x + LEFT, y)
-  priority:SetWidth(COLUMN - LEFT - 56)
-  priority:SetJustifyH("LEFT")
-  local up, down = ArrowButton(parent, true), ArrowButton(parent, false)
-  up:SetPoint("TOPLEFT", x + COLUMN - 50, y + 4)
-  down:SetPoint("LEFT", up, "RIGHT", 2, 0)
-  local paused = parent:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
-  paused:SetTextColor(1, 0.5, 0.25)
-  paused:SetText(L.AUTO_PAUSED)
-  for _, key in ipairs(CATEGORIES) do
-    local b = TextTab(parent, CATEGORY_NAMES[key])
-    b.key = key
-    b:SetScript("OnClick", function()
-      category = key
-      if grid then grid.offset = 0 end
-      ns.RefreshOptions()
-    end)
-    buttons[#buttons + 1] = b
-  end
-  Root().categories = buttons
-  Root().priority = priority
-  Root().priorityUp, Root().priorityDown = up, down
-  Root().paused = paused
-  return function()
-    local order, names, index = ns.Priority(), {}, nil
-    for i, key in ipairs(order) do
-      if key == category then
-        index = i
-        names[i] = "|cffffffff" .. CATEGORY_NAMES[key] .. "|r"
-      else
-        names[i] = CATEGORY_NAMES[key]
-      end
-    end
-    priority:SetText(L.PRIORITY .. " " .. table.concat(names, " > "))
-    up:SetEnabled(index ~= nil and index > 1)
-    down:SetEnabled(index ~= nil and index < #order)
-    local textHeight = math.max(14, priority:GetStringHeight() or 14)
-    local off = not ns.db.autoEquip
-    paused:SetShown(off)
-    paused:ClearAllPoints()
-    paused:SetPoint("TOPLEFT", x + LEFT, y - textHeight)
-    local top = y - textHeight - 2 - (off and 14 or 0)
-    local left = start
-    for i, b in ipairs(buttons) do
-      local current = b.key == category
-      if i > 1 and left + b:GetWidth() > right then
-        left = start
-        top = top - 24
-      end
-      b:ClearAllPoints()
-      b:SetPoint("TOPLEFT", left, top)
-      left = left + b:GetWidth() + 4
-      b.line:SetShown(current)
-      if current then
-        b.text:SetTextColor(1, 1, 1)
-      else
-        b.text:SetTextColor(1, 0.82, 0)
-      end
-    end
-    return y - top + 30
-  end
-end
-
 local function Square(parent, size)
   local b = CreateFrame("Button", nil, parent)
   b:SetSize(size, size)
@@ -177,6 +96,76 @@ local function Square(parent, size)
   b.icon:SetPoint("TOPLEFT", 2, -2)
   b.icon:SetPoint("BOTTOMRIGHT", -2, 2)
   return b
+end
+
+local SIGN, SPACING = 30, 18
+
+local function Rank(key)
+  for i, existing in ipairs(ns.Priority()) do
+    if existing == key then return i end
+  end
+  return #CATEGORIES
+end
+
+local function BuildCategories(parent, y, x)
+  local start = x + LEFT - 4
+  local buttons, separators = {}, {}
+  for _, key in ipairs(CATEGORIES) do
+    local b = Square(parent, SIGN)
+    b.key = key
+    b.icon:SetTexture(ns.CATEGORY_ICONS[key])
+    b:SetScript("OnClick", function()
+      category = key
+      if grid then grid.offset = 0 end
+      ns.RefreshOptions()
+    end)
+    b:SetScript("OnEnter", function(self)
+      GameTooltip:SetOwner(self, "ANCHOR_TOP")
+      GameTooltip:SetText(CATEGORY_NAMES[key], 1, 1, 1)
+      GameTooltip:AddLine(L.PRIORITY_RANK:format(Rank(key), #CATEGORIES), 1, 0.82, 0)
+      GameTooltip:Show()
+    end)
+    b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    buttons[#buttons + 1] = b
+  end
+  for i = 1, #CATEGORIES - 1 do
+    local s = parent:CreateFontString(nil, "ARTWORK", "GameFontDisable")
+    s:SetText(">")
+    s:SetPoint("CENTER", parent, "TOPLEFT", start + i * (SIGN + SPACING) - SPACING / 2, y - SIGN / 2)
+    separators[i] = s
+  end
+  local up, down = ArrowButton(parent, true), ArrowButton(parent, false)
+  up:SetPoint("TOPLEFT", x + COLUMN - 50, y - (SIGN - 20) / 2)
+  down:SetPoint("LEFT", up, "RIGHT", 2, 0)
+  local name = parent:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+  name:SetPoint("TOPLEFT", start + 2, y - SIGN - 8)
+  local rank = parent:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+  rank:SetPoint("LEFT", name, "RIGHT", 6, 0)
+  local paused = parent:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
+  paused:SetPoint("TOPLEFT", start + 2, y - SIGN - 26)
+  paused:SetTextColor(1, 0.5, 0.25)
+  paused:SetText(L.AUTO_PAUSED)
+  local root = Root()
+  root.categories, root.categorySeparators = buttons, separators
+  root.categoryName, root.categoryRank = name, rank
+  root.priorityUp, root.priorityDown = up, down
+  root.paused = paused
+  return function()
+    for _, b in ipairs(buttons) do
+      b:ClearAllPoints()
+      b:SetPoint("TOPLEFT", start + (Rank(b.key) - 1) * (SIGN + SPACING), y)
+      b.border:SetShown(b.key == category)
+      b.icon:SetAlpha(b.key == category and 1 or 0.75)
+    end
+    local index = Rank(category)
+    name:SetText(CATEGORY_NAMES[category])
+    rank:SetText("· " .. L.PRIORITY_RANK:format(index, #CATEGORIES))
+    up:SetEnabled(index > 1)
+    down:SetEnabled(index < #CATEGORIES)
+    local off = not ns.db.autoEquip
+    paused:SetShown(off)
+    return SIGN + 26 + (off and 18 or 0)
+  end
 end
 
 local function Check(parent, x, y, text)

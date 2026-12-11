@@ -3,10 +3,6 @@ local tests = {}
 
 local MOONWOVEN, DAWNBLOOM, COLLAR, PLAIN_LEGS, GROVE_LEGS = 278203, 278545, 18205, 9991, 9990
 
-local function Strip(text)
-  return (text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""))
-end
-
 tests["jour et nuit: la nuit va de 21:00 à 5:30, heure du serveur"] = function()
   local env, ns = T.load()
   T.eq(ns.TimeOfDay(), "DAY", "14:00")
@@ -78,12 +74,16 @@ tests["priorité: Jour et nuit avant Terrain, réglable par les flèches"] = fun
   ns.ToggleOptions()
   ns.SelectOptionsTab(3)
   local f = ns.GetOptionsFrame()
-  env.WoW.Click(f.categories[6])
-  T.contains(f.priority:GetText(), "|cffffffffDay and night|r", "rubrique ouverte en blanc")
+  local time, terrain = f.categories[6], f.categories[1]
+  env.WoW.Click(time)
+  T.eq(f.categoryName:GetText(), "Day and night")
+  T.eq(f.categoryRank:GetText(), "· Priority 5 of 6")
+  T.ok(time._point[2] < terrain._point[2], "le panneau Jour et nuit avant celui des terrains")
   env.WoW.Click(f.priorityDown)
   T.eq(table.concat(ns.Priority(), ","), "MOUNT,WATER,ZONE,ENEMY,TERRAIN,TIME")
   T.eq(env.WoW.equipped[7], GROVE_LEGS, "après la flèche, le terrain passe devant")
-  T.eq(Strip(f.priority:GetText()), "Priority: Mount > Water > Zone > Enemies > Terrains > Day and night")
+  T.eq(f.categoryRank:GetText(), "· Priority 6 of 6")
+  T.ok(time._point[2] > terrain._point[2], "les deux panneaux ont échangé leur place")
   env.WoW.Click(f.priorityDown)
   T.eq(ns.Priority()[6], "TIME", "déjà en dernier : rien ne bouge")
   env.WoW.Click(f.priorityUp)
@@ -108,7 +108,7 @@ tests["options: rubrique Jour et nuit, deux panneaux, heure du serveur"] = funct
   ns.SelectOptionsTab(3)
   local f = ns.GetOptionsFrame()
   env.WoW.Click(f.categories[6])
-  T.ok(f.categories[6].line:IsShown())
+  T.ok(f.categories[6].border:IsShown())
   T.eq(f.categoryAuto.label:GetText(), "Equip automatically by time of day")
   T.eq(f.categoryAuto:GetChecked(), true)
   T.ok(f.timeHint:IsShown())
@@ -217,7 +217,7 @@ tests["nouveautés: Jour et nuit ouvre sa rubrique, puis les nouveaux raids"] = 
   T.ok(news.try:IsShown())
   env.WoW.Click(news.try)
   T.ok(f.tabs[3].page:IsShown(), "l'onglet Équipement")
-  T.ok(f.categories[6].line:IsShown(), "sur la rubrique Jour et nuit")
+  T.ok(f.categories[6].border:IsShown(), "sur la rubrique Jour et nuit")
   news.Show(2)
   T.ok(not news.try:IsShown(), "les raids : pas de bouton")
 end

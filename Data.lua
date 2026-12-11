@@ -49,6 +49,10 @@ ns.STATES = {
   DAY   = { name = L.STATE_DAY, icon = Media("Day") },
   NIGHT = { name = L.STATE_NIGHT, icon = Media("Night") },
 }
+ns.CATEGORY_ICONS = {
+  TERRAIN = Media("Category_TERRAIN"), ENEMY = Media("Category_ENEMY"), ZONE = Media("Category_ZONE"),
+  WATER = Media("Water"), MOUNT = Media("Mount"), TIME = Media("Category_TIME"),
+}
 ns.AUTO_EQUIP_ICON = Media("AutoEquip")
 ns.ARROW_ICON = Media("Arrow")
 ns.BACK_ICON = Media("Back")

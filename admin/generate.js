@@ -397,6 +397,10 @@ function dataLua(data) {
   out.push('  DAY   = { name = L.STATE_DAY, icon = Media("Day") },');
   out.push('  NIGHT = { name = L.STATE_NIGHT, icon = Media("Night") },');
   out.push('}');
+  out.push('ns.CATEGORY_ICONS = {');
+  out.push('  TERRAIN = Media("Category_TERRAIN"), ENEMY = Media("Category_ENEMY"), ZONE = Media("Category_ZONE"),');
+  out.push('  WATER = Media("Water"), MOUNT = Media("Mount"), TIME = Media("Category_TIME"),');
+  out.push('}');
   for (const [k, f] of [['AUTO_EQUIP', 'AutoEquip'], ['ARROW', 'Arrow'], ['BACK', 'Back'], ['GEAR', 'Gear'],
     ['COLLAPSE', 'Collapse'], ['EXPAND', 'Expand'], ['LOCK', 'Lock'], ['UNLOCK', 'Unlock'], ['LOGO', 'Logo'], ['DOT', 'Dot']]) {
     out.push('ns.' + k + '_ICON = Media("' + f + '")');

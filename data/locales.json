@@ -3220,18 +3220,18 @@
           }
         },
         {
-          "key": "PRIORITY",
+          "key": "PRIORITY_RANK",
           "texts": {
-            "enUS": "Priority:",
-            "frFR": "Priorité :",
-            "deDE": "Priorität:",
-            "esES": "Prioridad:",
-            "itIT": "Priorità:",
-            "ptBR": "Prioridade:",
-            "ruRU": "Приоритет:",
-            "koKR": "우선순위:",
-            "zhCN": "优先级：",
-            "zhTW": "優先順序："
+            "enUS": "Priority %d of %d",
+            "frFR": "Priorité %d sur %d",
+            "deDE": "Priorität %d von %d",
+            "esES": "Prioridad %d de %d",
+            "itIT": "Priorità %d su %d",
+            "ptBR": "Prioridade %d de %d",
+            "ruRU": "Приоритет %d из %d",
+            "koKR": "우선순위 %d / %d",
+            "zhCN": "优先级 %d / %d",
+            "zhTW": "優先順序 %d / %d"
           }
         },
         {

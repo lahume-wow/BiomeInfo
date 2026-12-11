@@ -449,17 +449,27 @@ tests["options: catégories Terrains, Ennemis, Zone, Eau, Monture, Jour et nuit"
   ns.ToggleOptions()
   ns.SelectOptionsTab(3)
   local f = ns.GetOptionsFrame()
-  local names = {}
-  for i, b in ipairs(f.categories) do names[i] = b.text:GetText() end
-  T.eq(table.concat(names, " "), "Terrains Enemies Zone Water Mount Day and night")
-  T.eq(f.priority:GetText(), "Priority: Mount > Water > Zone > Enemies > Day and night > |cffffffffTerrains|r",
-    "fil d'Ariane de la priorité, rubrique ouverte en blanc")
-  T.ok(select(5, f.priority:GetPoint(1)) > f.categories[1]._point[3], "au-dessus des catégories")
-  local right = f.categories[1]._point[2]
-  for _, b in ipairs(f.categories) do
-    T.ok(b._point[2] + b:GetWidth() <= right + 380, b.text:GetText() .. " : dans la colonne")
+  local keys = {}
+  for i, b in ipairs(f.categories) do
+    keys[i] = b.key
+    T.eq(b.icon:GetTexture(), ns.CATEGORY_ICONS[b.key], b.key .. " : son panneau")
   end
-  T.ok(f.categories[1].line:IsShown(), "Terrains d'abord")
+  T.eq(table.concat(keys, " "), "TERRAIN ENEMY ZONE WATER MOUNT TIME")
+  local function X(b) return b._point[2] end
+  local byPlace = {}
+  for _, b in ipairs(f.categories) do byPlace[#byPlace + 1] = b end
+  table.sort(byPlace, function(a, b) return X(a) < X(b) end)
+  local placed = {}
+  for i, b in ipairs(byPlace) do placed[i] = b.key end
+  T.eq(table.concat(placed, " "), "MOUNT WATER ZONE ENEMY TIME TERRAIN", "panneaux dans l'ordre de priorité")
+  T.ok(X(byPlace[6]) + byPlace[6]:GetWidth() <= X(byPlace[1]) + 300, "une seule ligne, dans la colonne")
+  T.eq(#f.categorySeparators, 5)
+  T.eq(f.categoryName:GetText(), "Terrains")
+  T.eq(f.categoryRank:GetText(), "· Priority 6 of 6")
+  T.ok(f.categories[1].border:IsShown(), "Terrains d'abord")
+  T.ok(not f.categories[2].border:IsShown())
+  f.categories[4]._scripts.OnEnter(f.categories[4])
+  T.eq(env.WoW.TooltipText(), "Water\nPriority 2 of 6")
   T.ok(f.setButtons[1]:IsShown())
   T.ok(f.categoryAuto:IsShown(), "Terrains a sa propre case")
   T.eq(f.categoryAuto.label:GetText(), "Equip terrain items automatically")
@@ -468,7 +478,7 @@ tests["options: catégories Terrains, Ennemis, Zone, Eau, Monture, Jour et nuit"
   T.ok(Top(f.setButtons[1]) < Top(f.categoryAuto), "les biomes sous la case")
   T.ok(f.paused:IsShown(), "interrupteur général en pause : c'est signalé")
   T.eq(f.paused:GetText(), "Automatic equipment is paused (window button)")
-  T.ok(Top(f.categories[1]) < Top(f.paused), "les catégories sous l'avertissement")
+  T.ok(Top(f.paused) < Top(f.categoryName), "l'avertissement sous le nom de la rubrique")
   for _, cb in ipairs(f.checks) do T.ok(cb.key ~= "autoEquip", "plus de case générale dans les options") end
   T.contains(env.WoW.Texts(f.tabs[3].page), "Click the items to equip automatically.")
 
