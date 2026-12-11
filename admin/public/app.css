@@ -105,6 +105,7 @@ main { padding: 16px 20px 40px; }
 .card:hover { background: var(--card-hover); border-color: var(--line-strong); }
 .card.sel { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold) inset; }
 .card h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.prov { display: inline-block; width: 16px; height: 16px; margin-left: 6px; border-radius: 50%; background: #f29b2b; color: #3a2000; font-size: 11px; font-weight: 700; line-height: 16px; text-align: center; vertical-align: 1px; }
 .card .sub { color: var(--muted); font-size: 12px; margin-bottom: 6px; }
 .signs { display: flex; flex-wrap: wrap; gap: 3px; min-height: 18px; }
 .bar { flex: 1; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }

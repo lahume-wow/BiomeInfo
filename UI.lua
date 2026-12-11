@@ -417,6 +417,14 @@ local function IconTooltip(icon)
   GameTooltip:Show()
 end
 
+local function ProvisionalTooltip(mark)
+  local loc = ns.Location()
+  TipOwner(mark, Sideways())
+  GameTooltip:SetText(L.PROVISIONAL, 1, 0.6, 0.17)
+  GameTooltip:AddLine(L.PROVISIONAL_TIP:format((ns.PlaceLines(loc))), 1, 1, 1, true)
+  GameTooltip:Show()
+end
+
 local PRESENCE = { L.PRESENCE_LOW, L.PRESENCE_MEDIUM, L.PRESENCE_HIGH }
 
 local function MonsterTooltip(icon)
@@ -570,6 +578,25 @@ local function CreateHeader()
     icon.text:SetWordWrap(false)
     h.icons[i] = icon
   end
+
+  local mark = CreateFrame("Button", nil, h)
+  mark.dot = mark:CreateTexture(nil, "ARTWORK")
+  mark.dot:SetAllPoints()
+  mark.dot:SetTexture(ns.DOT_ICON)
+  mark.dot:SetVertexColor(0.95, 0.6, 0.17, 1)
+  mark.sign = mark:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+  mark.sign:SetPoint("CENTER", 0, 0)
+  mark.sign:SetTextColor(0.23, 0.13, 0)
+  mark.sign:SetText("?")
+  mark.text = mark:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+  mark.text:SetJustifyH("LEFT")
+  mark.text:SetWordWrap(false)
+  mark:RegisterForClicks("LeftButtonUp")
+  Draggable(mark)
+  mark:SetScript("OnEnter", ProvisionalTooltip)
+  mark:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  mark:Hide()
+  h.provisional = mark
 
   h.monsterIcons = {}
   for i = 1, #ns.CREATURE_ORDER do
@@ -1113,6 +1140,20 @@ local function HideIcon(icon)
   icon:Hide()
 end
 
+local function MarkSize(iconSize)
+  return math.max(10, 2 * math.floor(iconSize * 0.35 + 0.5))
+end
+
+local function ShowProvisional(mark, iconSize, names)
+  local size = MarkSize(iconSize)
+  mark:SetSize(size, size)
+  mark:ClearAllPoints()
+  ApplyFont(mark.sign, math.max(8, math.floor(size * 0.8 + 0.5)))
+  mark.text:SetShown(names)
+  mark:Show()
+  return size
+end
+
 local function RefreshHeader(width)
   local loc = ns.Location()
   local iconSize = ns.db.iconSize
@@ -1157,6 +1198,25 @@ local function RefreshHeader(width)
     else
       HideIcon(icon)
     end
+  end
+  local mark = header.provisional
+  if loc.provisional then
+    local markSize = ShowProvisional(mark, iconSize, names)
+    local inset = (iconSize - markSize) / 2
+    if names then
+      local middle = y - count * (line + 4) - line / 2
+      mark:SetPoint("LEFT", header, "TOPLEFT", 8 + inset, middle)
+      ApplyFont(mark.text, size)
+      mark.text:SetText(L.PROVISIONAL)
+      mark.text:ClearAllPoints()
+      mark.text:SetPoint("LEFT", mark, "RIGHT", 6 + inset, 0)
+      mark.text:SetPoint("RIGHT", header, "TOPRIGHT", -RIGHT_MARGIN, middle)
+      count = count + 1
+    else
+      mark:SetPoint("LEFT", header, "TOPLEFT", 8 + count * (iconSize + 4), y - iconSize / 2)
+    end
+  else
+    mark:Hide()
   end
   y = y - (names and count * (line + 4) - 4 or iconSize) - 3
 
@@ -1652,6 +1712,7 @@ W.Sizes, W.DotSize, W.BarMode = Sizes, DotSize, BarMode
 W.BiomeKeys, W.BiomeIcon, W.MonsterIcon, W.FamilyIcon, W.HideIcon = BiomeKeys, BiomeIcon, MonsterIcon, FamilyIcon, HideIcon
 W.HideTitles, W.PlaceTexts, W.Glyph, W.GlyphSize = HideTitles, PlaceTexts, Glyph, GlyphSize
 W.ShowEntry, W.HideUnused, W.Changes, W.ReasonIcon = ShowEntry, HideUnused, Changes, ReasonIcon
+W.ShowProvisional = ShowProvisional
 
 ns.OnLogin(function()
   local ok, locked = pcall(InCombatLockdown)

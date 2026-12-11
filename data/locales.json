@@ -3760,6 +3760,36 @@
           }
         },
         {
+          "key": "PROVISIONAL",
+          "texts": {
+            "enUS": "Provisional data",
+            "frFR": "Données provisoires",
+            "deDE": "Vorläufige Daten",
+            "esES": "Datos provisionales",
+            "itIT": "Dati provvisori",
+            "ptBR": "Dados provisórios",
+            "ruRU": "Предварительные данные",
+            "koKR": "임시 데이터",
+            "zhCN": "临时数据",
+            "zhTW": "暫定資料"
+          }
+        },
+        {
+          "key": "PROVISIONAL_TIP",
+          "texts": {
+            "enUS": "The biomes and monster types of %s are not confirmed yet: they may change in a coming update.",
+            "frFR": "Les biomes et les types de monstres de %s ne sont pas encore confirmés : ils peuvent changer dans une prochaine mise à jour.",
+            "deDE": "Die Biome und Monstertypen von %s sind noch nicht bestätigt: Sie können sich mit einem kommenden Update ändern.",
+            "esES": "Los biomas y los tipos de monstruos de %s aún no están confirmados: pueden cambiar en una próxima actualización.",
+            "itIT": "I biomi e i tipi di mostri di %s non sono ancora confermati: potrebbero cambiare in un prossimo aggiornamento.",
+            "ptBR": "Os biomas e os tipos de monstros de %s ainda não foram confirmados: podem mudar em uma próxima atualização.",
+            "ruRU": "Биомы и типы монстров места «%s» ещё не подтверждены: они могут измениться в одном из следующих обновлений.",
+            "koKR": "%s의 생물 군계와 몬스터 유형은 아직 확인되지 않았습니다. 다음 업데이트에서 바뀔 수 있습니다.",
+            "zhCN": "%s的生态区和怪物类型尚未确认，可能会在之后的更新中改变。",
+            "zhTW": "%s的生態區和怪物類型尚未確認，可能會在之後的更新中改變。"
+          }
+        },
+        {
           "key": "SIDE_ABOVE",
           "texts": {
             "enUS": "Above",

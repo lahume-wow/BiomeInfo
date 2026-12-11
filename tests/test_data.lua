@@ -165,6 +165,14 @@ tests["données: objets des raids de Forever"] = function()
   T.eq(ns.FAMILY_ITEMS[278217][2], "PLANT", "Wyr'raendor")
 end
 
+tests["données: lieux aux données provisoires"] = function()
+  local _, ns = T.load()
+  T.eq(ns.ZONES[16597].provisional, true, "Hyjal Summit")
+  T.eq(ns.ZONES[16871].provisional, true, "The Barrow Deeps")
+  T.eq(ns.ZONES[2159].provisional, nil, "Onyxia's Lair")
+  T.eq(ns.SUBZONES[16587].provisional, nil, "Pics Australs hérite de son raid, sans champ à lui")
+end
+
 tests["données: grille des monstres par zone"] = function()
   local _, ns = T.load()
   local count = 0

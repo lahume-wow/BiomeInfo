@@ -90,6 +90,7 @@ ns.RegisterCommand("where", function()
   if loc.mapID then ns.Print(L.WHERE_MAP, (loc.mapName or "?") .. " (" .. loc.mapID .. ")") end
   if loc.place then
     ns.Print(L.WHERE_BIOMES, loc.place.name, ns.BiomeNames(loc.list))
+    if loc.provisional then ns.Print(L.PROVISIONAL_TIP, (ns.PlaceLines(loc))) end
   else
     ns.Print(L.UNKNOWN_BIOME)
   end

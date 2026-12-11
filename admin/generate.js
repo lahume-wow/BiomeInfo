@@ -180,6 +180,7 @@ function validate(data) {
       if (!Number.isInteger(v) || v < 0 || v > 100) err('places: ' + p.name + ' ' + t + ' share must be 0 to 100');
     }
     for (const f of p.families || []) if (!families.has(f)) err('places: ' + p.name + ' has unknown family ' + f);
+    if (p.provisional !== undefined && p.provisional !== true) err('places: ' + p.name + ' provisional must be true or absent');
   }
   for (const p of data.places) {
     if (p.parent !== undefined) {
@@ -401,13 +402,14 @@ function dataLua(data) {
   const zones = data.places.filter(p => p.parent === undefined);
   const subzones = data.places.filter(p => p.parent !== undefined);
   const groupNames = [...new Set(zones.map(p => p.group))];
-  const zoneEntry = p => ({ id: p.id, value: '{ ' + [luaString(p.name), ...p.biomes].join(', ') + ' }' });
+  const flags = p => (p.provisional ? ['provisional = true'] : []);
+  const zoneEntry = p => ({ id: p.id, value: '{ ' + [luaString(p.name), ...p.biomes, ...flags(p)].join(', ') + ' }' });
   out.push('ns.ZONES = {');
   out.push(keyed(grouped(zones, p => p.group, groupNames).map(p => p && zoneEntry(p))));
   out.push('}');
   out.push('');
   out.push('ns.SUBZONES = {');
-  out.push(keyed(subzones.map(p => ({ id: p.id, value: '{ ' + [luaString(p.name), ...p.biomes, 'zone = ' + p.parent].join(', ') + ' }' }))));
+  out.push(keyed(subzones.map(p => ({ id: p.id, value: '{ ' + [luaString(p.name), ...p.biomes, 'zone = ' + p.parent, ...flags(p)].join(', ') + ' }' }))));
   out.push('}');
   out.push('');
 

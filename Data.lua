@@ -114,7 +114,7 @@ ns.ZONES = {
 
   [3428]  = { "Ahn'Qiraj", DESERT, CITY },
   [16620] = { "Alcaz Prison", UNDERGROUND, CITY },
-  [16871] = { "The Barrow Deeps", SNOWY, HAUNTED, UNDERGROUND },
+  [16871] = { "The Barrow Deeps", SNOWY, HAUNTED, UNDERGROUND, provisional = true },
   [719]   = { "Blackfathom Deeps", CITY },
   [16554] = { "Blackmaw Hold", FOREST, MOUNTAIN, UNDERGROUND, CITY },
   [1584]  = { "Blackrock Depths", UNDERGROUND, CITY },
@@ -127,7 +127,7 @@ ns.ZONES = {
   [16732] = { "Excavation Site: Wetlands", FOREST, MARSH },
   [721]   = { "Gnomeregan", UNDERGROUND, CITY },
   [16919] = { "The Hall of Thanes", HAUNTED, UNDERGROUND, CITY },
-  [16597] = { "Hyjal Summit", FOREST, MOUNTAIN },
+  [16597] = { "Hyjal Summit", FOREST, MOUNTAIN, provisional = true },
   [16842] = { "Krol'dok Stronghold", FOREST, MOUNTAIN, CITY },
   [2100]  = { "Maraudon", MARSH, HAUNTED, UNDERGROUND },
   [2717]  = { "Molten Core", UNDERGROUND },

@@ -3,7 +3,10 @@
 ## Unreleased
 
 - The new raids The Barrow Deeps and Hyjal Summit are known: their biomes, monster types and families. Hyjal
-  Summit is Forest and Grassland and Mountainous, and also Snowy on its snowy peaks.
+  Summit is Forest and Grassland and Mountainous, and also Snowy on its snowy peaks. This data is provisional: it
+  comes from first visits and will be confirmed or corrected in a coming update.
+- A ? next to the biomes marks a place whose data is not confirmed yet (Hyjal Summit, The Barrow Deeps). Hover it
+  for details; /biome where says it too.
 - Inside a dungeon or raid, the addon always uses that instance, even where the game shows the name of the zone
   outside, as in parts of Hyjal Summit.
 - 57 items from the new raids are known: 13 that grow stronger in a biome (5 of them Snowy), 1 in water, and 43

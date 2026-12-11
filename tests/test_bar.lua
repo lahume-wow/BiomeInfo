@@ -57,6 +57,44 @@ end
 
 local function TrayX(b) return b._points.LEFT[2] end
 
+tests["barres: un ? après les biomes dans un raid aux données provisoires"] = function()
+  local env, ns = Load("enUS", { layout = "HORIZONTAL", itemView = "CHANGES", autoEquip = false })
+  local h = ns.GetBanner()
+  env.WoW.SetPlace("Hyjal Summit", "", "Hyjal Summit", 2981)
+  local mark, first, last, beast = h.provisional, h.icons[1], h.icons[2], h.monsterIcons[1]
+  T.ok(mark:IsShown())
+  T.eq(mark:GetWidth(), 16)
+  local gap = X(last) - (X(first) + 24)
+  T.eq(X(mark), X(last) + 24 + gap, "juste après le dernier biome")
+  T.ok(X(beast) > X(mark) + 16, "les monstres ensuite")
+  T.eq(Y(mark), Y(last) - 4, "centré sur la rangée")
+  local before = ns.GetFrame():GetWidth()
+  env.WoW.SetPlace("Hyjal Summit", "Pics Australs", "Hyjal Summit", 2981)
+  T.eq(X(mark), X(h.icons[3]) + 24 + gap, "après le troisième biome")
+  env.WoW.SetPlace("Elwynn Forest", "Goldshire")
+  T.ok(not mark:IsShown(), "caché ailleurs")
+  T.ok(ns.GetFrame():GetWidth() < before)
+end
+
+tests["barres: le ? suit le sens de lecture, de droite à gauche et en colonne"] = function()
+  local env, ns = Load("enUS", { layout = "HORIZONTAL", growX = "LEFT", autoEquip = false })
+  env.WoW.SetPlace("Hyjal Summit", "", "Hyjal Summit", 2981)
+  local h = ns.GetBanner()
+  local function Main(w) return -w._points.TOPRIGHT[2] end
+  T.ok(ns.ReadingReversed())
+  T.ok(h.provisional._points.TOPRIGHT, "lu depuis la droite")
+  T.ok(Main(h.provisional) > Main(h.icons[2]), "après les biomes, vers la gauche")
+  T.ok(Main(h.monsterIcons[1]) > Main(h.provisional))
+
+  local venv, vns = Load("enUS", { layout = "VERTICAL", autoEquip = false })
+  venv.WoW.SetPlace("Hyjal Summit", "", "Hyjal Summit", 2981)
+  local vh = vns.GetBanner()
+  T.ok(Y(vh.provisional) < Y(vh.icons[2]), "sous les biomes")
+  T.ok(Y(vh.monsterIcons[1]) < Y(vh.provisional), "au-dessus des monstres")
+  local center = X(vh.icons[2]) + 12
+  T.eq(X(vh.provisional) + 16 / 2, center, "centré sur la colonne")
+end
+
 tests["barre horizontale: lieu, biomes, types puis objets, sur une ligne"] = function()
   local env, ns = Load("enUS", { layout = "HORIZONTAL", itemView = "CHANGES", autoEquip = false })
   env.WoW.Give(9999, 13)

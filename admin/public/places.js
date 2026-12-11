@@ -37,11 +37,17 @@ function select(id) {
   draw();
 }
 
+const provisional = p => p.provisional === true || (p.parent !== undefined && (place(p.parent) || {}).provisional === true);
+
+function provisionalBadge() {
+  return el('span', { class: 'prov', title: 'Provisional data: a ? shows next to the biomes in game' }, '?');
+}
+
 function card(p) {
   const zone = zoneOf(p);
   const sub = p.parent !== undefined ? 'Subzone of ' + placeLabel(p.parent) : 'Zone ' + p.id;
   return el('div', { class: 'card' + (p.id === state.selected ? ' sel' : ''), dataset: { id: String(p.id) }, onclick: () => select(p.id) },
-    el('h3', null, p.name),
+    el('h3', null, p.name, provisional(p) ? provisionalBadge() : null),
     el('div', { class: 'sub' }, sub),
     el('div', { class: 'signs' }, (p.biomes || []).map(b => biomeSign(b, 22))),
     sortedTypes(zone.types).slice(0, 3).map(([t, v]) => el('div', { class: 'row', style: { marginTop: '4px' } },
@@ -247,6 +253,16 @@ function editor() {
       changed();
       draw();
     }),
+    el('label', { class: 'row small', style: { marginTop: '10px' } },
+      el('input', { type: 'checkbox', checked: p.provisional === true, onchange: e => {
+        if (e.target.checked) p.provisional = true; else delete p.provisional;
+        changed();
+        draw();
+      } }),
+      el('span', null, 'Provisional'),
+      el('span', { class: 'muted' }, p.parent !== undefined && provisional(place(p.parent) || {})
+        ? 'already provisional through ' + placeLabel(p.parent)
+        : 'shows a ? next to the biomes in game until the data is confirmed')),
     p.parent !== undefined
       ? el('p', { class: 'hint' }, 'Monster types and families come from ' + zone.name + '.')
       : [typeRows(p), familyToggles(p), densitySection(p)],

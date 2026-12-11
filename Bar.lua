@@ -140,6 +140,12 @@ function W.RefreshBar(vertical)
       W.HideIcon(icon)
     end
   end
+  if loc.provisional then
+    local markSize = W.ShowProvisional(header.provisional, iconSize, false)
+    At(header.provisional, markSize, markSize)
+  else
+    header.provisional:Hide()
+  end
 
   local view = ns.MonsterView(loc)
   ns.MarkViewShown(view)

@@ -382,7 +382,8 @@
     "group": "Dungeons and raids",
     "biomes": ["SNOWY", "HAUNTED", "UNDERGROUND"],
     "types": { "HUMANOID": 26, "ELEMENTAL": 24, "BEAST": 22, "DEMON": 10, "UNDEAD": 10, "GIANT": 6, "DRAGONKIN": 2 },
-    "families": ["PLANT", "SATYR", "FURBOLG", "EARTH_ELEMENTAL"]
+    "families": ["PLANT", "SATYR", "FURBOLG", "EARTH_ELEMENTAL"],
+    "provisional": true
   },
   {
     "id": 719,
@@ -485,7 +486,8 @@
     "group": "Dungeons and raids",
     "biomes": ["FOREST", "MOUNTAIN"],
     "types": { "HUMANOID": 39, "ELEMENTAL": 20, "BEAST": 16, "UNDEAD": 11, "GIANT": 8, "DRAGONKIN": 2, "DEMON": 2 },
-    "families": ["PLANT", "AQUATIC", "MOUNTAIN_GIANT"]
+    "families": ["PLANT", "AQUATIC", "MOUNTAIN_GIANT"],
+    "provisional": true
   },
   {
     "id": 16842,

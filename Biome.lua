@@ -43,13 +43,15 @@ local function Index()
   for id, entry in pairs(ns.ZONES) do
     local set, list = Biomes(entry)
     refNames[id] = NamesOf(id, entry[1])
-    local place = { id = id, name = refNames[id][1], biomes = set, list = list }
+    local place = { id = id, name = refNames[id][1], biomes = set, list = list, provisional = entry.provisional == true }
     for _, name in ipairs(refNames[id]) do zones[Key(name)] = place end
   end
   for id, entry in pairs(ns.SUBZONES) do
     local set, list = Biomes(entry)
     refNames[id] = NamesOf(id, entry[1])
-    local place = { id = id, name = refNames[id][1], biomes = set, list = list, parent = entry.zone }
+    local zone = ns.ZONES[entry.zone]
+    local provisional = entry.provisional == true or (zone ~= nil and zone.provisional == true)
+    local place = { id = id, name = refNames[id][1], biomes = set, list = list, parent = entry.zone, provisional = provisional }
     for _, name in ipairs(refNames[id]) do
       local key = Key(name)
       subzones[key] = subzones[key] or {}
@@ -186,6 +188,7 @@ local function Compute()
     name = place and place.name or subzone or zone or instance,
     biomes = place and place.biomes or {},
     list = place and place.list or {},
+    provisional = place ~= nil and place.provisional == true,
     monsters = monsters,
     monsterSet = monsterSet,
     monsterShares = shares,

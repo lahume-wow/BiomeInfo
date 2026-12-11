@@ -223,6 +223,43 @@ tests["boutons: hors de la fenêtre, du côté du centre de l'écran"] = functio
   T.eq(point, "TOPRIGHT", "bord droit fixe : alignés à droite")
 end
 
+tests["fenêtre: un ? après les biomes dans un raid aux données provisoires"] = function()
+  local env, ns = Load()
+  local b = ns.GetBanner()
+  local mark = b.provisional
+  T.ok(not mark:IsShown(), "caché au départ")
+  env.WoW.SetPlace("Hyjal Summit", "", "Hyjal Summit", 2981)
+  T.ok(mark:IsShown())
+  T.eq(mark:GetWidth(), 16, "environ 70 % des icônes, en taille paire")
+  local last = b.icons[2]
+  T.eq(mark._points.LEFT[4], last._points.TOPLEFT[2] + 24 + 4, "juste après le dernier biome")
+  T.eq(mark._points.LEFT[5], last._points.TOPLEFT[3] - 12, "centré sur la rangée")
+  T.eq(mark.sign:GetText(), "?")
+  mark:GetScript("OnEnter")(mark)
+  T.contains(env.WoW.TooltipText(), "Provisional data")
+  T.contains(env.WoW.TooltipText(), "of Hyjal Summit are not confirmed yet")
+  env.WoW.SetPlace("Hyjal Summit", "Pics Australs", "Hyjal Summit", 2981)
+  T.ok(mark:IsShown(), "aussi dans sa sous-zone")
+  T.eq(mark._points.LEFT[4], b.icons[3]._points.TOPLEFT[2] + 28, "après le troisième biome")
+  env.WoW.SetPlace("Elwynn Forest", "Goldshire")
+  T.ok(not mark:IsShown(), "caché ailleurs")
+end
+
+tests["fenêtre: le ? des données provisoires avec les noms"] = function()
+  local env, ns = Load()
+  ToggleNames(env, ns)
+  env.WoW.SetPlace("The Barrow Deeps", "", "The Barrow Deeps", 2980)
+  local b = ns.GetBanner()
+  local mark = b.provisional
+  T.ok(mark:IsShown())
+  T.ok(mark.text:IsShown())
+  T.eq(mark.text:GetText(), "Provisional data", "sa ligne avec son libellé")
+  T.eq(mark._points.LEFT[4], 8 + (24 - 16) / 2, "centré sous les icônes de biome")
+  local lastBiome = b.icons[3]
+  T.ok(mark._points.LEFT[5] < lastBiome._points.LEFT[5], "sous les biomes")
+  T.ok(b.monsterIcons[1]._points.LEFT[5] < mark._points.LEFT[5], "avant les monstres")
+end
+
 local function TipPoint(env)
   local tip = env.GameTooltip
   T.eq(tip:GetNumPoints(), 1, "une seule attache")

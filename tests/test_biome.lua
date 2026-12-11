@@ -76,6 +76,35 @@ tests["lieu: Hyjal Summit, ses pics enneigés et ses noms de zone trompeurs"] = 
   T.eq(ns.Location().place.id, 616, "dehors, c'est bien le Mont Hyjal")
 end
 
+tests["lieu: données provisoires des nouveaux raids"] = function()
+  local env, ns = T.load()
+  env.WoW.SetPlace("Hyjal Summit", "", "Hyjal Summit", 2981)
+  T.eq(ns.Location().provisional, true)
+  env.WoW.SetPlace("Hyjal Summit", "Pics Australs", "Hyjal Summit", 2981)
+  T.eq(ns.Location().place.id, 16587)
+  T.eq(ns.Location().provisional, true, "la sous-zone hérite de son raid")
+  env.WoW.SetPlace("The Barrow Deeps", "", "The Barrow Deeps", 2980)
+  T.eq(ns.Location().provisional, true)
+  env.WoW.SetPlace("Onyxia's Lair", nil, "Onyxia's Lair", 249)
+  T.eq(ns.Location().provisional, false, "Onyxia garde ses données sans avertissement")
+  env.WoW.SetPlace("Elwynn Forest", "Goldshire")
+  T.eq(ns.Location().provisional, false)
+  env.WoW.SetPlace("Nowhere", "")
+  T.eq(ns.Location().provisional, false, "lieu inconnu")
+end
+
+tests["où suis-je: la phrase des données provisoires"] = function()
+  local env = T.load()
+  env.WoW.SetPlace("Hyjal Summit", "", "Hyjal Summit", 2981)
+  env.WoW.ClearChat()
+  env.WoW.Slash("/biome where")
+  T.contains(env.WoW.Chat(), "The biomes and monster types of Hyjal Summit are not confirmed yet")
+  env.WoW.SetPlace("Elwynn Forest", "Goldshire")
+  env.WoW.ClearChat()
+  env.WoW.Slash("/biome where")
+  T.ok(not env.WoW.Chat():find("not confirmed", 1, true), "ailleurs, rien")
+end
+
 tests["lieu: sous-zone du nom d'une instance, dehors"] = function()
   local env, ns = T.load()
   env.WoW.SetPlace("Tirisfal Glades", "Ruins of Lordaeron")
