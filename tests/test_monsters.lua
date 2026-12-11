@@ -151,7 +151,7 @@ tests["fenêtre: rangée des types de monstres"] = function()
   env.WoW.SetPlace("Duskwood", "Darkshire")
   local height = h:GetHeight()
   env.WoW.SetPlace("Mulgore", "")
-  T.eq(Icons(ns), "Beast,Humanoid,Elemental")
+  T.eq(Icons(ns), "Beast,Humanoid", "pas d'élémentaire : le seul venait d'une quête")
   ns.db.showMonsterTypes = false
   ns.RefreshUI()
   T.eq(Icons(ns), "", "masqués par l'option")
