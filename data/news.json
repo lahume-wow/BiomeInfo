@@ -1,6 +1,8 @@
 {
-  "version": "1.4.0",
+  "version": "1.5.0",
   "slides": [
+    { "id": "DAYNIGHT", "scene": "dayNight", "tab": "EQUIPMENT", "focus": "TIME" },
+    { "id": "RAIDS", "scene": "provisional" },
     { "id": "BARS", "scene": "doubleBar", "tab": "DISPLAY", "focus": "shape" },
     { "id": "LAYOUT", "scene": "layout", "tab": "DISPLAY", "focus": "grow" },
     { "id": "ITEMS", "scene": "items", "tab": "DISPLAY", "focus": "items" },

@@ -306,6 +306,61 @@ function SCENES.swap(stage)
   end
 end
 
+local DAY_ITEM_ICON = "Interface\\Icons\\INV_Bracer_03"
+local NIGHT_ITEM_ICON = "Interface\\Icons\\INV_Pants_Cloth_02"
+local PROVISIONAL_COLOR = { 1, 0.6, 0.17 }
+
+function SCENES.dayNight(stage)
+  local shade = Color(stage, { 0.02, 0.04, 0.12 }, 1, "BACKGROUND")
+  At(stage, shade, 0, 0, STAGE_W, STAGE_H)
+  local signs = { Tex(stage, ns.STATES.DAY.icon), Tex(stage, ns.STATES.NIGHT.icon) }
+  for _, sign in ipairs(signs) do At(stage, sign, 62, 26, 56, 56) end
+  local clock = stage:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  clock:SetPoint("TOP", stage, "TOPLEFT", 90, -88)
+  At(stage, Tex(stage, ns.ARROW_ICON), 140, 46, 16, 16)
+  Box(stage, GOLD)(178, 30, 48, 48)
+  local items = { Tex(stage, DAY_ITEM_ICON), Tex(stage, NIGHT_ITEM_ICON) }
+  for _, item in ipairs(items) do At(stage, item, 182, 34, 40, 40) end
+  local dawn, dusk = ns.DayBounds()
+  return function(t)
+    local p = t % 6
+    local night = Ease((p - 2.6) / 0.6)
+    if p >= 5.6 then night = 1 - Ease((p - 5.6) / 0.4) end
+    shade:SetAlpha(0.45 * night)
+    signs[1]:SetAlpha(1 - night)
+    signs[2]:SetAlpha(night)
+    items[1]:SetAlpha(1 - night)
+    items[2]:SetAlpha(night)
+    clock:SetText(ns.FormatMinutes(night >= 0.5 and dusk or dawn))
+  end
+end
+
+function SCENES.provisional(stage)
+  local x, y, w, h = 70, 30, 160, 58
+  At(stage, Color(stage, { 0, 0, 0 }, 0.6, "BACKGROUND"), x, y, w, h)
+  Box(stage, GOLD)(x, y, w, h)
+  At(stage, Color(stage, GRAY, 1), x + 8, y + 9, 70, 6)
+  At(stage, Color(stage, GRAY, 0.6), x + 8, y + 19, 46, 4)
+  for i, icon in ipairs({ ns.BIOMES.FOREST.icon, ns.BIOMES.MOUNTAIN.icon }) do
+    At(stage, Tex(stage, icon), x + 8 + (i - 1) * 24, y + 30, 20, 20)
+  end
+  local dot = Tex(stage, ns.DOT_ICON, "OVERLAY")
+  dot:SetVertexColor(PROVISIONAL_COLOR[1], PROVISIONAL_COLOR[2], PROVISIONAL_COLOR[3], 1)
+  local mark = stage:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  mark:SetText("?")
+  local cx, cy = x + 66, y + 40
+  mark:SetPoint("CENTER", stage, "TOPLEFT", cx, -cy)
+  return function(t)
+    local p = t % 4
+    local appear = Ease((p - 0.6) / 0.4)
+    local pulse = p >= 1 and 1 + 0.12 * math.sin((p - 1) * 6) or 1
+    local size = 16 * pulse
+    At(stage, dot, cx - size / 2, cy - size / 2, size, size)
+    dot:SetAlpha(appear)
+    mark:SetAlpha(appear)
+  end
+end
+
 local function KeyBindingsOpener()
   if Settings and Settings.OpenToCategory and Settings.KEYBINDINGS_CATEGORY_ID then
     return function() Settings.OpenToCategory(Settings.KEYBINDINGS_CATEGORY_ID) end
@@ -340,6 +395,15 @@ local function Targets(focus)
   end
   local swatch = ns.ColorSwatch and ns.ColorSwatch(focus)
   if swatch then return { swatch, swatch.label } end
+  for _, b in ipairs(f.categories or {}) do
+    if b.key == focus then
+      ns.SelectEquipmentCategory(focus)
+      local list = { b }
+      if f.categoryAuto then list[#list + 1] = f.categoryAuto end
+      if f.categoryAuto and f.categoryAuto.label then list[#list + 1] = f.categoryAuto.label end
+      return list
+    end
+  end
   return {}
 end
 

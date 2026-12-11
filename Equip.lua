@@ -296,7 +296,45 @@ function ns.SetKeptItem(spec, kind, id)
   settings.keep[kind] = id
 end
 
-local LISTS = { ZONE = "zoneList", WATER = "waterList", MOUNT = "mountList" }
+local LISTS = { ZONE = "zoneList", WATER = "waterList", MOUNT = "mountList", DAY = "dayList", NIGHT = "nightList" }
+local PRIORITY = { "MOUNT", "WATER", "ZONE", "ENEMY", "TIME", "TERRAIN" }
+
+function ns.Priority()
+  local order, seen, known = {}, {}, {}
+  for _, key in ipairs(PRIORITY) do known[key] = true end
+  local saved = type(ns.db.priority) == "table" and ns.db.priority or {}
+  for _, key in ipairs(saved) do
+    if known[key] and not seen[key] then
+      order[#order + 1] = key
+      seen[key] = true
+    end
+  end
+  for i, key in ipairs(PRIORITY) do
+    if not seen[key] then
+      local at = 1
+      for k, existing in ipairs(order) do
+        if existing == PRIORITY[i - 1] then at = k + 1 end
+      end
+      table.insert(order, at, key)
+      seen[key] = true
+    end
+  end
+  return order
+end
+
+function ns.MovePriority(key, step)
+  local order = ns.Priority()
+  for i, existing in ipairs(order) do
+    if existing == key then
+      local j = i + step
+      if j < 1 or j > #order then return false end
+      order[i], order[j] = order[j], order[i]
+      ns.db.priority = order
+      return true
+    end
+  end
+  return false
+end
 
 function ns.ListFor(key)
   local field = LISTS[key]
@@ -338,7 +376,8 @@ local function Managed(id)
 end
 
 local function InStateLists(id)
-  return InList(ns.db.mountList, id) or InList(ns.db.waterList, id)
+  return InList(ns.db.mountList, id) or InList(ns.db.waterList, id) or InList(ns.db.dayList, id)
+    or InList(ns.db.nightList, id)
 end
 
 local function Wanted(id, loc)
@@ -346,6 +385,8 @@ local function Wanted(id, loc)
   if not ns.StateFits(id, loc) then return false end
   if ns.Mounted() and InList(ns.db.mountList, id) then return true end
   if ns.InWater() and InList(ns.db.waterList, id) then return true end
+  local period = ns.TimeOfDay()
+  if period and InList(ns.ListFor(period), id) then return true end
   for _, key in ipairs(loc.monsters or {}) do
     if InList(ns.db.sets[key], id) then return true end
   end
@@ -391,8 +432,7 @@ local function OverrideOf(entry)
 end
 
 local function Holds(id, kind, loc)
-  if kind == "WATER" then return ns.InWater() and ns.StateFits(id, loc) end
-  if kind == "MOUNT" then return ns.Mounted() and ns.StateFits(id, loc) end
+  if ns.STATES[kind] then return ns.StateOn(kind) and ns.StateFits(id, loc) end
   if #ns.StrongHere(id, loc) > 0 or #ns.FamiliesHere(id, loc) > 0 then return true end
   for _, key in ipairs(loc.monsters or {}) do
     if InList(ns.db.sets[key], id) then return true end
@@ -573,22 +613,36 @@ function ns.EquipPlan(loc, manual)
     end
   end
 
-  if ns.Mounted() and (manual or ns.MountAuto()) then Assign(Fitting(ns.db.mountList, loc)) end
-  if ns.InWater() and (manual or ns.db.autoWater) then Assign(Fitting(ns.db.waterList, loc)) end
-  if manual or ns.db.autoZone then
-    local here = {}
-    for _, entry in ipairs(ns.db.zoneList) do
-      if ns.ActiveFor(entry, loc) == true then here[#here + 1] = entry end
-    end
-    Assign(here)
-  end
-  if manual or ns.db.autoEnemy then
-    for _, key in ipairs(ns.FamiliesAt(loc)) do Assign(ns.db.sets[key]) end
-    for _, key in ipairs(loc.monsters or {}) do Assign(ns.db.sets[key]) end
-  end
-  if manual or ns.db.autoTerrain then
-    for _, key in ipairs(loc.list) do Assign(ns.db.sets[key]) end
-  end
+  local steps = {
+    MOUNT = function()
+      if ns.Mounted() and (manual or ns.MountAuto()) then Assign(Fitting(ns.db.mountList, loc)) end
+    end,
+    WATER = function()
+      if ns.InWater() and (manual or ns.db.autoWater) then Assign(Fitting(ns.db.waterList, loc)) end
+    end,
+    ZONE = function()
+      if not (manual or ns.db.autoZone) then return end
+      local here = {}
+      for _, entry in ipairs(ns.db.zoneList) do
+        if ns.ActiveFor(entry, loc) == true then here[#here + 1] = entry end
+      end
+      Assign(here)
+    end,
+    ENEMY = function()
+      if not (manual or ns.db.autoEnemy) then return end
+      for _, key in ipairs(ns.FamiliesAt(loc)) do Assign(ns.db.sets[key]) end
+      for _, key in ipairs(loc.monsters or {}) do Assign(ns.db.sets[key]) end
+    end,
+    TIME = function()
+      local period = ns.TimeOfDay()
+      if period and (manual or ns.db.autoTime) then Assign(Fitting(ns.ListFor(period), loc)) end
+    end,
+    TERRAIN = function()
+      if not (manual or ns.db.autoTerrain) then return end
+      for _, key in ipairs(loc.list) do Assign(ns.db.sets[key]) end
+    end,
+  }
+  for _, key in ipairs(ns.Priority()) do steps[key]() end
   KeepInPlace(11, 12)
   KeepInPlace(13, 14)
   KeepInPlace(16, 17)
@@ -643,9 +697,10 @@ function ns.SetCandidates(key, includeMissing)
     candidates[#candidates + 1] = c
   end
 
-  local state = key == "WATER" or key == "MOUNT"
+  local stateItems = ({ WATER = ns.WATER_ITEMS, MOUNT = ns.MOUNT_ITEMS, DAY = ns.DAY_ITEMS, NIGHT = ns.NIGHT_ITEMS })[key]
+  local state = stateItems ~= nil
   if state then
-    for id in pairs(key == "WATER" and ns.WATER_ITEMS or ns.MOUNT_ITEMS) do
+    for id in pairs(stateItems) do
       if includeMissing or ownedIDs[id] then Add(id) end
     end
   elseif ns.CREATURES[key] or ns.FAMILIES[key] then
@@ -874,7 +929,7 @@ function ns.AutoListed(section, id, loc)
     return ns.db.autoEnemy and (Any(ns.FamiliesHere(id, loc)) or Any(loc.monsters or {})) or false
   end
   if section == "MOUNT" then return ns.MountAuto() and ns.InList(section, id) or false end
-  local setting = ({ ZONE = "autoZone", WATER = "autoWater" })[section]
+  local setting = ({ ZONE = "autoZone", WATER = "autoWater", DAY = "autoTime", NIGHT = "autoTime" })[section]
   return setting ~= nil and ns.db[setting] and ns.InList(section, id) or false
 end
 

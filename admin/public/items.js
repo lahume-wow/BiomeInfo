@@ -10,7 +10,7 @@ const TABS = [
   ['biomes', 'Biomes'],
   ['types', 'Monster types'],
   ['families', 'Families'],
-  ['states', 'Water and mount'],
+  ['states', 'States'],
   ['zones', 'Zones'],
 ];
 
@@ -23,7 +23,10 @@ const LISTS = {
 const STATES = {
   WATER: { name: 'Water', has: it => !!it.water, add: it => { it.water = true; }, remove: it => { delete it.water; } },
   MOUNT: { name: 'Mount', has: it => !!it.mount, add: it => { it.mount = it.mount || {}; }, remove: it => { delete it.mount; } },
+  DAY: { name: 'Day', has: it => !!it.day, add: it => { it.day = true; }, remove: it => { delete it.day; } },
+  NIGHT: { name: 'Night', has: it => !!it.night, add: it => { it.night = true; }, remove: it => { delete it.night; } },
 };
+const STATE_ICONS = { WATER: 'Water', MOUNT: 'Mount', DAY: 'Day', NIGHT: 'Night' };
 
 export function render(container) {
   root = container;
@@ -34,7 +37,7 @@ const item = id => store.data.items.find(it => it.id === id);
 
 function roles(it) {
   return (it.biomes || []).length + (it.zones || []).length + (it.types || []).length + (it.families || []).length
-    + (it.water ? 1 : 0) + (it.mount ? 1 : 0);
+    + (it.water ? 1 : 0) + (it.mount ? 1 : 0) + (it.day ? 1 : 0) + (it.night ? 1 : 0);
 }
 
 function columnsFor(tab) {
@@ -51,7 +54,7 @@ function columnsFor(tab) {
     return Object.entries(STATES).map(([k, s]) => ({
       key: k,
       title: s.name,
-      icon: sign(k === 'WATER' ? 'Water' : 'Mount', 28, s.name),
+      icon: sign(STATE_ICONS[k], 28, s.name),
       items: store.data.items.filter(s.has),
     }));
   }
@@ -104,7 +107,7 @@ function noteFor(it) {
     if (m.biomes && m.biomes.length) notes.push(m.biomes.map(biomeName).join(', ') + ' only');
     if (m.zones && m.zones.length) notes.push(m.zones.map(placeLabel).join(', ') + ' only');
   }
-  if (it.set !== undefined && state.tab === 'biomes') notes.push('Set ' + it.set);
+  if (it.set !== undefined && (state.tab === 'biomes' || state.tab === 'states')) notes.push('Set ' + it.set);
   return notes.join(' · ');
 }
 
@@ -261,7 +264,7 @@ function roleChips(it) {
     }
   }
   for (const [k, s] of Object.entries(STATES)) {
-    if (s.has(it)) chips.push(el('span', { class: 'chip' }, sign(k === 'WATER' ? 'Water' : 'Mount', 16, s.name), s.name,
+    if (s.has(it)) chips.push(el('span', { class: 'chip' }, sign(STATE_ICONS[k], 16, s.name), s.name,
       el('span', { class: 'x', onclick: () => { s.remove(it); changed(); draw(); } }, '×')));
   }
   if (it.zones) chips.push(el('span', { class: 'chip' }, 'Zones: ' + (it.zones.map(placeLabel).join(', ') || 'none')));

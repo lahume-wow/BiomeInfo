@@ -3,7 +3,7 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const DATA_FILES = ['biomes', 'creatures', 'families', 'places', 'items', 'grid', 'exclusions', 'defaults', 'locales', 'news'];
-const NEWS_SCENES = ['layout', 'doubleBar', 'items', 'swap', 'queue', 'colors', 'fade', 'sign'];
+const NEWS_SCENES = ['layout', 'doubleBar', 'items', 'swap', 'queue', 'colors', 'fade', 'dayNight', 'provisional', 'sign'];
 const NEWS_TABS = ['GENERAL', 'DISPLAY', 'EQUIPMENT', 'KEYBINDINGS'];
 const WIDTH = 120;
 
@@ -195,8 +195,11 @@ function validate(data) {
     items.add(it.id);
     if (!it.name) err('items: ' + it.id + ' has no name');
     const roles = (it.biomes || []).length + (it.zones || []).length + (it.types || []).length
-      + (it.families || []).length + (it.water ? 1 : 0) + (it.mount ? 1 : 0);
+      + (it.families || []).length + (it.water ? 1 : 0) + (it.mount ? 1 : 0) + (it.day ? 1 : 0) + (it.night ? 1 : 0);
     if (!roles) err('items: ' + it.name + ' is used nowhere');
+    for (const flag of ['water', 'day', 'night']) {
+      if (it[flag] !== undefined && it[flag] !== true) err('items: ' + it.name + ' ' + flag + ' must be true or absent');
+    }
     for (const b of [...(it.biomes || []), ...((it.mount && it.mount.biomes) || [])]) {
       if (!biomes.has(b)) err('items: ' + it.name + ' has unknown biome ' + b);
     }
@@ -391,6 +394,8 @@ function dataLua(data) {
   out.push('ns.STATES = {');
   out.push('  WATER = { name = L.CAT_WATER, icon = Media("Water") },');
   out.push('  MOUNT = { name = L.CAT_MOUNT, icon = Media("Mount") },');
+  out.push('  DAY   = { name = L.STATE_DAY, icon = Media("Day") },');
+  out.push('  NIGHT = { name = L.STATE_NIGHT, icon = Media("Night") },');
   out.push('}');
   for (const [k, f] of [['AUTO_EQUIP', 'AutoEquip'], ['ARROW', 'Arrow'], ['BACK', 'Back'], ['GEAR', 'Gear'],
     ['COLLAPSE', 'Collapse'], ['EXPAND', 'Expand'], ['LOCK', 'Lock'], ['UNLOCK', 'Unlock'], ['LOGO', 'Logo'], ['DOT', 'Dot']]) {
@@ -436,6 +441,15 @@ function dataLua(data) {
   }))));
   out.push('}');
   out.push('');
+  for (const [table, flag] of [['DAY_ITEMS', 'day'], ['NIGHT_ITEMS', 'night']]) {
+    out.push('ns.' + table + ' = {');
+    out.push(keyed(data.items.filter(it => it[flag]).map(it => ({
+      id: it.id,
+      value: '{ ' + [luaString(it.name), ...(it.set !== undefined ? ['set = ' + it.set] : [])].join(', ') + ' }',
+    }))));
+    out.push('}');
+    out.push('');
+  }
 
   const withTypes = data.places.filter(p => p.types);
   out.push('ns.MONSTERS = {');

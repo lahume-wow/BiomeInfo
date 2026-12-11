@@ -8,13 +8,18 @@ const SCENES = [
   ['queue', 'Queue: combat, the item waits, then goes on'],
   ['colors', 'Colors: the window changes colors'],
   ['fade', 'Fade: a bar fades, the mouse brings it back'],
+  ['dayNight', 'Day and night: the sign turns from sun to moon, the item changes'],
+  ['provisional', 'Provisional: a window, then the orange ? pops in and pulses'],
   ['sign', 'Sign: one big icon that bobs (pick it below)'],
 ];
 const TABS = [['', 'No button'], ['GENERAL', 'General tab'], ['DISPLAY', 'Display tab'], ['EQUIPMENT', 'Equipment tab'],
   ['KEYBINDINGS', 'Game\'s Key Bindings (when the game has them)']];
 const ROWS = [['shape', 'Display: Shape tiles'], ['grow', 'Display: Grows tiles'], ['reading', 'Display: Reading order tiles'],
-  ['show', 'Display: Content tiles'], ['items', 'Display: Items tiles'], ['extra', 'Display: Also show tiles']];
-const WINDOW_ICONS = ['Logo', 'Gear', 'Lock', 'Unlock', 'Arrow', 'Back', 'AutoEquip', 'Water', 'Mount', 'Collapse', 'Expand'];
+  ['show', 'Display: Content tiles'], ['items', 'Display: Items tiles'], ['extra', 'Display: Also show tiles'],
+  ['TERRAIN', 'Equipment: Terrains category'], ['ENEMY', 'Equipment: Enemies category'], ['ZONE', 'Equipment: Zone category'],
+  ['WATER', 'Equipment: Water category'], ['MOUNT', 'Equipment: Mount category'], ['TIME', 'Equipment: Day and night category']];
+const WINDOW_ICONS = ['Logo', 'Gear', 'Lock', 'Unlock', 'Arrow', 'Back', 'AutoEquip', 'Water', 'Mount', 'Day', 'Night',
+  'Collapse', 'Expand'];
 const TITLE_MAX = 28;
 const TEXT_MAX = 90;
 

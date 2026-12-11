@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Day and night: some items now get stronger by day or at night (Dawnbloom Bracers, Moonwoven Leggings, Nightsaber
+  Leggings, Moongazer's Wand, and the 3-piece bonus of the Spirit of Eskhandar). Night runs from 9 PM to 5:30 AM,
+  server time. A Day or Night sign shows in the window when you carry one of these items, and a new Day and night
+  category in the Equipment tab holds a list for each, equipped automatically when the time comes.
+- The priority between categories can now be changed: open a category in the Equipment tab and move it with the
+  arrows next to the priority line.
 - Fixed an error that blocked the addon when equipping a weapon in combat. The game lets no addon change gear in
   combat, weapons included: a weapon now waits for the end of combat like other items, with the clock on its icon.
 - 3 more water items are known: Luffa, which does more in or on water, and two pairs of boots that let you walk on

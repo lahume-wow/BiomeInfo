@@ -46,6 +46,8 @@ ns.UNKNOWN_ICON = Icon("DEFAULT")
 ns.STATES = {
   WATER = { name = L.CAT_WATER, icon = Media("Water") },
   MOUNT = { name = L.CAT_MOUNT, icon = Media("Mount") },
+  DAY   = { name = L.STATE_DAY, icon = Media("Day") },
+  NIGHT = { name = L.STATE_NIGHT, icon = Media("Night") },
 }
 ns.AUTO_EQUIP_ICON = Media("AutoEquip")
 ns.ARROW_ICON = Media("Arrow")
@@ -276,6 +278,20 @@ ns.MOUNT_ITEMS = {
   [287010] = { "Outrider's Gloves" },
   [274648] = { "The Desert Rose", DESERT },
   [284266] = { "Wintersaber Hide Lined Gloves", zones = { 618 } },
+}
+
+ns.DAY_ITEMS = {
+  [278545] = { "Dawnbloom Bracers" },
+}
+
+ns.NIGHT_ITEMS = {
+  [278203] = { "Moonwoven Leggings" },
+  [279488] = { "Nightsaber Leggings" },
+  [284193] = { "Moongazer's Wand" },
+  [18202]  = { "Eskhandar's Left Claw", set = 3 },
+  [18203]  = { "Eskhandar's Right Claw", set = 3 },
+  [18204]  = { "Eskhandar's Pelt", set = 3 },
+  [18205]  = { "Eskhandar's Collar", set = 3 },
 }
 
 ns.MONSTERS = {

@@ -125,6 +125,15 @@ WoW.swimming, WoW.mounted = false, false
 function IsSwimming() return WoW.swimming end
 function IsMounted() return WoW.mounted end
 function UnitOnTaxi(unit) return unit == "player" and WoW.onTaxi == true end
+WoW.gameTime = { 14, 0 }
+function GetGameTime()
+  if WoW.gameTime == false then error("no clock") end
+  return WoW.gameTime[1], WoW.gameTime[2]
+end
+function WoW.SetTime(hour, minute)
+  WoW.gameTime = { hour, minute or 0 }
+  WoW.Tick(0.5)
+end
 
 function hooksecurefunc(a, b, c)
   local tbl, name, hook = a, b, c
@@ -209,6 +218,11 @@ WoW.items = {
   [280032] = { name = "Bolt's Charged Eyeball", quality = 3, icon = 127, equipLoc = "INVTYPE_TRINKET" },
   [9418] = { name = "Stoneslayer", quality = 3, icon = 128, equipLoc = "INVTYPE_2HWEAPON" },
   [10758] = { name = "X'caliboar", quality = 3, icon = 129, equipLoc = "INVTYPE_2HWEAPON" },
+  [278203] = { name = "Moonwoven Leggings", quality = 4, icon = 130, equipLoc = "INVTYPE_LEGS" },
+  [278545] = { name = "Dawnbloom Bracers", quality = 4, icon = 131, equipLoc = "INVTYPE_WRIST" },
+  [18205] = { name = "Eskhandar's Collar", quality = 4, icon = 132, equipLoc = "INVTYPE_NECK" },
+  [9991] = { name = "Plain Leggings", quality = 2, icon = 133, equipLoc = "INVTYPE_LEGS" },
+  [9990] = { name = "Grove Leggings", quality = 3, icon = 134, equipLoc = "INVTYPE_LEGS" },
 }
 
 WoW.equipmentSets = {}
@@ -294,7 +308,7 @@ NUM_BAG_SLOTS = 4
 local QUALITY_HEX = { [1] = "ffffffff", [2] = "ff1eff00", [3] = "ff0070dd", [4] = "ffa335ee" }
 local DEFAULT_SLOT = {
   INVTYPE_TRINKET = 13, INVTYPE_FINGER = 11, INVTYPE_NECK = 2, INVTYPE_CLOAK = 15,
-  INVTYPE_2HWEAPON = 16, INVTYPE_WEAPON = 16, INVTYPE_SHIELD = 17,
+  INVTYPE_2HWEAPON = 16, INVTYPE_WEAPON = 16, INVTYPE_SHIELD = 17, INVTYPE_LEGS = 7, INVTYPE_WRIST = 9,
 }
 
 WoW.cooldowns = {}

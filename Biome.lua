@@ -332,7 +332,7 @@ end
 function ns.StateItem(itemID)
   if not stateItems then
     stateItems = {}
-    for kind, tbl in pairs({ WATER = ns.WATER_ITEMS, MOUNT = ns.MOUNT_ITEMS }) do
+    for kind, tbl in pairs({ WATER = ns.WATER_ITEMS, MOUNT = ns.MOUNT_ITEMS, DAY = ns.DAY_ITEMS, NIGHT = ns.NIGHT_ITEMS }) do
       for id, entry in pairs(tbl) do
         local item = Build(id, entry)
         item.kind = kind
@@ -383,6 +383,11 @@ function ns.ActiveFor(itemID, loc)
   if item then return Matches(item, loc) end
   item = ns.StateItem(itemID)
   if not item then return nil end
-  local on = item.kind == "MOUNT" and ns.Mounted() or item.kind == "WATER" and ns.InWater()
-  return (on and ns.StateFits(itemID, loc)) and true or false, Condition(item)
+  return (ns.StateOn(item.kind) and ns.StateFits(itemID, loc)) and true or false, Condition(item)
+end
+
+function ns.StateOn(kind)
+  if kind == "MOUNT" then return ns.Mounted() end
+  if kind == "WATER" then return ns.InWater() end
+  return kind ~= nil and ns.TimeOfDay() == kind
 end

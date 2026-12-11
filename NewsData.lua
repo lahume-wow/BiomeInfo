@@ -6,8 +6,10 @@ local function Media(file)
 end
 
 ns.NEWS = {
-  version = "1.4.0",
+  version = "1.5.0",
   slides = {
+    { id = "DAYNIGHT", scene = "dayNight", tab = "EQUIPMENT", focus = "TIME", title = L.NEWS_DAYNIGHT_TITLE, text = L.NEWS_DAYNIGHT_TEXT },
+    { id = "RAIDS", scene = "provisional", title = L.NEWS_RAIDS_TITLE, text = L.NEWS_RAIDS_TEXT },
     { id = "BARS", scene = "doubleBar", tab = "DISPLAY", focus = "shape", title = L.NEWS_BARS_TITLE, text = L.NEWS_BARS_TEXT },
     { id = "LAYOUT", scene = "layout", tab = "DISPLAY", focus = "grow", title = L.NEWS_LAYOUT_TITLE, text = L.NEWS_LAYOUT_TEXT },
     { id = "ITEMS", scene = "items", tab = "DISPLAY", focus = "items", title = L.NEWS_ITEMS_TITLE, text = L.NEWS_ITEMS_TEXT },

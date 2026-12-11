@@ -1165,6 +1165,21 @@
           }
         },
         {
+          "key": "SET_BONUS_EFFECT",
+          "texts": {
+            "enUS": "Effect with %d pieces of the set",
+            "frFR": "Effet avec %d pièces de l'ensemble",
+            "deDE": "Effekt mit %d Teilen des Sets",
+            "esES": "Efecto con %d piezas del conjunto",
+            "itIT": "Effetto con %d pezzi del set",
+            "ptBR": "Efeito com %d peças do conjunto",
+            "ruRU": "Эффект при %d предметах комплекта",
+            "koKR": "세트 %d개 착용 시 효과",
+            "zhCN": "套装%d件时生效的效果",
+            "zhTW": "套裝%d件時生效的效果"
+          }
+        },
+        {
           "key": "SECTION_EQUIPMENT",
           "texts": {
             "enUS": "Equipment",
@@ -2950,6 +2965,51 @@
           }
         },
         {
+          "key": "CAT_TIME",
+          "texts": {
+            "enUS": "Day and night",
+            "frFR": "Jour et nuit",
+            "deDE": "Tag und Nacht",
+            "esES": "Día y noche",
+            "itIT": "Giorno e notte",
+            "ptBR": "Dia e noite",
+            "ruRU": "День и ночь",
+            "koKR": "낮과 밤",
+            "zhCN": "昼夜",
+            "zhTW": "晝夜"
+          }
+        },
+        {
+          "key": "STATE_DAY",
+          "texts": {
+            "enUS": "Day",
+            "frFR": "Jour",
+            "deDE": "Tag",
+            "esES": "Día",
+            "itIT": "Giorno",
+            "ptBR": "Dia",
+            "ruRU": "День",
+            "koKR": "낮",
+            "zhCN": "白天",
+            "zhTW": "白天"
+          }
+        },
+        {
+          "key": "STATE_NIGHT",
+          "texts": {
+            "enUS": "Night",
+            "frFR": "Nuit",
+            "deDE": "Nacht",
+            "esES": "Noche",
+            "itIT": "Notte",
+            "ptBR": "Noite",
+            "ruRU": "Ночь",
+            "koKR": "밤",
+            "zhCN": "夜晚",
+            "zhTW": "夜晚"
+          }
+        },
+        {
           "key": "AUTO_ZONE",
           "texts": {
             "enUS": "Equip zone items automatically",
@@ -2962,6 +3022,66 @@
             "koKR": "지역 아이템 자동 장착",
             "zhCN": "自动装备区域物品",
             "zhTW": "自動裝備區域物品"
+          }
+        },
+        {
+          "key": "AUTO_TIME",
+          "texts": {
+            "enUS": "Equip automatically by time of day",
+            "frFR": "Équiper automatiquement selon l'heure",
+            "deDE": "Je nach Tageszeit automatisch anlegen",
+            "esES": "Equipar automáticamente según la hora",
+            "itIT": "Equipaggia automaticamente in base all'ora",
+            "ptBR": "Equipar automaticamente conforme a hora",
+            "ruRU": "Автоматически надевать по времени суток",
+            "koKR": "시간대에 따라 자동 장착",
+            "zhCN": "根据昼夜自动装备",
+            "zhTW": "依晝夜自動裝備"
+          }
+        },
+        {
+          "key": "TIME_HINT",
+          "texts": {
+            "enUS": "Server time: %s · night from %s to %s",
+            "frFR": "Heure du serveur : %s · nuit de %s à %s",
+            "deDE": "Serverzeit: %s · Nacht von %s bis %s",
+            "esES": "Hora del servidor: %s · noche de %s a %s",
+            "itIT": "Ora del server: %s · notte dalle %s alle %s",
+            "ptBR": "Hora do servidor: %s · noite das %s às %s",
+            "ruRU": "Время сервера: %s · ночь с %s до %s",
+            "koKR": "서버 시간: %s · 밤 %s부터 %s까지",
+            "zhCN": "服务器时间：%s · 夜晚 %s 至 %s",
+            "zhTW": "伺服器時間：%s · 夜晚 %s 至 %s"
+          }
+        },
+        {
+          "key": "DAY_AT",
+          "texts": {
+            "enUS": "Server time %s, day at %s",
+            "frFR": "Heure du serveur %s, jour à %s",
+            "deDE": "Serverzeit %s, Tag ab %s",
+            "esES": "Hora del servidor %s, de día a las %s",
+            "itIT": "Ora del server %s, giorno alle %s",
+            "ptBR": "Hora do servidor %s, dia às %s",
+            "ruRU": "Время сервера %s, день с %s",
+            "koKR": "서버 시간 %s, 낮은 %s부터",
+            "zhCN": "服务器时间 %s，%s 起为白天",
+            "zhTW": "伺服器時間 %s，%s 起為白天"
+          }
+        },
+        {
+          "key": "NIGHT_AT",
+          "texts": {
+            "enUS": "Server time %s, night at %s",
+            "frFR": "Heure du serveur %s, nuit à %s",
+            "deDE": "Serverzeit %s, Nacht ab %s",
+            "esES": "Hora del servidor %s, de noche a las %s",
+            "itIT": "Ora del server %s, notte alle %s",
+            "ptBR": "Hora do servidor %s, noite às %s",
+            "ruRU": "Время сервера %s, ночь с %s",
+            "koKR": "서버 시간 %s, 밤은 %s부터",
+            "zhCN": "服务器时间 %s，%s 起为夜晚",
+            "zhTW": "伺服器時間 %s，%s 起為夜晚"
           }
         },
         {
@@ -3112,6 +3232,36 @@
             "koKR": "우선순위:",
             "zhCN": "优先级：",
             "zhTW": "優先順序："
+          }
+        },
+        {
+          "key": "PRIORITY_UP",
+          "texts": {
+            "enUS": "Give %s more priority",
+            "frFR": "Rendre %s plus prioritaire",
+            "deDE": "%s höher priorisieren",
+            "esES": "Dar más prioridad a %s",
+            "itIT": "Dai più priorità a %s",
+            "ptBR": "Dar mais prioridade a %s",
+            "ruRU": "Повысить приоритет: %s",
+            "koKR": "%s 우선순위 올리기",
+            "zhCN": "提高%s的优先级",
+            "zhTW": "提高%s的優先順序"
+          }
+        },
+        {
+          "key": "PRIORITY_DOWN",
+          "texts": {
+            "enUS": "Give %s less priority",
+            "frFR": "Rendre %s moins prioritaire",
+            "deDE": "%s niedriger priorisieren",
+            "esES": "Dar menos prioridad a %s",
+            "itIT": "Dai meno priorità a %s",
+            "ptBR": "Dar menos prioridade a %s",
+            "ruRU": "Понизить приоритет: %s",
+            "koKR": "%s 우선순위 내리기",
+            "zhCN": "降低%s的优先级",
+            "zhTW": "降低%s的優先順序"
           }
         },
         {
@@ -4064,6 +4214,66 @@
     {
       "name": "news",
       "keys": [
+        {
+          "key": "NEWS_DAYNIGHT_TITLE",
+          "texts": {
+            "enUS": "Day and night",
+            "frFR": "Jour et nuit",
+            "deDE": "Tag und Nacht",
+            "esES": "Día y noche",
+            "itIT": "Giorno e notte",
+            "ptBR": "Dia e noite",
+            "ruRU": "День и ночь",
+            "koKR": "낮과 밤",
+            "zhCN": "昼与夜",
+            "zhTW": "晝與夜"
+          }
+        },
+        {
+          "key": "NEWS_DAYNIGHT_TEXT",
+          "texts": {
+            "enUS": "Some items get stronger by day or at night. Two new signs and lists to equip them.",
+            "frFR": "Certains objets sont plus forts le jour ou la nuit. Deux panneaux et leurs listes.",
+            "deDE": "Manche Gegenstände wirken tags oder nachts stärker. Zwei neue Schilder und Listen dafür.",
+            "esES": "Algunos objetos son más fuertes de día o de noche. Dos señales nuevas y sus listas.",
+            "itIT": "Alcuni oggetti sono più forti di giorno o di notte. Due nuovi cartelli e le loro liste.",
+            "ptBR": "Alguns itens ficam mais fortes de dia ou à noite. Duas placas novas e suas listas.",
+            "ruRU": "Некоторые предметы сильнее днём или ночью. Два новых знака и списки для них.",
+            "koKR": "일부 아이템은 낮이나 밤에 더 강해집니다. 새 표지판 두 개와 전용 목록.",
+            "zhCN": "部分物品在白天或夜晚更强。新增两个标志和对应列表。",
+            "zhTW": "部分物品在白天或夜晚更強。新增兩個標誌和對應清單。"
+          }
+        },
+        {
+          "key": "NEWS_RAIDS_TITLE",
+          "texts": {
+            "enUS": "New raids",
+            "frFR": "Nouveaux raids",
+            "deDE": "Neue Schlachtzüge",
+            "esES": "Nuevas bandas",
+            "itIT": "Nuove incursioni",
+            "ptBR": "Novas raides",
+            "ruRU": "Новые рейды",
+            "koKR": "새 공격대",
+            "zhCN": "新团队副本",
+            "zhTW": "新團隊副本"
+          }
+        },
+        {
+          "key": "NEWS_RAIDS_TEXT",
+          "texts": {
+            "enUS": "Two new raids and 57 items. An orange ? marks data that isn't confirmed yet.",
+            "frFR": "Deux nouveaux raids et 57 objets. Un ? orange signale les données encore à confirmer.",
+            "deDE": "Zwei neue Schlachtzüge, 57 Gegenstände. Ein oranges ? markiert unbestätigte Daten.",
+            "esES": "Dos bandas nuevas y 57 objetos. Un ? naranja marca los datos aún sin confirmar.",
+            "itIT": "Due nuove incursioni e 57 oggetti. Un ? arancione segna i dati non ancora confermati.",
+            "ptBR": "Duas raides novas e 57 itens. Um ? laranja marca os dados ainda não confirmados.",
+            "ruRU": "Два новых рейда и 57 предметов. Оранжевый ? отмечает неподтверждённые данные.",
+            "koKR": "새 공격대 두 곳과 아이템 57개. 주황색 ?는 아직 확인되지 않은 정보입니다.",
+            "zhCN": "两个新团队副本和 57 件物品。橙色 ? 表示尚未确认的数据。",
+            "zhTW": "兩個新團隊副本和 57 件物品。橘色 ? 表示尚未確認的資料。"
+          }
+        },
         {
           "key": "NEWS_LAYOUT_TITLE",
           "texts": {

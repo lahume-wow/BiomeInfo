@@ -14,7 +14,11 @@ local BACKDROP = {
   insets = { left = 4, right = 4, top = 4, bottom = 4 },
 }
 local MAX_ICONS = 6
-local SECTIONS = { "TERRAIN", "ZONE", "WATER", "MOUNT", "MONSTER", "FAMILY" }
+local SECTIONS = { "TERRAIN", "ZONE", "WATER", "MOUNT", "DAY", "NIGHT", "MONSTER", "FAMILY" }
+local SECTION_PRIORITY = {
+  TERRAIN = "TERRAIN", ZONE = "ZONE", WATER = "WATER", MOUNT = "MOUNT", DAY = "TIME", NIGHT = "TIME",
+  MONSTER = "ENEMY", FAMILY = "ENEMY",
+}
 local BUTTON = 20
 local RIGHT_MARGIN = 8
 local MIN_WIDTH = 120
@@ -284,6 +288,8 @@ function ns.SectionItems(loc)
     ZONE = Pick(function(id) return Located(id, true) end),
     WATER = ns.InWater() and Pick(function(id) return ForState("WATER", id) end) or {},
     MOUNT = ns.Mounted() and Pick(function(id) return ForState("MOUNT", id) end) or {},
+    DAY = ns.TimeOfDay() == "DAY" and Pick(function(id) return ForState("DAY", id) end) or {},
+    NIGHT = ns.TimeOfDay() == "NIGHT" and Pick(function(id) return ForState("NIGHT", id) end) or {},
     MONSTER = ns.db.showMonsterItems and Pick(function(id)
       return Share(id) ~= false
     end, function(a, b)
@@ -414,7 +420,25 @@ local function IconTooltip(icon)
     if subzone ~= "" then Line(subzone, 0.82, 0.82, 0.82) end
   end
   Line(icon.label, 1, 1, 1)
+  local detail = ns.TimeDetail(icon.state)
+  if detail then Line(detail, 0.82, 0.82, 0.82) end
   GameTooltip:Show()
+end
+
+function ns.TimeDetail(kind)
+  local now = ns.ServerTime()
+  if not now or (kind ~= "DAY" and kind ~= "NIGHT") then return nil end
+  local dawn, dusk = ns.DayBounds()
+  if kind == "NIGHT" then return L.DAY_AT:format(now, ns.FormatMinutes(dawn)) end
+  return L.NIGHT_AT:format(now, ns.FormatMinutes(dusk))
+end
+
+function ns.TimeRelevant()
+  if #(ns.db.dayList or {}) > 0 or #(ns.db.nightList or {}) > 0 then return true end
+  for _, found in ipairs(ns.ScanItems()) do
+    if ns.DAY_ITEMS[found.id] or ns.NIGHT_ITEMS[found.id] then return true end
+  end
+  return false
 end
 
 local function ProvisionalTooltip(mark)
@@ -1021,8 +1045,8 @@ local function Create()
 
   list = CreateFrame("Frame", nil, frame)
   local titles = {
-    TERRAIN = L.TERRAIN_ITEMS, ZONE = L.CAT_ZONE, WATER = L.CAT_WATER, MOUNT = L.CAT_MOUNT, MONSTER = L.MONSTER_ITEMS,
-    FAMILY = L.FAMILY_ITEMS,
+    TERRAIN = L.TERRAIN_ITEMS, ZONE = L.CAT_ZONE, WATER = L.CAT_WATER, MOUNT = L.CAT_MOUNT, DAY = L.STATE_DAY,
+    NIGHT = L.STATE_NIGHT, MONSTER = L.MONSTER_ITEMS, FAMILY = L.FAMILY_ITEMS,
   }
   list.sections = {}
   for _, key in ipairs(SECTIONS) do
@@ -1082,6 +1106,8 @@ local function BiomeKeys(loc)
   if #keys == 0 then keys[1] = false end
   if ns.InWater() then keys[#keys + 1] = "WATER" end
   if ns.Mounted() then keys[#keys + 1] = "MOUNT" end
+  local period = ns.TimeOfDay()
+  if period and ns.TimeRelevant() then keys[#keys + 1] = period end
   return keys
 end
 
@@ -1091,6 +1117,7 @@ local function BiomeIcon(icon, key, iconSize, names)
   icon:ClearAllPoints()
   icon.tex:SetTexture(badge and badge.icon or ns.UNKNOWN_ICON)
   icon.label = badge and badge.name or L.UNKNOWN_BIOME
+  icon.state = key and ns.STATES[key] and key or nil
   icon.text:SetShown(names)
   icon:Show()
 end
@@ -1299,7 +1326,22 @@ local function ListLayout(width, count)
   return math.max(1, math.floor((width - 16 + 4) / step)), step, false, cell
 end
 
-local HELD = { MONSTER = "MONSTER", FAMILY = "MONSTER", WATER = "WATER", MOUNT = "MOUNT" }
+local HELD = { MONSTER = "MONSTER", FAMILY = "MONSTER", WATER = "WATER", MOUNT = "MOUNT", DAY = "DAY", NIGHT = "NIGHT" }
+
+local function SectionsByPriority()
+  local rank, place, ordered = {}, {}, {}
+  for i, key in ipairs(ns.Priority()) do rank[key] = i end
+  for i, key in ipairs(SECTIONS) do
+    place[key] = i
+    ordered[i] = key
+  end
+  table.sort(ordered, function(a, b)
+    local ra, rb = rank[SECTION_PRIORITY[a]] or #SECTIONS, rank[SECTION_PRIORITY[b]] or #SECTIONS
+    if ra ~= rb then return ra < rb end
+    return place[a] < place[b]
+  end)
+  return ordered
+end
 
 local function Fill(pool, items, width, top, kind)
   local _, small, rowHeight, cell = Sizes()
@@ -1369,7 +1411,7 @@ local function ReasonIcon(key, id, loc, view)
     return nil
   end
   if key == "ZONE" then return ns.UNKNOWN_ICON end
-  if key == "WATER" or key == "MOUNT" then return ns.STATES[key].icon end
+  if ns.STATES[key] then return ns.STATES[key].icon end
   if key == "FAMILY" then
     local family = ns.FamiliesHere(id, loc)[1]
     if family then return ns.FAMILIES[family].icon end
@@ -1421,8 +1463,8 @@ local function SlotGroups(items, loc, scan)
     end
     return groups[key]
   end
-  for _, key in ipairs(SECTIONS) do
-    for i, item in ipairs(items[key]) do
+  for _, key in ipairs(SectionsByPriority()) do
+    for i, item in ipairs(items[key] or {}) do
       offered[#offered + 1] = item
       local groupKey = ItemGroup(item)
       if groupKey then

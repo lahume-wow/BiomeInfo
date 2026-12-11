@@ -8,10 +8,10 @@ local PER_ROW = 10
 local GRID_ROWS = 4
 local LEFT = 18
 
-local CATEGORIES = { "TERRAIN", "ENEMY", "ZONE", "WATER", "MOUNT" }
-local PRIORITY = { "MOUNT", "WATER", "ZONE", "ENEMY", "TERRAIN" }
+local CATEGORIES = { "TERRAIN", "ENEMY", "ZONE", "WATER", "MOUNT", "TIME" }
 local CATEGORY_NAMES = {
   TERRAIN = L.CAT_TERRAIN, ENEMY = L.CAT_ENEMY, ZONE = L.CAT_ZONE, WATER = L.CAT_WATER, MOUNT = L.CAT_MOUNT,
+  TIME = L.CAT_TIME,
 }
 local AUTO = {
   TERRAIN = { key = "autoTerrain", label = L.AUTO_TERRAIN },
@@ -19,30 +19,71 @@ local AUTO = {
   ZONE = { key = "autoZone", label = L.AUTO_ZONE },
   WATER = { key = "autoWater", label = L.AUTO_WATER },
   MOUNT = { key = "autoMount", label = L.AUTO_MOUNT },
+  TIME = { key = "autoTime", label = L.AUTO_TIME },
 }
+local PERIODS = { "DAY", "NIGHT" }
 
 local category = "TERRAIN"
 local selected = ns.BIOME_ORDER[1]
 local enemy = ns.CREATURE_ORDER[1]
 local family = ns.FamiliesOfType(enemy)[1]
+local period
 local grid, familyGrid
 
 local function Root()
   return ns.GetOptionsFrame()
 end
 
+local function Period()
+  return period or ns.TimeOfDay() or "DAY"
+end
+
 local function CurrentKey()
   if category == "TERRAIN" then return selected end
   if category == "ENEMY" then return enemy end
+  if category == "TIME" then return Period() end
   return category
 end
 
 local function SetName(key)
-  return (ns.BIOMES[key] or ns.CREATURES[key] or ns.FAMILIES[key]).name
+  return (ns.BIOMES[key] or ns.CREATURES[key] or ns.FAMILIES[key] or ns.STATES[key]).name
 end
 
 local function ListIcon(key)
-  return (ns.BIOMES[key] or ns.CREATURES[key]).icon
+  return (ns.BIOMES[key] or ns.CREATURES[key] or ns.STATES[key]).icon
+end
+
+function ns.SelectEquipmentCategory(key)
+  if not CATEGORY_NAMES[key] then return end
+  category = key
+  if grid then grid.offset = 0 end
+  ns.RefreshOptions()
+end
+
+local function ArrowButton(parent, prev)
+  local b = CreateFrame("Button", nil, parent)
+  b:SetSize(20, 20)
+  local base = prev and "Interface\\Buttons\\UI-SpellbookIcon-PrevPage-" or "Interface\\Buttons\\UI-SpellbookIcon-NextPage-"
+  b:SetNormalTexture(base .. "Up")
+  b:SetPushedTexture(base .. "Down")
+  b:SetDisabledTexture(base .. "Disabled")
+  b:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
+  if b.SetMotionScriptsWhileDisabled then b:SetMotionScriptsWhileDisabled(true) end
+  local step = prev and -1 or 1
+  b:SetScript("OnClick", function()
+    if ns.MovePriority(category, step) then
+      ns.EquipSets(false)
+      ns.RefreshUI()
+    end
+    ns.RefreshOptions()
+  end)
+  b:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_TOP")
+    GameTooltip:SetText((prev and L.PRIORITY_UP or L.PRIORITY_DOWN):format(CATEGORY_NAMES[category]), 1, 1, 1)
+    GameTooltip:Show()
+  end)
+  b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  return b
 end
 
 local function TextTab(parent, text)
@@ -61,20 +102,19 @@ local function TextTab(parent, text)
 end
 
 local function BuildCategories(parent, y, x)
-  local buttons, left = {}, x + LEFT - 4
-  local names = {}
-  for i, key in ipairs(PRIORITY) do names[i] = CATEGORY_NAMES[key] end
+  local buttons, start, right = {}, x + LEFT - 4, x + COLUMN - 8
   local priority = parent:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
   priority:SetPoint("TOPLEFT", x + LEFT, y)
-  priority:SetText(L.PRIORITY .. " " .. table.concat(names, " > "))
+  priority:SetWidth(COLUMN - LEFT - 56)
+  priority:SetJustifyH("LEFT")
+  local up, down = ArrowButton(parent, true), ArrowButton(parent, false)
+  up:SetPoint("TOPLEFT", x + COLUMN - 50, y + 4)
+  down:SetPoint("LEFT", up, "RIGHT", 2, 0)
   local paused = parent:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
-  paused:SetPoint("TOPLEFT", x + LEFT, y - 14)
   paused:SetTextColor(1, 0.5, 0.25)
   paused:SetText(L.AUTO_PAUSED)
   for _, key in ipairs(CATEGORIES) do
     local b = TextTab(parent, CATEGORY_NAMES[key])
-    b.left = left
-    left = left + b:GetWidth() + 4
     b.key = key
     b:SetScript("OnClick", function()
       category = key
@@ -85,15 +125,37 @@ local function BuildCategories(parent, y, x)
   end
   Root().categories = buttons
   Root().priority = priority
+  Root().priorityUp, Root().priorityDown = up, down
   Root().paused = paused
   return function()
+    local order, names, index = ns.Priority(), {}, nil
+    for i, key in ipairs(order) do
+      if key == category then
+        index = i
+        names[i] = "|cffffffff" .. CATEGORY_NAMES[key] .. "|r"
+      else
+        names[i] = CATEGORY_NAMES[key]
+      end
+    end
+    priority:SetText(L.PRIORITY .. " " .. table.concat(names, " > "))
+    up:SetEnabled(index ~= nil and index > 1)
+    down:SetEnabled(index ~= nil and index < #order)
+    local textHeight = math.max(14, priority:GetStringHeight() or 14)
     local off = not ns.db.autoEquip
     paused:SetShown(off)
-    local top = y - 16 - (off and 14 or 0)
-    for _, b in ipairs(buttons) do
+    paused:ClearAllPoints()
+    paused:SetPoint("TOPLEFT", x + LEFT, y - textHeight)
+    local top = y - textHeight - 2 - (off and 14 or 0)
+    local left = start
+    for i, b in ipairs(buttons) do
       local current = b.key == category
+      if i > 1 and left + b:GetWidth() > right then
+        left = start
+        top = top - 24
+      end
       b:ClearAllPoints()
-      b:SetPoint("TOPLEFT", b.left, top)
+      b:SetPoint("TOPLEFT", left, top)
+      left = left + b:GetWidth() + 4
       b.line:SetShown(current)
       if current then
         b.text:SetTextColor(1, 1, 1)
@@ -220,6 +282,24 @@ local function BuildSelector(parent, y, x)
   end
   local buttons = Row(ns.BIOME_ORDER, y - 30, function(key) selected = key end)
   local enemyButtons = Row(ns.CREATURE_ORDER, y - 30, function(key) enemy = key end)
+  local timeButtons = Row(PERIODS, y - 46, function(key) period = key end)
+
+  local hint = parent:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+  hint:SetPoint("TOPLEFT", left + 26, y - 26)
+  local function UpdateHint()
+    local now = ns.ServerTime()
+    local dawn, dusk = ns.DayBounds()
+    hint:SetShown(category == "TIME" and now ~= nil)
+    if now then hint:SetText(L.TIME_HINT:format(now, ns.FormatMinutes(dusk), ns.FormatMinutes(dawn))) end
+  end
+  local clock = CreateFrame("Frame", nil, parent)
+  clock:SetScript("OnUpdate", function(self, elapsed)
+    self.t = (self.t or 0) + elapsed
+    if self.t >= 1 then
+      self.t = 0
+      UpdateHint()
+    end
+  end)
 
   local auto = Check(parent, left - 2, y)
   auto:SetScript("OnClick", function(self)
@@ -241,7 +321,7 @@ local function BuildSelector(parent, y, x)
   Root().mountNoInstance = noInstance
 
   local function Refresh()
-    local isTerrain, isEnemy = category == "TERRAIN", category == "ENEMY"
+    local isTerrain, isEnemy, isTime = category == "TERRAIN", category == "ENEMY", category == "TIME"
     for _, b in ipairs(buttons) do
       b:SetShown(isTerrain)
       b.border:SetShown(b.key == selected)
@@ -250,11 +330,18 @@ local function BuildSelector(parent, y, x)
       b:SetShown(isEnemy)
       b.border:SetShown(b.key == enemy)
     end
-    local top = (isTerrain or isEnemy) and y - 30 or y
-    label:SetShown(isTerrain or isEnemy)
+    for _, b in ipairs(timeButtons) do
+      b:SetShown(isTime)
+      b.border:SetShown(b.key == Period())
+    end
+    clock:SetShown(isTime)
+    UpdateHint()
+    local top = (isTerrain or isEnemy) and y - 30 or isTime and y - 46 or y
+    local listed = isTerrain or isEnemy or isTime
+    label:SetShown(listed)
     label:ClearAllPoints()
-    label:SetPoint("TOPLEFT", (isEnemy and enemyButtons or buttons)[1], "BOTTOMLEFT", 2, -8)
-    label:SetText(L.LIST_OF:format(SetName(isEnemy and enemy or selected)))
+    label:SetPoint("TOPLEFT", (isEnemy and enemyButtons or isTime and timeButtons or buttons)[1], "BOTTOMLEFT", 2, -8)
+    if listed then label:SetText(L.LIST_OF:format(SetName(CurrentKey()))) end
     RefreshWater(category == "WATER")
     local isMount = category == "MOUNT"
     noInstance:SetShown(isMount)
@@ -265,13 +352,15 @@ local function BuildSelector(parent, y, x)
       auto.label:SetText(setting.label)
       auto:SetChecked(ns.db[setting.key] and true or false)
     end
-    if isTerrain or isEnemy then return y - top + CELL + 30 end
+    if listed then return y - top + CELL + 30 end
     if isMount then return 56 end
     return category == "WATER" and 114 or 30
   end
 
   Root().setButtons = buttons
   Root().enemyButtons = enemyButtons
+  Root().timeButtons = timeButtons
+  Root().timeHint = hint
   Root().setLabel = label
   return Refresh
 end

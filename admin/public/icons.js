@@ -37,7 +37,7 @@ function groups() {
 }
 
 function template(name) {
-  if (/^Biome_/.test(name) || name === 'Water' || name === 'Mount') {
+  if (/^Biome_/.test(name) || ['Water', 'Mount', 'Day', 'Night'].includes(name)) {
     return { mode: 'sign', color: BLUE, x: 10, y: 10, s: 0.6875, attrs: [], code: '' };
   }
   if (/^(Creature|Family)_/.test(name)) {

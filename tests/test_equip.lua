@@ -423,7 +423,8 @@ tests["options: onglets Général, Affichage, Équipement et Nouveautés, deux c
   T.eq(f.tabs[4].button.text:GetText(), "What's new")
   local equipment = f.tabs[3].page
   T.eq(f.setButtons[1]:GetParent(), equipment)
-  T.eq(f.setButtons[1]._point[2], 18, "listes à gauche")
+  local point = f.setButtons[1]._point
+  T.eq(type(point[2]) == "table" and point[4] or point[2], 18, "listes à gauche")
   T.ok(select(4, f.cards[1].card:GetPoint(1)) > 380, "équipement par défaut à droite")
   T.ok(not f.setButtons[1]:IsVisible(), "onglet Général affiché d'abord")
   env.WoW.Click(f.tabs[3].button)
@@ -440,7 +441,7 @@ tests["options: onglets Général, Affichage, Équipement et Nouveautés, deux c
   end
 end
 
-tests["options: catégories Terrains, Ennemis, Zone, Eau, Monture"] = function()
+tests["options: catégories Terrains, Ennemis, Zone, Eau, Monture, Jour et nuit"] = function()
   local env, ns = Load({ autoEquip = false })
   env.WoW.Give(19120)
   env.WoW.Give(9999)
@@ -450,9 +451,14 @@ tests["options: catégories Terrains, Ennemis, Zone, Eau, Monture"] = function()
   local f = ns.GetOptionsFrame()
   local names = {}
   for i, b in ipairs(f.categories) do names[i] = b.text:GetText() end
-  T.eq(table.concat(names, " "), "Terrains Enemies Zone Water Mount")
-  T.eq(f.priority:GetText(), "Priority: Mount > Water > Zone > Enemies > Terrains", "fil d'Ariane de la priorité")
+  T.eq(table.concat(names, " "), "Terrains Enemies Zone Water Mount Day and night")
+  T.eq(f.priority:GetText(), "Priority: Mount > Water > Zone > Enemies > Day and night > |cffffffffTerrains|r",
+    "fil d'Ariane de la priorité, rubrique ouverte en blanc")
   T.ok(select(5, f.priority:GetPoint(1)) > f.categories[1]._point[3], "au-dessus des catégories")
+  local right = f.categories[1]._point[2]
+  for _, b in ipairs(f.categories) do
+    T.ok(b._point[2] + b:GetWidth() <= right + 380, b.text:GetText() .. " : dans la colonne")
+  end
   T.ok(f.categories[1].line:IsShown(), "Terrains d'abord")
   T.ok(f.setButtons[1]:IsShown())
   T.ok(f.categoryAuto:IsShown(), "Terrains a sa propre case")

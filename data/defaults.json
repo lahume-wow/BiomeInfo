@@ -186,6 +186,8 @@
     "section": "Internal"
   },
   { "key": "autoZone", "value": false, "section": "Automatic equipment", "label": "AUTO_ZONE" },
+  { "key": "autoTime", "value": true, "section": "Automatic equipment", "label": "AUTO_TIME" },
+  { "key": "priority", "value": [], "section": "Internal" },
   {
     "key": "zoneList",
     "value": {},
@@ -198,6 +200,16 @@
   },
   {
     "key": "mountList",
+    "value": {},
+    "section": "Internal"
+  },
+  {
+    "key": "dayList",
+    "value": {},
+    "section": "Internal"
+  },
+  {
+    "key": "nightList",
     "value": {},
     "section": "Internal"
   },
