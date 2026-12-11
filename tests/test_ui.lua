@@ -1591,10 +1591,11 @@ tests["raccourcis: chaque action du menu des raccourcis lance sa commande"] = fu
   local xml = file:read("*a")
   file:close()
   T.eq(env.BINDING_HEADER_BIOMEINFO, "Biome Ahead")
-  T.ok(xml:find('header="BIOMEINFO"', 1, true), "sous l'en-tête Biome Ahead")
+  T.ok(not xml:find("header=", 1, true), "pas d'en-tête en double dans la section")
   local count = 0
-  for name, body in xml:gmatch('<Binding name="([%w_]+)"[^>]*>(.-)</Binding>') do
+  for name, attrs, body in xml:gmatch('<Binding name="([%w_]+)"([^>]*)>(.-)</Binding>') do
     count = count + 1
+    T.ok(attrs:find('category="BINDING_HEADER_BIOMEINFO"', 1, true), name .. " dans la section Biome Ahead")
     local label = env["BINDING_NAME_" .. name]
     T.ok(type(label) == "string" and label ~= "", name .. " a son texte")
     T.ok(body:match('^SlashCmdList%.BIOMEINFO%("%w+"%)$'), name .. " lance une commande")

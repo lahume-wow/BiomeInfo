@@ -6,6 +6,7 @@
   combat, weapons included: a weapon now waits for the end of combat like other items, with the clock on its icon.
 - 3 more water items are known: Luffa, which does more in or on water, and two pairs of boots that let you walk on
   water (Surfer Shoes, Deep-Sea Waders).
+- The key bindings have their own Biome Ahead section in the game's Key Bindings, instead of sitting under Add-ons.
 
 ## v1.4.2 - 2026-12-11
 
