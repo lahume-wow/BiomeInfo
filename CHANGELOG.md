@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v1.5.0 - 2026-12-11
+
 - Day and night: some items now get stronger by day or at night (Dawnbloom Bracers, Moonwoven Leggings, Nightsaber
   Leggings, Moongazer's Wand, and the 3-piece bonus of the Spirit of Eskhandar). Night runs from 9 PM to 5:30 AM,
   server time. A Day or Night sign shows in the window when you carry one of these items, and a new Day and night
