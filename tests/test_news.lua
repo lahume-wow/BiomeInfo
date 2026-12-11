@@ -103,11 +103,17 @@ local function SlideIndex(ns, id)
   end
 end
 
+local function Slide(ns, slide)
+  local index = SlideIndex(ns, slide.id)
+  if index then return index end
+  ns.NEWS.slides[#ns.NEWS.slides + 1] = slide
+  return #ns.NEWS.slides
+end
+
 tests["nouveautés: le raccourci en un bouton ouvre les raccourcis du jeu"] = function()
   local env, ns = T.load("enUS", Settings())
+  local index = Slide(ns, { id = "BINDINGS", scene = "swap", tab = "KEYBINDINGS", title = "Keys", text = "One key" })
   local f, news = Open(ns)
-  local index = SlideIndex(ns, "BINDINGS")
-  T.ok(index, "la diapositive des raccourcis")
   news.Show(index)
   T.ok(not news.try:IsShown(), "sans le menu des raccourcis, pas de bouton")
   local opened
@@ -121,8 +127,10 @@ end
 
 tests["nouveautés: les couleurs font clignoter la couleur du fond"] = function()
   local env, ns = T.load("enUS", Settings())
+  local index = Slide(ns, { id = "COLORS", scene = "colors", tab = "DISPLAY", focus = "bgColor", title = "Colors",
+    text = "Colors" })
   local f, news = Open(ns)
-  news.Show(SlideIndex(ns, "COLORS"))
+  news.Show(index)
   env.WoW.Click(news.try)
   T.ok(f.tabs[2].page:IsShown(), "l'onglet Affichage")
   local swatch = ns.ColorSwatch("bgColor")

@@ -5,11 +5,6 @@
     { "id": "PRIORITY", "scene": "priority", "tab": "EQUIPMENT", "focus": "priority" },
     { "id": "RAIDS", "scene": "provisional" },
     { "id": "BARS", "scene": "doubleBar", "tab": "DISPLAY", "focus": "shape" },
-    { "id": "LAYOUT", "scene": "layout", "tab": "DISPLAY", "focus": "grow" },
-    { "id": "ITEMS", "scene": "items", "tab": "DISPLAY", "focus": "items" },
-    { "id": "BINDINGS", "scene": "swap", "tab": "KEYBINDINGS" },
-    { "id": "QUEUE", "scene": "queue" },
-    { "id": "VISIBILITY", "scene": "fade", "tab": "GENERAL", "focus": "fadeOut" },
-    { "id": "COLORS", "scene": "colors", "tab": "DISPLAY", "focus": "bgColor" }
+    { "id": "LAYOUT", "scene": "layout", "tab": "DISPLAY", "focus": "grow" }
   ]
 }

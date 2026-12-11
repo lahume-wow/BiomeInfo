@@ -235,10 +235,9 @@ end
 tests["nouveautés: Jour et nuit, priorité réglable, puis les nouveaux raids"] = function()
   local env, ns = T.load("enUS", { iconSize = 24, fontSize = 12 })
   T.eq(ns.NEWS.version, "1.5.0")
-  T.eq(ns.NEWS.slides[1].id, "DAYNIGHT")
-  T.eq(ns.NEWS.slides[2].id, "PRIORITY")
-  T.eq(ns.NEWS.slides[3].id, "RAIDS")
-  T.eq(#ns.NEWS.slides, 10, "les 7 de la 1.4 suivent")
+  local ids = {}
+  for i, slide in ipairs(ns.NEWS.slides) do ids[i] = slide.id end
+  T.eq(table.concat(ids, ","), "DAYNIGHT,PRIORITY,RAIDS,BARS,LAYOUT", "puis deux diapositives de la 1.4")
   ns.ToggleOptions()
   local f, news = ns.GetOptionsFrame(), ns.GetNewsTab()
   news.Show(1)
