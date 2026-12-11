@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Fixed an error that blocked the addon when equipping a weapon in combat. The game lets no addon change gear in
+  combat, weapons included: a weapon now waits for the end of combat like other items, with the clock on its icon.
+
 ## v1.4.2 - 2026-12-11
 
 - The new raids The Barrow Deeps and Hyjal Summit are known: their biomes, monster types and families. Hyjal

@@ -4172,16 +4172,16 @@
         {
           "key": "NEWS_QUEUE_TEXT",
           "texts": {
-            "enUS": "A click in combat queues the item until the fight ends; weapons swap right away.",
-            "frFR": "Un clic en combat met l'objet en attente jusqu'à la fin du combat ; les armes changent tout de suite.",
-            "deDE": "Ein Klick im Kampf stellt den Gegenstand bis Kampfende zurück; Waffen wechseln sofort.",
-            "esES": "Un clic en combate deja el objeto en espera hasta que acabe; las armas cambian al momento.",
-            "itIT": "Un clic in combattimento mette l'oggetto in attesa fino alla fine; le armi cambiano subito.",
-            "ptBR": "Um clique em combate deixa o item na fila até o fim da luta; as armas trocam na hora.",
-            "ruRU": "Щелчок в бою ставит предмет в очередь до конца боя; оружие меняется сразу.",
-            "koKR": "전투 중 클릭하면 전투가 끝날 때까지 대기하고, 무기는 바로 바뀝니다.",
-            "zhCN": "战斗中点击会让物品排队到战斗结束；武器立即更换。",
-            "zhTW": "戰鬥中點擊會讓物品排隊到戰鬥結束；武器立即更換。"
+            "enUS": "A click in combat queues the item until the fight ends, weapons included.",
+            "frFR": "Un clic en combat met l'objet en attente jusqu'à la fin du combat, armes comprises.",
+            "deDE": "Ein Klick im Kampf stellt den Gegenstand bis Kampfende zurück, Waffen eingeschlossen.",
+            "esES": "Un clic en combate deja el objeto en espera hasta que acabe, armas incluidas.",
+            "itIT": "Un clic in combattimento mette l'oggetto in attesa fino alla fine, armi comprese.",
+            "ptBR": "Um clique em combate deixa o item na fila até o fim da luta, armas incluídas.",
+            "ruRU": "Щелчок в бою ставит предмет в очередь до конца боя, оружие тоже.",
+            "koKR": "전투 중 클릭하면 무기를 포함해 전투가 끝날 때까지 대기합니다.",
+            "zhCN": "战斗中点击会让物品排队到战斗结束，武器也一样。",
+            "zhTW": "戰鬥中點擊會讓物品排隊到戰鬥結束，武器也一樣。"
           }
         },
         {

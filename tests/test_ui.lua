@@ -1497,7 +1497,7 @@ tests["file d'attente: en combat, un bijou attend la fin du combat"] = function(
   T.ok(not notice:IsShown(), "le message s'efface")
 end
 
-tests["file d'attente: les armes se changent tout de suite en combat"] = function()
+tests["file d'attente: en combat, une arme attend aussi la fin du combat"] = function()
   local env, ns = Load()
   env.WoW.Give(2042)
   env.WoW.SetPlace("Westfall", "Sentinel Hill")
@@ -1505,8 +1505,13 @@ tests["file d'attente: les armes se changent tout de suite en combat"] = functio
   T.ok(row)
   env.WoW.inCombat = true
   env.WoW.Click(row)
-  T.eq(env.WoW.equipped[16], 2042, "le bâton tout de suite")
-  T.eq(ns.QueuedSlot(2042), nil, "rien en attente")
+  T.eq(#env.WoW.equipCalls, 0, "aucun appel au jeu en combat : il bloquerait l'addon")
+  T.eq(env.WoW.equipped[16], nil)
+  T.eq(ns.QueuedSlot(2042), 16, "en attente")
+  T.contains(ns.GetNoticeFrame().text:GetText(), "will be put on after combat.")
+  env.WoW.inCombat = false
+  env.WoW.Fire("PLAYER_REGEN_ENABLED")
+  T.eq(env.WoW.equipped[16], 2042, "le bâton à la fin du combat")
 end
 
 tests["swap: équipe d'un coup ce que propose la liste À changer"] = function()
@@ -1556,7 +1561,7 @@ tests["swap: remet les objets à remettre là où rien d'utile n'est porté"] = 
   T.eq(env.WoW.equipped[2], 9992, "le collier est remis")
 end
 
-tests["swap: en combat, les bijoux attendent et les armes changent tout de suite"] = function()
+tests["swap: en combat, tout attend la fin du combat, armes comprises"] = function()
   local env, ns = Load("enUS", { autoEquip = false })
   env.WoW.Give(19120)
   env.WoW.Fire("BAG_UPDATE_DELAYED")
@@ -1570,8 +1575,14 @@ tests["swap: en combat, les bijoux attendent et les armes changent tout de suite
   env.WoW.Give(2042)
   env.WoW.SetPlace("Westfall", "Sentinel Hill")
   env.WoW.inCombat = true
+  local calls = #env.WoW.equipCalls
   env.WoW.Slash("/biome swap")
-  T.eq(env.WoW.equipped[16], 2042, "le bâton tout de suite")
+  T.eq(#env.WoW.equipCalls, calls, "aucun appel au jeu en combat")
+  T.eq(env.WoW.equipped[16], nil, "le bâton attend aussi")
+  T.eq(ns.QueuedSlot(2042), 16)
+  env.WoW.inCombat = false
+  env.WoW.Fire("PLAYER_REGEN_ENABLED")
+  T.eq(env.WoW.equipped[16], 2042, "le bâton après le combat")
 end
 
 tests["raccourcis: chaque action du menu des raccourcis lance sa commande"] = function()
