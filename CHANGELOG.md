@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v1.5.1 - 2026-12-11
+
 - Monster types that aren't really there are gone: elementals in Mulgore, demons in Durotar, Westfall, the Wetlands
   and Silithus, giants in Silithus. They came from quest or event creatures and summoned warlock demons.
 
