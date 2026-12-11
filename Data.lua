@@ -424,6 +424,8 @@ ns.MONSTER_ITEMS = {
   [278461] = { "Secare'alas, Edge of Shattering Skies", DRAGONKIN },
   [278473] = { "Sky-Shorn Bracers", DRAGONKIN },
   [278476] = { "Bark of the Scale", DRAGONKIN },
+  [228165] = { "Dragonslayer's Javelin", DRAGONKIN },
+  [17064]  = { "Shard of the Scale", DRAGONKIN },
 
   [10659]  = { "Shard of the Splithooves", DEMON },
   [10696]  = { "Enchanted Azsharite Felbane Sword", DEMON },

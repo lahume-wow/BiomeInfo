@@ -6,8 +6,8 @@
   Summit is Forest and Grassland and Mountainous, and also Snowy on its snowy peaks.
 - Inside a dungeon or raid, the addon always uses that instance, even where the game shows the name of the zone
   outside, as in parts of Hyjal Summit.
-- 55 items from the new raids are known: 13 that grow stronger in a biome (5 of them Snowy), 1 in water, and 41
-  against a monster type, including the first item against Giants.
+- 57 items from the new raids are known: 13 that grow stronger in a biome (5 of them Snowy), 1 in water, and 43
+  against a monster type, including the first item against Giants and two against Dragonkin from Onyxia's Lair.
 
 ## v1.4.1 - 2026-12-09
 

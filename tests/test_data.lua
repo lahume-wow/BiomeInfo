@@ -197,10 +197,12 @@ tests["données: objets contre les types de monstres"] = function()
     end
     T.ok(not ns.WATER_ITEMS[id] and not ns.MOUNT_ITEMS[id], entry[1] .. " : objet d'eau ou de monture")
   end
-  T.eq(count, 182)
+  T.eq(count, 184)
   T.eq(table.concat(ns.MonsterTypesOf(23206), ","), "DEMON,UNDEAD", "Mark of the Champion")
   T.eq(table.concat(ns.MonsterTypesOf(280206), ","), "UNDEAD,DEMON", "Abysswalker Greathammer")
   T.eq(ns.MonsterTypesOf(278614)[1], "GIANT", "Strataspike")
+  T.eq(ns.MonsterTypesOf(228165)[1], "DRAGONKIN", "Dragonslayer's Javelin")
+  T.eq(ns.MonsterTypesOf(17064)[1], "DRAGONKIN", "Shard of the Scale")
   T.eq(ns.MonsterTypesOf(19120), nil)
 end
 

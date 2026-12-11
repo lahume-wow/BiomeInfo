@@ -199,6 +199,8 @@
     "icon": "inv_bracer_mail_raidhunterhyjalc60_d_01"
   },
   { "id": 278476, "name": "Bark of the Scale", "types": ["DRAGONKIN"], "icon": "inv_misc_herb_nightmareseed" },
+  { "id": 228165, "name": "Dragonslayer's Javelin", "types": ["DRAGONKIN"], "icon": "inv_spear_07" },
+  { "id": 17064, "name": "Shard of the Scale", "types": ["DRAGONKIN"], "icon": "inv_misc_monsterscales_15" },
   { "id": 10659, "name": "Shard of the Splithooves", "types": ["DEMON"], "icon": "inv_misc_gem_diamond_02" },
   { "id": 10696, "name": "Enchanted Azsharite Felbane Sword", "types": ["DEMON"], "icon": "inv_weapon_shortblade_26" },
   { "id": 10697, "name": "Enchanted Azsharite Felbane Dagger", "types": ["DEMON"], "icon": "inv_sword_31" },
