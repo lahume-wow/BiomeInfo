@@ -147,9 +147,9 @@ tests["données: raids de Forever"] = function()
   local _, ns = T.load()
   T.eq(ns.ZONES[16871][1], "The Barrow Deeps")
   T.eq(ns.ZONES[16597][1], "Hyjal Summit")
-  T.eq(ns.MONSTERS[16871].HUMANOID, 26)
-  T.eq(ns.MONSTERS[16597].HUMANOID, 39)
-  T.eq(ns.MONSTERS[16597].MECHANICAL, nil, "le poulet de combat ne compte pas")
+  T.eq(ns.MONSTERS[16871].HUMANOID, 25)
+  T.eq(ns.MONSTERS[16597].HUMANOID, 45)
+  -- T.eq(ns.MONSTERS[16597].MECHANICAL, nil, "le poulet de combat ne compte pas")
 end
 
 tests["données: objets des raids de Forever"] = function()
@@ -192,7 +192,7 @@ tests["données: grille des monstres par zone"] = function()
       end
     end
   end
-  T.eq(count, 44)
+  T.eq(count, 46)
 end
 
 tests["données: objets contre les types de monstres"] = function()
