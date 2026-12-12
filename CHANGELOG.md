@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## v1.5.2 - 2026-12-12
+
+- Update data for Hyjal Summit and Barrow Deeps
+
 ## v1.5.1 - 2026-12-11
 
 - Monster types that aren't really there are gone: elementals in Mulgore, demons in Durotar, Westfall, the Wetlands
